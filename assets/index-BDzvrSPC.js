@@ -535,7 +535,7 @@ shadow-xl
         text-xl
         font-bold
         mb-6
-        `,children:`Lengkapi Akun`}),(0,U.jsxs)(`form`,{onSubmit:r(async n=>{try{let r={niam:e.niam,email:n.email,password:n.password,password_confirmation:n.password_confirmation},i=await t.mutateAsync(r);o(i.data,i.token),qo.success(`Akun berhasil dibuat`),a(`/participant`)}catch(e){qo.error(e.response?.data?.message||`Gagal membuat akun`)}}),className:`space-y-4`,children:[(0,U.jsx)(`input`,{...n(`email`),type:`email`,placeholder:`Email`,className:`
+        `,children:`Lengkapi Akun`}),(0,U.jsxs)(`form`,{onSubmit:r(async n=>{try{let r={niam:e.niam,nama:e.nama,email:n.email,password:n.password,password_confirmation:n.password_confirmation},i=await t.mutateAsync(r);o(i.data,i.token),qo.success(`Akun berhasil dibuat`),a(`/participant`)}catch(e){qo.error(e.response?.data?.message||`Gagal membuat akun`)}}),className:`space-y-4`,children:[(0,U.jsx)(`input`,{...n(`email`),type:`email`,placeholder:`Email`,className:`
             w-full
             h-14
             px-4
