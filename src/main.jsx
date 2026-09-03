@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import {
@@ -11,6 +11,7 @@ import "./index.css";
 
 import { router } from "./app/router";
 import SplashScreen from "./components/shared/SplashScreen";
+import PageLoader from "./components/shared/PageLoader";
 import AuthInitializer from "@/features/auth/components/AuthInitializer";
 
 const queryClient = new QueryClient();
@@ -93,7 +94,9 @@ function AppLoader() {
   }
 
   return (
-    <RouterProvider router={router} />
+    <Suspense fallback={<PageLoader />}>
+      <RouterProvider router={router} />
+    </Suspense>
   );
 }
 window.onerror = function (

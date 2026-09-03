@@ -1,67 +1,70 @@
-import LoginPage from "@/features/auth/pages/LoginPage";
-import LandingPage from "@/pages/landing/LandingPage";
-import NotFoundPage from "@/pages/errors/NotFoundPage";
+/* eslint-disable react-refresh/only-export-components */
+import { lazy } from "react";
+
+const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
+const LandingPage = lazy(() => import("@/pages/landing/LandingPage"));
+const NotFoundPage = lazy(() => import("@/pages/errors/NotFoundPage"));
 import PublicLayout from "@/layouts/PublicLayout";
 import GuestRoute from "@/components/common/GuestRoute";
 import ProtectedRoute from "@/components/common/ProtectedRoute";
 import RoleRoute from "@/components/common/RoleRoute";
-import SuperAdminDashboard from "@/features/super-admin/pages/DashboardPage";
+const SuperAdminDashboard = lazy(() => import("@/features/super-admin/pages/DashboardPage"));
 import DashboardLayout from "@/layouts/DashboardLayout";
-import ClaimAccountPage from "@/features/claim-account/pages/ClaimAccountPage";
-import RegisterPage from "@/features/auth/pages/RegisterPage";
-import ParticipantDashboardPage from "@/features/participant/pages/DashboardPage";
-import EventDetailPage from "@/features/event/pages/EventDetailPage";
-import EventsPage from "@/features/event/pages/EventsPage";
-import MyEventsPage from "@/features/registration/pages/MyEventsPage";
-import RegistrationDetailPage from "@/features/registration/pages/RegistrationDetailPage";
-import SubmissionPage from "@/features/participant/pages/SubmissionPage";
-import AdminEventsPage from "@/features/super-admin/admin-events/pages/AdminEventsPage";
-import SubmissionsPage from "@/features/admin-event/pages/SubmissionsPage";
-import AdminEventDashboard from "@/features/admin-event/pages/DashboardPage";
-import AssignEventPage from "@/features/super-admin/admin-events/pages/AssignEventPage";
-import CreateAdminEventPage from "@/features/super-admin/admin-events/pages/CreateAdminEventPage";
-import SubmissionDetailPage from "@/features/admin-event/pages/SubmissionDetailPage";
-import FestivalListPage from "@/features/super-admin/festivals/pages/FestivalListPage";
+const ClaimAccountPage = lazy(() => import("@/features/claim-account/pages/ClaimAccountPage"));
+const RegisterPage = lazy(() => import("@/features/auth/pages/RegisterPage"));
+const ParticipantDashboardPage = lazy(() => import("@/features/participant/pages/DashboardPage"));
+const EventDetailPage = lazy(() => import("@/features/event/pages/EventDetailPage"));
+const EventsPage = lazy(() => import("@/features/event/pages/EventsPage"));
+const MyEventsPage = lazy(() => import("@/features/registration/pages/MyEventsPage"));
+const RegistrationDetailPage = lazy(() => import("@/features/registration/pages/RegistrationDetailPage"));
+const SubmissionPage = lazy(() => import("@/features/participant/pages/SubmissionPage"));
+const AdminEventsPage = lazy(() => import("@/features/super-admin/admin-events/pages/AdminEventsPage"));
+const SubmissionsPage = lazy(() => import("@/features/admin-event/pages/SubmissionsPage"));
+const AdminEventDashboard = lazy(() => import("@/features/admin-event/pages/DashboardPage"));
+const AssignEventPage = lazy(() => import("@/features/super-admin/admin-events/pages/AssignEventPage"));
+const CreateAdminEventPage = lazy(() => import("@/features/super-admin/admin-events/pages/CreateAdminEventPage"));
+const SubmissionDetailPage = lazy(() => import("@/features/admin-event/pages/SubmissionDetailPage"));
+const FestivalListPage = lazy(() => import("@/features/super-admin/festivals/pages/FestivalListPage"));
 
-import CreateFestivalPage from "@/features/super-admin/festivals/pages/CreateFestivalPage";
+const CreateFestivalPage = lazy(() => import("@/features/super-admin/festivals/pages/CreateFestivalPage"));
 
-import EditFestivalPage from "@/features/super-admin/festivals/pages/EditFestivalPage";
-import EventsPage2 from "@/features/super-admin/events/pages/EventsPage";
-import CreateEventPage from "@/features/super-admin/events/pages/CreateEventPage";
-import EditEventPage from "@/features/super-admin/events/pages/EditEventPage";
+const EditFestivalPage = lazy(() => import("@/features/super-admin/festivals/pages/EditFestivalPage"));
+const EventsPage2 = lazy(() => import("@/features/super-admin/events/pages/EventsPage"));
+const CreateEventPage = lazy(() => import("@/features/super-admin/events/pages/CreateEventPage"));
+const EditEventPage = lazy(() => import("@/features/super-admin/events/pages/EditEventPage"));
 
-import TicketPage from "@/features/ticket/pages/TicketPage";
-import ScanTicketPage from "@/features/admin-event/pages/ScanTicketPage";
+const TicketPage = lazy(() => import("@/features/ticket/pages/TicketPage"));
+const ScanTicketPage = lazy(() => import("@/features/admin-event/pages/ScanTicketPage"));
 
-import JudgesPage from "@/features/super-admin/judges/pages/JudgesPage";
+const JudgesPage = lazy(() => import("@/features/super-admin/judges/pages/JudgesPage"));
 
-import AssignJudgePage from "@/features/super-admin/judges/pages/AssignJudgePage";
-import CreateJudgePage from "@/features/super-admin/judges/pages/CreateJudgePage";
-import EditJudgePage from "@/features/super-admin/judges/pages/EditJudgePage";
+const AssignJudgePage = lazy(() => import("@/features/super-admin/judges/pages/AssignJudgePage"));
+const CreateJudgePage = lazy(() => import("@/features/super-admin/judges/pages/CreateJudgePage"));
+const EditJudgePage = lazy(() => import("@/features/super-admin/judges/pages/EditJudgePage"));
 
-import PaymentHistoryPage from "@/features/payments/pages/PaymentHistoryPage";
-import InvoicePage from "@/features/payments/pages/InvoicePage";
+const PaymentHistoryPage = lazy(() => import("@/features/payments/pages/PaymentHistoryPage"));
+const InvoicePage = lazy(() => import("@/features/payments/pages/InvoicePage"));
 
-import AttendancesPage from "@/features/attendance/pages/AttendancesPage";
-import AttendanceDetailPage from "@/features/attendance/pages/AttendanceDetailPage";
+const AttendancesPage = lazy(() => import("@/features/attendance/pages/AttendancesPage"));
+const AttendanceDetailPage = lazy(() => import("@/features/attendance/pages/AttendanceDetailPage"));
 
-import JudgeDashboard from "@/features/judge/pages/JudgeDashboard";
-import JudgeSubmissionsPage from "@/features/judge/pages/JudgeSubmissionsPage";
+const JudgeDashboard = lazy(() => import("@/features/judge/pages/JudgeDashboard"));
+const JudgeSubmissionsPage = lazy(() => import("@/features/judge/pages/JudgeSubmissionsPage"));
 
-import EventsPage3 from "@/features/admin-event/pages/EventsPage";
-import EventCriteriaPage from "@/features/admin-event/pages/EventCriteriaPage";
-import JudgeAssessmentPage from "@/features/judge/pages/JudgeAssessmentPage";
+const EventsPage3 = lazy(() => import("@/features/admin-event/pages/EventsPage"));
+const EventCriteriaPage = lazy(() => import("@/features/admin-event/pages/EventCriteriaPage"));
+const JudgeAssessmentPage = lazy(() => import("@/features/judge/pages/JudgeAssessmentPage"));
 
-import VotingSetupPage from "@/features/admin-event/pages/VotingSetupPage";
-import PublicVotingPage from "@/features/voting/pages/PublicVotingPage";
-import OAuthCallbackPage from "@/oauth/callback";
-import PublicEventPage from "@/features/voting/pages/PublicEventPage";
-import VotingLeaderboardPage from "@/features/admin-event/pages/VotingLeaderboardPage";
-import CertificateSetupPage from "@/features/admin-event/pages/CertificateSetupPage";
-import CertificatePage from "@/features/registration/pages/CertificatePage";
-import CertificatesPage from "@/features/registration/pages/CertificatesPage";
-import CertificatesPage2 from "@/features/admin-event/pages/CertificatesPage";
-import CertificatePage2 from "@/features/admin-event/pages/CertificatePage";
+const VotingSetupPage = lazy(() => import("@/features/admin-event/pages/VotingSetupPage"));
+const PublicVotingPage = lazy(() => import("@/features/voting/pages/PublicVotingPage"));
+const OAuthCallbackPage = lazy(() => import("@/oauth/callback"));
+const PublicEventPage = lazy(() => import("@/features/voting/pages/PublicEventPage"));
+const VotingLeaderboardPage = lazy(() => import("@/features/admin-event/pages/VotingLeaderboardPage"));
+const CertificateSetupPage = lazy(() => import("@/features/admin-event/pages/CertificateSetupPage"));
+const CertificatePage = lazy(() => import("@/features/registration/pages/CertificatePage"));
+const CertificatesPage = lazy(() => import("@/features/registration/pages/CertificatesPage"));
+const CertificatesPage2 = lazy(() => import("@/features/admin-event/pages/CertificatesPage"));
+const CertificatePage2 = lazy(() => import("@/features/admin-event/pages/CertificatePage"));
 
 export const routes = [
   {
