@@ -3,51 +3,55 @@ import { Helmet } from "react-helmet-async";
 import { Calendar, Users, Vote, CalendarDays, Sparkles } from "lucide-react";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { useRecentActivities } from "../hooks/useRecentActivities";
+import { useDashboardStats } from "../hooks/useDashboardStats";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 dayjs.extend(relativeTime);
 
 export default function DashboardPage() {
-  const summary = [];
-
   const { data } = useActiveFestival();
   const festival = data?.data;
 
-  const totalEvents = festival?.events?.length ?? 0;
-
-  const totalKuota =
-    festival?.events?.reduce((acc, e) => acc + Number(e.kuota || 0), 0) ?? 0;
+  const { data: statsData } = useDashboardStats();
+  const s = statsData?.data || {};
 
   const stats = [
     {
       title: "Festival",
-      value: festival ? "1" : "0",
+      value: s.total_festival ?? 0,
       icon: CalendarDays,
       color: "rgba(34,197,94,.15)",
       description: festival ? festival.nama : "Data belum tersedia",
     },
     {
       title: "Event",
-      value: String(totalEvents),
+      value: s.total_event ?? 0,
       icon: Calendar,
       color: "rgba(59,130,246,.12)",
       description: "Total event aktif",
     },
     {
       title: "Peserta",
-      value: String(totalKuota),
+      value: s.total_peserta ?? 0,
       icon: Users,
       color: "rgba(234,179,8,.15)",
-      description: "Total kuota peserta",
+      description: "Peserta terdaftar",
     },
     {
       title: "Voting",
-      value: "0",
+      value: s.total_vote ?? 0,
       icon: Vote,
       color: "rgba(239,68,68,.12)",
-      description: "Belum tersedia",
+      description: "Total suara masuk",
     },
+  ];
+
+  const summary = [
+    { label: "Registrasi Hari Ini", value: String(s.registrasi_hari_ini ?? 0) },
+    { label: "Pembayaran Hari Ini", value: String(s.pembayaran_hari_ini ?? 0) },
+    { label: "Karya Hari Ini", value: String(s.submission_hari_ini ?? 0) },
+    { label: "Pembayaran Lunas", value: String(s.total_pembayaran_settlement ?? 0) },
   ];
 
   const { data: activityData, isLoading } = useRecentActivities();

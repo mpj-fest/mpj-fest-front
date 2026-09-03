@@ -1,5 +1,6 @@
 // biasanya tidak wajib di Next.js terbaru
 import React from "react";
+import { useCountUp } from "@/hooks/useCountUp";
 
 export default function StatCard({
   title,
@@ -8,6 +9,8 @@ export default function StatCard({
   icon: Icon,
   iconColor = "rgba(34,197,94,.15)",
 }) {
+  const display = useCountUp(value);
+
   return (
     <div className="card p-6 relative overflow-hidden">
       {/* top accent line */}
@@ -35,7 +38,7 @@ export default function StatCard({
         className="mt-3 text-4xl font-black tracking-tight"
         style={{ color: "#064622" }}
       >
-        {value}
+        {display}
       </h3>
 
       {/* description */}
