@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    "https://api-mpj-fest.ingintau.my.id/api/",
   timeout: 30000, // 30 detik
   headers: {
     Accept: "application/json",

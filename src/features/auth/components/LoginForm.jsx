@@ -59,15 +59,30 @@ export default function LoginForm() {
   };
 
   const onSubmit = async (values) => {
-    const response =
-      await loginMutation.mutateAsync(values);
+    try {
+      const response =
+        await loginMutation.mutateAsync(values);
 
-    authStore.login(
-      response.data,
-      response.token
-    );
+      const user = response?.data;
 
-    redirectByRole(response.data.role);
+      if (!user) {
+        throw new Error(
+          "Respons login tidak valid."
+        );
+      }
+
+      authStore.login(
+        user,
+        response.token
+      );
+
+      redirectByRole(user.role);
+    } catch (error) {
+      console.error(
+        "Login error:",
+        error
+      );
+    }
   };
 
  return (
