@@ -3,15 +3,8 @@ import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "sonner";
 import { QrCode, Sparkles, Camera, ShieldCheck } from "lucide-react";
 import { useScanTicket } from "../hooks/useScanTicket";
-import axios from "axios";
-import { useParams } from "react-router-dom";
 
 export default function ScanTicketPage() {
-  const { eventId } = useParams();
-
-  const [accessDenied, setAccessDenied] = useState(false);
-  const [checkingAccess, setCheckingAccess] = useState(true);
-
   const { mutateAsync } = useScanTicket();
 
   const qrRef = useRef(null);
@@ -36,34 +29,9 @@ export default function ScanTicketPage() {
   };
 
   // =========================
-  // 1. CEK ACCESS ADMIN EVENT
+  // START SCANNER
   // =========================
   useEffect(() => {
-    const checkAccess = async () => {
-      try {
-        await axios.get(`/api/scan/can-access/${eventId}`);
-        setAccessDenied(false);
-      } catch (err) {
-        setAccessDenied(true);
-      } finally {
-        setCheckingAccess(false);
-      }
-    };
-
-    if (!eventId) {
-      setAccessDenied(true); // atau false sesuai kebutuhan
-      setCheckingAccess(false); // 👈 ini yang penting
-      return;
-    }
-
-    checkAccess();
-  }, [eventId]);
-
-  // =========================
-  // 2. START SCANNER
-  // =========================
-  useEffect(() => {
-    if (checkingAccess || accessDenied) return;
     if (isMountedRef.current) return;
 
     isMountedRef.current = true;
@@ -154,33 +122,10 @@ export default function ScanTicketPage() {
 
       cleanup();
     };
-  }, [checkingAccess, accessDenied, mutateAsync]);
+  }, [mutateAsync]);
 
   // =========================
-  // 3. UI BLOCK ACCESS
-  // =========================
-  if (checkingAccess) {
-    return <div className="p-10 text-slate-500">Mengecek akses...</div>;
-  }
-
-  if (accessDenied) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <div className="text-center space-y-2">
-          <ShieldCheck className="mx-auto text-red-500" size={40} />
-          <p className="text-lg font-semibold text-red-500">
-            Anda tidak memiliki akses ke fitur ini
-          </p>
-          <p className="text-sm text-slate-500">
-            Hanya admin event yang dapat menggunakan scanner ini
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // =========================
-  // 4. MAIN UI
+  // MAIN UI
   // =========================
   return (
     <div className="space-y-8">

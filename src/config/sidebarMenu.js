@@ -8,7 +8,6 @@ import {
   Vote,
   Award,
   ClipboardCheck,
-  FileBarChart,
   Ticket,
   FileUp,
   CalendarCheck,
@@ -56,11 +55,6 @@ export const sidebarMenu = {
       title: "Daftar Hadir",
       path: "/super-admin/attendance",
       icon: CalendarCheck,
-    },
-    {
-      title: "Sertifikat",
-      path: "/super-admin/certificates",
-      icon: Award,
     },
   ],
 
@@ -114,11 +108,6 @@ export const sidebarMenu = {
       title: "Penilaian",
       path: "/judge/submission",
       icon: ClipboardCheck,
-    },
-    {
-      title: "Rekap",
-      path: "/judge/recap",
-      icon: FileBarChart,
     },
   ],
 

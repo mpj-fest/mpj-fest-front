@@ -27,7 +27,7 @@ export default function ProtectedRoute({
   }
 
   if (!user) {
-    return SplashScreen;
+    return <SplashScreen />;
   }
 
   return children;

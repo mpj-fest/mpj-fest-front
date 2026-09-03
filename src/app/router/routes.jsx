@@ -228,7 +228,7 @@ export const routes = [
 
     element: (
       <ProtectedRoute>
-        <RoleRoute allowedRoles={["admin_event"]}>
+        <RoleRoute allowedRoles={["admin_event", "super_admin"]}>
           <DashboardLayout />
         </RoleRoute>
       </ProtectedRoute>

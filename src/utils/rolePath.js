@@ -8,6 +8,9 @@ export function getRoleBasePath(
     admin_event:
       "/admin-event",
 
+    juri:
+      "/judge",
+
     peserta:
       "/participant",
   }[role];

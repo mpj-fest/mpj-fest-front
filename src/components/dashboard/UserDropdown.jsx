@@ -68,9 +68,9 @@ export default function UserDropdown() {
             {user?.nama}
           </p>
           <p className="text-[11px] text-slate-500 capitalize">
-            <p className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500">
   {roleLabels[user?.role] || "-"}
-</p>
+</span>
           </p>
         </div>
 
@@ -111,9 +111,9 @@ export default function UserDropdown() {
             {user?.nama}
           </p>
           <p className="text-xs text-slate-500 capitalize">
-            <p className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500">
   {roleLabels[user?.role] || "-"}
-</p>
+</span>
           </p>
         </div>
 
