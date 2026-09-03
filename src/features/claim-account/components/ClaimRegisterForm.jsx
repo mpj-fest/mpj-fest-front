@@ -56,6 +56,9 @@ const login =
           niam:
             member.niam,
 
+          nama:
+            member.nama,
+
           email:
             values.email,
 
