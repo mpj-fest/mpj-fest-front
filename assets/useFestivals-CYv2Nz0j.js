@@ -1,0 +1,1 @@
+import{k as e}from"./index-Bky4zLTi.js";import{i as t}from"./festivalApi-posNCa0x.js";var n=()=>e({queryKey:[`festivals`],queryFn:t});export{n as t};
