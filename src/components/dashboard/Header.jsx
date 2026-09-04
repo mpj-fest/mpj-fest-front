@@ -1,48 +1,58 @@
+import { useLocation } from "react-router-dom";
+
+import { useAuthStore } from "@/app/store/authStore";
+import { sidebarMenu } from "@/config/sidebarMenu";
 import UserDropdown from "./UserDropdown";
 
+const roleSubtitles = {
+  super_admin: "Panel Admin Pusat",
+  admin_event: "Panel Admin Event",
+  peserta: "Portal Peserta",
+  juri: "Panel Juri",
+};
+
 export default function Header() {
+  const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const menus = sidebarMenu[user?.role] || [];
+
+  // Judul dinamis mengikuti menu aktif (paling spesifik = prefix terpanjang)
+  const activeMenu = menus
+    .filter((menu) =>
+      menu.exact
+        ? location.pathname === menu.path
+        : location.pathname.startsWith(menu.path)
+    )
+    .sort((a, b) => b.path.length - a.path.length)[0];
+
   return (
     <header
-      className="
-        sticky
-        top-1
-        z-30
-        h-16
-        border-b
-        bg-white/70
-        backdrop-blur-xl
-        mx-2
-        sm:mx-4
-        rounded-2xl
-      "
+      className="sticky top-2 z-30 mx-2 mt-2 h-16 rounded-2xl border bg-white/70 backdrop-blur-xl sm:mx-4"
       style={{
         borderColor: "rgba(6,70,34,.08)",
+        boxShadow: "0 4px 20px rgba(15,23,42,.04)",
       }}
     >
       <div className="flex h-full items-center justify-between px-4 sm:px-6">
-        {/* Left - Title */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div
-            className="h-2 w-2 rounded-full shrink-0"
-            style={{ backgroundColor: "#064622" }}
-          />
+        {/* Left - Judul dinamis */}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br from-green-400 to-green-600 shadow-sm shadow-green-500/40" />
 
-          <div className="leading-tight min-w-0">
-            <p className="text-sm sm:text-sm font-medium text-slate-800 truncate">
-              Dashboard
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-sm font-semibold text-slate-800">
+              {activeMenu?.title || "MPJ Fest"}
             </p>
 
-            <p className="text-[11px] sm:text-xs text-slate-500 truncate">
-              MPJ Fest Admin Panel
+            <p className="truncate text-[11px] text-slate-500">
+              {roleSubtitles[user?.role] || "MPJ Fest Admin Panel"}
             </p>
           </div>
         </div>
 
         {/* Right - User */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          {/* divider only on larger screens */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <div
-            className="hidden sm:block h-6 w-px"
+            className="hidden h-6 w-px sm:block"
             style={{ backgroundColor: "rgba(6,70,34,.15)" }}
           />
 

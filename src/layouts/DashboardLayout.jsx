@@ -1,19 +1,25 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "@/components/dashboard/Sidebar";
+import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
 import Header from "@/components/dashboard/Header";
 
 export default function DashboardLayout() {
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="flex min-h-screen bg-slate-50">
+      {/* Sidebar desktop (lg+) */}
       <Sidebar />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header />
 
-        <main className="p-6 pb-24 lg:pb-6">
+        {/* pb-32 memberi ruang bottom-nav HP; lg kembali normal */}
+        <main className="p-4 pb-32 pt-4 sm:p-6 lg:px-8 lg:pb-8 lg:pt-6">
           <Outlet />
         </main>
       </div>
+
+      {/* Bottom nav khusus HP */}
+      <MobileBottomNav />
     </div>
   );
 }
