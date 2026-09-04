@@ -1,1 +1,0 @@
-import{n as e}from"./index-ChJE5wmj.js";var t={getAll:async(t=`all`)=>(await e.get(`/events/public`,{params:{festival_id:t}})).data,getDetail:async(t,n=`all`)=>(await e.get(`/events/public/${t}`,{params:{festival_id:n}})).data,getLeaderboard:async t=>(await e.get(`/voting/${t}/leaderboard`)).data};export{t};

@@ -1,1 +1,0 @@
-import{_ as e,n as t}from"./index-ChJE5wmj.js";var n=async e=>{let n={};return e&&e!==`all`&&(n.festival_id=e),(await t.get(`/payments/history`,{params:n})).data};function r(t){return e({queryKey:[`payments`,t],queryFn:()=>n(t),enabled:t!==null})}export{r as t};
