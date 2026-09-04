@@ -22,11 +22,14 @@ import {
   ScanLine,
   Medal,
   Receipt,
+  AlertTriangle,
+  Lock,
 } from "lucide-react";
 
 import usePublicVoting from "@/hooks/usePublicVoting";
 import useSubmitVote from "@/hooks/useSubmitVote";
 import useVotingAuth from "@/hooks/useVotingAuth";
+import EmptyState from "@/components/shared/EmptyState";
 
 export default function PublicVotingPage() {
   const { slug } = useParams();
@@ -90,7 +93,15 @@ export default function PublicVotingPage() {
   }
 
   if (error) {
-    return <div className="text-center text-red-500 py-10">{error}</div>;
+    return (
+      <EmptyState
+        icon={AlertTriangle}
+        title="Terjadi Kesalahan"
+        description={error}
+        backTo="/v"
+        backLabel="Kembali ke Daftar Event"
+      />
+    );
   }
 
   const event = data || {};
@@ -122,7 +133,9 @@ export default function PublicVotingPage() {
     >
       <div className="max-w-6xl mx-auto">
         {/* HERO */}
-        <div className="card p-10 md:p-14 mb-8 text-center">
+        <div className="card relative mb-8 overflow-hidden p-10 text-center md:p-14">
+          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-green-500 via-emerald-400 to-yellow-400" />
+
           <div className="mt-1">
             <span
               className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-semibold border ${
@@ -149,8 +162,13 @@ export default function PublicVotingPage() {
             </span>
           </div>
 
-          <h1 className="mb-4">{event_name}</h1>
-          <p>Pilih karya favoritmu dan dukung peserta terbaik.</p>
+          <h1 className="mb-3 text-4xl font-black text-slate-900 md:text-5xl">
+            {event_name}
+          </h1>
+
+          <p className="mx-auto max-w-xl text-slate-500">
+            Pilih karya favoritmu dan dukung peserta terbaik.
+          </p>
           <div className="mt-4 flex justify-center">
             <Link
               to="/v"
@@ -261,19 +279,37 @@ export default function PublicVotingPage() {
 
         {/* CLOSED */}
         {voting_status !== "open" && (
-          <div className="mb-8 text-center bg-red-50 text-red-600 p-5 rounded-3xl border border-red-200">
+          <div className="mx-auto mb-8 flex max-w-xl items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50/80 px-6 py-4 text-center text-sm font-semibold text-red-600">
+            <Lock size={16} className="shrink-0" />
             Voting belum aktif atau sudah ditutup
           </div>
         )}
 
         {/* LIST */}
         {submissions.length === 0 ? (
-          <div className="card p-12 text-center">
-            <FileUp size={52} className="mx-auto text-slate-300 mb-4" />
+          <div className="card relative mx-auto max-w-lg overflow-hidden p-12 text-center">
+            <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-yellow-400 via-amber-300 to-orange-400" />
 
-            <h3 className="text-2xl font-bold mb-2">Belum Ada Karya</h3>
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-50 ring-1 ring-amber-100">
+              <FileUp size={34} className="text-amber-500" />
+            </div>
 
-            <p>Peserta belum mengirimkan karya untuk event ini.</p>
+            <h3 className="mt-6 text-2xl font-black text-slate-900">
+              Belum Ada Karya
+            </h3>
+
+            <p className="mx-auto mt-3 max-w-sm leading-relaxed text-slate-500">
+              Peserta belum mengirimkan karya untuk event ini. Yuk kembali lagi
+              nanti — atau jelajahi event voting lainnya.
+            </p>
+
+            <Link
+              to="/v"
+              className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+            >
+              <ArrowLeft size={16} />
+              Lihat Event Lain
+            </Link>
           </div>
         ) : (
           <>

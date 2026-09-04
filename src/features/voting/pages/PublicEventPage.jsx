@@ -6,10 +6,13 @@ import {
   ChevronRight,
   Sparkles,
   Trophy,
+  CalendarX2,
+  VideoOff,
 } from "lucide-react";
 
 import usePublicEvents from "@/hooks/usePublicEvents";
 import useEventLeaderboard from "@/hooks/useEventLeaderboard";
+import EmptyState from "@/components/shared/EmptyState";
 
 export default function PublicEventPage() {
   const navigate = useNavigate();
@@ -43,17 +46,25 @@ export default function PublicEventPage() {
 
   if (!safeEvents.length) {
     return (
-      <section className="min-h-screen bg-gradient-to-br from-green-50 via-white to-yellow-50 flex items-center justify-center">
-        <div className="card p-8 text-center">Tidak ada event tersedia</div>
-      </section>
+      <EmptyState
+        icon={CalendarX2}
+        title="Belum Ada Event Voting"
+        description="Belum ada event yang tersedia untuk voting saat ini. Pantau terus — event baru akan segera hadir!"
+        backTo="/"
+        backLabel="Kembali ke Beranda"
+      />
     );
   }
 
   if (!activeEvents.length) {
     return (
-      <section className="min-h-screen bg-gradient-to-br from-green-50 via-white to-yellow-50 flex items-center justify-center">
-        <div className="card p-8 text-center">Tidak ada event voting aktif</div>
-      </section>
+      <EmptyState
+        icon={VideoOff}
+        title="Voting Belum Dibuka"
+        description="Event sudah tersedia, tapi jendela voting-nya belum aktif. Silakan kembali lagi saat voting dibuka!"
+        backTo="/"
+        backLabel="Kembali ke Beranda"
+      />
     );
   }
 
@@ -71,15 +82,19 @@ export default function PublicEventPage() {
     >
       <div className="max-w-6xl mx-auto space-y-10">
         {/* HERO */}
-        <div className="card p-10 md:p-14 text-center">
+        <div className="card relative overflow-hidden p-10 text-center md:p-14">
+          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-green-500 via-emerald-400 to-yellow-400" />
+
           <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold mb-5">
             <Sparkles size={14} />
             Live Voting Platform
           </div>
 
-          <h1 className=" mb-4">Daftar Event Voting</h1>
+          <h1 className="mb-3 text-4xl font-black text-slate-900 md:text-5xl">
+            Daftar Event Voting
+          </h1>
 
-          <p>
+          <p className="mx-auto max-w-xl text-slate-500">
             Pilih event aktif dan pantau leaderboard voting secara real-time.
           </p>
           {/* BACK */}
@@ -165,7 +180,21 @@ export default function PublicEventPage() {
 
           {/* LEADERBOARD */}
           <div className="flex flex-wrap justify-center gap-6">
-            {leaderboard?.slice(0, 3).map((item, index) => (
+            {leaderboard?.slice(0, 3).map((item, index) => {
+              const medal =
+                ["text-amber-400", "text-slate-400", "text-amber-700"][index] ||
+                "text-slate-500";
+
+              const ring =
+                index === 0
+                  ? "ring-4 ring-amber-300/70 shadow-lg shadow-amber-200/50"
+                  : index === 1
+                    ? "ring-4 ring-slate-300/70"
+                    : index === 2
+                      ? "ring-4 ring-amber-700/40"
+                      : "";
+
+              return (
               <div
                 key={item.id}
                 className="
@@ -178,12 +207,12 @@ export default function PublicEventPage() {
         md:w-[300px]
       "
               >
-                <div className="flex items-center justify-center gap-1 text-slate-700 font-black text-2xl">
+                <div className={`flex items-center justify-center gap-1 text-2xl font-black ${medal}`}>
                   <Trophy size={18} />#{index + 1}
                 </div>
 
                 <div className="flex justify-center mt-4">
-                  <div className="flex h-18 w-18 items-center justify-center rounded-full bg-green-100 font-bold text-green-700">
+                  <div className={`flex h-18 w-18 items-center justify-center rounded-full bg-green-100 font-bold text-green-700 ${ring}`}>
                     {item.registration?.user?.nama?.charAt(0)?.toUpperCase() ||
                       "?"}
                   </div>
@@ -197,7 +226,8 @@ export default function PublicEventPage() {
                   {item.votes_count} votes
                 </p>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

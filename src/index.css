@@ -36,6 +36,12 @@
 
 html {
   font-family: "Geist Variable", sans-serif;
+  scroll-behavior: smooth;
+}
+
+/* Anchor section jangan tertutup navbar fixed */
+section[id] {
+  scroll-margin-top: 110px;
 }
 
 
