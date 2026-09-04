@@ -2,6 +2,7 @@ import { useAuthStore } from "@/app/store/authStore";
 
 import ParticipantStats from "../components/ParticipantStats";
 import QuickAction from "../components/QuickAction";
+import RegistrationProgress from "../components/RegistrationProgress";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { Sparkles } from "lucide-react";
 
@@ -105,6 +106,11 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
+
+      {/* PROGRES ALUR PENDAFTARAN */}
+      {!isLoading && (
+        <RegistrationProgress registrations={registrations} />
+      )}
 
       {/* STATS */}
       <ParticipantStats
