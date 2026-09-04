@@ -1,7 +1,6 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
-import { pdf } from "@react-pdf/renderer";
-import InvoicePDF from "../components/InvoicePDF";
 
 import {
 Receipt,
@@ -14,6 +13,7 @@ Sparkles,
 import { useInvoice } from "../hooks/useInvoice";
 import StatusBadge from "../components/StatusBadge";
 export default function InvoicePage() {
+  const [downloading, setDownloading] = useState(false);
   const { orderId } = useParams();
   const { data, isLoading } = useInvoice(orderId);
 
@@ -24,20 +24,33 @@ export default function InvoicePage() {
   const invoice = data?.data;
 
 const handleDownload = async () => {
-  if (!invoice) return;
+  if (!invoice || downloading) return;
+  setDownloading(true);
 
-  const blob = await pdf(
-    <InvoicePDF invoice={invoice} orderId={orderId} />
-  ).toBlob();
+  try {
+    // Lazy-load library PDF hanya saat tombol diklik (hemat 1.4MB chunk)
+    const [{ pdf }, { default: InvoicePDF }] = await Promise.all([
+      import("@react-pdf/renderer"),
+      import("../components/InvoicePDF"),
+    ]);
 
-  const url = URL.createObjectURL(blob);
+    const blob = await pdf(
+      <InvoicePDF invoice={invoice} orderId={orderId} />
+    ).toBlob();
 
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `invoice-${invoice.invoice_number}.pdf`;
-  link.click();
+    const url = URL.createObjectURL(blob);
 
-  URL.revokeObjectURL(url);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `invoice-${invoice.invoice_number}.pdf`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error("Gagal membuat PDF invoice:", err);
+  } finally {
+    setDownloading(false);
+  }
 };
 
   return (
@@ -64,9 +77,10 @@ const handleDownload = async () => {
               </p>
               <button
   onClick={handleDownload}
-  className="rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-semibold hover:bg-emerald-700"
+  disabled={downloading}
+  className="rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
 >
-  Download Invoice
+  {downloading ? "Memproses PDF..." : "Download Invoice"}
 </button>
             </div>
           </div>
