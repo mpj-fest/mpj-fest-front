@@ -20,3 +20,11 @@ export const saveCertificateSetting = async (eventId, payload) => {
 
   return response.data;
 };
+
+export const issuePanitiaCertificates = async (eventId) => {
+  const response = await api.post(
+    `/events/${eventId}/certificates/panitia/issue`,
+  );
+
+  return response.data;
+};

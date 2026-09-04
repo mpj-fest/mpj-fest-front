@@ -2,7 +2,9 @@
 import { lazy } from "react";
 
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
-const LandingPage = lazy(() => import("@/pages/landing/LandingPage"));
+// Landing page di-EAGER-load (bukan lazy): halaman publik utama → FCP/LCP
+// lebih cepat (tanpa round-trip chunk tambahan saat pertama kali dibuka).
+import LandingPage from "@/pages/landing/LandingPage";
 const NotFoundPage = lazy(() => import("@/pages/errors/NotFoundPage"));
 import PublicLayout from "@/layouts/PublicLayout";
 import GuestRoute from "@/components/common/GuestRoute";

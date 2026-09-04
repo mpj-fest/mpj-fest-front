@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getCertificateSetting,
   saveCertificateSetting,
+  issuePanitiaCertificates,
 } from "../api/certificateService";
 
 export const useCertificate = (eventId, jenis) => {
@@ -31,5 +32,11 @@ export const useSaveCertificate = () => {
         queryKey: ["certificate", variables.eventId, variables.payload.jenis],
       });
     },
+  });
+};
+
+export const useIssuePanitia = () => {
+  return useMutation({
+    mutationFn: (eventId) => issuePanitiaCertificates(eventId),
   });
 };

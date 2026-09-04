@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   Sparkles,
   Award,
@@ -7,11 +8,17 @@ import {
   ImageIcon,
   PenTool,
   Save,
+  UserCog,
+  Loader2,
 } from "lucide-react";
 
 import { HexColorPicker } from "react-colorful";
 
-import { useCertificate, useSaveCertificate } from "../hooks/useCertificate";
+import {
+  useCertificate,
+  useSaveCertificate,
+  useIssuePanitia,
+} from "../hooks/useCertificate";
 
 export default function CertificateSetupPage() {
   const { eventId, jenis: jenisParam } = useParams();
@@ -34,6 +41,21 @@ export default function CertificateSetupPage() {
   const { data, isLoading } = useCertificate(eventId, jenis);
 
   const saveMutation = useSaveCertificate();
+
+  const issueMutation = useIssuePanitia();
+
+  const handleIssue = () => {
+    issueMutation.mutate(eventId, {
+      onSuccess: (res) => {
+        toast.success(res?.message || "Sertifikat panitia diterbitkan.");
+      },
+      onError: (err) => {
+        toast.error(
+          err?.response?.data?.message || "Gagal menerbitkan sertifikat.",
+        );
+      },
+    });
+  };
 
   const [form, setForm] = useState({
     jenis,
@@ -139,6 +161,47 @@ export default function CertificateSetupPage() {
           </span>
         </div>
       </div>
+
+      {/* ── TERBITKAN SERTIFIKAT PANITIA (khusus super-admin, jenis panitia) ── */}
+      {jenis === "panitia" && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50 p-6">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-400/30">
+              <UserCog size={22} />
+            </div>
+
+            <div>
+              <p className="font-black text-slate-900">
+                Terbitkan Sertifikat Panitia
+              </p>
+
+              <p className="max-w-xl text-sm text-slate-500">
+                Buat nomor sertifikat untuk semua admin event yang ditugaskan
+                pada event ini. Admin event bisa mengunduhnya di menu
+                "Sertifikat" mereka.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={handleIssue}
+            disabled={issueMutation.isPending}
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/25 transition hover:scale-[1.02] disabled:opacity-60"
+          >
+            {issueMutation.isPending ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Menerbitkan…
+              </>
+            ) : (
+              <>
+                <Award size={16} />
+                Terbitkan Sekarang
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Main Card */}
       <form

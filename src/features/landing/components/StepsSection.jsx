@@ -49,7 +49,7 @@ export default function StepsSection() {
               return (
                 <div key={step.title} className="relative text-center">
                   {/* lingkaran nomor */}
-                  <div className="relative z-10 mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-green-600 to-emerald-600 text-white shadow-lg shadow-green-500/30 ring-8 ring-white">
+                  <div className="relative z-10 mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-green-600 to-emerald-600 text-white shadow-lg shadow-green-500/30">
                     <Icon size={26} />
                   </div>
 
