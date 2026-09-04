@@ -11,6 +11,10 @@ export default function AuthInitializer({
     (state) => state.token
   );
 
+  const user = useAuthStore(
+    (state) => state.user
+  );
+
   const setUser = useAuthStore(
     (state) => state.setUser
   );
@@ -42,7 +46,10 @@ export default function AuthInitializer({
     logout,
   ]);
 
-  if (token && isLoading) {
+  // Splash hanya saat TIDAK ada user tersimpan (fresh load).
+  // Jika user sudah ter-hydrasi dari localStorage, langsung render —
+  // validasi token tetap berjalan di background.
+  if (token && isLoading && !user) {
     return <SplashScreen />;
   }
 

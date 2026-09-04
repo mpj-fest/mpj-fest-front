@@ -14,7 +14,15 @@ import SplashScreen from "./components/shared/SplashScreen";
 import PageLoader from "./components/shared/PageLoader";
 import AuthInitializer from "@/features/auth/components/AuthInitializer";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Data query bertahan 30 menit di cache — navigasi balik jadi instan
+      // (data tetap di-refetch di background karena staleTime default 0)
+      gcTime: 30 * 60 * 1000,
+    },
+  },
+});
 
 function MidtransLoader() {
   React.useEffect(() => {

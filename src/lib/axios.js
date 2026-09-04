@@ -29,6 +29,7 @@ axiosClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
+      localStorage.removeItem("user");
 
       const isAuthPage =
         window.location.pathname.startsWith("/login") ||
