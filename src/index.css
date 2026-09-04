@@ -64,25 +64,31 @@ body {
 }
 
 
-h1 {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
+/* Aturan dasar elemen — DIBUNGKUS @layer base agar utility Tailwind
+   (text-white, text-slate-*, text-4xl, dll) bisa menimpanya.
+   SEBELUMNYA: tanpa layer → selalu menang atas utility → <p> tak bisa
+   diberi warna (mis. text-white jadi abu-abu #475569). */
+@layer base {
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
 
-h2 {
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
-  font-weight: 700;
-}
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 700;
+  }
 
-p {
-  color: #475569;
-  line-height: 1.7;
-  margin: 0;
-}
+  p {
+    color: #475569;
+    line-height: 1.7;
+    margin: 0;
+  }
 
-a:hover {
-  opacity: 0.8;
+  a:hover {
+    opacity: 0.8;
+  }
 }
 
 /* BUTTONS */

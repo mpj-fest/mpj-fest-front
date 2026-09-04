@@ -4,15 +4,49 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Crown,
   Sparkles,
   Trophy,
+  Vote,
+  Video,
+  Users,
+  Flame,
   CalendarX2,
   VideoOff,
+  BarChart3,
 } from "lucide-react";
 
 import usePublicEvents from "@/hooks/usePublicEvents";
 import useEventLeaderboard from "@/hooks/useEventLeaderboard";
 import EmptyState from "@/components/shared/EmptyState";
+import { formatTanggal } from "@/lib/format";
+
+const MEDAL_STYLE = [
+  {
+    name: "Juara 1",
+    text: "text-amber-500",
+    bg: "from-amber-100 via-yellow-50 to-amber-100",
+    ring: "ring-amber-300",
+    shadow: "shadow-[0_10px_40px_rgba(245,158,11,0.25)]",
+    badge: "bg-amber-400 text-white",
+  },
+  {
+    name: "Juara 2",
+    text: "text-slate-500",
+    bg: "from-slate-100 via-white to-slate-100",
+    ring: "ring-slate-300",
+    shadow: "shadow-[0_10px_40px_rgba(100,116,139,0.18)]",
+    badge: "bg-slate-400 text-white",
+  },
+  {
+    name: "Juara 3",
+    text: "text-orange-700",
+    bg: "from-orange-100 via-amber-50 to-orange-100",
+    ring: "ring-orange-300",
+    shadow: "shadow-[0_10px_40px_rgba(249,115,22,0.20)]",
+    badge: "bg-orange-400 text-white",
+  },
+];
 
 export default function PublicEventPage() {
   const navigate = useNavigate();
@@ -33,14 +67,24 @@ export default function PublicEventPage() {
 
   const { data: leaderboard } = useEventLeaderboard(selectedEvent?.id);
 
+  const podium = (leaderboard || []).slice(0, 3);
+
+  const totalVotes = (leaderboard || []).reduce(
+    (acc, item) => acc + Number(item.votes_count || 0),
+    0,
+  );
+
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-slate-500 text-sm">Loading votings...</p>
+      <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-green-50 via-white to-yellow-50 px-4">
+        <div className="pointer-events-none absolute -top-20 left-1/3 h-72 w-72 rounded-full bg-green-200/40 blur-3xl" />
+        <div className="space-y-4 text-center">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-[3px] border-emerald-100 border-t-emerald-500" />
+          <p className="text-sm font-medium text-slate-500">
+            Menyiapkan panggung voting…
+          </p>
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -68,201 +112,254 @@ export default function PublicEventPage() {
     );
   }
 
+  const openCount = activeEvents.length;
+
   return (
-    <section
-      className="
-        min-h-screen
-        bg-gradient-to-br
-        from-green-50
-        via-white
-        to-yellow-50
-        px-4
-        py-12
-      "
-    >
-      <div className="max-w-6xl mx-auto space-y-10">
-        {/* HERO */}
-        <div className="card relative overflow-hidden p-10 text-center md:p-14">
-          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-green-500 via-emerald-400 to-yellow-400" />
+    <section className="relative min-h-screen overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
+      {/* dekorasi latar */}
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-green-50 via-white to-yellow-50">
+        <div className="absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-green-200/40 blur-3xl" />
+        <div className="absolute bottom-0 -right-20 h-96 w-96 rounded-full bg-yellow-200/40 blur-3xl" />
+        <div className="absolute left-10 top-1/2 h-64 w-64 rounded-full bg-emerald-100/50 blur-3xl" />
+      </div>
 
-          <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold mb-5">
-            <Sparkles size={14} />
-            Live Voting Platform
-          </div>
+      <div className="mx-auto max-w-6xl space-y-8">
+        {/* ─── HERO PANEL GRADIEN ─── */}
+        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700 px-6 py-12 text-center text-white shadow-2xl shadow-green-600/25 md:px-14 md:py-16">
+          {/* ornamen */}
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[28px] border-white/10" />
+          <div className="pointer-events-none absolute -bottom-24 -left-14 h-64 w-64 rounded-full bg-yellow-300/20 blur-2xl" />
+          <div className="pointer-events-none absolute right-1/4 top-8 h-20 w-20 rounded-3xl bg-white/10 backdrop-blur-sm" />
 
-          <h1 className="mb-3 text-4xl font-black text-slate-900 md:text-5xl">
-            Daftar Event Voting
-          </h1>
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/25">
+              <Flame size={15} className="text-yellow-300" />
+              Live Voting Platform
+            </span>
 
-          <p className="mx-auto max-w-xl text-slate-500">
-            Pilih event aktif dan pantau leaderboard voting secara real-time.
-          </p>
-          {/* BACK */}
-          <div className="flex justify-center">
-            <Link
-              to="/"
-              className="
-              glass
-              inline-flex
-              items-center
-              gap-2
-              mb-1
-              py-2
-              rounded-2xl
-              text-sm
-              font-medium
-              text-slate-600
-              transition
-              hover:text-green-600
-            "
-            >
-              <ArrowLeft size={16} />
-              Kembali ke Beranda
-            </Link>
+            <h1 className="mx-auto mt-5 max-w-2xl text-4xl font-black leading-tight text-white md:text-5xl">
+              Daftar Event Voting
+            </h1>
+
+            <p className="mx-auto mt-4 max-w-xl text-white">
+              Pilih event aktif dan pantau leaderboard voting secara real-time.
+            </p>
+
+            {/* mini stats */}
+            <div className="mx-auto mt-8 flex max-w-md flex-wrap items-center justify-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
+                <Video size={15} className="text-yellow-300" />
+                {openCount} Event Aktif
+              </span>
+
+              <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
+                <BarChart3 size={15} className="text-yellow-300" />
+                {leaderboard ? leaderboard.length : 0} Karya
+              </span>
+
+              <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
+                <Users size={15} className="text-yellow-300" />
+                {totalVotes} Suara
+              </span>
+            </div>
+
+            <div className="mt-8">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-5 py-2.5 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25"
+              >
+                <ArrowLeft size={16} />
+                Kembali ke Beranda
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* EVENT SWITCHER */}
-        <div className="card">
-          <div className="flex items-center justify-center gap-4">
-            <button
-              onClick={() => setActiveIndex((p) => Math.max(0, p - 1))}
-              disabled={activeIndex === 0}
-              className="
-              glass
-              h-11
-              w-11
-              rounded-xl
-              flex
-              items-center
-              justify-center
-              disabled:opacity-40
-              transition
-            "
-            >
-              <ChevronLeft size={18} />
-            </button>
+        {/* ─── PEMILIH EVENT ─── */}
+        <div className="flex items-center justify-center gap-3">
+          <button
+            onClick={() => setActiveIndex((p) => Math.max(0, p - 1))}
+            disabled={activeIndex === 0}
+            aria-label="Event sebelumnya"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft size={18} />
+          </button>
 
-            <div
-              className="
-              glass
-              px-6
-              py-3
-              rounded-2xl
-              font-semibold
-              min-w-[220px]
-              text-center
-            "
-            >
+          <div className="min-w-0 rounded-2xl border border-green-200 bg-white px-5 py-2.5 text-center shadow-sm sm:px-8">
+            <p className="truncate text-sm font-black text-slate-900 sm:text-base">
               {selectedEvent?.nama}
-            </div>
-
-            <button
-              onClick={() =>
-                setActiveIndex((p) => Math.min(activeEvents.length - 1, p + 1))
-              }
-              disabled={activeIndex === activeEvents.length - 1}
-              className="
-              glass
-              h-11
-              w-11
-              rounded-xl
-              flex
-              items-center
-              justify-center
-              disabled:opacity-40
-              transition
-            "
-            >
-              <ChevronRight size={18} />
-            </button>
+            </p>
+            <p className="text-[11px] font-medium text-green-600">
+              {activeIndex + 1} dari {openCount} event
+            </p>
           </div>
 
-          {/* LEADERBOARD */}
-          <div className="flex flex-wrap justify-center gap-6">
-            {leaderboard?.slice(0, 3).map((item, index) => {
-              const medal =
-                ["text-amber-400", "text-slate-400", "text-amber-700"][index] ||
-                "text-slate-500";
+          <button
+            onClick={() =>
+              setActiveIndex((p) => Math.min(activeEvents.length - 1, p + 1))
+            }
+            disabled={activeIndex === activeEvents.length - 1}
+            aria-label="Event berikutnya"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
 
-              const ring =
-                index === 0
-                  ? "ring-4 ring-amber-300/70 shadow-lg shadow-amber-200/50"
-                  : index === 1
-                    ? "ring-4 ring-slate-300/70"
-                    : index === 2
-                      ? "ring-4 ring-amber-700/40"
-                      : "";
+        {/* ─── PODIUM JUARA ─── */}
+        <div className="rounded-[32px] border border-white/70 bg-white/80 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-xl md:p-10">
+          <div className="text-center">
+            <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-sm font-bold text-amber-700 ring-1 ring-amber-200">
+              <Trophy size={15} />
+              Papan Peringkat {selectedEvent?.nama}
+            </span>
+            <h2 className="mt-4 text-2xl font-black text-slate-900 md:text-3xl">
+              Top {Math.min(3, podium.length)} Karya Terpopuler
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-500">
+              Suara terbanyak sementara untuk event ini.
+            </p>
+          </div>
+
+          {podium.length === 0 ? (
+            <div className="mx-auto mt-8 max-w-md rounded-3xl border border-dashed border-slate-200 bg-white/60 p-8 text-center">
+              <Sparkles size={28} className="mx-auto text-emerald-400" />
+              <p className="mt-3 text-sm font-semibold text-slate-600">
+                Belum ada suara — jadilah yang pertama!
+              </p>
+            </div>
+          ) : (
+            <div className="mt-8 grid items-end gap-5 md:grid-cols-3">
+              {/* urutan podium: juara2 (kiri), juara1 (tengah), juara3 (kanan) */}
+              {[1, 0, 2].map((pos) => {
+                const item = podium[pos];
+                if (!item) return <div key={`empty-${pos}`} />;
+                const medal = MEDAL_STYLE[pos] || MEDAL_STYLE[2];
+                const isChamp = pos === 0;
+                const nama =
+                  item.registration?.user?.nama || "Peserta";
+                const pesantren =
+                  item.registration?.user?.pesantren || "Pesantren";
+                const votes = Number(item.votes_count || 0);
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`relative rounded-[28px] bg-gradient-to-br p-[2px] ${
+                      isChamp ? "from-amber-400 via-yellow-300 to-amber-400" : "from-slate-200 to-slate-200"
+                    } ${medal.shadow} ${isChamp ? "md:-mt-4" : ""}`}
+                  >
+                    <div className={`flex flex-col items-center rounded-[26px] bg-gradient-to-b ${medal.bg} px-6 py-7 text-center`}>
+                      {isChamp && (
+                        <div className="absolute -top-5 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-white shadow-lg shadow-amber-400/40 ring-4 ring-white">
+                          <Crown size={20} />
+                        </div>
+                      )}
+
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black ${medal.badge}`}
+                      >
+                        <Trophy size={12} />
+                        {medal.name}
+                      </span>
+
+                      <div
+                        className={`mt-5 flex h-20 w-20 items-center justify-center rounded-full bg-white text-3xl font-black shadow-inner ring-4 ${medal.ring} ${
+                          isChamp ? "text-amber-600" : "text-slate-600"
+                        }`}
+                      >
+                        {nama.charAt(0).toUpperCase()}
+                      </div>
+
+                      <h3 className="mt-4 max-w-full truncate text-lg font-black text-slate-900">
+                        {nama}
+                      </h3>
+
+                      <p className="mt-0.5 max-w-full truncate text-xs font-medium text-slate-500">
+                        {pesantren}
+                      </p>
+
+                      <div
+                        className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-black ${
+                          isChamp
+                            ? "bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-md shadow-green-500/30"
+                            : "bg-white text-slate-700 ring-1 ring-slate-200"
+                        }`}
+                      >
+                        <Vote size={14} />
+                        {votes} suara
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ─── DAFTAR EVENT ─── */}
+        <div>
+          <div className="flex items-end justify-between px-1">
+            <div>
+              <h2 className="text-2xl font-black text-slate-900">
+                Event Voting Aktif
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {openCount} event sedang menerima suara.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {activeEvents.map((e) => {
+              const isSelected = selectedEvent?.id === e.id;
 
               return (
-              <div
-                key={item.id}
-                className="
-        p-6
-        text-center
-        relative
-        overflow-hidden
-        w-full
-        max-w-sm
-        md:w-[300px]
-      "
-              >
-                <div className={`flex items-center justify-center gap-1 text-2xl font-black ${medal}`}>
-                  <Trophy size={18} />#{index + 1}
-                </div>
-
-                <div className="flex justify-center mt-4">
-                  <div className={`flex h-18 w-18 items-center justify-center rounded-full bg-green-100 font-bold text-green-700 ${ring}`}>
-                    {item.registration?.user?.nama?.charAt(0)?.toUpperCase() ||
-                      "?"}
+                <div
+                  key={e.id}
+                  className={`group flex items-center gap-4 rounded-[24px] border bg-white/85 p-5 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_rgba(15,23,42,0.10)] ${
+                    isSelected
+                      ? "border-green-400 ring-2 ring-green-100"
+                      : "border-slate-200/70"
+                  }`}
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-100 to-emerald-50 ring-1 ring-green-100">
+                    <Video size={24} className="text-green-600" />
                   </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="truncate font-black text-slate-900 group-hover:text-green-700">
+                        {e.nama}
+                      </h3>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-black text-green-700">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
+                        LIVE
+                      </span>
+                    </div>
+
+                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                      {e.kategori || "Event"} •{" "}
+                      {formatTanggal(e.waktu_mulai)}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => navigate(`/v/${e.slug}`)}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition ${
+                      isSelected
+                        ? "bg-gradient-to-r from-green-600 to-lime-500 text-white shadow-lg shadow-green-500/25 hover:scale-105"
+                        : "border border-slate-200 bg-white text-slate-700 hover:border-green-300 hover:text-green-700"
+                    }`}
+                  >
+                    <Vote size={16} />
+                    Vote
+                  </button>
                 </div>
-
-                <h3 className="mt-4 font-bold text-slate-900">
-                  {item.registration?.user?.nama}
-                </h3>
-
-                <p className="text-sm text-slate-500">
-                  {item.votes_count} votes
-                </p>
-              </div>
               );
             })}
           </div>
-        </div>
-
-        {/* EVENT LIST */}
-        <div className="grid md:grid-cols-2 gap-5">
-          {activeEvents.map((e) => (
-            <div
-              key={e.id}
-              className="
-                card
-                group
-                p-5
-                flex
-                justify-between
-                items-center
-              "
-            >
-              <div>
-                <h3 className="font-bold text-slate-900 group-hover:text-green-700 transition">
-                  {e.nama}
-                </h3>
-
-                <p className="text-sm text-slate-500">Voting aktif</p>
-              </div>
-
-              <button
-                onClick={() => navigate(`/v/${e.slug}`)}
-                className="
-                  btn-primary
-                "
-              >
-                Vote
-              </button>
-            </div>
-          ))}
         </div>
       </div>
     </section>

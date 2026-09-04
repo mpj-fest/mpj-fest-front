@@ -20,7 +20,7 @@ function Angka({ value, label, icon: Icon }) {
     <div className="rounded-3xl border border-white/15 bg-white/10 p-5 text-center backdrop-blur-sm">
       <Icon size={20} className="mx-auto text-yellow-200" />
       <p className="mt-2 text-4xl font-black text-white">{display}</p>
-      <p className="mt-1 text-xs font-medium text-emerald-100/90">{label}</p>
+      <p className="mt-1 text-xs font-medium text-white">{label}</p>
     </div>
   );
 }
@@ -111,7 +111,7 @@ export default function FestivalSection() {
               <div className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-yellow-300/20 blur-2xl" />
 
               <div className="relative">
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-100">
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-white">
                   Media Pondok Jawa Timur
                 </p>
 
@@ -121,7 +121,7 @@ export default function FestivalSection() {
                   ).getFullYear()}
                 </h3>
 
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-emerald-50/90">
+                <p className="mt-2 max-w-sm text-sm font-medium leading-relaxed text-white">
                   Gelar karya, kompetisi, dan kolaborasi lintas pesantren se-
                   Indonesia dalam satu panggung kreativitas.
                 </p>
