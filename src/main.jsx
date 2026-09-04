@@ -10,7 +10,6 @@ import { Toaster } from "sonner";
 import "./index.css";
 
 import { router } from "./app/router";
-import SplashScreen from "./components/shared/SplashScreen";
 import PageLoader from "./components/shared/PageLoader";
 import AuthInitializer from "@/features/auth/components/AuthInitializer";
 
@@ -85,22 +84,9 @@ script.src = isProduction
 }
 
 function AppLoader() {
-  const [loading, setLoading] =
-    React.useState(true);
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 400); // dari 1500 -> 400
-
-    return () =>
-      clearTimeout(timer);
-  }, []);
-
-  if (loading) {
-    return <SplashScreen />;
-  }
-
+  // Tanpa delay buatan — router langsung dirender.
+  // Splash tunggal hanya dari AuthInitializer/ProtectedRoute (gate auth),
+  // PageLoader hanya fallback saat chunk halaman diunduh (Suspense).
   return (
     <Suspense fallback={<PageLoader />}>
       <RouterProvider router={router} />
