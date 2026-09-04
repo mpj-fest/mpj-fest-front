@@ -1,0 +1,1 @@
+import{n as e,y as t}from"./index-6L-pseyZ.js";var n=async()=>(await e.get(`/certificates`)).data.data,r=async t=>(await e.get(`/certificates/${t}`)).data.data,i=()=>t({queryKey:[`my-certificates`],queryFn:n}),a=e=>t({queryKey:[`my-certificate`,e],queryFn:()=>r(e),enabled:!!e,retry:!1});export{i as n,a as t};

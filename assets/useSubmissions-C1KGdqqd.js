@@ -1,1 +1,0 @@
-import{y as e}from"./index-BE_yZ4fi.js";import{n as t}from"./submissionsApi-D5k2wYSG.js";function n(n){return e({queryKey:[`submissions`,n],queryFn:()=>t(n)})}export{n as t};
