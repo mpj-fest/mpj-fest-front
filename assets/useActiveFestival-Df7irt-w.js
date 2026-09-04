@@ -1,1 +1,0 @@
-import{n as e,v as t}from"./index-Cj4ZhOXD.js";var n={getActive:async()=>(await e.get(`/festival-active`)).data},r=()=>t({queryKey:[`active-festival`],queryFn:n.getActive});export{r as t};
