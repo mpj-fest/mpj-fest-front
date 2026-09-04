@@ -14,6 +14,7 @@ import {
 
 
 import { useRegistrationDetail } from "../hooks/useRegistrationDetail";
+import MidtransLoader from "@/components/shared/MidtransLoader";
 
 export default function RegistrationDetailPage() {
   const { id } = useParams();
@@ -70,6 +71,9 @@ const event = registration?.event;
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
+      {/* Muat Midtrans Snap hanya di halaman ini (dipakai utk window.snap.pay) */}
+      <MidtransLoader />
+
       <div
         className="
           bg-white

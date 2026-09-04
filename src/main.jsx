@@ -23,66 +23,6 @@ const queryClient = new QueryClient({
   },
 });
 
-function MidtransLoader() {
-  React.useEffect(() => {
-    const scriptId = "midtrans-snap-script";
-
-    // Cegah script dimuat berkali-kali
-    if (document.getElementById(scriptId)) {
-      return;
-    }
-
-    const script =
-      document.createElement("script");
-
-    script.id = scriptId;
-
-    const isProduction =
-  import.meta.env.VITE_MIDTRANS_IS_PRODUCTION === "true";
-
-script.src = isProduction
-  ? "https://app.midtrans.com/snap/snap.js"
-  : "https://app.sandbox.midtrans.com/snap/snap.js";
-
-    script.setAttribute(
-      "data-client-key",
-      import.meta.env
-        .VITE_MIDTRANS_CLIENT_KEY
-    );
-
-    script.async = true;
-
-    document.body.appendChild(
-      script
-    );
-
-    script.onload = () => {
-      console.log(
-        "Midtrans Snap loaded successfully"
-      );
-    };
-
-    script.onerror = () => {
-      console.error(
-        "Failed to load Midtrans Snap"
-      );
-    };
-
-    return () => {
-      const existingScript =
-        document.getElementById(
-          scriptId
-        );
-
-      if (existingScript) {
-        existingScript.remove();
-      }
-    };
-  }, []);
-
-  return null;
-}
-
 function AppLoader() {
   // Tanpa delay buatan — router langsung dirender.
   // Splash tunggal hanya dari AuthInitializer/ProtectedRoute (gate auth),
@@ -120,7 +60,6 @@ ReactDOM.createRoot(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthInitializer>
-        <MidtransLoader />
         <AppLoader />
       </AuthInitializer>
 
