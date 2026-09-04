@@ -1,1 +1,0 @@
-import{y as e}from"./index-aXMfKZR2.js";import{t}from"./registrationApi-cTnZWOIp.js";var n=n=>e({queryKey:[`my-registrations`,n],queryFn:()=>t.myRegistrations(n)});export{n as t};
