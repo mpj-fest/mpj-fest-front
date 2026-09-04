@@ -53,7 +53,7 @@ export default function RegistrationProgress({ registrations = [] }) {
   const nextAction = nextIndex >= 0 ? NEXT_ACTIONS[nextIndex] : null;
 
   return (
-    <div className="relative overflow-hidden rounded-[32px] border bg-white p-6 shadow-sm md:p-8">
+    <div className="relative overflow-hidden rounded-[32px] border border-slate-200/70 bg-white p-6 shadow-sm md:p-8">
       {/* glow */}
       <div
         className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full blur-3xl"

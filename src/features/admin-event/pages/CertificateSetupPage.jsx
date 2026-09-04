@@ -14,19 +14,29 @@ import { HexColorPicker } from "react-colorful";
 import { useCertificate, useSaveCertificate } from "../hooks/useCertificate";
 
 export default function CertificateSetupPage() {
-  const { eventId } = useParams();
+  const { eventId, jenis: jenisParam } = useParams();
 
   const apiUrl = import.meta.env.VITE_API_URL || "";
   const baseUrl = apiUrl.replace(/\/api\/?$/, "");
 
-  const jenis = "peserta";
+  // Route admin-event: /.../certificates (tanpa :jenis) → peserta.
+  // Route super-admin: /.../certificates/:jenis (peserta|panitia|juri).
+  const jenis = jenisParam || "peserta";
+
+  const JENIS_LABEL = {
+    peserta: "Peserta",
+    panitia: "Panitia (Admin Event)",
+    juri: "Juri",
+  };
+
+  const jenisLabel = JENIS_LABEL[jenis] || "Peserta";
 
   const { data, isLoading } = useCertificate(eventId, jenis);
 
   const saveMutation = useSaveCertificate();
 
   const [form, setForm] = useState({
-    jenis: "peserta",
+    jenis,
     format_nomor: "",
 
     primary_color: "#FF5733",
@@ -122,6 +132,11 @@ export default function CertificateSetupPage() {
           <p className="mt-2 text-slate-500">
             Atur tampilan sertifikat, logo, warna, dan penandatangan acara.
           </p>
+
+          <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-sm font-bold text-amber-700 ring-1 ring-amber-200">
+            <Award size={14} />
+            Jenis: {jenisLabel}
+          </span>
         </div>
       </div>
 

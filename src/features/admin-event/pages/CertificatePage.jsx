@@ -1,5 +1,7 @@
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
+import { ArrowLeft, Download, Medal } from "lucide-react";
 import { useAdminCertificateDetail } from "../hooks/useAdminCertificates";
+import CertificateSheet from "@/components/shared/CertificateSheet";
 
 export default function AdminCertificatePage() {
   const { eventId } = useParams();
@@ -10,13 +12,31 @@ export default function AdminCertificatePage() {
   const baseUrl = apiUrl.replace(/\/api\/?$/, "");
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="space-y-3 text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-emerald-500" />
+          <p className="text-sm text-slate-500">Menyiapkan sertifikat…</p>
+        </div>
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-2xl">
-        {error.response?.data?.message}
+      <div className="mx-auto max-w-lg rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
+        <Medal size={36} className="mx-auto text-red-400" />
+        <p className="mt-4 font-semibold text-red-700">
+          {error.response?.data?.message ||
+            "Sertifikat belum dibuat untuk Anda."}
+        </p>
+        <Link
+          to="/admin-event/certificates"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-red-600 ring-1 ring-red-200 transition hover:bg-red-100"
+        >
+          <ArrowLeft size={16} />
+          Kembali
+        </Link>
       </div>
     );
   }
@@ -25,404 +45,44 @@ export default function AdminCertificatePage() {
 
   const config = cert?.sertifikat_config ?? {};
 
-  const logoUrls = config.logo_urls ?? [];
-
-  const safePrimary = config.primary_color || "#B8860B";
-
-  const safeSecondary = config.secondary_color || "#FFFFFF";
-
-  const safeText = config.text_color || "#111827";
-
-  const recipientName = cert.recipient_name || "-";
+  const jenisLabel =
+    cert?.jenis === "juri" ? "Juri" : cert?.jenis === "panitia" ? "Panitia" : "Peserta";
 
   return (
-    <div className="py-10 px-4 bg-slate-100 min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        <div
-          className="
-            relative
-            w-full
-            aspect-[297/210]
-            overflow-hidden
-            rounded-[32px]
-            shadow-[0_30px_80px_rgba(0,0,0,0.15)]
-          "
-          style={{
-            background: `
-              radial-gradient(circle at top left,
-              rgba(212,175,55,.08),
-              transparent 35%),
-              radial-gradient(circle at bottom right,
-              rgba(212,175,55,.08),
-              transparent 35%),
-              ${safeSecondary}
-            `,
-          }}
-        >
-          {/* GEOMETRIC ISLAMIC TEXTURE */}
-          <div className="absolute inset-0 pointer-events-none opacity-[0.02]">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="100%"
-              height="100%"
-              preserveAspectRatio="none"
+    <div className="min-h-screen bg-slate-100 px-4 py-8">
+      <div className="mx-auto w-full max-w-[1123px]">
+        {/* TOOLBAR */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 print:hidden">
+          <div>
+            <Link
+              to="/admin-event/certificates"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-green-700"
             >
-              <defs>
-                <pattern
-                  id="certificatePattern"
-                  width="100"
-                  height="100"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <path
-                    fill={safePrimary}
-                    d="
-            M50 50H0V0h50v50z
-            M35 35V15H15v20h20z
-            M100 100H50V50h50v50z
-            M85 85V65H65v20h20z
-            M35 64.9571v20H15v-20z
-            M85 14.9571v20H65v-20z
-          "
-                  />
-
-                  <use href="#patternShape" x="-100" />
-                  <use href="#patternShape" x="100" />
-                  <use href="#patternShape" y="-100" />
-                  <use href="#patternShape" y="100" />
-
-                  <path
-                    id="patternShape"
-                    fill={safePrimary}
-                    d="
-            M50 50H0V0h50v50z
-            M35 35V15H15v20h20z
-            M100 100H50V50h50v50z
-            M85 85V65H65v20h20z
-            M35 64.9571v20H15v-20z
-            M85 14.9571v20H65v-20z
-          "
-                  />
-                </pattern>
-              </defs>
-
-              <rect
-                width="100%"
-                height="100%"
-                fill="url(#certificatePattern)"
-              />
-            </svg>
+              <ArrowLeft size={16} />
+              Kembali ke Sertifikat Saya
+            </Link>
+            <h1 className="mt-2 text-2xl font-black text-slate-900">
+              Sertifikat {cert.event_name}
+            </h1>
           </div>
-          {/* GLOW */}
-          <div
-            className="
-              absolute
-              -top-32
-              -left-32
-              w-[500px]
-              h-[500px]
-              rounded-full
-              blur-3xl
-              opacity-[0.05]
-            "
-            style={{
-              background: safePrimary,
-            }}
-          />
 
-          <div
-            className="
-              absolute
-              -bottom-32
-              -right-32
-              w-[500px]
-              h-[500px]
-              rounded-full
-              blur-3xl
-              opacity-[0.05]
-            "
-            style={{
-              background: safePrimary,
-            }}
-          />
-
-          {/* FRAME */}
-          <div
-            className="
-              absolute
-              inset-5
-              rounded-[28px]
-              border-[3px]
-            "
-            style={{
-              borderColor: safePrimary,
-            }}
-          />
-
-          <div
-            className="
-              absolute
-              inset-9
-              rounded-[24px]
-              border
-            "
-            style={{
-              borderColor: `${safePrimary}55`,
-            }}
-          />
-
-          {/* CORNER */}
-          {[
-            "top-8 left-8 border-t-4 border-l-4 rounded-tl-3xl",
-            "top-8 right-8 border-t-4 border-r-4 rounded-tr-3xl",
-            "bottom-8 left-8 border-b-4 border-l-4 rounded-bl-3xl",
-            "bottom-8 right-8 border-b-4 border-r-4 rounded-br-3xl",
-          ].map((c, i) => (
-            <div
-              key={i}
-              className={`
-                absolute
-                w-24
-                h-24
-                ${c}
-              `}
-              style={{
-                borderColor: safePrimary,
-              }}
-            />
-          ))}
-
-          <div
-            className="
-              relative
-              z-10
-              h-full
-              flex
-              flex-col
-              px-20
-              py-12
-            "
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
           >
-            {/* HEADER */}
-            <div>
-              {logoUrls.length > 0 && (
-                <div
-                  className="
-                    flex
-                    justify-center
-                    gap-8
-                    mt-18
-                    mb-12
-                  "
-                >
-                  {logoUrls.map((logo, i) => (
-                    <img
-                      key={i}
-                      src={`${baseUrl}${logo}`}
-                      className="
-                        h-14
-                        object-contain
-                      "
-                    />
-                  ))}
-                </div>
-              )}
-
-              <div className="text-center mt-4">
-                <h1
-                  className="
-                    text-6xl
-                    font-black
-                    tracking-[0.25em]
-                  "
-                  style={{
-                    color: safePrimary,
-                  }}
-                >
-                  CERTIFICATE
-                </h1>
-
-                <p
-                  className="
-                    mt-2
-                    uppercase
-                    tracking-[0.35em]
-                    text-xs
-                    text-slate-500
-                  "
-                >
-                  Certificate of Appreciation
-                </p>
-              </div>
-            </div>
-
-            {/* BODY */}
-
-            <div
-              className="
-                flex-1
-                flex
-                flex-col
-                justify-center
-                text-center
-              "
-            >
-              <p className="text-slate-500 text-lg">Diberikan Kepada</p>
-
-              <h2
-                className="
-                  mt-5
-                  text-6xl
-                  font-serif
-                  font-bold
-                "
-                style={{
-                  color: safeText,
-                  textShadow: "0 4px 10px rgba(0,0,0,0.08)",
-                }}
-              >
-                {recipientName}
-              </h2>
-
-              <div
-                className="
-                  flex
-                  items-center
-                  justify-center
-                  gap-4
-                  mt-8
-                "
-              >
-                <div
-                  className="w-32 h-px"
-                  style={{
-                    background: safePrimary,
-                  }}
-                />
-
-                <div
-                  className="
-                    w-3
-                    h-3
-                    rotate-45
-                  "
-                  style={{
-                    background: safePrimary,
-                  }}
-                />
-
-                <div
-                  className="w-32 h-px"
-                  style={{
-                    background: safePrimary,
-                  }}
-                />
-              </div>
-
-              <p className="mt-10 text-slate-600">Atas partisipasinya pada</p>
-
-              <h3
-                className="
-                  text-3xl
-                  font-bold
-                  mt-4
-                  text-slate-800
-                "
-              >
-                {cert.event_name}
-              </h3>
-
-              {config.custom_text && (
-                <p
-                  className="
-                    mt-8
-                    text-slate-600
-                    leading-relaxed
-                  "
-                >
-                  {config.custom_text}
-                </p>
-              )}
-            </div>
-
-            {/* FOOTER */}
-
-            <div
-              className="
-                flex
-                justify-between
-                items-end
-              "
-            >
-              <div>
-                <p className="text-sm text-slate-500">Nomor Sertifikat</p>
-
-                <p
-                  className="
-                    mt-2
-                    font-semibold
-                    tracking-wider
-                  "
-                  style={{
-                    color: safePrimary,
-                  }}
-                >
-                  {cert.nomor_sertifikat}
-                </p>
-              </div>
-
-              <div
-                className="
-                  relative
-                  w-72
-                  h-44
-                "
-              >
-                <div
-                  className="
-                    absolute
-                    bottom-0
-                    left-0
-                    right-0
-                    text-center
-                  "
-                >
-                  <div
-                    className="
-                      border-t
-                      border-slate-400
-                      pt-3
-                    "
-                  >
-                    {config.signature_url && (
-                      <img
-                        src={`${baseUrl}${config.signature_url}`}
-                        className="
-                          absolute
-                          left-1/2
-                          bottom-4
-                          -translate-x-1/2
-                          h-40
-                          object-contain
-                          z-20
-                          opacity-95
-                        "
-                      />
-                    )}
-
-                    <p className="font-semibold text-lg">
-                      {config.signer_name}
-                    </p>
-
-                    <p className="text-sm text-slate-500">
-                      {config.signer_position}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+            <Download size={17} />
+            Unduh Sertifikat (PDF)
+          </button>
         </div>
+
+        <CertificateSheet
+          recipientName={cert.recipient_name || "-"}
+          nomor={cert.nomor_sertifikat || "-"}
+          eventName={cert.event_name}
+          roleLabel={jenisLabel}
+          config={config}
+          baseUrl={baseUrl}
+        />
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ export default function Navbar() {
   const menus = [
     { label: "Festival", href: "#festival" },
     { label: "Event", href: "#event" },
+    { label: "Alur", href: "#alur" },
     { label: "Voting", href: "/v" },
   ];
 

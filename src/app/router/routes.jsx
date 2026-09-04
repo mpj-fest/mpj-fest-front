@@ -30,6 +30,7 @@ const CreateFestivalPage = lazy(() => import("@/features/super-admin/festivals/p
 
 const EditFestivalPage = lazy(() => import("@/features/super-admin/festivals/pages/EditFestivalPage"));
 const EventsPage2 = lazy(() => import("@/features/super-admin/events/pages/EventsPage"));
+const CertificateMenuPage = lazy(() => import("@/features/super-admin/certificates/pages/CertificateMenuPage"));
 const CreateEventPage = lazy(() => import("@/features/super-admin/events/pages/CreateEventPage"));
 const EditEventPage = lazy(() => import("@/features/super-admin/events/pages/EditEventPage"));
 
@@ -213,6 +214,16 @@ export const routes = [
           {
             path: ":id/edit",
             element: <EditEventPage />,
+          },
+
+          {
+            path: ":eventId/certificates",
+            element: <CertificateMenuPage />,
+          },
+
+          {
+            path: ":eventId/certificates/:jenis",
+            element: <CertificateSetupPage />,
           },
         ],
       },

@@ -5,6 +5,7 @@ Trophy,
 Users,
 Landmark,
 Ticket,
+Medal,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -105,6 +106,24 @@ return ( <div className="space-y-4">
         </div>
 
         <div className="flex items-center gap-2">
+
+          <Link
+            to={`/super-admin/events/${event.id}/certificates`}
+            state={{ eventName: event.nama }}
+            title="Atur Sertifikat Event"
+            className="
+              rounded-xl
+              border
+              border-amber-100
+              p-2.5
+              text-amber-600
+              transition
+              hover:bg-amber-50
+              hover:text-amber-700
+            "
+          >
+            <Medal size={18} />
+          </Link>
 
           <Link
             to={`/super-admin/events/${event.id}/edit`}
