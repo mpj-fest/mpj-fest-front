@@ -1,1 +1,0 @@
-import{N as e,d as t}from"./index-By9Q1TZM.js";var n=async()=>(await t.get(`/certificates`)).data.data,r=async e=>(await t.get(`/certificates/${e}`)).data.data,i=()=>e({queryKey:[`my-certificates`],queryFn:n}),a=t=>e({queryKey:[`my-certificate`,t],queryFn:()=>r(t),enabled:!!t,retry:!1});export{i as n,a as t};

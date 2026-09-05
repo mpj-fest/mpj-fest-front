@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-DUXOgzKQ.js";var t=e();function n({status:e}){return(0,t.jsx)(`span`,{className:`px-2 py-1 rounded-full text-xs font-medium ${{settlement:`bg-green-100 text-green-700`,pending:`bg-yellow-100 text-yellow-700`,expire:`bg-red-100 text-red-700`,cancel:`bg-red-100 text-red-700`}[e]||`bg-gray-100 text-gray-700`}`,children:e})}export{n as t};
