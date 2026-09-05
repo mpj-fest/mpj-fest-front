@@ -1,0 +1,1 @@
+import{N as e}from"./index-By9Q1TZM.js";import{n as t,r as n}from"./judgeApi-D3n4OK4V.js";var r=()=>e({queryKey:[`judge-submissions`],queryFn:n}),i=n=>e({queryKey:[`judge-submission`,n],queryFn:()=>t(n),enabled:!!n});export{r as n,i as t};

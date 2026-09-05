@@ -1,0 +1,1 @@
+import{d as e}from"./index-By9Q1TZM.js";var t={registerEvent:async t=>(await e.post(`/registrations`,{event_id:t})).data,myRegistrations:async t=>{let n={};return t&&t!==`all`&&(n.festival_id=t),(await e.get(`/my-registrations`,{params:n})).data},registrationDetail:async t=>(await e.get(`/registrations/${t}`)).data};export{t};

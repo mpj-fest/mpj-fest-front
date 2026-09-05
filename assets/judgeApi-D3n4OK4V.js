@@ -1,0 +1,1 @@
+import{d as e}from"./index-By9Q1TZM.js";var t=async()=>(await e.get(`/judge/dashboard`)).data,n=async()=>(await e.get(`/judge/submissions`)).data,r=async t=>(await e.get(`/judge/submissions/${t}`)).data;export{r as n,n as r,t};
