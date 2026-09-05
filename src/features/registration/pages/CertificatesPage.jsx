@@ -10,19 +10,13 @@ import {
 } from "lucide-react";
 
 import { useMyCertificates } from "../hooks/useMyCertificate";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function CertificatesPage() {
   const { data, isLoading } = useMyCertificates();
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="space-y-3 text-center">
-          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-slate-200 border-t-emerald-500" />
-          <p className="text-sm text-slate-500">Loading certificates...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Menyiapkan sertifikat…" />;
   }
 
   if (!data?.length) {

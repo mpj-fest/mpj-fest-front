@@ -20,6 +20,7 @@ import usePublicEvents from "@/hooks/usePublicEvents";
 import useEventLeaderboard from "@/hooks/useEventLeaderboard";
 import EmptyState from "@/components/shared/EmptyState";
 import { formatTanggal } from "@/lib/format";
+import LoadingState from "@/components/shared/LoadingState";
 
 const MEDAL_STYLE = [
   {
@@ -75,17 +76,7 @@ export default function PublicEventPage() {
   );
 
   if (loading) {
-    return (
-      <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-green-50 via-white to-yellow-50 px-4">
-        <div className="pointer-events-none absolute -top-20 left-1/3 h-72 w-72 rounded-full bg-green-200/40 blur-3xl" />
-        <div className="space-y-4 text-center">
-          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-[3px] border-emerald-100 border-t-emerald-500" />
-          <p className="text-sm font-medium text-slate-500">
-            Menyiapkan panggung voting…
-          </p>
-        </div>
-      </section>
-    );
+    return <LoadingState label="Memuat data…" />;
   }
 
   if (!safeEvents.length) {

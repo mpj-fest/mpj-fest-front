@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { useEvents } from "../hooks/useEvents";
 import EventTable from "../components/EventTable";
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function EventsPage() {
   const { data, isLoading } = useEvents();
@@ -44,14 +45,7 @@ export default function EventsPage() {
   }, [events, activeFestivalId]);
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="space-y-3 text-center">
-          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-slate-200 border-t-emerald-500" />
-          <p className="text-sm text-slate-500">Loading events...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat event…" />;
   }
 
   return (

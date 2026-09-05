@@ -3,6 +3,7 @@ import { QRCode } from "react-qr-code";
 import { Sparkles, Ticket, Check } from "lucide-react";
 
 import { useTicket } from "../hooks/useTicket";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function TicketPage() {
   const { registrationId } = useParams();
@@ -18,16 +19,7 @@ const isSettled =
   const status = getStatusStyle(ticket?.status_pembayaran);
 
   if (isLoading) {
-    return (
-      <div className="mx-auto max-w-4xl space-y-10">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-sm text-slate-500">
-            Memuat tiket...
-          </p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat tiket…" />;
   }
 
   if (!isSettled) {

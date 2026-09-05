@@ -4,6 +4,7 @@ import { Search, Sparkles } from "lucide-react";
 import { useJudgeSubmissions } from "../hooks/useJudgeSubmissions";
 import SubmissionCard from "../components/SubmissionCard";
 import { Toaster } from "sonner";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function JudgeSubmissionsPage() {
   const { data, isLoading, refetch } =
@@ -57,17 +58,7 @@ export default function JudgeSubmissionsPage() {
     ]);
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-
-          <p className="text-sm text-slate-500">
-            Loading submissions...
-          </p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat karya…" />;
   }
 
   return (

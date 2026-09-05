@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { HexColorPicker } from "react-colorful";
+import LoadingState from "@/components/shared/LoadingState";
 
 import {
   useCertificate,
@@ -132,7 +133,7 @@ export default function CertificateSetupPage() {
   };
 
   if (isLoading) {
-    return <div className="max-w-5xl mx-auto p-6">Loading...</div>;
+    return <LoadingState label="Memuat data…" />;
   }
 
   return (

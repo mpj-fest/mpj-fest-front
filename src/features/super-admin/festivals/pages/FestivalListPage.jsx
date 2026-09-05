@@ -4,6 +4,7 @@ import { Sparkles, CalendarDays } from "lucide-react";
 import { useFestivals } from "../hooks/useFestivals";
 import { useDeleteFestival } from "../hooks/useDeleteFestival";
 import FestivalList from "../components/FestivalList";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function FestivalListPage() {
   const { data, isLoading } = useFestivals();
@@ -18,16 +19,7 @@ export default function FestivalListPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-slate-500 text-sm">
-            Loading festivals...
-          </p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat festival…" />;
   }
 
   return (

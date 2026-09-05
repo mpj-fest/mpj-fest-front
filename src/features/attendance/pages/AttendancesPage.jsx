@@ -12,6 +12,7 @@ import {
 import { useAttendances } from "../hooks/useAttendances";
 
 import { useState, useEffect } from "react";
+import LoadingState from "@/components/shared/LoadingState";
 
 import { usePublicFestivals }
 from "../../payments/hooks/usePublicFestivals";
@@ -75,16 +76,7 @@ const {
 );
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-slate-500 text-sm">
-            Loading attendance events...
-          </p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat event…" />;
   }
 
   const events = data?.data || [];

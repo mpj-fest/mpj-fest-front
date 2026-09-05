@@ -12,13 +12,14 @@ Sparkles,
 
 import { useInvoice } from "../hooks/useInvoice";
 import StatusBadge from "../components/StatusBadge";
+import LoadingState from "@/components/shared/LoadingState";
 export default function InvoicePage() {
   const [downloading, setDownloading] = useState(false);
   const { orderId } = useParams();
   const { data, isLoading } = useInvoice(orderId);
 
   if (isLoading) {
-    return <div className="flex justify-center py-20 text-slate-500">Loading...</div>;
+    return <LoadingState label="Memuat data…" />;
   }
 
   const invoice = data?.data;

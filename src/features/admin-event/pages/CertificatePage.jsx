@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Download, Medal } from "lucide-react";
 import { useAdminCertificateDetail } from "../hooks/useAdminCertificates";
 import CertificateSheet from "@/components/shared/CertificateSheet";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function AdminCertificatePage() {
   const { eventId } = useParams();
@@ -12,14 +13,7 @@ export default function AdminCertificatePage() {
   const baseUrl = apiUrl.replace(/\/api\/?$/, "");
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="space-y-3 text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-emerald-500" />
-          <p className="text-sm text-slate-500">Menyiapkan sertifikat…</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Menyiapkan sertifikat…" />;
   }
 
   if (error) {

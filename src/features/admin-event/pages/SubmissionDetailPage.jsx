@@ -6,6 +6,7 @@ import {
 import { useSubmission } from "../hooks/useSubmission";
 import { useVerifySubmission } from "../hooks/useVerifySubmission";
 import { useRejectSubmission } from "../hooks/useRejectSubmission";
+import LoadingState from "@/components/shared/LoadingState";
 import {
   FileText,
   User,
@@ -40,14 +41,7 @@ const {
   const rejectMutation = useRejectSubmission();
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-10 w-10 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-slate-500 text-sm">Loading submission...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat karya…" />;
   }
 
   const submission = data?.data;

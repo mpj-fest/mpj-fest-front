@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Trophy } from "lucide-react";
 import { useLeaderboard } from "../hooks/useLeaderboard";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function VotingLeaderboardPage() {
   const { eventId } = useParams();
@@ -10,14 +11,7 @@ export default function VotingLeaderboardPage() {
   const { data, isLoading } = useLeaderboard(eventId, sort);
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-slate-500 text-sm">Loading leaderboard...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat data…" />;
   }
 
   const submissions = Array.isArray(data?.data?.submissions)

@@ -5,6 +5,7 @@ import { Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function MyEventsPage() {
   const { data: festivalData } = usePublicFestivals();
@@ -32,14 +33,7 @@ export default function MyEventsPage() {
   } = useMyRegistrations(selectedFestival);
 
   if (isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-sm text-slate-500">Loading events...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat event…" />;
   }
 
   const registrations = data?.data ?? [];

@@ -1,56 +1,104 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  CalendarDays,
   Check,
   CircleCheck,
+  CircleDashed,
+  CreditCard,
+  FileUp,
+  Loader2,
+  MapPin,
   PartyPopper,
   Route,
+  ScanLine,
+  Ticket,
 } from "lucide-react";
 
 import { REGISTRATION_STEPS } from "@/features/registration/registrationSteps";
 
 /**
- * Progres alur pendaftaran peserta — menandai langkah yang sudah selesai
- * berdasarkan data registrasi REAL (dari useMyRegistrations).
+ * Status per registrasi event (mendukung peserta dengan BANYAK event).
  */
+function statusRegistrasi(r) {
+  const paid = r.status_pembayaran === "settlement";
+  const isLomba = (r.event?.jenis || "").toLowerCase() === "lomba";
+  const submitted = Number(r.submissions_count || 0) > 0;
+  const cert = r.nomor_sertifikat != null;
+  const scanned = Number(r.is_scanned || 0) === 1;
+
+  if (cert) return { key: "done", label: "Sertifikat terbit", done: true };
+  if (!paid)
+    return { key: "bayar", label: "Menunggu pembayaran HTM", done: false };
+  if (isLomba && !submitted)
+    return { key: "karya", label: "Belum unggah karya", done: false };
+  if (isLomba && submitted)
+    return { key: "proses", label: "Karya menunggu verifikasi", done: false };
+  if (!isLomba && !scanned)
+    return { key: "hadir", label: "Belum scan presensi (hadir)", done: false };
+  return { key: "proses", label: "Menunggu penerbitan sertifikat", done: false };
+}
+
+const STATUS_STYLE = {
+  done: "bg-green-100 text-green-700 ring-green-200",
+  bayar: "bg-amber-50 text-amber-700 ring-amber-200",
+  karya: "bg-amber-50 text-amber-700 ring-amber-200",
+  hadir: "bg-sky-50 text-sky-700 ring-sky-200",
+  proses: "bg-slate-100 text-slate-500 ring-slate-200",
+};
+
+const ACTION_META = {
+  bayar: { to: "/participant/payments", label: "Bayar Sekarang", icon: CreditCard },
+  karya: { to: "/participant/my-events", label: "Unggah Karya", icon: FileUp },
+  hadir: { to: "/participant/my-events", label: "Lihat Tiket", icon: ScanLine },
+};
+
 export default function RegistrationProgress({ registrations = [] }) {
   const totalEvents = registrations.length;
-  const paidAny = registrations.some(
-    (r) => r.status_pembayaran === "settlement",
+
+  const rows = registrations.map((r) => ({
+    reg: r,
+    status: statusRegistrasi(r),
+  }));
+
+  const paidCount = rows.filter((x) => x.reg.status_pembayaran === "settlement")
+    .length;
+  const allPaid = totalEvents > 0 && paidCount === totalEvents;
+
+  const lombaTotal = rows.filter((x) =>
+    (x.reg.event?.jenis || "").toLowerCase() === "lomba",
+  ).length;
+  const lombaSubmitted = rows.filter(
+    (x) =>
+      (x.reg.event?.jenis || "").toLowerCase() === "lomba" &&
+      Number(x.reg.submissions_count || 0) > 0,
+  ).length;
+
+  const certCount = rows.filter((x) => x.reg.nomor_sertifikat != null).length;
+  const allCert = totalEvents > 0 && certCount === totalEvents;
+
+  const karyaDone = lombaTotal === 0 || lombaSubmitted === lombaTotal;
+  const stepDone = [true, totalEvents > 0, allPaid, karyaDone, allCert];
+
+  const doneCount = stepDone.filter(Boolean).length;
+  const allDone = totalEvents > 0 && allCert;
+  const progress = Math.round((doneCount / 5) * 100);
+
+  const needAction = rows.filter((x) =>
+    ["bayar", "karya", "hadir"].includes(x.status.key),
   );
-  const submittedAny = registrations.some(
-    (r) => Number(r.submissions_count || 0) > 0,
-  );
-  const hasLombaEvent = registrations.some(
-    (r) => (r.event?.jenis || "").toLowerCase() === "lomba",
-  );
-  const certAny = registrations.some((r) => r.nomor_sertifikat != null);
+  const inProses = rows.filter((x) => x.status.key === "proses");
 
-  // [akun, daftar event, bayar, karya, sertifikat]
-  const done = [
-    true, // sudah login = akun ada
-    totalEvents > 0,
-    paidAny,
-    !hasLombaEvent || submittedAny, // non-lomba = tidak wajib karya
-    certAny,
-  ];
-
-  const doneCount = done.filter(Boolean).length;
-  const allDone = doneCount === REGISTRATION_STEPS.length;
-  const progress = Math.round((doneCount / REGISTRATION_STEPS.length) * 100);
-
-  const nextIndex = done.findIndex((d) => !d);
-
-  // CTA untuk langkah yang sedang berjalan
-  const NEXT_ACTIONS = [
+  // ringkasan chip per langkah (mendukung banyak event)
+  const STEP_SUMMARY = [
     null,
-    { to: "/participant/events", label: "Cari & Daftar Event" },
-    { to: "/participant/payments", label: "Lanjut ke Pembayaran" },
-    { to: "/participant/my-events", label: "Unggah Karya" },
-    { to: "/participant/certificates", label: "Lihat Sertifikat" },
+    totalEvents > 0 ? `${totalEvents} event` : null,
+    totalEvents > 0 ? (allPaid ? "Lunas semua" : `${paidCount}/${totalEvents} lunas`) : null,
+    lombaTotal > 0 ? (karyaDone ? `${lombaSubmitted}/${lombaTotal} karya` : `${lombaSubmitted}/${lombaTotal} karya`) : "Tidak ada lomba",
+    totalEvents > 0 ? (allCert ? "Lengkap" : `${certCount}/${totalEvents} terbit`) : null,
   ];
 
-  const nextAction = nextIndex >= 0 ? NEXT_ACTIONS[nextIndex] : null;
+  const STEP_CHIP_OK = [true, true, allPaid, karyaDone, allCert];
 
   return (
     <div className="relative overflow-hidden rounded-[32px] border border-slate-200/70 bg-white p-6 shadow-sm md:p-8">
@@ -73,23 +121,23 @@ export default function RegistrationProgress({ registrations = [] }) {
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            {allDone
-              ? "Semua langkah selesai — selamat! 🎉"
-              : `Tinggal ${REGISTRATION_STEPS.length - doneCount} langkah lagi menuju sertifikatmu.`}
+            {totalEvents === 0
+              ? "Kamu belum mendaftar ke event mana pun — yuk mulai!"
+              : allDone
+                ? "Semua event selesai — selamat! 🎉"
+                : `${totalEvents} event terdaftar · ${needAction.length} masih butuh aksi.`}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span
-            className={`rounded-full px-4 py-1.5 text-sm font-black ${
-              allDone
-                ? "bg-green-100 text-green-700"
-                : "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
-            }`}
-          >
-            {doneCount}/{REGISTRATION_STEPS.length} selesai
-          </span>
-        </div>
+        <span
+          className={`rounded-full px-4 py-1.5 text-sm font-black ${
+            allDone
+              ? "bg-green-100 text-green-700"
+              : "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
+          }`}
+        >
+          {doneCount}/5 selesai
+        </span>
       </div>
 
       {/* PROGRESS BAR */}
@@ -102,44 +150,35 @@ export default function RegistrationProgress({ registrations = [] }) {
 
       {/* STEPS */}
       <div className="relative mt-8">
-        {/* garis penghubung (desktop) */}
         <div className="pointer-events-none absolute left-[10%] right-[10%] top-7 hidden h-0.5 bg-slate-200 lg:block" />
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
           {REGISTRATION_STEPS.map((step, index) => {
             const Icon = step.icon;
-            const isDone = done[index];
-            const isNext = index === nextIndex;
+            const done = stepDone[index];
+            const summary = STEP_SUMMARY[index];
 
             return (
               <div key={step.title} className="relative text-center">
-                {/* indikator */}
                 <div
                   className={`relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-300 ${
-                    isDone
+                    done
                       ? "bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/30"
-                      : isNext
-                        ? "bg-white text-green-600 shadow-[0_0_0_2px_#22c55e] ring-4 ring-green-100"
-                        : "bg-slate-100 text-slate-400"
+                      : totalEvents === 0 && index > 1
+                        ? "bg-slate-100 text-slate-400"
+                        : "bg-white text-amber-500 shadow-[0_0_0_2px_#f59e0b] ring-4 ring-amber-100"
                   }`}
                 >
-                  {isDone ? (
+                  {done ? (
                     <CircleCheck size={26} />
                   ) : (
-                    <Icon
-                      size={22}
-                      className={isNext ? "animate-pulse" : ""}
-                    />
+                    <Icon size={22} />
                   )}
                 </div>
 
                 <p
                   className={`mt-4 text-[10px] font-black uppercase tracking-[0.18em] ${
-                    isDone
-                      ? "text-green-600"
-                      : isNext
-                        ? "text-amber-600"
-                        : "text-slate-400"
+                    done ? "text-green-600" : "text-slate-400"
                   }`}
                 >
                   Langkah {index + 1}
@@ -147,9 +186,7 @@ export default function RegistrationProgress({ registrations = [] }) {
 
                 <h3
                   className={`mt-1 text-sm font-black ${
-                    isDone || isNext
-                      ? "text-slate-900"
-                      : "text-slate-500"
+                    done ? "text-slate-900" : "text-slate-600"
                   }`}
                 >
                   {step.title}
@@ -159,16 +196,29 @@ export default function RegistrationProgress({ registrations = [] }) {
                   {step.desc}
                 </p>
 
-                {/* chip status */}
+                {/* chip status / ringkasan */}
                 <div className="mt-2">
-                  {isDone ? (
+                  {index === 0 ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-black text-green-700 ring-1 ring-green-200">
                       <Check size={11} />
                       Selesai
                     </span>
-                  ) : isNext ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-black text-amber-700 ring-1 ring-amber-200">
-                      Sedang di sini
+                  ) : summary ? (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black ring-1 ${
+                        STEP_CHIP_OK[index]
+                          ? "bg-green-50 text-green-700 ring-green-200"
+                          : done
+                            ? "bg-green-50 text-green-700 ring-green-200"
+                            : "bg-amber-50 text-amber-700 ring-amber-200"
+                      }`}
+                    >
+                      {STEP_CHIP_OK[index] ? (
+                        <Check size={11} />
+                      ) : (
+                        <CircleDashed size={11} />
+                      )}
+                      {summary}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-400">
@@ -182,68 +232,187 @@ export default function RegistrationProgress({ registrations = [] }) {
         </div>
       </div>
 
-      {/* CALLOUT LANGKAH BERIKUTNYA */}
-      {allDone ? (
+      {/* ── DAFTAR EVENT + AKSI ── */}
+      {totalEvents > 0 && (
+        <div className="mt-8 space-y-3">
+          <h3 className="text-sm font-black uppercase tracking-wider text-slate-400">
+            Status per Event ({totalEvents})
+          </h3>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            {rows.map(({ reg, status }) => {
+              const meta = ACTION_META[status.key];
+              const ActionIcon = meta?.icon;
+
+              return (
+                <div
+                  key={reg.id}
+                  className="flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white p-4 transition hover:border-green-200"
+                >
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                      status.done
+                        ? "bg-green-100 text-green-600"
+                        : status.key === "proses"
+                          ? "bg-slate-100 text-slate-500"
+                          : "bg-amber-100 text-amber-600"
+                    }`}
+                  >
+                    {status.done ? (
+                      <CircleCheck size={22} />
+                    ) : status.key === "proses" ? (
+                      <Loader2 size={20} className="animate-spin" />
+                    ) : (
+                      <CalendarDays size={20} />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold text-slate-900">
+                      {reg.event?.nama || "Event"}
+                    </p>
+                    <p className="flex items-center gap-1 truncate text-xs text-slate-400">
+                      <MapPin size={11} className="shrink-0" />
+                      {reg.event?.lokasi || "Jawa Timur"}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black ring-1 ${STATUS_STYLE[status.key]}`}
+                    >
+                      {status.done && <Check size={11} />}
+                      {status.label}
+                    </span>
+
+                    {meta && (
+                      <Link
+                        to={meta.to}
+                        className="inline-flex items-center gap-1.5 text-xs font-black text-green-700 transition hover:text-green-800"
+                      >
+                        {ActionIcon && <ActionIcon size={13} />}
+                        {meta.label}
+                        <ArrowRight size={12} />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {inProses.length > 0 && (
+            <p className="flex items-center gap-2 px-1 pt-1 text-xs text-slate-400">
+              <Ticket size={13} />
+              {inProses.length} event sedang diproses panitia — pantau terus
+              halaman ini ya.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* ── CALLOUT ── */}
+      {totalEvents === 0 ? (
+        <div
+          className="relative mt-8 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border p-6"
+          style={{
+            borderColor: "rgba(6,70,34,.10)",
+            background: "linear-gradient(135deg, #ffffff, rgba(240,253,244,.7))",
+          }}
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/30">
+              <CalendarDays size={22} />
+            </div>
+            <div>
+              <p className="font-black text-slate-900">Belum ada event</p>
+              <p className="text-sm text-slate-500">
+                Mulai dengan mendaftar ke event favoritmu!
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/participant/events"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+          >
+            Cari & Daftar Event
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+      ) : allDone ? (
         <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 p-6">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/30">
               <PartyPopper size={22} />
             </div>
-
             <div>
               <p className="font-black text-slate-900">
-                Selamat, semua langkah telah selesai!
+                Semua sertifikatmu sudah terbit!
               </p>
               <p className="text-sm text-slate-500">
-                Sertifikat digitalmu sudah bisa diunduh.
+                Unduh sertifikat digital untuk setiap event.
               </p>
             </div>
           </div>
-
           <Link
             to="/participant/certificates"
             className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
           >
-            Unduh Sertifikat
+            Buka Sertifikat
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+      ) : needAction.length > 0 ? (
+        <div
+          className="relative mt-8 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border p-6"
+          style={{
+            borderColor: "rgba(6,70,34,.10)",
+            background: "linear-gradient(135deg, #ffffff, rgba(240,253,244,.7))",
+          }}
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-400/30">
+              {(() => {
+                const first = rows.find((x) =>
+                  ["bayar", "karya", "hadir"].includes(x.status.key),
+                );
+                const Meta = first ? ACTION_META[first.status.key] : null;
+                const Icon = Meta?.icon || CreditCard;
+                return <Icon size={22} />;
+              })()}
+            </div>
+            <div>
+              <p className="font-black text-slate-900">
+                {needAction.length} event butuh aksi kamu
+              </p>
+              <p className="text-sm text-slate-500">
+                Selesaikan langkah di atas agar sertifikatmu bisa terbit.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/participant/my-events"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+          >
+            Buka Event Saya
             <ArrowRight size={16} />
           </Link>
         </div>
       ) : (
-        nextAction && (
-          <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border p-6"
-            style={{
-              borderColor: "rgba(6,70,34,.10)",
-              background:
-                "linear-gradient(135deg, #ffffff, rgba(240,253,244,.7))",
-            }}
-          >
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-400/30">
-                {(() => {
-                  const Icon = REGISTRATION_STEPS[nextIndex].icon;
-                  return <Icon size={22} />;
-                })()}
-              </div>
-
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-                  Langkah {nextIndex + 1} · {REGISTRATION_STEPS[nextIndex].title}
-                </p>
-                <p className="mt-0.5 text-sm text-slate-500">
-                  {REGISTRATION_STEPS[nextIndex].desc}
-                </p>
-              </div>
-            </div>
-
-            <Link
-              to={nextAction.to}
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
-            >
-              {nextAction.label}
-              <ArrowRight size={16} />
-            </Link>
+        <div className="relative mt-8 flex items-center gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-6">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-200 text-slate-500">
+            <Loader2 size={22} className="animate-spin" />
           </div>
-        )
+          <div>
+            <p className="font-black text-slate-800">
+              Menunggu proses panitia
+            </p>
+            <p className="text-sm text-slate-500">
+              Semua langkahmu sudah lengkap — panitia sedang memproses
+              sertifikatmu.
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );

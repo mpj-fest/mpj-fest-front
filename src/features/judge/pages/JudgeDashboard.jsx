@@ -4,13 +4,14 @@ import { Sparkles } from "lucide-react";
 
 import { useJudgeDashboard } from "../hooks/useJudgeDashboard";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
+import LoadingState from "@/components/shared/LoadingState";
 
 export default function JudgeDashboard() {
   const { data, isLoading } = useJudgeDashboard();
   const { data: activeFestival } = useActiveFestival();
 
   if (isLoading) {
-    return <div className="p-6">Loading dashboard...</div>;
+    return <LoadingState label="Memuat data…" />;
   }
 
   const stats = data?.data;

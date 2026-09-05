@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import usePublicEvents from "@/hooks/usePublicEvents";
+import LoadingState from "@/components/shared/LoadingState";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 
 export default function EventSection() {
@@ -43,9 +44,7 @@ export default function EventSection() {
 
         {/* GRID */}
         {loading ? (
-          <div className="mt-14 flex justify-center">
-            <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-200 border-t-emerald-500" />
-          </div>
+          <LoadingState compact label="Memuat event…" />
         ) : safeEvents.length === 0 ? (
           <div className="mx-auto mt-14 max-w-lg rounded-[32px] border border-dashed border-slate-300 bg-white/60 p-10 text-center backdrop-blur">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-50">
