@@ -1,9 +1,10 @@
 import { useStaffCertificates } from "../hooks/useStaffCertificates";
 
+import LoadingState from "@/components/shared/LoadingState";
 export default function StaffCertificatePage() {
   const { data, loading } = useStaffCertificates();
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <LoadingState compact label="Memuat sertifikat…" />;
 
   return (
     <div className="grid gap-4">

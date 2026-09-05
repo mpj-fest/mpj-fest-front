@@ -8,6 +8,7 @@ import JudgeForm from "../components/JudgeForm";
 import { useJudge } from "../hooks/useJudge";
 import { useUpdateJudge } from "../hooks/useUpdateJudge";
 
+import LoadingState from "@/components/shared/LoadingState";
 import {
   ShieldCheck,
   Sparkles,
@@ -30,11 +31,7 @@ export default function EditJudgePage() {
     data?.data;
 
   if (!judge) {
-    return (
-      <div>
-        Loading...
-      </div>
-    );
+    return <LoadingState label="Memuat data juri…" />;
   }
 
   const handleSubmit =

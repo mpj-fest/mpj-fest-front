@@ -8,6 +8,7 @@ import { useFestivals } from "../../festivals/hooks/useFestivals";
 
 import JudgeList from "../components/JudgeList";
 
+import LoadingState from "@/components/shared/LoadingState";
 export default function JudgesPage() {
   const [selectedFestival, setSelectedFestival] = useState(null);
 
@@ -42,7 +43,7 @@ export default function JudgesPage() {
   };
 
   if (isLoading || selectedFestival === null) {
-    return <div>Loading...</div>;
+    return <LoadingState label="Memuat juri…" />;
   }
 
   return (

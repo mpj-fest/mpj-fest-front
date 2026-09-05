@@ -46,6 +46,7 @@ const CreateJudgePage = lazy(() => import("@/features/super-admin/judges/pages/C
 const EditJudgePage = lazy(() => import("@/features/super-admin/judges/pages/EditJudgePage"));
 
 const PaymentHistoryPage = lazy(() => import("@/features/payments/pages/PaymentHistoryPage"));
+const PaymentSettingsPage = lazy(() => import("@/features/payments/pages/PaymentSettingsPage"));
 const InvoicePage = lazy(() => import("@/features/payments/pages/InvoicePage"));
 
 const AttendancesPage = lazy(() => import("@/features/attendance/pages/AttendancesPage"));
@@ -232,6 +233,10 @@ export const routes = [
       {
         path: "payments",
         element: <PaymentHistoryPage />,
+      },
+      {
+        path: "payments/settings",
+        element: <PaymentSettingsPage />,
       },
       {
         path: "payments/:orderId",

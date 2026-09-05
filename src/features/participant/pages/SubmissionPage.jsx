@@ -6,6 +6,7 @@ import InfoCard from "../components/submission/InfoCard";
 import StatusBadge from "../components/submission/StatusBadge";
 import SubmissionForm from "../components/submission/SubmissionForm";
 
+import LoadingState from "@/components/shared/LoadingState";
 export default function SubmissionPage() {
   const { registrationId } = useParams();
 
@@ -15,11 +16,7 @@ export default function SubmissionPage() {
   const uploadMutation = useUploadSubmission();
 
   if (isLoading) {
-    return (
-      <div className="max-w-4xl mx-auto py-10 text-center text-slate-500">
-        Loading submission...
-      </div>
-    );
+    return <LoadingState label="Memuat karya…" />;
   }
 
   if (isError || !data) {

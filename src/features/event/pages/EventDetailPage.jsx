@@ -13,6 +13,7 @@ import { useEventDetail } from "../hooks/useEventDetail";
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
 import { useRegisterEvent } from "@/features/registration/hooks/useRegisterEvent";
 
+import LoadingState from "@/components/shared/LoadingState";
 export default function EventDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -99,9 +100,7 @@ export default function EventDetailPage() {
   };
 
   if (isLoading || isLoadingRegistrations) {
-    return (
-      <div className="mx-auto max-w-4xl space-y-10">Loading...</div>
-    );
+    return <LoadingState label="Memuat event…" />;
   }
 
   if (!event) {

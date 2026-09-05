@@ -58,6 +58,18 @@ registrationDetail: async (id) => {
   );
 
   return response.data;
+},
+
+uploadProof: async (id, file) => {
+  const formData = new FormData();
+  formData.append("proof", file);
+
+  const response = await axiosClient.post(
+    `/registrations/${id}/proof`,
+    formData
+  );
+
+  return response.data;
 }
 
 };

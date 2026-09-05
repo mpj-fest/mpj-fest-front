@@ -7,6 +7,7 @@ import EventFilter from "../components/EventFilter";
 import { useEvents } from "../hooks/useEvents";
 import { usePublicFestivals } from "../../payments/hooks/usePublicFestivals";
 
+import LoadingState from "@/components/shared/LoadingState";
 export default function EventsPage() {
   const { data: festivalsData, isLoading: isLoadingFestivals } =
     usePublicFestivals();
@@ -33,14 +34,7 @@ useEffect(() => {
     useEvents(selectedFestival);
 
   if (isLoadingFestivals || isLoadingEvents) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-9 w-9 border-2 border-slate-200 border-t-emerald-500 rounded-full mx-auto" />
-          <p className="text-sm text-slate-500">Loading events...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat event…" />;
   }
 
   const events = eventsData?.data ?? [];

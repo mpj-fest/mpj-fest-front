@@ -19,6 +19,7 @@ import { useJudge } from "../hooks/useJudge";
 import { useEvents } from "../hooks/useEvents";
 import { useAssignJudgeEvents } from "../hooks/useAssignJudgeEvents";
 
+import LoadingState from "@/components/shared/LoadingState";
 export default function AssignJudgePage() {
   const { id } = useParams();
 
@@ -102,11 +103,7 @@ export default function AssignJudgePage() {
     };
 
   if (!judge) {
-    return (
-      <div>
-        Loading...
-      </div>
-    );
+    return <LoadingState label="Memuat data juri…" />;
   }
 
   return (

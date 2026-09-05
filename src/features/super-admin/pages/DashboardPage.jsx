@@ -7,6 +7,7 @@ import { useDashboardStats } from "../hooks/useDashboardStats";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
+import LoadingState from "@/components/shared/LoadingState";
 dayjs.extend(relativeTime);
 
 export default function DashboardPage() {
@@ -125,9 +126,7 @@ export default function DashboardPage() {
             </div>
 
             {isLoading ? (
-              <div className="py-10 text-center text-slate-500">
-                Memuat aktivitas...
-              </div>
+              <LoadingState compact label="Memuat aktivitas…" />
             ) : recentActivities.length === 0 ? (
               <div className="flex min-h-[240px] flex-col items-center justify-center text-center">
                 <p className="font-medium text-slate-700">

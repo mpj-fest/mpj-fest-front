@@ -50,6 +50,12 @@ export const sidebarMenu = {
       title: "Pembayaran",
       path: "/super-admin/payments",
       icon: Receipt,
+      exact: true,
+    },
+    {
+      title: "Pengaturan Pembayaran",
+      path: "/super-admin/payments/settings",
+      icon: Settings,
     },
     {
       title: "Daftar Hadir",

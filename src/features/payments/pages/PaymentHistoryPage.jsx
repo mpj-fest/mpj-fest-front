@@ -1,15 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import {
   Receipt,
   Sparkles,
   ChevronLeft,
   ChevronRight,
+  Check,
+  X,
+  ImageIcon,
 } from "lucide-react";
 
 import { usePaymentHistory } from "../hooks/usePaymentHistory";
 import { usePublicFestivals } from "../hooks/usePublicFestivals";
 import StatusBadge from "../components/StatusBadge";
+import LoadingState from "@/components/shared/LoadingState";
+import { useVerifyPayment } from "../hooks/useManualPayment";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { getRoleBasePath } from "@/utils/rolePath";
@@ -48,12 +54,37 @@ export default function PaymentHistoryPage() {
 
   const payments = data?.data || [];
 
-  if (selectedFestival === null || isLoading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        Loading...
-      </div>
+  const isAdminView =
+    user?.role === "super_admin" || user?.role === "admin_event";
+
+  const apiUrl = import.meta.env.VITE_API_URL || "";
+  const baseUrl = apiUrl.replace(/\/api\/?$/, "");
+
+  const verifyMutation = useVerifyPayment();
+
+  const handleVerify = (registrationId, action) => {
+    const confirmMsg =
+      action === "accept"
+        ? "Setujui pembayaran ini? Status akan menjadi Lunas."
+        : "Tolak bukti pembayaran ini? Peserta dapat mengunggah ulang.";
+
+    if (!window.confirm(confirmMsg)) return;
+
+    verifyMutation.mutate(
+      { registrationId, action },
+      {
+        onSuccess: (res) => {
+          toast.success(res?.message || "Berhasil.");
+        },
+        onError: (err) => {
+          toast.error(err?.response?.data?.message || "Gagal memverifikasi.");
+        },
+      },
     );
+  };
+
+  if (selectedFestival === null || isLoading) {
+    return <LoadingState label="Memuat pembayaran…" />;
   }
 
   const perPage = 10;
@@ -153,12 +184,64 @@ export default function PaymentHistoryPage() {
               <p className="mt-1 text-sm text-slate-500">
                 {payment.order_id}
               </p>
+
+              {isAdminView && payment.user?.nama && (
+                <p className="mt-1 text-sm font-medium text-slate-700">
+                  {payment.user.nama}
+                  {payment.user?.whatsapp ? ` • ${payment.user.whatsapp}` : ""}
+                </p>
+              )}
             </div>
 
             <StatusBadge
               status={payment.status_pembayaran}
             />
           </div>
+
+          {/* ── VERIFIKASI MANUAL (admin) ── */}
+          {isAdminView &&
+            payment.status_pembayaran === "menunggu_verifikasi" && (
+              <div className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 text-sm font-bold text-indigo-700">
+                    <ImageIcon size={15} />
+                    Bukti Pembayaran — menunggu verifikasi
+                  </p>
+
+                  {payment.proof_path ? (
+                    <img
+                      src={`${baseUrl}${payment.proof_path}`}
+                      alt="Bukti transfer peserta"
+                      className="mt-3 max-h-52 rounded-xl border border-indigo-100 bg-white object-contain"
+                    />
+                  ) : (
+                    <p className="mt-2 text-sm text-indigo-400">
+                      (Bukti tidak ditemukan)
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    onClick={() => handleVerify(payment.id, "accept")}
+                    disabled={verifyMutation.isPending}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white shadow transition hover:bg-green-700 disabled:opacity-50"
+                  >
+                    <Check size={15} />
+                    Setujui
+                  </button>
+
+                  <button
+                    onClick={() => handleVerify(payment.id, "reject")}
+                    disabled={verifyMutation.isPending}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <X size={15} />
+                    Tolak
+                  </button>
+                </div>
+              </div>
+            )}
 
           <div className="mt-6 border-t border-slate-100 pt-4">
             <Link
