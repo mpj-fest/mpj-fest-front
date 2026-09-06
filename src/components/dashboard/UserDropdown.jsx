@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { useLogout } from "@/features/auth/hooks/useLogout";
-import { Building2, UserRound } from "lucide-react";
+import { Building2, LogOut, UserRound } from "lucide-react";
 
 const roleLabels = {
   super_admin: "Super Admin",
@@ -116,7 +116,7 @@ export default function UserDropdown() {
         <div className="p-1.5">
           <button
             onClick={handleProfile}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 transition hover:bg-emerald-50"
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-emerald-50"
           >
             <UserRound size={16} className="text-emerald-600" />
             Kelola Profil
@@ -124,8 +124,9 @@ export default function UserDropdown() {
 
           <button
             onClick={handleLogout}
-            className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50"
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-red-600 transition hover:bg-red-50"
           >
+            <LogOut size={16} />
             Logout
           </button>
         </div>
