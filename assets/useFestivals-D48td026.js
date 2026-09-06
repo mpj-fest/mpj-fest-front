@@ -1,0 +1,1 @@
+import{L as e}from"./index-DYkgumba.js";import{i as t}from"./festivalApi-D5qvE2_7.js";var n=()=>e({queryKey:[`festivals`],queryFn:t});export{n as t};
