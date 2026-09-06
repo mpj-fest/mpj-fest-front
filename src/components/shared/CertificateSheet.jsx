@@ -10,6 +10,7 @@ const H = 794; // 210mm
  */
 export default function CertificateSheet({
   recipientName = "-",
+  recipientUnit = "",
   nomor = "-",
   eventName = "-",
   roleLabel = "Peserta",
@@ -214,8 +215,20 @@ export default function CertificateSheet({
                 />
               </div>
 
+              {/* asal pondok / unit penerima */}
+              {recipientUnit && (
+                <p
+                  className="mt-[12px] max-w-[700px] truncate text-[19px] italic tracking-wide"
+                  style={{ color: primary, fontFamily: "'Georgia','Times New Roman',serif" }}
+                >
+                  dari {recipientUnit}
+                </p>
+              )}
+
               <p
-                className="mt-[14px] max-w-[760px] text-[19px] leading-relaxed"
+                className={`max-w-[760px] text-[19px] leading-relaxed ${
+                  recipientUnit ? "mt-[10px]" : "mt-[14px]"
+                }`}
                 style={{ color: textColor + "CC" }}
               >
                 atas partisipasinya sebagai{" "}

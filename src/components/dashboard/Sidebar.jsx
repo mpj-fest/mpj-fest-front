@@ -102,6 +102,13 @@ export default function Sidebar() {
             <span className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-green-700 ring-1 ring-green-600/15">
               {roleLabels[user?.role] || "-"}
             </span>
+
+            {user?.pesantren && (
+              <p className="mt-1.5 truncate text-[10px] font-medium text-slate-500">
+                {user.pesantren}
+                {user.pesantren_region ? ` · ${user.pesantren_region}` : ""}
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -47,6 +47,7 @@ const EditJudgePage = lazy(() => import("@/features/super-admin/judges/pages/Edi
 
 const PaymentHistoryPage = lazy(() => import("@/features/payments/pages/PaymentHistoryPage"));
 const PaymentSettingsPage = lazy(() => import("@/features/payments/pages/PaymentSettingsPage"));
+const ProfilePage = lazy(() => import("@/features/profile/pages/ProfilePage"));
 const InvoicePage = lazy(() => import("@/features/payments/pages/InvoicePage"));
 
 const AttendancesPage = lazy(() => import("@/features/attendance/pages/AttendancesPage"));
@@ -242,6 +243,10 @@ export const routes = [
         path: "payments/:orderId",
         element: <InvoicePage />,
       },
+      {
+        path: "profile",
+        element: <ProfilePage />,
+      },
     ],
   },
   {
@@ -337,6 +342,10 @@ export const routes = [
         path: "certificates/:eventId",
         element: <CertificatePage2 />,
       },
+      {
+        path: "profile",
+        element: <ProfilePage />,
+      },
     ],
   },
   {
@@ -413,6 +422,10 @@ export const routes = [
         path: "certificates/:registrationId",
         element: <CertificatePage />,
       },
+      {
+        path: "profile",
+        element: <ProfilePage />,
+      },
     ],
   },
   {
@@ -439,6 +452,10 @@ export const routes = [
       {
         path: "submission/:submissionId",
         element: <JudgeAssessmentPage />,
+      },
+      {
+        path: "profile",
+        element: <ProfilePage />,
       },
     ],
   },

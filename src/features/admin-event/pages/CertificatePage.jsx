@@ -71,6 +71,7 @@ export default function AdminCertificatePage() {
 
         <CertificateSheet
           recipientName={cert.recipient_name || "-"}
+          recipientUnit={cert.pesantren || ""}
           nomor={cert.nomor_sertifikat || "-"}
           eventName={cert.event_name}
           roleLabel={jenisLabel}

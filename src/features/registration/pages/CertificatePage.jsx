@@ -64,6 +64,7 @@ export default function CertificatePage() {
 
         <CertificateSheet
           recipientName={data.nama_peserta}
+          recipientUnit={data.pesantren || ""}
           nomor={data.nomor_sertifikat}
           eventName={data.event_name}
           roleLabel="Peserta"

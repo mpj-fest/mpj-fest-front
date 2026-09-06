@@ -1,0 +1,263 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import {
+  BadgeCheck,
+  Building2,
+  KeyRound,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Save,
+  School,
+  UserRound,
+  Landmark,
+} from "lucide-react";
+
+import { useAuthStore } from "@/app/store/authStore";
+import { useUpdateProfile } from "../hooks/useUpdateProfile";
+import PondokPicker from "@/components/shared/PondokPicker";
+
+const roleLabels = {
+  super_admin: "Super Admin",
+  admin_event: "Admin Event",
+  peserta: "Peserta",
+  juri: "Juri",
+};
+
+const inputClass =
+  "h-13 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm shadow-sm outline-none transition focus:border-green-500 focus:ring-4 focus:ring-green-500/10";
+
+const labelClass = "mb-2 block text-sm font-medium text-slate-700";
+
+export default function ProfilePage() {
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
+  const updateMutation = useUpdateProfile();
+
+  const [nama, setNama] = useState(user?.nama || "");
+  const [email, setEmail] = useState(user?.email || "");
+  const [whatsapp, setWhatsapp] = useState(user?.whatsapp || "");
+  const [pondok, setPondok] = useState(
+    user?.pesantren
+      ? {
+          name: user.pesantren,
+          region: user.pesantren_region || "",
+          alamat: user.alamat_pondok || "",
+        }
+      : null,
+  );
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const handleSave = async () => {
+    if (!nama.trim()) {
+      toast.error("Nama lengkap wajib diisi.");
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      toast.error("Email tidak valid.");
+      return;
+    }
+    if (newPassword && newPassword.length < 8) {
+      toast.error("Password baru minimal 8 karakter.");
+      return;
+    }
+    if (newPassword && newPassword !== confirmPassword) {
+      toast.error("Konfirmasi password baru tidak sama.");
+      return;
+    }
+
+    try {
+      const response = await updateMutation.mutateAsync({
+        nama: nama.trim(),
+        email: email.trim(),
+        whatsapp: whatsapp.trim() || null,
+        pesantren: pondok?.name || null,
+        pesantren_region: pondok?.region || null,
+        alamat_pondok: pondok?.alamat || null,
+        ...(newPassword
+          ? {
+              current_password: currentPassword,
+              password: newPassword,
+              password_confirmation: confirmPassword,
+            }
+          : {}),
+      });
+
+      // Sinkronkan store + localStorage agar nama/pondok langsung berubah di UI
+      setUser(response.data);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success(response?.message || "Profil berhasil diperbarui.");
+    } catch (error) {
+      const msg = error.response?.data?.message || "Gagal memperbarui profil.";
+      const errs = error.response?.data?.errors;
+      if (errs) {
+        const first = Object.values(errs)[0]?.[0];
+        toast.error(first || msg);
+      } else {
+        toast.error(msg);
+      }
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-8">
+      {/* HEADER */}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
+
+        <div className="relative flex flex-wrap items-center gap-5">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-green-500 to-emerald-600 text-3xl font-black text-white shadow-lg shadow-green-500/30">
+            {nama?.charAt(0)?.toUpperCase() || "U"}
+          </div>
+
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <BadgeCheck size={13} />
+              {roleLabels[user?.role] || user?.role}
+            </span>
+            <h1 className="mt-2 text-2xl font-black text-slate-900">
+              {nama || "Profil Saya"}
+            </h1>
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+              {user?.niam && (
+                <span className="font-semibold text-slate-700">
+                  NIAM: {user.niam}
+                </span>
+              )}
+              {user?.status_anggota === "anggota_mpj" && (
+                <span className="inline-flex items-center gap-1 text-emerald-600">
+                  <BadgeCheck size={14} />
+                  Anggota MPJ
+                </span>
+              )}
+              {pondok && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Building2 size={14} />
+                  {pondok.name}
+                  {pondok.region ? ` · ${pondok.region}` : ""}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* FORM DATA DIRI */}
+      <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
+        <div>
+          <h2 className="flex items-center gap-2 font-black text-slate-900">
+            <UserRound size={18} className="text-emerald-600" />
+            Informasi Data Diri
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Data ini tampil di samping identitasmu dan pada sertifikat.
+          </p>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label className={labelClass}>Nama Lengkap</label>
+            <input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama lengkap" className={inputClass} />
+          </div>
+
+          <div>
+            <label className={labelClass}>Email</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" className={inputClass} />
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              No. WhatsApp <span className="font-normal text-slate-400">(opsional)</span>
+            </label>
+            <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="08xxxxxxxxxx" className={inputClass} />
+          </div>
+        </div>
+
+        {/* Asal Pondok */}
+        <div className="rounded-3xl border border-slate-100 bg-slate-50/60 p-5">
+          <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <School size={16} className="text-emerald-600" />
+            Asal Pondok <span className="font-normal text-slate-400">(opsional)</span>
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Dipilih dari database pondok MPJ — alamat & wilayah terisi otomatis.
+          </p>
+
+          <PondokPicker value={pondok} onChange={setPondok} />
+        </div>
+
+        {/* Ubah Password */}
+        <div className="rounded-3xl border border-slate-100 bg-slate-50/60 p-5">
+          <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <KeyRound size={16} className="text-emerald-600" />
+            Ubah Password <span className="font-normal text-slate-400">(kosongkan bila tidak diganti)</span>
+          </p>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className={labelClass}>Password Saat Ini</label>
+              <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="••••••••" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Password Baru</label>
+              <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min. 8 karakter" className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Konfirmasi</label>
+              <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ulangi password baru" className={inputClass} />
+            </div>
+          </div>
+        </div>
+
+        <button
+          onClick={handleSave}
+          disabled={updateMutation.isPending}
+          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02] disabled:opacity-60"
+        >
+          {updateMutation.isPending ? (
+            <>
+              <Loader2 size={16} className="animate-spin" />
+              Menyimpan…
+            </>
+          ) : (
+            <>
+              <Save size={16} />
+              Simpan Perubahan
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* INFO AKUN */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
+        <h2 className="font-black text-slate-900">Info Akun</h2>
+
+        <div className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+          <InfoRow icon={<Mail size={15} />} label="Email login" value={email} />
+          {user?.niam && <InfoRow icon={<BadgeCheck size={15} />} label="NIAM" value={user.niam} />}
+          <InfoRow icon={<MapPin size={15} />} label="Wilayah pondok" value={pondok?.region || "-"} />
+          <InfoRow icon={<Landmark size={15} />} label="Alamat pondok" value={pondok?.alamat || "-"} />
+          <InfoRow icon={<Phone size={15} />} label="WhatsApp" value={whatsapp || "-"} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoRow({ icon, label, value }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 px-4 py-3">
+      <span className="text-emerald-600">{icon}</span>
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+        <p className="truncate font-semibold text-slate-800">{value}</p>
+      </div>
+    </div>
+  );
+}

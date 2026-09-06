@@ -16,6 +16,7 @@ import {
   ScanLine,
   Medal,
   Receipt,
+  UserRound,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -62,6 +63,11 @@ export const sidebarMenu = {
       path: "/super-admin/attendance",
       icon: CalendarCheck,
     },
+    {
+      title: "Profil",
+      path: "/super-admin/profile",
+      icon: UserRound,
+    },
   ],
 
   admin_event: [
@@ -101,6 +107,11 @@ export const sidebarMenu = {
       path: "/admin-event/certificates",
       icon: Award,
     },
+    {
+      title: "Profil",
+      path: "/admin-event/profile",
+      icon: UserRound,
+    },
   ],
 
   juri: [
@@ -114,6 +125,11 @@ export const sidebarMenu = {
       title: "Penilaian",
       path: "/judge/submission",
       icon: ClipboardCheck,
+    },
+    {
+      title: "Profil",
+      path: "/judge/profile",
+      icon: UserRound,
     },
   ],
 
@@ -143,6 +159,11 @@ export const sidebarMenu = {
       title: "Sertifikat",
       path: "/participant/certificates",
       icon: Medal,
+    },
+    {
+      title: "Profil",
+      path: "/participant/profile",
+      icon: UserRound,
     },
   ],
 };
