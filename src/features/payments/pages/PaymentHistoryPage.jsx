@@ -32,6 +32,7 @@ export default function PaymentHistoryPage() {
   const { data: festivalData } = usePublicFestivals();
 
   const [selectedFestival, setSelectedFestival] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
 
   const festivals = festivalData?.data || [];
@@ -54,8 +55,10 @@ export default function PaymentHistoryPage() {
     publishedFestival,
   ]);
 
-  const { data, isLoading } =
-    usePaymentHistory(selectedFestival);
+  const { data, isLoading } = usePaymentHistory(
+    selectedFestival,
+    statusFilter,
+  );
 
   const payments = data?.data || [];
 
@@ -131,7 +134,32 @@ export default function PaymentHistoryPage() {
 
       {/* FILTER */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* filter status (kunci verifikasi manual) */}
+          <div className="flex flex-wrap gap-2">
+            {[
+              ["all", "Semua"],
+              ["menunggu_verifikasi", "Menunggu Verifikasi"],
+              ["settlement", "Lunas"],
+              ["pending", "Menunggu Bayar"],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                onClick={() => {
+                  setStatusFilter(value);
+                  setPage(1);
+                }}
+                className={`rounded-full px-4 py-2 text-xs font-bold transition ${
+                  statusFilter === value
+                    ? "bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow"
+                    : "border border-slate-200 bg-white text-slate-500 hover:border-green-300 hover:text-green-700"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <select
             value={selectedFestival}
             onChange={(e) => {
@@ -326,9 +354,11 @@ function AdminVotePurchases({ baseUrl }) {
   const { data } = useAdminVotePurchases();
   const verifyMutation = useVerifyVotePurchase();
 
-  const items = (data?.data ?? []).filter(
-    (i) => i.status === "menunggu_verifikasi",
-  );
+  // Respons berupa paginator { data: [...] } — tangani juga bentuk array biasa
+  const raw = data?.data;
+  const allItems = Array.isArray(raw) ? raw : raw?.data ?? [];
+
+  const items = allItems.filter((i) => i.status === "menunggu_verifikasi");
 
   if (items.length === 0) return null;
 

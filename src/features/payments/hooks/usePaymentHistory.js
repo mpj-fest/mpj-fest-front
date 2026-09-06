@@ -1,27 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { getPaymentHistory }
-from "../api/getPaymentHistory";
+import { getPaymentHistory } from "../api/getPaymentHistory";
 
-export function usePaymentHistory(
-  festivalId
-) {
-
+export function usePaymentHistory(festivalId, status = "all") {
   return useQuery({
-
-    queryKey: [
-      "payments",
-      festivalId,
-    ],
-
-    queryFn: () =>
-      getPaymentHistory(
-        festivalId
-      ),
-
-    enabled:
-      festivalId !== null,
-
+    queryKey: ["payments", festivalId, status],
+    queryFn: () => getPaymentHistory(festivalId, status),
+    enabled: festivalId !== null,
   });
-
 }

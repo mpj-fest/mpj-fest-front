@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import Sidebar from "@/components/dashboard/Sidebar";
 import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
 import Header from "@/components/dashboard/Header";
+import FloatingContact from "@/components/dashboard/FloatingContact";
 
 export default function DashboardLayout() {
   return (
@@ -20,6 +21,9 @@ export default function DashboardLayout() {
 
       {/* Bottom nav khusus HP */}
       <MobileBottomNav />
+
+      {/* WA admin + back-to-top (muncul setelah login) */}
+      <FloatingContact />
     </div>
   );
 }

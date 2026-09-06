@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router-dom";
-import { Building2 } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu } from "@/config/sidebarMenu";
@@ -96,27 +95,21 @@ export default function Sidebar() {
           </div>
 
           <div className="min-w-0">
-            <p className="break-words text-sm font-semibold leading-snug text-slate-800 line-clamp-2">
+            <p className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-slate-800">
               {user?.nama}
             </p>
 
-            {/* Badge: tampilkan ASAL PONDOK bila ada, selain itu badge role */}
-            <span
-              className={`mt-1 inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[10px] ring-1 ${
-                user?.pesantren
-                  ? "bg-emerald-50 text-emerald-700 ring-emerald-600/15"
-                  : "bg-white/80 text-green-700 ring-green-600/15"
-              }`}
-            >
-              {user?.pesantren && (
-                <Building2 size={11} className="shrink-0" />
-              )}
-              <span className="truncate">
-                {user?.pesantren
-                  ? user.pesantren
-                  : roleLabels[user?.role] || "-"}
+            {/* Asal pondok tampil sbg teks wrap (tanpa badge); fallback badge role */}
+            {user?.pesantren ? (
+              <p className="mt-1 line-clamp-2 break-words text-[10px] font-medium leading-relaxed text-slate-500">
+                {user.pesantren}
+                {user.pesantren_region ? ` · ${user.pesantren_region}` : ""}
+              </p>
+            ) : (
+              <span className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-green-700 ring-1 ring-green-600/15">
+                {roleLabels[user?.role] || "-"}
               </span>
-            </span>
+            )}
           </div>
         </div>
       </div>
