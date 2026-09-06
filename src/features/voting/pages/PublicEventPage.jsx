@@ -243,7 +243,7 @@ export default function PublicEventPage() {
                   >
                     <div className={`flex flex-col items-center rounded-[26px] bg-gradient-to-b ${medal.bg} px-6 py-7 text-center`}>
                       {isChamp && (
-                        <div className="absolute -top-5 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-white shadow-lg shadow-amber-400/40 ring-4 ring-white">
+                        <div className="absolute -top-5 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-white shadow-lg shadow-amber-400/40">
                           <Crown size={20} />
                         </div>
                       )}
