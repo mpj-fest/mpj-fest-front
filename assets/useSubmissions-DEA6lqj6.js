@@ -1,1 +1,0 @@
-import{L as e}from"./index-DYkgumba.js";import{n as t}from"./submissionsApi-qTwXjJpL.js";function n(n){return e({queryKey:[`submissions`,n],queryFn:()=>t(n)})}export{n as t};
