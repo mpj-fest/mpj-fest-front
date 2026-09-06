@@ -1,1 +1,0 @@
-import{H as e}from"./index-CAaKTs0g.js";import{t}from"./registrationApi-DnryAlNa.js";var n=n=>e({queryKey:[`my-registrations`,n],queryFn:()=>t.myRegistrations(n)});export{n as t};

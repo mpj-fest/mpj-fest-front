@@ -1,1 +1,0 @@
-import{H as e}from"./index-CAaKTs0g.js";import{i as t}from"./festivalApi-DuunBGP_.js";var n=()=>e({queryKey:[`festivals`],queryFn:t});export{n as t};
