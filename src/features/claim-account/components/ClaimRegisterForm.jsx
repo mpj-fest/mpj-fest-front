@@ -59,6 +59,14 @@ const login =
           nama:
             member.nama,
 
+          pesantren:
+            member.pesantren || null,
+
+          pesantren_region:
+            member.regional && member.regional !== "-"
+              ? member.regional
+              : null,
+
           email:
             values.email,
 
