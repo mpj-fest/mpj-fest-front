@@ -17,6 +17,7 @@ import {
   Medal,
   Receipt,
   UserRound,
+  MessageCircle,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -57,6 +58,11 @@ export const sidebarMenu = {
       title: "Pengaturan Pembayaran",
       path: "/super-admin/payments/settings",
       icon: Settings,
+    },
+    {
+      title: "Kontak WhatsApp",
+      path: "/super-admin/contacts",
+      icon: MessageCircle,
     },
     {
       title: "Daftar Hadir",

@@ -95,21 +95,13 @@ export default function Sidebar() {
           </div>
 
           <div className="min-w-0">
-            <p className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-slate-800">
+            <p className="line-clamp-2 break-words text-sm font-semibold leading-snug text-slate-800">
               {user?.nama}
             </p>
 
-            {/* Asal pondok tampil sbg teks wrap (tanpa badge); fallback badge role */}
-            {user?.pesantren ? (
-              <p className="mt-1 line-clamp-2 break-words text-[10px] font-medium leading-relaxed text-slate-500">
-                {user.pesantren}
-                {user.pesantren_region ? ` · ${user.pesantren_region}` : ""}
-              </p>
-            ) : (
-              <span className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-green-700 ring-1 ring-green-600/15">
-                {roleLabels[user?.role] || "-"}
-              </span>
-            )}
+            <span className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-green-700 ring-1 ring-green-600/15">
+              {roleLabels[user?.role] || "-"}
+            </span>
           </div>
         </div>
       </div>

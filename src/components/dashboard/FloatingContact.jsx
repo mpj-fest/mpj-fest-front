@@ -1,30 +1,19 @@
 import { useEffect, useState } from "react";
 import { ArrowUp, ChevronDown, X } from "lucide-react";
 
+import { getPublicContacts } from "@/features/contacts/api/contactApi";
+
 /**
- * Tombol melayang kanan-bawah (khusus setelah LOGIN / dashboard):
- * - WhatsApp → dropdown ke ATAS berisi beberapa nomor admin (wa.me)
+ * Tombol melayang kanan-bawah (khusus dashboard / setelah LOGIN):
+ * - WhatsApp → dropdown ke ATAS berisi nomor admin (wa.me)
+ *   Nomor diambil dari pengaturan "Kontak WhatsApp" (super admin);
+ *   bila belum ada/backend lama, memakai daftar cadangan di bawah.
  * - Back-to-top di bawahnya (muncul setelah halaman di-scroll)
- *
- * ✏️ Sesuaikan daftar kontak di ADMIN_CONTACTS dengan nomor asli panitia
- * (format internasional tanpa '+', cth: 6281234567890).
  */
-const ADMIN_CONTACTS = [
-  {
-    label: "Admin Pusat",
-    note: "Pendaftaran & pembayaran",
-    wa: "6281234567890",
-  },
-  {
-    label: "Sekretariat Panitia",
-    note: "Informasi lomba & acara",
-    wa: "6281234567891",
-  },
-  {
-    label: "Bendahara",
-    note: "Verifikasi pembayaran",
-    wa: "6281234567892",
-  },
+const FALLBACK_CONTACTS = [
+  { label: "Admin Pusat", note: "Pendaftaran & pembayaran", wa_number: "6281234567890" },
+  { label: "Sekretariat Panitia", note: "Informasi lomba & acara", wa_number: "6281234567891" },
+  { label: "Bendahara", note: "Verifikasi pembayaran", wa_number: "6281234567892" },
 ];
 
 function WhatsAppIcon({ size = 22 }) {
@@ -44,6 +33,7 @@ function WhatsAppIcon({ size = 22 }) {
 export default function FloatingContact() {
   const [open, setOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [contacts, setContacts] = useState(null);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 360);
@@ -51,6 +41,24 @@ export default function FloatingContact() {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    getPublicContacts()
+      .then((list) => {
+        if (active) setContacts(list.length ? list : FALLBACK_CONTACTS);
+      })
+      .catch(() => {
+        if (active) setContacts(FALLBACK_CONTACTS);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const list = contacts ?? FALLBACK_CONTACTS;
 
   const scrollTop = () => {
     setOpen(false);
@@ -75,30 +83,29 @@ export default function FloatingContact() {
       <div className="relative">
         {open && (
           <>
-            {/* panah kecil */}
             <div className="absolute -top-1.5 right-5 h-3 w-3 rotate-45 border-l border-t border-slate-100 bg-white" />
 
             <div className="absolute bottom-full right-0 mb-3 w-72 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/15">
-              <div className="flex items-center justify-between bg-gradient-to-r from-green-600 to-emerald-600 px-5 py-4 text-white">
+              <div className="flex items-center justify-between bg-gradient-to-r from-green-600 to-emerald-600 px-5 py-4">
                 <div>
-                  <p className="text-sm font-black">Butuh Bantuan?</p>
-                  <p className="text-xs text-green-100">
+                  <p className="text-sm font-black text-white">Butuh Bantuan?</p>
+                  <p className="text-xs text-white/90">
                     Hubungi admin via WhatsApp
                   </p>
                 </div>
                 <button
                   onClick={() => setOpen(false)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
                 >
                   <X size={14} />
                 </button>
               </div>
 
               <div className="p-2">
-                {ADMIN_CONTACTS.map((c, i) => (
+                {list.map((c, i) => (
                   <a
                     key={i}
-                    href={`https://wa.me/${c.wa}?text=${encodeURIComponent(
+                    href={`https://wa.me/${c.wa_number}?text=${encodeURIComponent(
                       "Assalamu'alaikum, saya butuh bantuan terkait MPJ Fest.",
                     )}`}
                     target="_blank"
@@ -112,8 +119,8 @@ export default function FloatingContact() {
                       <span className="block truncate text-sm font-bold text-slate-800">
                         {c.label}
                       </span>
-                      <span className="block truncate text-xs text-slate-400">
-                        {c.note}
+                      <span className="block truncate text-xs text-slate-500">
+                        {c.note || "Admin"}
                       </span>
                     </span>
                     <ChevronDown
