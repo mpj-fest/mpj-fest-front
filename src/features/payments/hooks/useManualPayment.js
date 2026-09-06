@@ -6,11 +6,15 @@ import {
   verifyPayment,
 } from "../api/manualPaymentApi";
 
-export function usePaymentConfig() {
+export function usePaymentConfig(enabled = true) {
   return useQuery({
     queryKey: ["payment-config"],
     queryFn: getPaymentConfig,
     staleTime: 5 * 60 * 1000,
+    // Modal/panel beli vote di halaman PUBLIK tidak boleh memuat konfigurasi
+    // saat tertutup — endpoint ini butuh auth → 401 → interceptor melempar
+    // pengunjung ke /login. Fetch hanya ketika dibuka (voter sudah login).
+    enabled,
   });
 }
 

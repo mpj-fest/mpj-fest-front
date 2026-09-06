@@ -27,7 +27,11 @@ export default function BuyVoteModal({
   eventName = "",
   pricePerVote = 0,
 }) {
-  const { data: paymentConfig } = usePaymentConfig();
+  // Fetch konfigurasi bayar HANYA saat modal terbuka — di halaman publik
+  // (/v/:slug) query ini TIDAK boleh jalan saat modal tertutup: endpoint
+  // /payment-config butuh auth → 401 anonim → interceptor redirect /login
+  // (pengunjung "terlempar" dari halaman voting).
+  const { data: paymentConfig } = usePaymentConfig(open);
 
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
