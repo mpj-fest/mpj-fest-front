@@ -242,7 +242,12 @@ export default function ProfilePage() {
           <InfoRow icon={<Mail size={15} />} label="Email login" value={email} />
           {user?.niam && <InfoRow icon={<BadgeCheck size={15} />} label="NIAM" value={user.niam} />}
           <InfoRow icon={<MapPin size={15} />} label="Wilayah pondok" value={pondok?.region || "-"} />
-          <InfoRow icon={<Landmark size={15} />} label="Alamat pondok" value={pondok?.alamat || "-"} />
+          <InfoRow
+            icon={<Landmark size={15} />}
+            label="Alamat pondok"
+            value={pondok?.alamat || "-"}
+            className="sm:col-span-2"
+          />
           <InfoRow icon={<Phone size={15} />} label="WhatsApp" value={whatsapp || "-"} />
         </div>
       </div>
@@ -250,13 +255,20 @@ export default function ProfilePage() {
   );
 }
 
-function InfoRow({ icon, label, value }) {
+function InfoRow({ icon, label, value, className = "" }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 px-4 py-3">
-      <span className="text-emerald-600">{icon}</span>
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
-        <p className="truncate font-semibold text-slate-800">{value}</p>
+    <div
+      className={`flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 px-4 py-3 ${className}`}
+    >
+      <span className="mt-0.5 shrink-0 text-emerald-600">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          {label}
+        </p>
+        {/* teks panjang (mis. alamat pondok) di-wrap, bukan di-truncate */}
+        <p className="mt-0.5 break-words font-semibold leading-relaxed text-slate-800">
+          {value}
+        </p>
       </div>
     </div>
   );
