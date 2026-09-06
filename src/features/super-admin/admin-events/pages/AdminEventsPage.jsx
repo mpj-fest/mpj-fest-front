@@ -4,6 +4,7 @@ import { Plus, Users, Sparkles } from "lucide-react";
 
 import { useFestivals } from "../../festivals/hooks/useFestivals";
 import { useAdminEvents } from "../hooks/useAdminEvents";
+import LoadingState from "@/components/shared/LoadingState";
 import AdminEventList from "../components/AdminsEventList";
 
 export default function AdminEventsPage() {
@@ -30,14 +31,7 @@ export default function AdminEventsPage() {
   const admins = data?.data || [];
 
   if (selectedFestival === null || isLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
-          <p className="text-slate-500">Loading admin data...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Memuat data admin…" />;
   }
 
   return (

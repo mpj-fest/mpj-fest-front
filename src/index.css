@@ -39,6 +39,23 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ── Aksesibilitas: hormati preferensi "kurangi gerakan" (reduced motion) ── */
+/* Animasi/transisi dinonaktifkan agar lebih nyaman & hemat resource. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Anchor section jangan tertutup navbar fixed */
 section[id] {
   scroll-margin-top: 110px;

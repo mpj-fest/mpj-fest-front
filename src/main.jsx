@@ -12,6 +12,7 @@ import "./index.css";
 import { router } from "./app/router";
 import PageLoader from "./components/shared/PageLoader";
 import AuthInitializer from "@/features/auth/components/AuthInitializer";
+import AppErrorBoundary from "@/components/shared/AppErrorBoundary";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,9 +29,11 @@ function AppLoader() {
   // Splash tunggal hanya dari AuthInitializer/ProtectedRoute (gate auth),
   // PageLoader hanya fallback saat chunk halaman diunduh (Suspense).
   return (
-    <Suspense fallback={<PageLoader />}>
-      <RouterProvider router={router} />
-    </Suspense>
+    <AppErrorBoundary>
+      <Suspense fallback={<PageLoader />}>
+        <RouterProvider router={router} />
+      </Suspense>
+    </AppErrorBoundary>
   );
 }
 window.onerror = function (
