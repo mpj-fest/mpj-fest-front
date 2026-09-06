@@ -1,0 +1,1 @@
+import{P as e}from"./index-BaZ07C40.js";import{n as t}from"./submissionsApi-CNDRIOlZ.js";function n(n){return e({queryKey:[`submissions`,n],queryFn:()=>t(n)})}export{n as t};
