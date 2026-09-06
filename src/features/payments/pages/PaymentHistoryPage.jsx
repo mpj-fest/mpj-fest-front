@@ -9,6 +9,7 @@ import {
   Check,
   X,
   ImageIcon,
+  Vote,
 } from "lucide-react";
 
 import { usePaymentHistory } from "../hooks/usePaymentHistory";
@@ -16,6 +17,10 @@ import { usePublicFestivals } from "../hooks/usePublicFestivals";
 import StatusBadge from "../components/StatusBadge";
 import LoadingState from "@/components/shared/LoadingState";
 import { useVerifyPayment } from "../hooks/useManualPayment";
+import {
+  useAdminVotePurchases,
+  useVerifyVotePurchase,
+} from "@/features/voting/hooks/useVotePurchaseAdmin";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { getRoleBasePath } from "@/utils/rolePath";
@@ -169,6 +174,11 @@ export default function PaymentHistoryPage() {
   </div>
 )}
 
+      {/* ── PEMBELIAN VOTE BERBAYAR (admin) ── */}
+      {isAdminView && (
+        <AdminVotePurchases baseUrl={baseUrl} />
+      )}
+
       {/* LIST */}
       {paginatedPayments.map((payment) => (
         <div
@@ -309,3 +319,108 @@ export default function PaymentHistoryPage() {
     </div>
   );
 }
+
+/* ============ PEMBELIAN VOTE BERBAYAR (Admin) ============ */
+
+function AdminVotePurchases({ baseUrl }) {
+  const { data } = useAdminVotePurchases();
+  const verifyMutation = useVerifyVotePurchase();
+
+  const items = (data?.data ?? []).filter(
+    (i) => i.status === "menunggu_verifikasi",
+  );
+
+  if (items.length === 0) return null;
+
+  const formatRp = (n) =>
+    "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+  const handleVerify = (id, action) => {
+    const confirmMsg =
+      action === "accept"
+        ? "Setujui pembelian vote ini? Kuota vote tambahan langsung aktif."
+        : "Tolak pembelian vote ini?";
+
+    if (!window.confirm(confirmMsg)) return;
+
+    verifyMutation.mutate(
+      { id, action },
+      {
+        onSuccess: (res) =>
+          toast.success(res?.message || "Berhasil."),
+        onError: (err) =>
+          toast.error(err?.response?.data?.message || "Gagal memverifikasi."),
+      },
+    );
+  };
+
+  return (
+    <div className="rounded-3xl border border-amber-200 bg-white p-6">
+      <div className="flex items-center gap-2">
+        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
+          <Vote size={20} />
+        </span>
+        <div>
+          <h2 className="font-black text-slate-900">
+            Pembelian Vote Berbayar
+          </h2>
+          <p className="text-sm text-slate-500">
+            {items.length} pembelian menunggu verifikasi bukti
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 space-y-4">
+        {items.map((item) => (
+          <div
+            key={item.id}
+            className="flex flex-wrap items-center gap-4 rounded-2xl border border-amber-100 bg-amber-50/40 p-4"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-slate-900">
+                {item.voting?.event?.nama || "Event"}
+              </p>
+              <p className="mt-0.5 text-sm text-slate-600">
+                {item.voter_nama || "-"}
+                {item.voter_email ? ` • ${item.voter_email}` : ""}
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-amber-700">
+                {item.qty} vote × {formatRp(item.amount / Math.max(1, item.qty))}{" "}
+                = {formatRp(item.amount)}
+              </p>
+            </div>
+
+            {item.proof_path && (
+              <img
+                src={`${baseUrl}${item.proof_path}`}
+                alt="Bukti pembayaran vote"
+                className="max-h-28 rounded-xl border border-amber-100 bg-white object-contain"
+              />
+            )}
+
+            <div className="flex shrink-0 gap-2">
+              <button
+                onClick={() => handleVerify(item.id, "accept")}
+                disabled={verifyMutation.isPending}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white shadow transition hover:bg-green-700 disabled:opacity-50"
+              >
+                <Check size={15} />
+                Setujui
+              </button>
+
+              <button
+                onClick={() => handleVerify(item.id, "reject")}
+                disabled={verifyMutation.isPending}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+              >
+                <X size={15} />
+                Tolak
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+

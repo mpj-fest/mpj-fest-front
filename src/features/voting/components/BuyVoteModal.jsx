@@ -1,0 +1,193 @@
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import {
+  CreditCard,
+  ImageIcon,
+  Landmark,
+  Loader2,
+  QrCode,
+  Send,
+  ShieldCheck,
+  Vote,
+  X,
+} from "lucide-react";
+
+import { purchaseVotes } from "@/api/votingApi";
+import { usePaymentConfig } from "@/features/payments/hooks/useManualPayment";
+
+/**
+ * Modal beli VOTE TAMBAHAN (kuota gratis habis).
+ * Menampilkan QRIS/rekening dari pengaturan pembayaran + upload bukti.
+ * Setelah terkirim → status menunggu_verifikasi → admin setujui → kuota aktif.
+ */
+export default function BuyVoteModal({
+  open,
+  onClose,
+  slug,
+  eventName = "",
+  pricePerVote = 0,
+}) {
+  const { data: paymentConfig } = usePaymentConfig();
+
+  const [file, setFile] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (open) setFile(null);
+  }, [open]);
+
+  if (!open) return null;
+
+  const banks = paymentConfig?.bank_accounts || [];
+  const qrisUrl = paymentConfig?.qris_url || null;
+
+  const formatRp = (n) =>
+    "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+  const handleUpload = async (e) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+
+    setFile(selected);
+    setSubmitting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("proof", selected);
+      formData.append("qty", "1");
+
+      const res = await purchaseVotes(slug, formData);
+
+      toast.success(
+        res?.message || "Bukti terkirim — menunggu verifikasi admin.",
+      );
+      setFile(null);
+      e.target.value = "";
+      setTimeout(onClose, 1600);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal mengirim bukti.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-6">
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[32px] bg-white p-6 shadow-2xl sm:rounded-[32px] sm:p-8">
+        {/* HEADER */}
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 ring-1 ring-amber-200">
+              <Vote size={12} />
+              Vote Berbayar
+            </span>
+            <h3 className="mt-3 text-xl font-black text-slate-900">
+              Jatah Gratis Habis
+            </h3>
+            <p className="mt-1 text-sm text-slate-500">
+              {eventName} — vote berikutnya berbayar{" "}
+              <b className="text-slate-800">{formatRp(pricePerVote)}</b> /
+              vote.
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {/* CARA BAYAR */}
+        <div className="mt-6 space-y-4">
+          {banks.length > 0 && (
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {banks.map((b, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-slate-100">
+                    <Landmark size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">
+                      {b.bank_name}
+                    </p>
+                    <p className="truncate text-sm font-black text-slate-900">
+                      {b.account_number}
+                    </p>
+                    <p className="truncate text-[11px] text-slate-500">
+                      a.n. {b.account_holder || "-"}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {qrisUrl && (
+            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+              <img
+                src={qrisUrl}
+                alt="QRIS"
+                className="h-28 w-28 rounded-xl border border-slate-200 bg-white object-cover p-1"
+              />
+              <div className="min-w-0 flex-1 text-sm text-slate-500">
+                <QrCode size={16} className="mb-1 text-emerald-600" />
+                Scan QRIS memakai m-banking / e-wallet, transfer sesuai nominal
+                di atas, lalu unggah buktinya.
+              </div>
+            </div>
+          )}
+
+          {banks.length === 0 && !qrisUrl && (
+            <p className="rounded-2xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">
+              Metode pembayaran belum diatur panitia — hubungi panitia untuk
+              info pembayaran vote.
+            </p>
+          )}
+
+          {/* upload bukti */}
+          <label
+            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-5 py-5 text-center text-sm font-bold transition ${
+              file
+                ? "border-green-400 bg-green-50 text-green-700"
+                : "border-emerald-300 bg-emerald-50/40 text-emerald-700 hover:border-emerald-400 hover:bg-emerald-50"
+            }`}
+          >
+            {submitting ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                Mengirim bukti…
+              </>
+            ) : file ? (
+              <>
+                <ImageIcon size={18} />
+                {file.name} — terkirim ✓
+              </>
+            ) : (
+              <>
+                <Send size={18} />
+                Unggah Bukti Pembayaran (1 vote = {formatRp(pricePerVote)})
+              </>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleUpload}
+              disabled={submitting}
+            />
+          </label>
+
+          <p className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-xs leading-relaxed text-indigo-700">
+            <ShieldCheck size={15} className="mt-0.5 shrink-0" />
+            Bukti diverifikasi manual oleh admin. Vote tambahan aktif setelah
+            pembelian disetujui (± beberapa saat).
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

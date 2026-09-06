@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 
-import { Sparkles, Save, Link, Calendar, Vote } from "lucide-react";
+import { Sparkles, Save, Link, Calendar, Vote, CreditCard } from "lucide-react";
 
 import { useVoting } from "../hooks/useVoting";
 import { useSetupVoting } from "../hooks/useSetupVoting";
@@ -17,6 +17,7 @@ export default function VotingSetupPage() {
     waktu_buka: "",
     waktu_tutup: "",
     batas_voting: 1,
+    harga_vote: "",
   });
 
   useEffect(() => {
@@ -27,6 +28,7 @@ export default function VotingSetupPage() {
         waktu_tutup: data.data.waktu_tutup?.slice(0, 16) || "",
 
         batas_voting: data.data.batas_voting || 1,
+        harga_vote: data.data.harga_vote ?? "",
       });
     }
   }, [data]);
@@ -160,13 +162,56 @@ export default function VotingSetupPage() {
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <div className="flex items-center justify-between">
               <span className="font-medium text-slate-600">
-                Maksimal suara per peserta
+                Kuota GRATIS per peserta
               </span>
 
               <span className="font-bold text-emerald-600">
-                {form.batas_voting}
+                {form.batas_voting} suara
               </span>
             </div>
+
+            <p className="mt-1 text-xs text-slate-400">
+              Vote ke-{Number(form.batas_voting) + 1} dan seterusnya bersifat
+              berbayar (jika harga diisi).
+            </p>
+          </div>
+
+          {/* Harga Vote Tambahan */}
+          <div>
+            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
+              <CreditCard size={16} />
+              Harga Vote Tambahan (Rp)
+            </label>
+
+            <input
+              type="number"
+              min="0"
+              step="500"
+              placeholder="cth: 5000 — kosongkan untuk menonaktifkan vote berbayar"
+              value={form.harga_vote}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  harga_vote: e.target.value,
+                })
+              }
+              className="
+                w-full
+                rounded-xl
+                border
+                border-slate-200
+                px-4
+                py-3
+                outline-none
+                focus:border-emerald-500
+              "
+            />
+
+            <p className="mt-2 text-xs text-slate-400">
+              Voter membayar manual (QRIS/rekening) lalu mengunggah bukti —
+              admin menyetujui di halaman Pembayaran sebelum kuota tambahan
+              aktif.
+            </p>
           </div>
 
           {/* Save */}

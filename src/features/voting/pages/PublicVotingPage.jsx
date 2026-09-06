@@ -19,6 +19,7 @@ import useSubmitVote from "@/hooks/useSubmitVote";
 import useVotingAuth from "@/hooks/useVotingAuth";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingState from "@/components/shared/LoadingState";
+import BuyVoteModal from "../components/BuyVoteModal";
 
 const RANK_BADGE = [
   "bg-gradient-to-r from-amber-400 to-yellow-500 text-white shadow-md shadow-amber-400/30",
@@ -61,6 +62,8 @@ export default function PublicVotingPage() {
 
   const [page, setPage] = useState(1);
   const [votedId, setVotedId] = useState(null);
+  const [buyOpen, setBuyOpen] = useState(false);
+  const [buyPrice, setBuyPrice] = useState(0);
 
   const ITEMS_PER_PAGE = 8;
 
@@ -96,6 +99,13 @@ export default function PublicVotingPage() {
 
       refetch();
     } catch (err) {
+      // Kuota gratis & tambahan habis → buka modal vote berbayar
+      if (err?.response?.data?.code === "VOTE_LIMIT_PAID") {
+        setBuyPrice(err.response.data.harga_vote || 0);
+        setBuyOpen(true);
+        return;
+      }
+
       toast.error(err?.response?.data?.message || "Gagal memberikan vote");
     }
   };
@@ -118,7 +128,13 @@ export default function PublicVotingPage() {
 
   const event = data || {};
 
-  const { event_name, submissions = [], voting_status } = event;
+  const {
+    event_name,
+    submissions = [],
+    voting_status,
+    harga_vote = 0,
+    me = null,
+  } = event;
 
   const isOpen = voting_status === "open";
 
@@ -143,7 +159,8 @@ export default function PublicVotingPage() {
   );
 
   return (
-    <section className="relative min-h-screen overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
+    <>
+      <section className="relative min-h-screen overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
       {/* dekorasi latar */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-green-50 via-white to-yellow-50">
         <div className="absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-green-200/40 blur-3xl" />
@@ -204,6 +221,33 @@ export default function PublicVotingPage() {
                 <Trophy size={15} className="text-yellow-300" />
                 {totalVotes} Suara
               </span>
+
+              {isLoggedIn && me && (
+                <>
+                  <span
+                    className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-bold text-white ring-1 ${
+                      me.free_left > 0
+                        ? "bg-white/15 ring-white/20"
+                        : "bg-amber-400/20 ring-amber-200/40 text-amber-100"
+                    }`}
+                  >
+                    <Vote size={15} className={me.free_left > 0 ? "text-green-300" : "text-amber-200"} />
+                    {me.free_left > 0
+                      ? `Sisa Kuota Gratis: ${me.free_left}`
+                      : harga_vote > 0
+                        ? "Kuota Gratis Habis • Berbayar"
+                        : "Kuota Voting Habis"}
+                  </span>
+
+                  {me.pending_purchases?.length > 0 && (
+                    <span className="inline-flex items-center gap-2 rounded-2xl bg-indigo-400/20 px-4 py-2 text-sm font-bold text-indigo-100 ring-1 ring-indigo-200/40">
+                      <Loader2 size={15} className="animate-spin" />
+                      Bukti {me.pending_purchases.length} pembelian sedang
+                      diverifikasi
+                    </span>
+                  )}
+                </>
+              )}
             </div>
 
             <div className="mt-8">
@@ -486,5 +530,15 @@ export default function PublicVotingPage() {
         </div>
       </div>
     </section>
+
+      {/* MODAL BELI VOTE TAMBAHAN */}
+      <BuyVoteModal
+        open={buyOpen}
+        onClose={() => setBuyOpen(false)}
+        slug={slug}
+        eventName={event_name}
+        pricePerVote={buyPrice}
+      />
+    </>
   );
 }
