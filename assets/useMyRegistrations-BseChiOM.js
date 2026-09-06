@@ -1,1 +1,0 @@
-import{H as e}from"./index-CQsrlJHi.js";import{t}from"./registrationApi-hCXGsrpv.js";var n=n=>e({queryKey:[`my-registrations`,n],queryFn:()=>t.myRegistrations(n)});export{n as t};

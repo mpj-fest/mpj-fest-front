@@ -1,0 +1,1 @@
+import{H as e,h as t}from"./index-BOe3Mpl8.js";var n=async()=>(await t.get(`/admin-event/events`)).data,r=()=>e({queryKey:[`admin-event-events`],queryFn:n});export{r as t};
