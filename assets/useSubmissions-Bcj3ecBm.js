@@ -1,1 +1,0 @@
-import{H as e}from"./index-A2Rd--SI.js";import{n as t}from"./submissionsApi-C3dkkzYH.js";function n(n){return e({queryKey:[`submissions`,n],queryFn:()=>t(n)})}export{n as t};
