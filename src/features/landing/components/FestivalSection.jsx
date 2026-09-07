@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import SectionLink from "@/components/common/SectionLink";
 import {
   Sparkles,
   MapPin,
@@ -39,7 +40,7 @@ export default function FestivalSection() {
   ).size;
 
   return (
-    <section id="festival" className="relative overflow-hidden py-24">
+    <section id="festival" className="relative overflow-hidden py-24 scroll-mt-24">
       {/* dekorasi */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute right-0 top-20 h-80 w-80 rounded-full bg-emerald-100/60 blur-3xl" />
@@ -92,12 +93,12 @@ export default function FestivalSection() {
                 />
               </Link>
 
-              <a
-                href="#event"
+              <SectionLink
+                id="event"
                 className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-7 py-4 font-semibold text-slate-700 transition hover:border-green-300 hover:text-green-700"
               >
                 Jelajahi Event
-              </a>
+              </SectionLink>
             </div>
           </div>
 

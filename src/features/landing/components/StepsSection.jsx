@@ -5,7 +5,7 @@ import { REGISTRATION_STEPS } from "@/features/registration/registrationSteps";
 
 export default function StepsSection() {
   return (
-    <section id="alur" className="relative overflow-hidden bg-white py-24">
+    <section id="alur" className="relative overflow-hidden bg-white py-24 scroll-mt-24">
       {/* dekorasi */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-green-100/50 blur-3xl" />

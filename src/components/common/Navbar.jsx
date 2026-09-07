@@ -1,16 +1,39 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import SectionLink from "./SectionLink";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
 
+  // Festival/Event/Alur adalah section di halaman beranda ("/") —
+  // pakai SectionLink agar tetap jalan walau diklik dari /login dkk.
   const menus = [
-    { label: "Festival", href: "#festival" },
-    { label: "Event", href: "#event" },
-    { label: "Alur", href: "#alur" },
-    { label: "Voting", href: "/v" },
+    { label: "Festival", section: "festival" },
+    { label: "Event", section: "event" },
+    { label: "Alur", section: "alur" },
   ];
+
+  const sectionItemClass = `
+    relative
+    text-[15px]
+    font-medium
+    text-slate-700
+    transition-all
+    duration-300
+    hover:text-slate-950
+    after:absolute
+    after:left-0
+    after:-bottom-1.5
+    after:h-[2px]
+    after:w-0
+    after:bg-gradient-to-r
+    after:from-green-500
+    after:to-emerald-400
+    after:transition-all
+    after:duration-300
+    hover:after:w-full
+  `;
 
   return (
     <>
@@ -50,33 +73,18 @@ export default function Navbar() {
             <div className="hidden md:flex items-center gap-12">
               <nav className="flex items-center gap-10">
                 {menus.map((item) => (
-                  <a
+                  <SectionLink
                     key={item.label}
-                    href={item.href}
-                    className="
-                      relative
-                      text-[15px]
-                      font-medium
-                      text-slate-700
-                      transition-all
-                      duration-300
-                      hover:text-slate-950
-                      after:absolute
-                      after:left-0
-                      after:-bottom-1.5
-                      after:h-[2px]
-                      after:w-0
-                      after:bg-gradient-to-r
-                      after:from-green-500
-                      after:to-emerald-400
-                      after:transition-all
-                      after:duration-300
-                      hover:after:w-full
-                    "
+                    id={item.section}
+                    className={sectionItemClass}
                   >
                     {item.label}
-                  </a>
+                  </SectionLink>
                 ))}
+
+                <Link to="/v" className={sectionItemClass}>
+                  Voting
+                </Link>
               </nav>
 
               <div className="flex items-center gap-3">
@@ -160,9 +168,9 @@ export default function Navbar() {
             <div className="border-t border-slate-200/60 px-6 py-6">
               <div className="flex flex-col gap-5">
                 {menus.map((item) => (
-                  <a
+                  <SectionLink
                     key={item.label}
-                    href={item.href}
+                    id={item.section}
                     onClick={() => setOpen(false)}
                     className="
                       text-slate-700
@@ -173,8 +181,22 @@ export default function Navbar() {
                     "
                   >
                     {item.label}
-                  </a>
+                  </SectionLink>
                 ))}
+
+                <Link
+                  to="/v"
+                  onClick={() => setOpen(false)}
+                  className="
+                    text-slate-700
+                    font-medium
+                    text-base
+                    transition
+                    hover:text-emerald-600
+                  "
+                >
+                  Voting
+                </Link>
 
                 <div className="pt-3 flex flex-col gap-3">
                   <Link

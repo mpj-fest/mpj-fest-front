@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import SectionLink from "./SectionLink";
 
 export default function Footer() {
   return (
@@ -56,19 +57,19 @@ export default function Footer() {
             </h4>
 
             <div className="mt-5 flex flex-col gap-3">
-              <a
-                href="#festival"
+              <SectionLink
+                id="festival"
                 className="text-slate-500 hover:text-green-600"
               >
                 Festival
-              </a>
+              </SectionLink>
 
-              <a
-                href="#event"
+              <SectionLink
+                id="event"
                 className="text-slate-500 hover:text-green-600"
               >
                 Event
-              </a>
+              </SectionLink>
 
               <Link
                 to="/login"

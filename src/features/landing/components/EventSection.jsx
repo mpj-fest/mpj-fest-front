@@ -18,7 +18,7 @@ export default function EventSection() {
   const safeEvents = Array.isArray(events) ? events : [];
 
   return (
-    <section id="event" className="relative overflow-hidden py-24">
+    <section id="event" className="relative overflow-hidden py-24 scroll-mt-24">
       {/* dekorasi */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-1/2 top-0 h-72 w-[600px] -translate-x-1/2 rounded-full bg-green-100/50 blur-3xl" />

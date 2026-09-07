@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import SectionLink from "@/components/common/SectionLink";
 import {
   Sparkles,
   CalendarDays,
@@ -100,13 +101,13 @@ export default function HeroSection() {
                 />
               </Link>
 
-              <a
-                href="#event"
+              <SectionLink
+                id="event"
                 className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-7 py-4 font-semibold text-slate-700 shadow-sm backdrop-blur transition-all duration-300 hover:border-green-300 hover:text-green-700"
               >
                 <CalendarDays size={18} />
                 Lihat Event
-              </a>
+              </SectionLink>
             </div>
           </div>
 

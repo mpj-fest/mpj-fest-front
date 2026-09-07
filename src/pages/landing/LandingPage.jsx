@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import HeroSection from "@/features/landing/components/HeroSection";
 import FestivalSection from "@/features/landing/components/FestivalSection";
 import EventSection from "@/features/landing/components/EventSection";
@@ -5,6 +7,25 @@ import StepsSection from "@/features/landing/components/StepsSection";
 import { Helmet } from "react-helmet-async";
 
 export default function LandingPage() {
+  const location = useLocation();
+
+  // Scroll ke section saat URL membawa hash (mis. dibuka dari /login lewat
+  // menu navbar "Festival" → navigasi ke "/#festival"). Tanpa ini, section
+  // tidak pernah tergulir karena konten dirender setelah navigasi SPA.
+  useEffect(() => {
+    if (!location.hash) return;
+
+    const id = location.hash.slice(1);
+    const timer = setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 80);
+
+    return () => clearTimeout(timer);
+  }, [location.pathname, location.hash]);
+
   return (
     <>
       <Helmet>
