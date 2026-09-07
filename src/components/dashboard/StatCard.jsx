@@ -7,7 +7,7 @@ export default function StatCard({
   value,
   description,
   icon: Icon,
-  iconColor = "rgba(34,197,94,.15)",
+  iconColor = "rgba(42,125,75,.15)",
 }) {
   const display = useCountUp(value);
 
@@ -25,7 +25,7 @@ export default function StatCard({
             className="flex h-10 w-10 items-center justify-center rounded-xl"
             style={{
               background: iconColor,
-              color: "#064622",
+              color: "#256a4a",
             }}
           >
             <Icon size={18} />
@@ -36,7 +36,7 @@ export default function StatCard({
       {/* value */}
       <h3
         className="mt-3 text-4xl font-black tracking-tight"
-        style={{ color: "#064622" }}
+        style={{ color: "#256a4a" }}
       >
         {display}
       </h3>

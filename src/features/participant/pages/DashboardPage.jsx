@@ -44,8 +44,8 @@ export default function DashboardPage() {
           md:p-10
         "
         style={{
-          background: "linear-gradient(135deg,#ffffff,#f0fdf4)",
-          borderColor: "rgba(6,70,34,.08)",
+          background: "linear-gradient(135deg,#ffffff,#eef7f0)",
+          borderColor: "rgba(37,106,74,.08)",
         }}
       >
         {/* glow */}
@@ -60,7 +60,7 @@ export default function DashboardPage() {
             blur-3xl
           "
           style={{
-            background: "rgba(34,197,94,.15)",
+            background: "rgba(42,125,75,.15)",
           }}
         />
 
@@ -75,7 +75,7 @@ export default function DashboardPage() {
             blur-3xl
           "
           style={{
-            background: "rgba(234,179,8,.12)",
+            background: "rgba(228,185,58,.12)",
           }}
         />
 
@@ -93,7 +93,7 @@ export default function DashboardPage() {
               font-black
             "
             style={{
-              color: "#43A047",
+              color: "#256a4a",
             }}
           >
             Dashboard Peserta

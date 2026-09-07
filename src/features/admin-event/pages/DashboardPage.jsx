@@ -59,8 +59,8 @@ export default function AdminEventDashboardPage() {
         <div
           className="relative overflow-hidden rounded-[32px] border p-8 md:p-10"
           style={{
-            background: "linear-gradient(135deg,#ffffff,#f0fdf4)",
-            borderColor: "rgba(6,70,34,.08)",
+            background: "linear-gradient(135deg,#ffffff,#eef7f0)",
+            borderColor: "rgba(37,106,74,.08)",
           }}
         >
           <div
@@ -70,7 +70,7 @@ export default function AdminEventDashboardPage() {
 
           <div
             className="absolute left-0 bottom-0 h-40 w-40 rounded-full blur-3xl"
-            style={{ background: "rgba(34,197,94,.10)" }}
+            style={{ background: "rgba(42,125,75,.10)" }}
           />
 
           <div className="relative z-10">
@@ -81,7 +81,7 @@ export default function AdminEventDashboardPage() {
 
             <h1
               className="mt-4 text-5xl font-black"
-              style={{ color: "#43A047" }}
+              style={{ color: "#256a4a" }}
             >
               Dashboard Admin
             </h1>
@@ -111,7 +111,7 @@ export default function AdminEventDashboardPage() {
             title="Submission Diverifikasi"
             value={verifiedSubmissions}
             icon={UserCheck}
-            iconColor="rgba(34,197,94,.15)"
+            iconColor="rgba(42,125,75,.15)"
             description={
               <span className="text-sm text-slate-500">
                 Karya yang sudah divalidasi
@@ -123,7 +123,7 @@ export default function AdminEventDashboardPage() {
             title="Pembayaran Berhasil"
             value={paidPayments}
             icon={CreditCard}
-            iconColor="rgba(34,197,94,.15)"
+            iconColor="rgba(42,125,75,.15)"
             description={
               <span className="text-sm text-slate-500">
                 Sudah lunas (settlement)

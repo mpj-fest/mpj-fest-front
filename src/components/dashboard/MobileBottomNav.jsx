@@ -37,7 +37,7 @@ export default function MobileBottomNav() {
         aria-label="Navigasi bawah"
         className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/85 backdrop-blur-2xl lg:hidden"
         style={{
-          borderColor: "rgba(6,70,34,.10)",
+          borderColor: "rgba(37,106,74,.10)",
           paddingBottom: "env(safe-area-inset-bottom)",
           boxShadow: "0 -6px 24px rgba(15,23,42,.06)",
         }}

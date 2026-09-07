@@ -11,13 +11,13 @@ export default function ParticipantStats({
       title: "Event Saya",
       value: totalEvents,
       icon: Calendar,
-      color: "rgba(34,197,94,.15)",
+      color: "rgba(42,125,75,.15)",
     },
     {
       title: "Pembayaran",
       value: paidCount,
       icon: CreditCard,
-      color: "rgba(234,179,8,.15)",
+      color: "rgba(228,185,58,.15)",
     },
     {
       title: "Sertifikat",
@@ -43,7 +43,7 @@ export default function ParticipantStats({
                   className="flex h-10 w-10 items-center justify-center rounded-xl"
                   style={{
                     background: item.color,
-                    color: "#064622",
+                    color: "#256a4a",
                   }}
                 >
                   <Icon size={18} />

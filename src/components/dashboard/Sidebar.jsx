@@ -82,7 +82,7 @@ export default function Sidebar() {
       }`}
       style={{
         background: "linear-gradient(180deg,#ffffff 0%,#f4faf6 100%)",
-        borderRight: "1px solid rgba(6,70,34,.08)",
+        borderRight: "1px solid rgba(37,106,74,.08)",
       }}
     >
       {/* BRAND */}
@@ -92,7 +92,7 @@ export default function Sidebar() {
         }`}
         style={{
           background:
-            "linear-gradient(135deg,#f0fdf4 0%,#ffffff 55%,#fefce8 100%)",
+            "linear-gradient(135deg,#eef7f0 0%,#ffffff 55%,#fbf3dd 100%)",
         }}
       >
         <Link to="/" title="MPJ Fest">
@@ -171,7 +171,7 @@ export default function Sidebar() {
       {/* USER */}
       <div
         className="border-t p-4"
-        style={{ borderColor: "rgba(6,70,34,.08)" }}
+        style={{ borderColor: "rgba(37,106,74,.08)" }}
       >
         <div
           title={collapsed ? user?.nama : undefined}

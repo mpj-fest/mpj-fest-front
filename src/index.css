@@ -28,6 +28,28 @@
   --color-accent: #dcfce7;
   --color-accent-foreground: #14532d;
 
+  --color-green-50: #f7fcf8;
+  --color-green-100: #eef7f0;
+  --color-green-200: #e4f1e7;
+  --color-green-300: #d3e6da;
+  --color-green-400: #2c7d57;
+  --color-green-500: #2a7d4b;
+  --color-green-600: #256a4a;
+  --color-green-700: #1e5339;
+  --color-green-800: #1b4b35;
+  --color-green-900: #143927;
+
+  --color-emerald-50: #f7fcf8;
+  --color-emerald-100: #eef7f0;
+  --color-emerald-200: #e4f1e7;
+  --color-emerald-300: #d3e6da;
+  --color-emerald-400: #2c7d57;
+  --color-emerald-500: #2a7d4b;
+  --color-emerald-600: #256a4a;
+  --color-emerald-700: #1e5339;
+  --color-emerald-800: #1b4b35;
+  --color-emerald-900: #143927;
+
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -263,9 +285,9 @@ section .rounded-\[32px\].border {
 .gradient-text {
   background: linear-gradient(
     90deg,
+    #256a4a,
     #2a7d4b,
-    #e4b93a,
-    #c88f1e
+    #359769
   );
 
   -webkit-background-clip: text;

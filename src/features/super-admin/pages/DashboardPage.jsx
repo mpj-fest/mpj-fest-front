@@ -22,7 +22,7 @@ export default function DashboardPage() {
       title: "Festival",
       value: s.total_festival ?? 0,
       icon: CalendarDays,
-      color: "rgba(34,197,94,.15)",
+      color: "rgba(42,125,75,.15)",
       description: festival ? festival.nama : "Data belum tersedia",
     },
     {
@@ -36,7 +36,7 @@ export default function DashboardPage() {
       title: "Peserta",
       value: s.total_peserta ?? 0,
       icon: Users,
-      color: "rgba(234,179,8,.15)",
+      color: "rgba(228,185,58,.15)",
       description: "Peserta terdaftar",
     },
     {
@@ -69,18 +69,18 @@ export default function DashboardPage() {
         <div
           className="relative overflow-hidden rounded-[32px] border p-8 md:p-10"
           style={{
-            background: "linear-gradient(135deg,#ffffff,#f0fdf4)",
-            borderColor: "rgba(6,70,34,.08)",
+            background: "linear-gradient(135deg,#ffffff,#eef7f0)",
+            borderColor: "rgba(37,106,74,.08)",
           }}
         >
           <div
             className="absolute right-0 top-0 h-48 w-48 rounded-full blur-3xl"
-            style={{ background: "rgba(34,197,94,.15)" }}
+            style={{ background: "rgba(42,125,75,.15)" }}
           />
 
           <div
             className="absolute bottom-0 left-0 h-40 w-40 rounded-full blur-3xl"
-            style={{ background: "rgba(234,179,8,.12)" }}
+            style={{ background: "rgba(228,185,58,.12)" }}
           />
 
           <div className="relative z-10">
@@ -91,7 +91,7 @@ export default function DashboardPage() {
 
             <h1
               className="mt-4 text-5xl font-black"
-              style={{ color: "#43A047" }}
+              style={{ color: "#256a4a" }}
             >
               Dashboard
             </h1>
@@ -150,14 +150,14 @@ export default function DashboardPage() {
                       <div className="mt-2 flex h-3 w-3 items-center justify-center">
                         <div
                           className="h-2.5 w-2.5 rounded-full group-hover:scale-125 transition"
-                          style={{ backgroundColor: "#064622" }}
+                          style={{ backgroundColor: "#256a4a" }}
                         />
                       </div>
 
                       <div className="flex-1">
                         {/* user + badge */}
                         <div className="flex items-center gap-2">
-                          <p className="font-bold" style={{ color: "#064622" }}>
+                          <p className="font-bold" style={{ color: "#256a4a" }}>
                             {activity.user ?? "System"}
                           </p>
 
@@ -197,11 +197,11 @@ export default function DashboardPage() {
               <div className="flex min-h-[240px] flex-col items-center justify-center text-center">
                 <div
                   className="mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-                  style={{ backgroundColor: "rgba(6,70,34,.08)" }}
+                  style={{ backgroundColor: "rgba(37,106,74,.08)" }}
                 >
                   <div
                     className="h-3 w-3 rounded-full"
-                    style={{ backgroundColor: "#064622" }}
+                    style={{ backgroundColor: "#256a4a" }}
                   />
                 </div>
 
@@ -232,7 +232,7 @@ function SummaryItem({ label, value }) {
   return (
     <div>
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-3xl font-black" style={{ color: "#064622" }}>
+      <p className="mt-1 text-3xl font-black" style={{ color: "#256a4a" }}>
         {value}
       </p>
     </div>

@@ -29,7 +29,7 @@ export default function Header() {
     <header
       className="sticky top-2 z-30 mx-2 mt-2 h-16 rounded-2xl border bg-white/70 backdrop-blur-xl sm:mx-4"
       style={{
-        borderColor: "rgba(6,70,34,.08)",
+        borderColor: "rgba(37,106,74,.08)",
         boxShadow: "0 4px 20px rgba(15,23,42,.04)",
       }}
     >
@@ -53,7 +53,7 @@ export default function Header() {
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <div
             className="hidden h-6 w-px sm:block"
-            style={{ backgroundColor: "rgba(6,70,34,.15)" }}
+            style={{ backgroundColor: "rgba(37,106,74,.15)" }}
           />
 
           <UserDropdown />

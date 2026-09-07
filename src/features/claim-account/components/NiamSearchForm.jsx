@@ -164,13 +164,13 @@ max-w-xl
           text-white
           font-semibold
 
-          shadow-[0_15px_35px_rgba(34,197,94,.25)]
+          shadow-[0_15px_35px_rgba(42,125,75,.25)]
 
           transition-all
           duration-300
 
           hover:-translate-y-0.5
-          hover:shadow-[0_20px_45px_rgba(34,197,94,.35)]
+          hover:shadow-[0_20px_45px_rgba(42,125,75,.35)]
 
           disabled:opacity-60
           disabled:cursor-not-allowed

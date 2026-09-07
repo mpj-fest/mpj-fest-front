@@ -36,8 +36,8 @@ export default function JudgeDashboard() {
           md:p-10
         "
         style={{
-          background: "linear-gradient(135deg,#ffffff,#f0fdf4)",
-          borderColor: "rgba(6,70,34,.08)",
+          background: "linear-gradient(135deg,#ffffff,#eef7f0)",
+          borderColor: "rgba(37,106,74,.08)",
         }}
       >
         <div
@@ -51,7 +51,7 @@ export default function JudgeDashboard() {
             blur-3xl
           "
           style={{
-            background: "rgba(34,197,94,.15)",
+            background: "rgba(42,125,75,.15)",
           }}
         />
 
@@ -66,7 +66,7 @@ export default function JudgeDashboard() {
             blur-3xl
           "
           style={{
-            background: "rgba(234,179,8,.10)",
+            background: "rgba(228,185,58,.10)",
           }}
         />
 
@@ -83,7 +83,7 @@ export default function JudgeDashboard() {
               font-black
             "
             style={{
-              color: "#43A047",
+              color: "#256a4a",
             }}
           >
             Dashboard Juri
@@ -148,13 +148,13 @@ export default function JudgeDashboard() {
           title="Sudah Dinilai"
           value={stats?.sudah_dinilai ?? 0}
           icon={FileCheck}
-          iconColor="rgba(34,197,94,.15)"
+          iconColor="rgba(42,125,75,.15)"
           description={
             <div className="mt-4 flex items-center gap-3">
               <div
                 className="flex h-10 w-10 items-center justify-center rounded-xl"
                 style={{
-                  background: "rgba(34,197,94,.15)",
+                  background: "rgba(42,125,75,.15)",
                   color: "#16A34A",
                 }}
               >
@@ -203,7 +203,7 @@ export default function JudgeDashboard() {
           shadow-sm
         "
         style={{
-          borderColor: "rgba(6,70,34,.08)",
+          borderColor: "rgba(37,106,74,.08)",
         }}
       >
         <div className="flex items-center justify-between">
@@ -221,7 +221,7 @@ export default function JudgeDashboard() {
               font-black
             "
             style={{
-              color: "#43A047",
+              color: "#256a4a",
             }}
           >
             {progress}%
@@ -238,7 +238,7 @@ export default function JudgeDashboard() {
     shadow-sm
   "
           style={{
-            borderColor: "rgba(6,70,34,.08)",
+            borderColor: "rgba(37,106,74,.08)",
           }}
         >
           {/* HEADER */}
@@ -253,7 +253,7 @@ export default function JudgeDashboard() {
             </div>
 
             <div className="text-right">
-              <div className="text-3xl font-black text-[#43A047]">
+              <div className="text-3xl font-black text-[#256a4a]">
                 {progress}%
               </div>
               <p className="text-xs text-slate-500">
@@ -265,15 +265,15 @@ export default function JudgeDashboard() {
           {/* TRACK */}
           <div className="mt-6 relative h-5 rounded-full bg-slate-100 overflow-hidden">
             {/* background pattern */}
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle,_#43A047_1px,_transparent_1px)] [background-size:10px_10px]" />
+            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle,_#256a4a_1px,_transparent_1px)] [background-size:10px_10px]" />
 
             {/* progress fill */}
             <div
               className="relative h-full rounded-full transition-all duration-700"
               style={{
                 width: `${progress}%`,
-                background: "linear-gradient(90deg,#064622,#22C55E,#86EFAC)",
-                boxShadow: "0 0 18px rgba(34,197,94,.35)",
+                background: "linear-gradient(90deg,#256a4a,#22C55E,#86EFAC)",
+                boxShadow: "0 0 18px rgba(42,125,75,.35)",
               }}
             />
           </div>
@@ -305,7 +305,7 @@ function PremiumStatCard({ label, value, icon, color, text }) {
         hover:shadow-xl
       "
       style={{
-        borderColor: "rgba(6,70,34,.08)",
+        borderColor: "rgba(37,106,74,.08)",
       }}
     >
       <div

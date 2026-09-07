@@ -73,7 +73,7 @@ export default function UserDropdown() {
             : "opacity-0 scale-95 -translate-y-1 pointer-events-none"
         }`}
         style={{
-          borderColor: "rgba(6,70,34,.10)",
+          borderColor: "rgba(37,106,74,.10)",
           borderTopLeftRadius: "0px",
           borderTopRightRadius: "0px",
           borderBottomLeftRadius: "12px",

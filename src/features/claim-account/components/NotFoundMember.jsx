@@ -44,13 +44,13 @@ export default function NotFoundMember() {
     font-semibold
     text-white
 
-    shadow-[0_15px_35px_rgba(234,179,8,.25)]
+    shadow-[0_15px_35px_rgba(228,185,58,.25)]
 
     transition-all
     duration-300
 
     hover:-translate-y-0.5
-    hover:shadow-[0_20px_45px_rgba(234,179,8,.35)]
+    hover:shadow-[0_20px_45px_rgba(228,185,58,.35)]
   "
 >
   Daftar Umum

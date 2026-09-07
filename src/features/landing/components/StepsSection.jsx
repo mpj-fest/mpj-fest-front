@@ -37,7 +37,7 @@ export default function StepsSection() {
             className="pointer-events-none absolute left-[10%] right-[10%] top-8 hidden h-1 rounded-full lg:block"
             style={{
               background:
-                "linear-gradient(90deg, #22c55e, #84cc16, #eab308, #f59e0b)",
+                "linear-gradient(90deg, #256a4a, #2a7d4b, #359769)",
               opacity: 0.25,
             }}
           />

@@ -105,7 +105,7 @@ export default function RegistrationProgress({ registrations = [] }) {
       {/* glow */}
       <div
         className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full blur-3xl"
-        style={{ background: "rgba(34,197,94,.10)" }}
+        style={{ background: "rgba(42,125,75,.10)" }}
       />
 
       {/* HEADER */}
@@ -316,7 +316,7 @@ export default function RegistrationProgress({ registrations = [] }) {
         <div
           className="relative mt-8 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border p-6"
           style={{
-            borderColor: "rgba(6,70,34,.10)",
+            borderColor: "rgba(37,106,74,.10)",
             background: "linear-gradient(135deg, #ffffff, rgba(240,253,244,.7))",
           }}
         >
@@ -366,7 +366,7 @@ export default function RegistrationProgress({ registrations = [] }) {
         <div
           className="relative mt-8 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border p-6"
           style={{
-            borderColor: "rgba(6,70,34,.10)",
+            borderColor: "rgba(37,106,74,.10)",
             background: "linear-gradient(135deg, #ffffff, rgba(240,253,244,.7))",
           }}
         >
