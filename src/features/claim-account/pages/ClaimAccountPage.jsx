@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import ClaimRegisterForm from "../components/ClaimRegisterForm";
 
@@ -27,9 +28,27 @@ export default function ClaimAccountPage() {
 
       setMember(result.data);
     } catch (error) {
-      if (error.response?.status === 404) {
+      const status = error.response?.status;
+
+      // NIAM tidak ditemukan di data MPJ
+      if (status === 404) {
         setNotFound(true);
+        return;
       }
+
+      // Rate limit API (throttle) — beri tahu pengguna agar tidak bingung
+      if (status === 429) {
+        toast.error(
+          "Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.",
+          { duration: 6000 },
+        );
+        return;
+      }
+
+      toast.error(
+        error.response?.data?.message ||
+          "Terjadi kesalahan. Silakan coba lagi.",
+      );
     }
   };
 

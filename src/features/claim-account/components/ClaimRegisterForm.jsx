@@ -93,6 +93,14 @@ toast.success(
 navigate("/participant");
 
       } catch (error) {
+        // Rate limit API (throttle) — pesan ramah, bukan "Too Many Attempts."
+        if (error.response?.status === 429) {
+          toast.error(
+            "Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.",
+            { duration: 6000 },
+          );
+          return;
+        }
 
         toast.error(
           error.response

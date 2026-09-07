@@ -107,7 +107,19 @@ max-w-xl
               />
 
               <input
-                {...register("niam")}
+                {...register("niam", {
+                  onChange: (e) => {
+                    // NIAM hanya angka — buang karakter non-digit
+                    // saat diketik/ditempel
+                    const digits = e.target.value.replace(/\D/g, "");
+                    if (digits !== e.target.value) {
+                      e.target.value = digits;
+                    }
+                  },
+                })}
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={20}
                 placeholder="Masukkan nomor NIAM"
                 className="
               h-14
