@@ -32,7 +32,7 @@ export default function LandingPage() {
         <title>MPJ Fest | Festival Media Pondok Jawa Timur</title>
         <meta
           name="description"
-          content="Festival Media Pondok Jawa Timur — ajang kreativitas santri dalam jurnalistik, fotografi, videografi, dan desain grafis."
+          content="MPJ Fest — aplikasi pendaftaran & pengelolaan Festival Media Pondok Jawa Timur, ajang tahunan komunitas MPJ (media pondok pesantren se-Jawa Timur): lomba jurnalistik, fotografi, videografi, desain grafis, dan media digital."
         />
       </Helmet>
 

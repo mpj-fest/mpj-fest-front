@@ -157,9 +157,12 @@ export default function InvoicePDF({ invoice, orderId }) {
 
         {/* 📌 KOP SURAT (READY FOR FUTURE) */}
         <View style={styles.kopSurat}>
-          <Text style={styles.kopTitle}>Media Pondok Jawa Timur</Text>
+          <Text style={styles.kopTitle}>Media Pondok Jawa Timur (MPJ)</Text>
           <Text style={styles.kopSub}>
-            Jl. Raya Candi VI C No.303, Karangbesuki, Kec. Sukun, Kota Malang, Jawa Timur 65146 • support@email.com
+            Komunitas Media Pondok Pesantren se-Jawa Timur
+          </Text>
+          <Text style={styles.kopSub}>
+            Jl. Raya Candi VI C No.303, Karangbesuki, Kec. Sukun, Kota Malang, Jawa Timur 65146 • media.pondokjatim@gmail.com
           </Text>
         </View>
 

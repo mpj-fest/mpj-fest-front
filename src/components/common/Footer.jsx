@@ -34,11 +34,12 @@ export default function Footer() {
               text-slate-500
               "
             >
-              Wadah kreativitas santri dalam bidang
-              jurnalistik, fotografi, videografi,
-              desain grafis, dan karya digital
-              untuk membangun generasi kreatif
-              yang berdaya saing.
+              MPJ adalah komunitas media pondok pesantren
+              se-Jawa Timur. Melalui MPJ Fest, kami mewadahi
+              kreativitas santri dalam jurnalistik, fotografi,
+              videografi, desain grafis, dan karya digital
+              untuk membangun generasi kreatif yang berdaya
+              saing.
             </p>
           </div>
 
@@ -136,7 +137,7 @@ export default function Footer() {
           </p>
 
           <p>
-            Festival Media Pondok Jawa Timur
+            Komunitas Media Pondok Pesantren se-Jawa Timur
           </p>
         </div>
       </div>
