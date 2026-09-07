@@ -7,19 +7,46 @@ import LoadingState from "@/components/shared/LoadingState";
 
 export default function TicketPage() {
   const { registrationId } = useParams();
-  const { data, isLoading } = useTicket(registrationId);
+  const { data, isLoading, error } = useTicket(registrationId);
 
   const ticket = data?.data;
 
 const isUsed = ticket?.is_scanned === "1";
 
 const isSettled =
-  ticket?.status_pembayaran === "settlement";
+  ticket?.status_pembayaran === "settlement" ||
+  ticket?.status_pembayaran === "success";
 
   const status = getStatusStyle(ticket?.status_pembayaran);
 
+  // Server menolak tiket utk event LOMBA (400: "khusus event non-lomba")
+  const isLombaEvent =
+    error?.response?.status === 400 &&
+    String(error?.response?.data?.message || "").includes("non-lomba");
+
   if (isLoading) {
     return <LoadingState label="Memuat tiket…" />;
+  }
+
+  if (isLombaEvent) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-10">
+        <div className="text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 ring-1 ring-emerald-200">
+            <Ticket className="text-emerald-600" />
+          </div>
+
+          <p className="font-medium text-slate-700">
+            Event ini tidak menggunakan tiket QR
+          </p>
+
+          <p className="text-sm text-slate-500">
+            Tiket QR khusus event non-lomba. Untuk lomba, cukup unggah karya
+            dan ikuti ketentuan yang diumumkan panitia.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   if (!isSettled) {
@@ -35,7 +62,7 @@ const isSettled =
           </p>
 
           <p className="text-sm text-slate-500">
-            Pembayaran harus sudah settlement terlebih dahulu
+            QR tiket akses akan muncul setelah pembayaran Anda lunas
           </p>
         </div>
       </div>

@@ -24,6 +24,14 @@ export default function InvoicePage() {
 
   const invoice = data?.data;
 
+  // QR akses acara hanya muncul saat pembayaran lunas & event NON-LOMBA
+  // (server kirim qr_code_raw=null bila tidak memenuhi syarat)
+  const qrAllowed = invoice?.ticket?.access_allowed && invoice?.ticket?.qr_code_raw;
+  const isLomba = invoice?.ticket?.event_jenis === "lomba";
+  const isLunas =
+    invoice?.status_pembayaran === "settlement" ||
+    invoice?.status_pembayaran === "success";
+
 const handleDownload = async () => {
   if (!invoice || downloading) return;
   setDownloading(true);
@@ -180,22 +188,49 @@ const handleDownload = async () => {
               </div>
             </div>
 
-            {/* QR */}
+            {/* QR — hanya untuk pembayaran LUNAS & event NON-LOMBA */}
             <div className="border-t border-dashed border-slate-200 pt-10 text-center">
-              <h3 className="font-semibold text-slate-900">
-                QR Ticket Access
-              </h3>
+              {qrAllowed ? (
+                <>
+                  <h3 className="font-semibold text-slate-900">
+                    QR Ticket Access
+                  </h3>
 
-              <p className="mt-1 text-sm text-slate-500">
-                Tunjukkan QR ini saat check-in
-              </p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Tunjukkan QR ini saat check-in
+                  </p>
 
-              <div className="mt-6 inline-flex rounded-3xl bg-white p-6 ring-1 ring-slate-200">
-                <QRCode
-                  size={220}
-                  value={invoice.ticket.qr_code_raw}
-                />
-              </div>
+                  <div className="mt-6 inline-flex rounded-3xl bg-white p-6 ring-1 ring-slate-200">
+                    <QRCode
+                      size={220}
+                      value={invoice.ticket.qr_code_raw}
+                    />
+                  </div>
+                </>
+              ) : isLomba ? (
+                <div className="mx-auto max-w-md">
+                  <p className="font-semibold text-slate-900">
+                    Event ini tidak menggunakan tiket QR
+                  </p>
+
+                  <p className="mt-1 text-sm text-slate-500">
+                    Lomba tidak memerlukan tiket akses — kehadiran cukup
+                    diverifikasi oleh panitia saat hari-H.
+                  </p>
+                </div>
+              ) : (
+                <div className="mx-auto max-w-md">
+                  <p className="font-semibold text-slate-900">
+                    QR tiket belum tersedia
+                  </p>
+
+                  <p className="mt-1 text-sm text-slate-500">
+                    {isLunas
+                      ? "QR akses akan tersedia setelah verifikasi pembayaran Anda."
+                      : "QR akses acara akan muncul setelah pembayaran Anda lunas."}
+                  </p>
+                </div>
+              )}
             </div>
 
           </div>

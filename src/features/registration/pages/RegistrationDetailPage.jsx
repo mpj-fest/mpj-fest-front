@@ -93,7 +93,7 @@ export default function RegistrationDetailPage() {
   };
 
   const proofUrl = registration?.proof_path
-    ? `${baseUrl}${registration.proof_path}`
+    ? `${baseUrl}/storage/${registration.proof_path}`
     : null;
 
   const canUploadManual =

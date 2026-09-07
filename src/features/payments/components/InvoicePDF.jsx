@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   },
 
   kopTitle: {
-    color : "#065f46",
+    color : "#256a4a",
     fontSize: 14,
     fontWeight: 700,
   },
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
 
   // HEADER INVOICE (TIDAK ADA CARD)
   topBar: {
-    backgroundColor: "#059669",
+    backgroundColor: "#2a7d4b",
     padding: 16,
     color: "#ffffff",
     marginBottom: 14,
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
   status: {
     fontSize: 9,
     padding: "4 8",
-    backgroundColor: "#d1fae5",
-    color: "#065f46",
+    backgroundColor: "#e4f1e7",
+    color: "#256a4a",
     borderRadius: 6,
   },
 
@@ -127,10 +127,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     padding: 12,
-    backgroundColor: "#ecfdf5",
+    backgroundColor: "#eef7f0",
     fontSize: 11,
     fontWeight: 700,
-    color: "#047857",
+    color: "#256a4a",
   },
 
   qrWrap: {
@@ -233,20 +233,36 @@ export default function InvoicePDF({ invoice, orderId }) {
             </View>
           </View>
 
-          {/* QR */}
-          <View style={styles.qrWrap}>
-            <Text style={{ fontWeight: 700 }}>
-              QR Ticket Access
-            </Text>
-            <Text style={{ fontSize: 9, color: "#64748b" }}>
-              Tunjukkan QR ini saat check-in
-            </Text>
+          {/* QR — hanya untuk pembayaran LUNAS & event NON-LOMBA.
+              Server mengirim qr_code_raw=null bila belum memenuhi syarat. */}
+          {invoice.ticket?.qr_code_raw ? (
+            <View style={styles.qrWrap}>
+              <Text style={{ fontWeight: 700 }}>
+                QR Ticket Access
+              </Text>
+              <Text style={{ fontSize: 9, color: "#64748b" }}>
+                Tunjukkan QR ini saat check-in
+              </Text>
 
-            <Image
-              style={styles.qrImg}
-              src={getQrImage(invoice.ticket?.qr_code_raw)}
-            />
-          </View>
+              <Image
+                style={styles.qrImg}
+                src={getQrImage(invoice.ticket.qr_code_raw)}
+              />
+            </View>
+          ) : (
+            <View style={styles.qrWrap}>
+              <Text style={{ fontWeight: 700, color: "#334155" }}>
+                {invoice.ticket?.event_jenis === "lomba"
+                  ? "Event ini tidak menggunakan tiket QR"
+                  : "QR tiket belum tersedia"}
+              </Text>
+              <Text style={{ fontSize: 9, color: "#64748b" }}>
+                {invoice.ticket?.event_jenis === "lomba"
+                  ? "Lomba tidak memerlukan tiket akses."
+                  : "QR akses acara akan muncul setelah pembayaran Anda lunas."}
+              </Text>
+            </View>
+          )}
 
         </View>
       </Page>
