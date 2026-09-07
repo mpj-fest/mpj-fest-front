@@ -1,4 +1,5 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
+import { Globe } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu } from "@/config/sidebarMenu";
@@ -49,8 +50,17 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Right - User */}
+        {/* Right - Aksi & User */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          {/* Tombol ke halaman depan (landing page publik) */}
+          <Link
+            to="/"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white/70 px-3 text-xs font-semibold text-slate-600 transition hover:border-green-300 hover:text-green-700"
+          >
+            <Globe size={15} />
+            <span className="hidden sm:inline">Landing Page</span>
+          </Link>
+
           <div
             className="hidden h-6 w-px sm:block"
             style={{ backgroundColor: "rgba(37,106,74,.15)" }}
