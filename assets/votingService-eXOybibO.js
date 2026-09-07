@@ -1,1 +1,0 @@
-import{h as e}from"./index-CwlyrFw-.js";var t=async(t,n)=>{let{data:r}=await e.post(`/events/${t}/voting`,n);return r},n=async t=>{let{data:n}=await e.get(`/events/${t}/voting`);return n},r=async(t,n=`votes`)=>{let{data:r}=await e.get(`/admin-event/events/${t}/leaderboard`,{params:{sort:n}});return r};export{n,t as r,r as t};
