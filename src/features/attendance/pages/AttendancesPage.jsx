@@ -285,8 +285,8 @@ const {
                           h-full
                           rounded-full
                           bg-gradient-to-r
-                          from-emerald-500
-                          to-emerald-600
+                          from-[#2a7d4b]
+                          to-[#2a7d4bcc]
                           transition-all
                         "
                         style={{

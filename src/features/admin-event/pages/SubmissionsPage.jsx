@@ -257,8 +257,8 @@ export default function SubmissionsPage() {
                         rounded-xl
 
                         bg-gradient-to-r
-                        from-emerald-500
-                        to-emerald-600
+                        from-[#2a7d4b]
+                        to-[#2a7d4bcc]
 
                         px-4
                         py-2
@@ -269,8 +269,8 @@ export default function SubmissionsPage() {
 
                         transition-all
 
-                        hover:from-emerald-600
-                        hover:to-emerald-700
+                        hover:from-[#2a7d4b]
+                        hover:to-[#2a7d4bcc]
 
                         hover:shadow-md
 

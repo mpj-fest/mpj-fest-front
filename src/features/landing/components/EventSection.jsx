@@ -38,7 +38,7 @@ export default function EventSection() {
 
           <p className="mt-4 text-lg text-slate-600">
             Dari lomba fotografi hingga sarasehan media — semua bisa diikuti
-            oleh santri se-Indonesia.
+            santri media pondok pesantren se-Jawa Timur.
           </p>
         </div>
 
@@ -76,8 +76,8 @@ export default function EventSection() {
                   <div
                     className={`absolute inset-x-0 top-0 h-1 ${
                       isLomba
-                        ? "bg-gradient-to-r from-green-500 to-emerald-400"
-                        : "bg-gradient-to-r from-yellow-400 to-amber-400"
+                        ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc]"
+                        : "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e]"
                     }`}
                   />
 
@@ -137,7 +137,7 @@ export default function EventSection() {
                     {votingOpen ? (
                       <Link
                         to={`/v/${event.slug}`}
-                        className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.03]"
+                        className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.03]"
                       >
                         <Vote size={16} />
                         Vote
@@ -170,7 +170,7 @@ export default function EventSection() {
           <div className="mt-12 text-center">
             <Link
               to="/klaim-akun"
-              className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-8 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
+              className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
             >
               Daftar & Ikuti Event Sekarang
               <ArrowRight

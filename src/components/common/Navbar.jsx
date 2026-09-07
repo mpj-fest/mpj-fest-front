@@ -28,8 +28,8 @@ export default function Navbar() {
     after:h-[2px]
     after:w-0
     after:bg-gradient-to-r
-    after:from-green-500
-    after:to-emerald-400
+    after:from-[#2a7d4b]
+    after:to-[#2a7d4bcc]
     after:transition-all
     after:duration-300
     hover:after:w-full
@@ -123,9 +123,9 @@ export default function Navbar() {
                     hover:scale-[1.03]
                     hover:shadow-[0_12px_35px_rgba(16,185,129,0.35)]
                     bg-gradient-to-r
-                    from-green-600
-                    via-emerald-500
-                    to-lime-500
+                    from-[#2a7d4b]
+                    via-[#2a7d4b]
+                    to-[#2a7d4bcc]
                   "
                 >
                   Register
@@ -228,9 +228,9 @@ export default function Navbar() {
                       font-semibold
                       text-white
                       bg-gradient-to-r
-                      from-green-600
-                      via-emerald-500
-                      to-lime-500
+                      from-[#2a7d4b]
+                      via-[#2a7d4b]
+                      to-[#2a7d4bcc]
                       shadow-lg
                     "
                   >

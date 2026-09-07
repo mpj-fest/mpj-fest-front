@@ -78,8 +78,8 @@ export default function SplashScreen() {
                 h-full
                 rounded-full
                 bg-gradient-to-r
-                from-green-500
-                to-lime-500
+                from-[#2a7d4b]
+                to-[#2a7d4bcc]
                 animate-[loading_0.4s_ease-in-out_forwards]
               "
             />

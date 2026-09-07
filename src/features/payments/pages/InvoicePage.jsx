@@ -92,7 +92,7 @@ const handleDownload = async () => {
 >
 
           {/* TOP BAR */}
-          <div className="bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-600 p-6 text-white">
+          <div className="bg-gradient-to-r from-[#2a7d4b] via-[#2a7d4b] to-[#2a7d4bcc] p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold tracking-widest">INVOICE</h2>

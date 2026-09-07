@@ -146,7 +146,7 @@ export default function Sidebar() {
                   : "gap-3 px-4"
               } ${
                 active
-                  ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/25"
+                  ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25"
                   : "text-slate-500 hover:bg-green-50 hover:text-green-800"
               }`}
             >
@@ -179,7 +179,7 @@ export default function Sidebar() {
             collapsed ? "justify-center" : "gap-3"
           }`}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-600 font-bold text-white shadow-md shadow-green-500/30">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] font-bold text-white shadow-md shadow-green-500/30">
             {user?.nama?.charAt(0)?.toUpperCase()}
           </div>
 

@@ -143,7 +143,7 @@ export default function RegistrationProgress({ registrations = [] }) {
       {/* PROGRESS BAR */}
       <div className="relative mt-5 h-2.5 overflow-hidden rounded-full bg-slate-100">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-green-500 via-emerald-500 to-lime-500 transition-all duration-700"
+          className="h-full rounded-full bg-gradient-to-r from-[#2a7d4b] via-[#2a7d4b] to-[#2a7d4bcc] transition-all duration-700"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -163,7 +163,7 @@ export default function RegistrationProgress({ registrations = [] }) {
                 <div
                   className={`relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-300 ${
                     done
-                      ? "bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/30"
+                      ? "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30"
                       : totalEvents === 0 && index > 1
                         ? "bg-slate-100 text-slate-400"
                         : "bg-white text-amber-500 shadow-[0_0_0_2px_#f59e0b] ring-4 ring-amber-100"
@@ -321,7 +321,7 @@ export default function RegistrationProgress({ registrations = [] }) {
           }}
         >
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/30">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30">
               <CalendarDays size={22} />
             </div>
             <div>
@@ -333,7 +333,7 @@ export default function RegistrationProgress({ registrations = [] }) {
           </div>
           <Link
             to="/participant/events"
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
           >
             Cari & Daftar Event
             <ArrowRight size={16} />
@@ -342,7 +342,7 @@ export default function RegistrationProgress({ registrations = [] }) {
       ) : allDone ? (
         <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 p-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/30">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30">
               <PartyPopper size={22} />
             </div>
             <div>
@@ -356,7 +356,7 @@ export default function RegistrationProgress({ registrations = [] }) {
           </div>
           <Link
             to="/participant/certificates"
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
           >
             Buka Sertifikat
             <ArrowRight size={16} />
@@ -371,7 +371,7 @@ export default function RegistrationProgress({ registrations = [] }) {
           }}
         >
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-400/30">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e4b93a] to-[#c88f1e] text-white shadow-lg shadow-amber-400/30">
               {(() => {
                 const first = rows.find((x) =>
                   ["bayar", "karya", "hadir"].includes(x.status.key),
@@ -392,7 +392,7 @@ export default function RegistrationProgress({ registrations = [] }) {
           </div>
           <Link
             to="/participant/my-events"
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
           >
             Buka Event Saya
             <ArrowRight size={16} />

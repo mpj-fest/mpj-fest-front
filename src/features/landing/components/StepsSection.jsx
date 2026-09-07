@@ -49,7 +49,7 @@ export default function StepsSection() {
               return (
                 <div key={step.title} className="relative text-center">
                   {/* lingkaran nomor */}
-                  <div className="relative z-10 mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-green-600 to-emerald-600 text-white shadow-lg shadow-green-500/30">
+                  <div className="relative z-10 mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30">
                     <Icon size={26} />
                   </div>
 
@@ -74,7 +74,7 @@ export default function StepsSection() {
         <div className="mt-16 text-center">
           <Link
             to="/klaim-akun"
-            className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
+            className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-4 text-base font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
           >
             <Sparkles size={18} />
             Mulai Daftar Sekarang

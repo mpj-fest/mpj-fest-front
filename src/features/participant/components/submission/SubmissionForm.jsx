@@ -231,7 +231,7 @@ export default function SubmissionForm({
         <button
           type="submit"
           disabled={uploadMutation.isPending || isLocked}
-          className="w-full h-12 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white font-semibold shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-60"
+          className="w-full h-12 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white font-semibold shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-60"
         >
           {uploadMutation.isPending
             ? "Mengupload..."

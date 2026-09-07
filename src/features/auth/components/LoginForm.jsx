@@ -212,8 +212,8 @@ shadow-xl
       w-full
       rounded-2xl
       bg-gradient-to-r
-      from-green-600
-      to-lime-500
+      from-[#2a7d4b]
+      to-[#2a7d4bcc]
       font-semibold
       text-white
       shadow-lg

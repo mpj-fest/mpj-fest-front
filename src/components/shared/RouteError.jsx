@@ -32,7 +32,7 @@ export default function RouteError() {
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
           <button
             onClick={() => window.location.reload()}
-            className="rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+            className="rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
           >
             Muat Ulang
           </button>

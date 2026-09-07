@@ -83,7 +83,7 @@ export default function UserDropdown() {
         {/* header section */}
         <div className="px-4 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-600 font-bold text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] font-bold text-white">
               {user?.nama?.charAt(0)?.toUpperCase()}
             </div>
             <div className="min-w-0">

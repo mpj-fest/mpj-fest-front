@@ -216,8 +216,8 @@ export default function JudgeForm({
       className="
         rounded-2xl
         bg-gradient-to-r
-        from-emerald-500
-        to-green-600
+        from-[#2a7d4b]
+        to-[#2a7d4bcc]
         px-8 py-3
         font-semibold
         text-white

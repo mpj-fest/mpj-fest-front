@@ -132,8 +132,8 @@ export default function CertificatesPage() {
                     gap-2
                     rounded-xl
                     bg-gradient-to-r
-                    from-emerald-500
-                    to-emerald-600
+                    from-[#2a7d4b]
+                    to-[#2a7d4bcc]
                     px-5
                     py-3
                     text-sm
@@ -141,8 +141,8 @@ export default function CertificatesPage() {
                     text-white
                     transition-all
                     hover:shadow-md
-                    hover:from-emerald-600
-                    hover:to-emerald-700
+                    hover:from-[#2a7d4b]
+                    hover:to-[#2a7d4bcc]
                   "
                 >
                   Lihat Sertifikat

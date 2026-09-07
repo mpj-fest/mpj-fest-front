@@ -108,7 +108,7 @@ export default function RegisterForm() {
       <button
         type="submit"
         disabled={registerMutation.isPending}
-        className="h-14 w-full rounded-2xl bg-gradient-to-r from-green-500 to-green-600 font-semibold text-white shadow-[0_15px_35px_rgba(34,197,94,.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_rgba(34,197,94,.35)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="h-14 w-full rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] font-semibold text-white shadow-[0_15px_35px_rgba(34,197,94,.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_rgba(34,197,94,.35)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {registerMutation.isPending ? (
           <span className="flex items-center justify-center gap-3">

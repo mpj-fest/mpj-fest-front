@@ -27,7 +27,7 @@ export default function EmptyState({
         {backTo && (
           <Link
             to={backTo}
-            className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
+            className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
           >
             <ArrowLeft size={16} />
             {backLabel || "Kembali"}

@@ -270,8 +270,8 @@ export default function JudgeAssessmentPage() {
               gap-2
               rounded-xl
               bg-gradient-to-r
-              from-emerald-500
-              to-emerald-600
+              from-[#2a7d4b]
+              to-[#2a7d4bcc]
               px-5
               py-3
               text-white

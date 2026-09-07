@@ -86,7 +86,7 @@ export default function FloatingContact() {
             <div className="absolute -top-1.5 right-5 h-3 w-3 rotate-45 border-l border-t border-slate-100 bg-white" />
 
             <div className="absolute bottom-full right-0 mb-3 w-72 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/15">
-              <div className="flex items-center justify-between bg-gradient-to-r from-green-600 to-emerald-600 px-5 py-4">
+              <div className="flex items-center justify-between bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-4">
                 <div>
                   <p className="text-sm font-black text-white">Butuh Bantuan?</p>
                   <p className="text-xs text-white/90">
@@ -141,7 +141,7 @@ export default function FloatingContact() {
           className={`flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl transition-all duration-300 hover:scale-105 ${
             open
               ? "bg-slate-800"
-              : "bg-gradient-to-br from-green-500 to-green-600 shadow-green-600/40"
+              : "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] shadow-green-600/40"
           }`}
         >
           {open ? <X size={22} /> : <WhatsAppIcon size={26} />}

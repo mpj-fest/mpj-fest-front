@@ -232,8 +232,8 @@ return ( <form
         w-full
         rounded-xl
         bg-gradient-to-r
-        from-emerald-600
-        to-green-600
+        from-[#2a7d4b]
+        to-[#2a7d4bcc]
         font-semibold
         text-white
         shadow-md

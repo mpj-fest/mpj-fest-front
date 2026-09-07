@@ -22,9 +22,9 @@ import LoadingState from "@/components/shared/LoadingState";
 import BuyVoteModal from "../components/BuyVoteModal";
 
 const RANK_BADGE = [
-  "bg-gradient-to-r from-amber-400 to-yellow-500 text-white shadow-md shadow-amber-400/30",
+  "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] text-white shadow-md shadow-amber-400/30",
   "bg-gradient-to-r from-slate-400 to-slate-500 text-white",
-  "bg-gradient-to-r from-orange-400 to-amber-600 text-white",
+  "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] text-white",
   "bg-slate-100 text-slate-600 ring-1 ring-slate-200",
 ];
 
@@ -172,7 +172,7 @@ export default function PublicVotingPage() {
         <div
           className={`relative overflow-hidden rounded-[36px] px-6 py-12 text-center text-white shadow-2xl md:px-14 md:py-14 ${
             isOpen
-              ? "bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700 shadow-green-600/25"
+              ? "bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#143927] shadow-green-600/25"
               : "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 shadow-slate-700/25"
           }`}
         >
@@ -273,7 +273,7 @@ export default function PublicVotingPage() {
           {isLoggedIn ? (
             <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
               <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/30">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30">
                   <ShieldCheck size={24} />
                 </div>
 
@@ -345,7 +345,7 @@ export default function PublicVotingPage() {
         <div className="mt-10">
           {sortedSubmissions.length === 0 ? (
             <div className="relative mx-auto max-w-lg overflow-hidden rounded-[32px] border border-white/70 bg-white/85 p-12 text-center shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-xl">
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-yellow-400 via-amber-300 to-orange-400" />
+              <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e4b93a] via-[#e4b93a] to-[#c88f1e]" />
 
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-50 ring-1 ring-amber-100">
                 <ImageOff size={34} className="text-amber-500" />
@@ -362,7 +362,7 @@ export default function PublicVotingPage() {
 
               <Link
                 to="/v"
-                className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+                className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
               >
                 <ArrowLeft size={16} />
                 Lihat Event Lain
@@ -439,7 +439,7 @@ export default function PublicVotingPage() {
                       {/* info peserta */}
                       <div className="flex flex-1 flex-col p-5 sm:p-6">
                         <div className="flex items-center gap-3.5">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-600 text-lg font-black text-white shadow-md shadow-green-500/25">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-lg font-black text-white shadow-md shadow-green-500/25">
                             {nama.charAt(0).toUpperCase()}
                           </div>
 
@@ -464,7 +464,7 @@ export default function PublicVotingPage() {
                           className={`mt-5 w-full rounded-2xl py-3.5 text-sm font-black transition-all duration-300 disabled:cursor-not-allowed ${
                             isVoted
                               ? "bg-green-100 text-green-700 ring-1 ring-green-300"
-                              : "bg-gradient-to-r from-green-600 to-lime-500 text-white shadow-lg shadow-green-500/25 hover:scale-[1.01] hover:shadow-xl disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none"
+                              : "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25 hover:scale-[1.01] hover:shadow-xl disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none"
                           }`}
                         >
                           {isVoted ? (
@@ -507,7 +507,7 @@ export default function PublicVotingPage() {
                         onClick={() => setPage(num)}
                         className={`h-11 w-11 rounded-2xl text-sm font-black transition ${
                           page === num
-                            ? "bg-gradient-to-br from-green-600 to-emerald-600 text-white shadow-lg shadow-green-500/30"
+                            ? "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30"
                             : "border border-slate-200 bg-white text-slate-600 hover:border-green-300"
                         }`}
                       >

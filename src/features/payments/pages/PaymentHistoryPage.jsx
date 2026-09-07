@@ -151,7 +151,7 @@ export default function PaymentHistoryPage() {
                 }}
                 className={`rounded-full px-4 py-2 text-xs font-bold transition ${
                   statusFilter === value
-                    ? "bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow"
+                    ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow"
                     : "border border-slate-200 bg-white text-slate-500 hover:border-green-300 hover:text-green-700"
                 }`}
               >

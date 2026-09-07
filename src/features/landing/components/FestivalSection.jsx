@@ -62,7 +62,7 @@ export default function FestivalSection() {
 
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
               {festival?.deskripsi ||
-                "Festival Media Pondok Jawa Timur adalah ajang tahunan kreativitas santri se-Indonesia."}
+                "Festival Media Pondok Jawa Timur adalah ajang tahunan komunitas media pondok pesantren se-Jawa Timur — wadah kreativitas santri dalam jurnalistik, fotografi, videografi, dan media digital."}
             </p>
 
             {/* meta chips */}
@@ -84,7 +84,7 @@ export default function FestivalSection() {
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
                 to="/klaim-akun"
-                className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-7 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
+                className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-7 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
               >
                 Daftar Jadi Peserta
                 <ArrowRight
@@ -104,16 +104,16 @@ export default function FestivalSection() {
 
           {/* ─── KANAN: panel visual ─── */}
           <div className="relative">
-            <div className="absolute -left-8 -top-8 h-40 w-40 rounded-[32px] bg-gradient-to-br from-green-400/40 to-emerald-300/30 blur-2xl" />
+            <div className="absolute -left-8 -top-8 h-40 w-40 rounded-[32px] bg-gradient-to-br from-[#2a7d4b]/40 to-emerald-300/30 blur-2xl" />
 
-            <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-green-600 via-emerald-600 to-teal-600 p-8 shadow-[0_30px_80px_rgba(16,185,129,0.35)] sm:p-10">
+            <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#143927] p-8 shadow-[0_30px_80px_rgba(16,185,129,0.35)] sm:p-10">
               {/* ornamen */}
               <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border-[24px] border-white/10" />
               <div className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-yellow-300/20 blur-2xl" />
 
               <div className="relative">
                 <p className="text-xs font-bold uppercase tracking-[0.25em] text-white">
-                  Media Pondok Jawa Timur
+                  Komunitas MPJ
                 </p>
 
                 <h3 className="mt-3 text-4xl font-black leading-tight text-white sm:text-5xl">
@@ -123,8 +123,9 @@ export default function FestivalSection() {
                 </h3>
 
                 <p className="mt-2 max-w-sm text-sm font-medium leading-relaxed text-white">
-                  Gelar karya, kompetisi, dan kolaborasi lintas pesantren se-
-                  Indonesia dalam satu panggung kreativitas.
+                  Festival media pondok pesantren se-Jawa Timur — gelar karya,
+                  kompetisi, dan kolaborasi lintas pesantren dalam satu
+                  panggung kreativitas.
                 </p>
 
                 <div className="mt-8 grid grid-cols-3 gap-3">

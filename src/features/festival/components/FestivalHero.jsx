@@ -6,8 +6,8 @@ export default function FestivalHero({
       className="
       rounded-3xl
       bg-gradient-to-r
-      from-green-600
-      to-yellow-500
+      from-[#2a7d4b]
+      to-[#c88f1e]
 
       text-white
 

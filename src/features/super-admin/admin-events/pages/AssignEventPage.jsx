@@ -158,7 +158,7 @@ useEffect(() => {
         <button
           onClick={save}
           disabled={assignMutation.isPending}
-          className="rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 px-8 py-3 font-semibold text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-60"
+          className="rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-3 font-semibold text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-60"
         >
           {assignMutation.isPending
             ? "Menyimpan..."

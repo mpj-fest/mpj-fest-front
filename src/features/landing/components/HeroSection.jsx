@@ -84,15 +84,16 @@ export default function HeroSection() {
             </h1>
 
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-600">
-              Wadah kreativitas santri dalam bidang jurnalistik, fotografi,
-              videografi, desain grafis, media digital, dan karya kreatif
-              berbasis teknologi.
+              Festival tahunan komunitas MPJ — wadah kreativitas santri media
+              pondok pesantren se-Jawa Timur dalam bidang jurnalistik,
+              fotografi, videografi, desain grafis, media digital, dan karya
+              kreatif berbasis teknologi.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
                 to="/klaim-akun"
-                className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-7 py-4 font-semibold text-white shadow-lg shadow-green-500/30 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-green-500/40"
+                className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-7 py-4 font-semibold text-white shadow-lg shadow-green-500/30 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-green-500/40"
               >
                 Daftar Sekarang
                 <ArrowRight
@@ -113,12 +114,12 @@ export default function HeroSection() {
 
           {/* ─── KANAN: kartu festival ─── */}
           <div className="relative mx-auto w-full max-w-lg">
-            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-[32px] bg-gradient-to-br from-yellow-300/60 to-amber-200/40 blur-2xl" />
+            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-[32px] bg-gradient-to-br from-[#e4b93a]/60 to-amber-200/40 blur-2xl" />
             <div className="absolute -bottom-8 -left-8 h-40 w-40 rounded-full bg-gradient-to-br from-green-300/50 to-emerald-200/40 blur-2xl" />
 
             <div className="relative overflow-hidden rounded-[36px] border border-white/70 bg-white/80 p-8 shadow-[0_30px_80px_rgba(15,23,42,0.12)] backdrop-blur-2xl">
               {/* strip atas */}
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-green-500 via-emerald-400 to-yellow-400" />
+              <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#2a7d4b] via-[#2a7d4b] to-[#e4b93a]" />
 
               <div className="flex items-center justify-between">
                 <div>

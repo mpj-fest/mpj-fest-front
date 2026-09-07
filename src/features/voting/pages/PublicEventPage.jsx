@@ -116,7 +116,7 @@ export default function PublicEventPage() {
 
       <div className="mx-auto max-w-6xl space-y-8">
         {/* ─── HERO PANEL GRADIEN ─── */}
-        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700 px-6 py-12 text-center text-white shadow-2xl shadow-green-600/25 md:px-14 md:py-16">
+        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#143927] px-6 py-12 text-center text-white shadow-2xl shadow-green-600/25 md:px-14 md:py-16">
           {/* ornamen */}
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[28px] border-white/10" />
           <div className="pointer-events-none absolute -bottom-24 -left-14 h-64 w-64 rounded-full bg-yellow-300/20 blur-2xl" />
@@ -238,12 +238,12 @@ export default function PublicEventPage() {
                   <div
                     key={item.id}
                     className={`relative rounded-[28px] bg-gradient-to-br p-[2px] ${
-                      isChamp ? "from-amber-400 via-yellow-300 to-amber-400" : "from-slate-200 to-slate-200"
+                      isChamp ? "from-[#c88f1e] via-[#e4b93a] to-[#c88f1e]" : "from-slate-200 to-slate-200"
                     } ${medal.shadow} ${isChamp ? "md:-mt-4" : ""}`}
                   >
                     <div className={`flex flex-col items-center rounded-[26px] bg-gradient-to-b ${medal.bg} px-6 py-7 text-center`}>
                       {isChamp && (
-                        <div className="absolute -top-5 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-white shadow-lg shadow-amber-400/40">
+                        <div className="absolute -top-5 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-[#e4b93a] to-[#c88f1e] text-white shadow-lg shadow-amber-400/40">
                           <Crown size={20} />
                         </div>
                       )}
@@ -274,7 +274,7 @@ export default function PublicEventPage() {
                       <div
                         className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-black ${
                           isChamp
-                            ? "bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-md shadow-green-500/30"
+                            ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-md shadow-green-500/30"
                             : "bg-white text-slate-700 ring-1 ring-slate-200"
                         }`}
                       >
@@ -340,7 +340,7 @@ export default function PublicEventPage() {
                     onClick={() => navigate(`/v/${e.slug}`)}
                     className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition ${
                       isSelected
-                        ? "bg-gradient-to-r from-green-600 to-lime-500 text-white shadow-lg shadow-green-500/25 hover:scale-105"
+                        ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25 hover:scale-105"
                         : "border border-slate-200 bg-white text-slate-700 hover:border-green-300 hover:text-green-700"
                     }`}
                   >

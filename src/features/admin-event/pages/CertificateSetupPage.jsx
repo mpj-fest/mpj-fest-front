@@ -167,7 +167,7 @@ export default function CertificateSetupPage() {
       {jenis === "panitia" && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50 p-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-400/30">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e4b93a] to-[#c88f1e] text-white shadow-lg shadow-amber-400/30">
               <UserCog size={22} />
             </div>
 
@@ -187,7 +187,7 @@ export default function CertificateSetupPage() {
           <button
             onClick={handleIssue}
             disabled={issueMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/25 transition hover:scale-[1.02] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/25 transition hover:scale-[1.02] disabled:opacity-60"
           >
             {issueMutation.isPending ? (
               <>
@@ -506,8 +506,8 @@ export default function CertificateSetupPage() {
             gap-2
             rounded-xl
             bg-gradient-to-r
-            from-emerald-500
-            to-emerald-600
+            from-[#2a7d4b]
+            to-[#2a7d4bcc]
             px-5
             py-3
             text-sm
@@ -515,8 +515,8 @@ export default function CertificateSetupPage() {
             text-white
             transition-all
             hover:shadow-md
-            hover:from-emerald-600
-            hover:to-emerald-700
+            hover:from-[#2a7d4b]
+            hover:to-[#2a7d4bcc]
           "
           >
             <Save size={18} />

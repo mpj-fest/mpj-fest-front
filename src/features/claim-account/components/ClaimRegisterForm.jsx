@@ -187,8 +187,8 @@ navigate("/participant");
             rounded-2xl
 
             bg-gradient-to-r
-            from-green-500
-            to-green-600
+            from-[#2a7d4b]
+            to-[#2a7d4bcc]
 
             text-white
             font-semibold

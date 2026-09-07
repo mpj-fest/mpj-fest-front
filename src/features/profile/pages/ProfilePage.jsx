@@ -111,7 +111,7 @@ export default function ProfilePage() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
 
         <div className="relative flex flex-wrap items-center gap-5">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-green-500 to-emerald-600 text-3xl font-black text-white shadow-lg shadow-green-500/30">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-3xl font-black text-white shadow-lg shadow-green-500/30">
             {nama?.charAt(0)?.toUpperCase() || "U"}
           </div>
 
@@ -218,7 +218,7 @@ export default function ProfilePage() {
         <button
           onClick={handleSave}
           disabled={updateMutation.isPending}
-          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02] disabled:opacity-60"
         >
           {updateMutation.isPending ? (
             <>

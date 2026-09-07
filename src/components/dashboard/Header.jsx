@@ -36,7 +36,7 @@ export default function Header() {
       <div className="flex h-full items-center justify-between px-4 sm:px-6">
         {/* Left - Judul dinamis */}
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br from-green-400 to-green-600 shadow-sm shadow-green-500/40" />
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] shadow-sm shadow-green-500/40" />
 
           <div className="min-w-0 leading-tight">
             <p className="truncate text-sm font-semibold text-slate-800">

@@ -35,8 +35,8 @@ export default function NotFoundMember() {
     rounded-2xl
 
     bg-gradient-to-r
-    from-yellow-500
-    to-amber-500
+    from-[#e4b93a]
+    to-[#c88f1e]
 
     px-4
     py-3
