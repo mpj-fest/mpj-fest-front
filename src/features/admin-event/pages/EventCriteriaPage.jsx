@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 import { useEventCriteria } from "../hooks/useEventCriteria";
 import { saveEventCriteria } from "../api/eventCriteriaApi";
+import LockedAssessmentsPanel from "../components/LockedAssessmentsPanel";
 import LoadingState from "@/components/shared/LoadingState";
 
 export default function EventCriteriaPage() {
@@ -32,12 +33,19 @@ export default function EventCriteriaPage() {
   const [criteria, setCriteria] =
     useState([]);
 
+  // Fase D: formula agregasi multi-juri (average | sum | best)
+  const [formula, setFormula] =
+    useState("average");
+
   const [saving, setSaving] =
     useState(false);
 
   useEffect(() => {
     if (data?.data) {
       setCriteria(data.data);
+    }
+    if (data?.formula) {
+      setFormula(data.formula);
     }
   }, [data]);
 
@@ -118,6 +126,7 @@ export default function EventCriteriaPage() {
           eventId,
           {
             criteria,
+            nilai_formula: formula,
           }
         );
 
@@ -167,6 +176,38 @@ export default function EventCriteriaPage() {
 
       {/* Main Card */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6">
+
+        {/* Fase D: formula agregasi multi-juri */}
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+          <label className="block text-sm font-medium text-slate-700">
+            Formula Nilai Akhir (multi-juri)
+          </label>
+
+          <select
+            value={formula}
+            onChange={(e) =>
+              setFormula(e.target.value)
+            }
+            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 sm:max-w-xs"
+          >
+            <option value="average">
+              Rata-rata nilai seluruh juri
+            </option>
+
+            <option value="best">
+              Nilai tertinggi juri
+            </option>
+
+            <option value="sum">
+              Penjumlahan seluruh juri
+            </option>
+          </select>
+
+          <p className="mt-2 text-xs text-slate-500">
+            Dipakai menghitung nilai akhir karya bila dinilai lebih dari satu
+            juri. Nilai per juri sudah dihitung dari bobot kriteria.
+          </p>
+        </div>
 
         {criteria.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center">
@@ -370,6 +411,9 @@ export default function EventCriteriaPage() {
           </button>
         </div>
       </div>
+
+      {/* Fase D: penilaian juri terkunci + buka kunci */}
+      <LockedAssessmentsPanel eventId={eventId} />
     </div>
   );
 }

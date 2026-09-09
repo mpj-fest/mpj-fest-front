@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock3,
   ArrowRight,
+  Lock,
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
@@ -42,7 +43,24 @@ export default function SubmissionCard({
           </h3>
         </div>
 
-        {submission.sudah_dinilai ? (
+        {submission.terkunci ? (
+          <span
+            className="
+              inline-flex
+              items-center
+              gap-1
+              rounded-full
+              bg-amber-100
+              px-3 py-1
+              text-xs
+              font-semibold
+              text-amber-800
+            "
+          >
+            <Lock size={11} />
+            Terkunci
+          </span>
+        ) : submission.sudah_dinilai ? (
           <span
             className="
               rounded-full
@@ -151,7 +169,12 @@ export default function SubmissionCard({
           hover:to-[#2a7d4bcc]
         "
       >
-        {submission.sudah_dinilai ? (
+        {submission.terkunci ? (
+          <>
+            <Lock size={16} />
+            Lihat Nilai
+          </>
+        ) : submission.sudah_dinilai ? (
           <>
             <CheckCircle2 size={16} />
             Edit Penilaian

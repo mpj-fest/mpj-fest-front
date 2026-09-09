@@ -32,3 +32,20 @@ payload
 return res.data;
 
 };
+
+// ── Fase D: penilaian juri (daftar nilai terkunci & buka kunci) ─────
+export const getLockedAssessments =
+async (eventId) => {
+  const res = await api.get(
+    `/admin/events/${eventId}/locked-assessments`
+  );
+  return res.data;
+};
+
+export const unlockAssessment =
+async (assessmentId) => {
+  const res = await api.post(
+    `/admin/assessments/${assessmentId}/unlock`
+  );
+  return res.data;
+};
