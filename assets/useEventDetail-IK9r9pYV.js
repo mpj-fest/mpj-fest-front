@@ -1,0 +1,1 @@
+import{G as e,p as t}from"./index-BLEkuinN.js";var n=(n,r=`all`)=>e({queryKey:[`event-detail`,n,r],queryFn:()=>t.getDetail(n,r),enabled:!!n});export{n as t};
