@@ -1,0 +1,1 @@
+import{H as e}from"./index-DiLajIOG.js";import{t}from"./registrationApi-efZ452XD.js";var n=n=>e({queryKey:[`my-registrations`,n],queryFn:()=>t.myRegistrations(n)});export{n as t};

@@ -1,0 +1,1 @@
+import{H as e}from"./index-DiLajIOG.js";import{n as t}from"./submissionsApi-cVrThLHu.js";function n(n){return e({queryKey:[`submissions`,n],queryFn:()=>t(n)})}export{n as t};

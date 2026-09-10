@@ -1,0 +1,1 @@
+import{H as e,d as t}from"./index-DiLajIOG.js";var n=(n=`all`)=>e({queryKey:[`events`,n],queryFn:()=>t.getAll(n)});export{n as t};
