@@ -141,8 +141,8 @@ export default function LombaRegistrationPage() {
               <p className="font-semibold">Anda belum tertaut dengan lembaga</p>
 
               <p className="mt-1 text-amber-700">
-                Pendaftaran lomba hanya dapat dilakukan oleh <strong>Admin Lembaga</strong>
-                (PIC pesantren yang ditunjuk di MPJApps). Jika Anda Admin Lembaga,
+                Pendaftaran lomba hanya dapat dilakukan oleh <strong>Admin Pesantren</strong>
+                (PIC pesantren yang ditunjuk di MPJApps). Jika Anda Admin Pesantren,
                 pastikan akun sudah diklaim dengan NIAM Anda. Bila perlu, hubungi
                 panitia MPJ Fest.
               </p>
@@ -180,7 +180,7 @@ export default function LombaRegistrationPage() {
 
             {selected && !selected.is_admin_lembaga && (
               <p className="mt-3 text-xs text-amber-700">
-                Anda terdaftar di lembaga ini, tetapi bukan Admin Lembaga-nya.
+                Anda terdaftar di lembaga ini, tetapi bukan Admin Pesantren-nya.
                 Pendaftaran mungkin ditolak oleh sistem.
               </p>
             )}

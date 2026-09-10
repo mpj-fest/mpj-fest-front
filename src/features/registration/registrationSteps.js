@@ -5,8 +5,8 @@ import { UserPlus, Ticket, CreditCard, FileUp, Award } from "lucide-react";
  * Dipakai bersama: landing page (informatif) & dashboard peserta (completion).
  *
  * Catatan revisi major 2026:
- * - NON-LOMBA → peserta = anggota (mendaftar sendiri, atau didaftarkan Admin Lembaga)
- * - LOMBA     → peserta = LEMBAGA (didaftarkan Admin Lembaga; anggota hanya PIC)
+ * - NON-LOMBA → peserta = anggota (mendaftar sendiri, atau didaftarkan Admin Pesantren)
+ * - LOMBA     → peserta = LEMBAGA (didaftarkan Admin Pesantren; anggota hanya PIC)
  */
 export const REGISTRATION_STEPS = [
   {
@@ -16,8 +16,8 @@ export const REGISTRATION_STEPS = [
   },
   {
     icon: Ticket,
-    title: "Daftar Event",
-    desc: "Non-lomba: daftar sendiri. Lomba: Admin Lembaga mendaftarkan lembaganya (+ PIC bila perlu).",
+    title: "Didaftarkan Admin Pesantren",
+    desc: "Tidak ada pendaftaran personal. Admin Pesantren mendaftarkan anggota (non-lomba) atau lembaganya (lomba, plus PIC bila perlu).",
   },
   {
     icon: CreditCard,

@@ -20,7 +20,7 @@ import { useBulkRegister } from "@/features/registration/hooks/useRegisterLembag
 import LoadingState from "@/components/shared/LoadingState";
 
 /**
- * Fase B revisi major: panel Admin Lembaga.
+ * Fase B revisi major: panel Admin Pesantren.
  * - Lihat anggota lembaganya (sumber MPJApps)
  * - Daftarkan beberapa anggota sekaligus ke event NON-LOMBA
  *   (peserta = anggota; pembayaran per anggota)
@@ -101,10 +101,10 @@ export default function LembagaPage() {
           <Building2 size={22} className="mt-0.5 shrink-0 text-amber-600" />
 
           <div className="text-sm text-amber-800">
-            <p className="font-semibold">Anda bukan Admin Lembaga</p>
+            <p className="font-semibold">Anda bukan Admin Pesantren</p>
 
             <p className="mt-1 text-amber-700">
-              Halaman ini untuk pengurus/PIC pesantren (Admin Lembaga) yang
+              Halaman ini untuk pengurus/PIC pesantren (Admin Pesantren) yang
               ditunjuk di MPJApps. Pastikan akun sudah diklaim dengan NIAM Anda.
             </p>
           </div>
@@ -122,7 +122,7 @@ export default function LembagaPage() {
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
             <Building2 size={12} />
-            Admin Lembaga
+            Admin Pesantren
           </span>
 
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">

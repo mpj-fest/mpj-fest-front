@@ -129,7 +129,7 @@ export default function Navbar() {
                     to-[#2a7d4bcc]
                   "
                 >
-                  Register
+                  Klaim Akun
                 </Link>
               </div>
             </div>
@@ -235,7 +235,7 @@ export default function Navbar() {
                       shadow-lg
                     "
                   >
-                    Register
+                    Klaim Akun
                   </Link>
                 </div>
               </div>

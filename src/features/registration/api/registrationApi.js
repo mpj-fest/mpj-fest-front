@@ -34,7 +34,7 @@ export const registrationApi = {
     return response.data;
   },
 
-  // Non-lomba: Admin Lembaga mendaftarkan beberapa anggota sekaligus
+  // Non-lomba: Admin Pesantren mendaftarkan beberapa anggota sekaligus
   bulkRegister: async ({
     eventId,
     institutionId,

@@ -31,13 +31,11 @@ export default function ParticipationSection() {
           </span>
 
           <h2 className="mt-5 text-4xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-            Siapa yang Mendaftar?
+            Siapa Pesertanya?
           </h2>
 
           <p className="mt-4 text-lg text-slate-600">
-            MPJ Fest membedakan peserta <strong>lembaga</strong> dan peserta{" "}
-            <strong>anggota</strong>. Pastikan Anda memilih jalur yang tepat
-            sejak awal.
+            Semua peserta <strong>didaftarkan oleh Admin Pesantren</strong> (pengurus/PIC pesantren di MPJApps) - tidak ada pendaftaran personal. Bedanya: kegiatan non-lomba pesertanya <strong>anggota</strong>, sedangkan lomba pesertanya <strong>lembaga</strong>.
           </p>
         </div>
 
@@ -62,11 +60,11 @@ export default function ParticipationSection() {
             <ul className="mt-5 space-y-2.5 text-sm text-slate-600">
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#2a7d4b]" />
-                Anggota mendaftar sendiri (akun MPJ Fest)
+                Anggota klaim akun (NIAM), lalu didaftarkan Admin Pesantren
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#2a7d4b]" />
-                Bisa juga didaftarkan sekaligus oleh Admin Lembaga
+                Bisa didaftarkan sekaligus banyak anggota dalam satu kali kirim
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#2a7d4b]" />
@@ -82,7 +80,7 @@ export default function ParticipationSection() {
               to="/klaim-akun"
               className="group mt-7 inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-green-300 hover:text-green-700"
             >
-              Klaim Akun & Daftar
+              Klaim Akun Anggota
               <ArrowRight
                 size={16}
                 className="transition-transform group-hover:translate-x-1"
@@ -113,7 +111,7 @@ export default function ParticipationSection() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#c88f1e]" />
-                Didaftarkan oleh <strong>Admin Lembaga</strong> (PIC pesantren)
+                Didaftarkan oleh <strong>Admin Pesantren</strong> (PIC pesantren)
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#c88f1e]" />
@@ -129,7 +127,7 @@ export default function ParticipationSection() {
               to="/login"
               className="group mt-7 inline-flex w-fit items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-bold text-white transition hover:scale-[1.02]"
             >
-              Masuk sebagai Admin Lembaga
+              Masuk sebagai Admin Pesantren
               <ArrowRight
                 size={16}
                 className="transition-transform group-hover:translate-x-1"

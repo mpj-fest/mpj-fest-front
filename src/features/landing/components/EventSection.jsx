@@ -40,8 +40,7 @@ export default function EventSection() {
             Dari lomba fotografi hingga sarasehan media — semua bisa diikuti
             santri media pondok pesantren se-Jawa Timur.
             <span className="mt-2 block text-sm text-slate-500">
-              Lomba didaftarkan oleh Admin Lembaga (peserta = lembaga);
-              kegiatan non-lomba didaftarkan per anggota.
+              Semua peserta didaftarkan oleh <strong>Admin Pesantren</strong> - non-lomba per anggota, lomba per lembaga. Anggota klaim akun untuk tiket dan sertifikat.
             </span>
           </p>
         </div>
@@ -128,7 +127,7 @@ export default function EventSection() {
                       <Users size={14} className="shrink-0 text-green-600" />
                       Peserta:{" "}
                       <strong className="font-semibold text-slate-700">
-                        {isLomba ? "Lembaga (via Admin Lembaga)" : "Anggota"}
+                        {isLomba ? "Lembaga (via Admin Pesantren)" : "Anggota"}
                       </strong>
                     </p>
                   </div>
@@ -160,7 +159,7 @@ export default function EventSection() {
                         className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-green-300 hover:text-green-700"
                       >
                         <Ticket size={16} />
-                        {isLomba ? "Daftar Lembaga" : "Daftar"}
+                        {isLomba ? "Daftar Lembaga" : "Klaim Akun"}
                       </Link>
                     )}
                   </div>
@@ -184,7 +183,7 @@ export default function EventSection() {
               to="/klaim-akun"
               className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
             >
-              Daftar & Ikuti Event Sekarang
+              Klaim Akun & Lihat Event
               <ArrowRight
                 size={18}
                 className="transition-transform group-hover:translate-x-1"

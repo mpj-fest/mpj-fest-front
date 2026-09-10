@@ -120,7 +120,7 @@ const permission = getPermissionLabel(event.permission_peserta);
           <span>
             Peserta:{" "}
             {event.jenis === "lomba"
-              ? "Lembaga (via Admin Lembaga)"
+              ? "Lembaga (via Admin Pesantren)"
               : "Anggota"}
           </span>
         </div>

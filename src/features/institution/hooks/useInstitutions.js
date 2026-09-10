@@ -18,7 +18,7 @@ export const useInstitutionSearch = (search = "") =>
     enabled: search.length === 0 || search.length >= 3,
   });
 
-/** Anggota sebuah lembaga (hanya untuk Admin Lembaga terkait / panitia). */
+/** Anggota sebuah lembaga (hanya untuk Admin Pesantren terkait / panitia). */
 export const useInstitutionMembers = (mpjappsId, params = {}) =>
   useQuery({
     queryKey: ["institution-members", mpjappsId, params],

@@ -18,7 +18,7 @@ export default function Header() {
   const user = useAuthStore((state) => state.user);
   const menus = sidebarMenu[user?.role] || [];
 
-  // Capability Admin Lembaga (peserta yang ditandai PIC pesantren di MPJApps)
+  // Capability Admin Pesantren (peserta yang ditandai PIC pesantren di MPJApps)
   const { data: institutionData } = useMyInstitutions({
     enabled: user?.role === "peserta",
   });
@@ -28,7 +28,7 @@ export default function Header() {
 
   const subtitle =
     isAdminLembaga
-      ? "Portal Peserta · Admin Lembaga"
+      ? "Portal Peserta · Admin Pesantren"
       : roleSubtitles[user?.role] || "MPJ Fest Admin Panel";
 
   // Judul dinamis mengikuti menu aktif (paling spesifik = prefix terpanjang)

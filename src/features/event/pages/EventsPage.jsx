@@ -57,11 +57,11 @@ useEffect(() => {
           </span>
 
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Daftar Event
+            Event dan Kegiatan
           </h1>
 
           <p className="mt-2 text-slate-500">
-            Pilih event yang ingin kamu ikuti
+            Lihat daftar kegiatan - pendaftaran dilakukan oleh Admin Pesantren
           </p>
         </div>
       </div>

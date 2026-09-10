@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   MapPin,
   Users,
@@ -9,11 +9,8 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { toast } from "sonner";
-
 import { useEventDetail } from "../hooks/useEventDetail";
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
-import { useRegisterEvent } from "@/features/registration/hooks/useRegisterEvent";
 
 import LoadingState from "@/components/shared/LoadingState";
 export default function EventDetailPage() {
@@ -27,7 +24,6 @@ export default function EventDetailPage() {
     isLoading: isLoadingRegistrations,
   } = useMyRegistrations();
 
-  const registerEvent = useRegisterEvent();
 
   const registrations = registrationsData?.data || [];
 
@@ -65,47 +61,6 @@ export default function EventDetailPage() {
   const permission = getPermissionLabel(
     event?.permission_peserta
   );
-
-  const handleRegister = async () => {
-    // Revisi major: LOMBA → peserta = LEMBAGA (bukan individu)
-    if (event?.jenis === "lomba") {
-      navigate(`/participant/daftar-lomba/${id}`);
-      return;
-    }
-
-    try {
-      const result = await registerEvent.mutateAsync(Number(id));
-
-      toast.success("Pendaftaran berhasil", {
-        description:
-          "Silakan cek menu 'Event Saya' untuk detail tiket dan status pembayaran",
-      });
-
-      navigate("/participant/my-events");
-    } catch (error) {
-      const status = error?.response?.status;
-      const message =
-        error?.response?.data?.message || "Gagal mendaftar event";
-
-      if (status === 403) {
-        toast.error("Tidak memenuhi syarat", {
-          description: message,
-        });
-        return;
-      }
-
-      if (status === 400) {
-        toast.warning("Pendaftaran ditolak", {
-          description: message,
-        });
-        return;
-      }
-
-      toast.error("Terjadi kesalahan", {
-        description: message,
-      });
-    }
-  };
 
   if (isLoading || isLoadingRegistrations) {
     return <LoadingState label="Memuat event…" />;
@@ -207,7 +162,7 @@ export default function EventDetailPage() {
             <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
               <strong>Event ini adalah lomba.</strong> Peserta lomba adalah{" "}
               <strong>lembaga/pesantren</strong> — pendaftaran dilakukan oleh{" "}
-              <strong>Admin Lembaga</strong> (PIC pesantren). Anggota hanya
+              <strong>Admin Pesantren</strong> (PIC pesantren). Anggota hanya
               ditunjuk sebagai PIC/perwakilan, dan karya yang dikirim atas nama
               lembaga.
             </p>
@@ -221,27 +176,41 @@ export default function EventDetailPage() {
                   ? "Lembaga Anda Sudah Terdaftar"
                   : "Sudah Terdaftar"}
               </div>
-            ) : (
+            ) : event?.jenis === "lomba" ? (
               <>
                 <button
-                  onClick={handleRegister}
-                  disabled={registerEvent.isPending}
-                  className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  onClick={() => navigate(`/participant/daftar-lomba/${id}`)}
+                  className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
                 >
-                  {event?.jenis === "lomba"
-                    ? "Daftar Lembaga"
-                    : registerEvent.isPending
-                      ? "Memproses..."
-                      : "Daftar Event"}
+                  Daftar Lembaga
                 </button>
 
-                {event?.jenis === "lomba" && (
-                  <p className="mt-3 text-center text-xs text-slate-500">
-                    Hanya Admin Lembaga yang dapat mendaftarkan lembaganya.
-                    Pastikan akun Anda sudah diklaim dengan NIAM.
-                  </p>
-                )}
+                <p className="mt-3 text-center text-xs text-slate-500">
+                  Hanya Admin Pesantren yang dapat mendaftarkan lembaganya.
+                  Pastikan akun Anda sudah diklaim dengan NIAM.
+                </p>
               </>
+            ) : (
+              /* Kebijakan 2026: tidak ada pendaftaran personal */
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+                <p className="text-sm font-semibold text-slate-800">
+                  Pendaftaran hanya melalui Admin Pesantren
+                </p>
+
+                <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+                  Anggota tidak mendaftar sendiri. Admin Pesantren mendaftarkan
+                  anggota lembaganya (bisa sekaligus banyak) melalui menu Kelola
+                  Lembaga.
+                </p>
+
+                <Link
+                  to="/participant/lembaga"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-semibold text-white transition hover:shadow-md"
+                >
+                  <Building2 size={16} />
+                  Buka Kelola Lembaga
+                </Link>
+              </div>
             )}
           </div>
         </div>

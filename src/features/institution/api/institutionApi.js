@@ -2,7 +2,7 @@ import api from "@/lib/axios";
 
 // Data master lembaga & anggota (sumber: MPJApps, via backend MPJ Fest)
 export const institutionApi = {
-  // GET /my/institutions — lembaga milik user yang login (+ penanda Admin Lembaga)
+  // GET /my/institutions — lembaga milik user yang login (+ penanda Admin Pesantren)
   myInstitutions: async () => {
     const res = await api.get("/my/institutions");
     return res.data;
@@ -22,7 +22,7 @@ export const institutionApi = {
     return res.data;
   },
 
-  // GET /institutions/{id}/members — anggota lembaga (Admin Lembaga/panitia)
+  // GET /institutions/{id}/members — anggota lembaga (Admin Pesantren/panitia)
   members: async (mpjappsId, params = {}) => {
     const res = await api.get(`/institutions/${mpjappsId}/members`, { params });
     return res.data;
