@@ -1,1 +1,0 @@
-import{G as e,_ as t}from"./index-BLEkuinN.js";var n=async()=>(await t.get(`/admin-event/events`)).data,r=()=>e({queryKey:[`admin-event-events`],queryFn:n});export{r as t};
