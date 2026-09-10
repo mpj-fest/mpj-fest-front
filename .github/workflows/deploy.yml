@@ -1,14 +1,10 @@
 name: Deploy Frontend to GitHub Pages
 
-# ⏸ DIAKTIFKAN KEMBALI SAAT REVISI MAJOR SIAP RILIS
-# Sementara dinonaktifkan (hanya bisa dijalankan manual) supaya push ke
-# develop selama revisi major TIDAK auto-deploy ke produksi.
-# Aktifkan lagi dengan mengembalikan blok push di bawah:
-# on:
-#   push:
-#     branches:
-#       - develop
+# Deploy otomatis saat push ke branch 'develop' → build → gh-pages
 on:
+  push:
+    branches:
+      - develop
   workflow_dispatch:
 
 jobs:
