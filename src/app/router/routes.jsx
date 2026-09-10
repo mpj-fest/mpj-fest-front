@@ -19,6 +19,8 @@ const EventDetailPage = lazy(() => import("@/features/event/pages/EventDetailPag
 const EventsPage = lazy(() => import("@/features/event/pages/EventsPage"));
 const MyEventsPage = lazy(() => import("@/features/registration/pages/MyEventsPage"));
 const RegistrationDetailPage = lazy(() => import("@/features/registration/pages/RegistrationDetailPage"));
+const LombaRegistrationPage = lazy(() => import("@/features/registration/pages/LombaRegistrationPage"));
+const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"));
 const SubmissionPage = lazy(() => import("@/features/participant/pages/SubmissionPage"));
 const AdminEventsPage = lazy(() => import("@/features/super-admin/admin-events/pages/AdminEventsPage"));
 const SubmissionsPage = lazy(() => import("@/features/admin-event/pages/SubmissionsPage"));
@@ -399,6 +401,16 @@ export const routes = [
       {
         path: "my-events",
         element: <MyEventsPage />,
+      },
+
+      {
+        path: "daftar-lomba/:eventId",
+        element: <LombaRegistrationPage />,
+      },
+
+      {
+        path: "lembaga",
+        element: <LembagaPage />,
       },
       {
         path: "registrations/:id",

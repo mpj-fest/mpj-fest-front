@@ -18,6 +18,7 @@ import {
   Receipt,
   UserRound,
   MessageCircle,
+  Building2,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -155,6 +156,11 @@ export const sidebarMenu = {
       title: "Event Saya",
       path: "/participant/my-events",
       icon: Ticket,
+    },
+    {
+      title: "Kelola Lembaga",
+      path: "/participant/lembaga",
+      icon: Building2,
     },
     {
       title: "Pembayaran",

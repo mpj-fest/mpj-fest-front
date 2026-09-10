@@ -1,0 +1,26 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { institutionApi } from "../api/institutionApi";
+
+/** Lembaga milik user yang login (sumber MPJApps). */
+export const useMyInstitutions = () =>
+  useQuery({
+    queryKey: ["my-institutions"],
+    queryFn: institutionApi.myInstitutions,
+  });
+
+/** Pencarian lembaga. */
+export const useInstitutionSearch = (search = "") =>
+  useQuery({
+    queryKey: ["institutions", search],
+    queryFn: () => institutionApi.search(search),
+    enabled: search.length === 0 || search.length >= 3,
+  });
+
+/** Anggota sebuah lembaga (hanya untuk Admin Lembaga terkait / panitia). */
+export const useInstitutionMembers = (mpjappsId, params = {}) =>
+  useQuery({
+    queryKey: ["institution-members", mpjappsId, params],
+    queryFn: () => institutionApi.members(mpjappsId, params),
+    enabled: !!mpjappsId,
+  });

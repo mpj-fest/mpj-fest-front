@@ -15,6 +15,44 @@ export const registrationApi = {
     return response.data;
   },
 
+  // Revisi major: LOMBA → peserta = LEMBAGA (anggota hanya PIC/perwakilan)
+  registerLembaga: async ({
+    eventId,
+    institutionId,
+    picUserId,
+  }) => {
+    const response =
+      await axiosClient.post(
+        "/registrations/lembaga",
+        {
+          event_id: eventId,
+          institution_id: institutionId,
+          pic_user_id: picUserId || null,
+        }
+      );
+
+    return response.data;
+  },
+
+  // Non-lomba: Admin Lembaga mendaftarkan beberapa anggota sekaligus
+  bulkRegister: async ({
+    eventId,
+    institutionId,
+    memberMpjappsIds,
+  }) => {
+    const response =
+      await axiosClient.post(
+        "/registrations/bulk",
+        {
+          event_id: eventId,
+          institution_id: institutionId,
+          member_mpjapps_ids: memberMpjappsIds,
+        }
+      );
+
+    return response.data;
+  },
+
 myRegistrations: async (
   festivalId
 ) => {

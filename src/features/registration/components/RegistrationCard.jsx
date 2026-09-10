@@ -3,6 +3,7 @@ import {
   Receipt,
   ChevronRight,
   MapPin,
+  Building2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -112,6 +113,17 @@ export default function RegistrationCard({
       >
         {registration.event.nama}
       </h3>
+
+      {/* Peserta: LEMBAGA (lomba) atau anggota (non-lomba) */}
+      {registration.institution?.nama ? (
+        <p className="mt-2 inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+          <Building2 size={13} />
+          Peserta: {registration.institution.nama}
+          {registration.pic?.nama ? ` · PIC: ${registration.pic.nama}` : ""}
+        </p>
+      ) : (
+        <p className="mt-2 text-xs text-slate-500">Peserta: anggota individu</p>
+      )}
 
       {/* Info */}
       <div

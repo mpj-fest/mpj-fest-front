@@ -65,6 +65,12 @@ export default function EventDetailPage() {
   );
 
   const handleRegister = async () => {
+    // Revisi major: LOMBA → peserta = LEMBAGA (bukan individu)
+    if (event?.jenis === "lomba") {
+      navigate(`/participant/daftar-lomba/${id}`);
+      return;
+    }
+
     try {
       const result = await registerEvent.mutateAsync(Number(id));
 
@@ -179,7 +185,11 @@ export default function EventDetailPage() {
                 disabled={registerEvent.isPending}
                 className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {registerEvent.isPending ? "Memproses..." : "Daftar Event"}
+                {event?.jenis === "lomba"
+                  ? "Daftar Lembaga"
+                  : registerEvent.isPending
+                    ? "Memproses..."
+                    : "Daftar Event"}
               </button>
             )}
           </div>
