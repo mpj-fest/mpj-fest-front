@@ -60,7 +60,7 @@ export default function ParticipationSection() {
             <ul className="mt-5 space-y-2.5 text-sm text-slate-600">
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#2a7d4b]" />
-                Anggota klaim akun (NIAM), lalu didaftarkan Admin Pesantren
+                Akun anggota dibuatkan Admin Pesantren (login pakai NIAM)
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#2a7d4b]" />
@@ -77,10 +77,10 @@ export default function ParticipationSection() {
             </ul>
 
             <Link
-              to="/klaim-akun"
+              to="/login"
               className="group mt-7 inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-green-300 hover:text-green-700"
             >
-              Klaim Akun Anggota
+              Masuk / Lihat Kegiatan
               <ArrowRight
                 size={16}
                 className="transition-transform group-hover:translate-x-1"
@@ -127,7 +127,7 @@ export default function ParticipationSection() {
               to="/login"
               className="group mt-7 inline-flex w-fit items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-bold text-white transition hover:scale-[1.02]"
             >
-              Masuk sebagai Admin Pesantren
+              Klaim Akun / Masuk Admin Pesantren
               <ArrowRight
                 size={16}
                 className="transition-transform group-hover:translate-x-1"

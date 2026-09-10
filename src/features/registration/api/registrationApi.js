@@ -16,10 +16,11 @@ export const registrationApi = {
   },
 
   // Revisi major: LOMBA → peserta = LEMBAGA (anggota hanya PIC/perwakilan)
+  // Fase G: PIC cukup dipilih dari anggota (akun dibuatkan otomatis bila belum ada)
   registerLembaga: async ({
     eventId,
     institutionId,
-    picUserId,
+    picMpjappsId,
   }) => {
     const response =
       await axiosClient.post(
@@ -27,7 +28,7 @@ export const registrationApi = {
         {
           event_id: eventId,
           institution_id: institutionId,
-          pic_user_id: picUserId || null,
+          pic_mpjapps_id: picMpjappsId || null,
         }
       );
 

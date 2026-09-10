@@ -35,14 +35,14 @@ export default function StepsSection() {
               to="/klaim-akun"
               className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
             >
-              Anggota — klaim akun dan tiket
+              Anggota — akun dari Admin Pesantren
             </Link>
 
             <Link
               to="/login"
               className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100"
             >
-              Admin Pesantren — daftarkan anggota dan lembaga
+              Admin Pesantren — klaim akun, daftarkan anggota
             </Link>
           </div>
         </div>

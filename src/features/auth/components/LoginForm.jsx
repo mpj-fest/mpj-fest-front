@@ -151,11 +151,11 @@ shadow-xl
         text-slate-700
         "
       >
-        Email
+        Email atau NIAM
       </label>
 
       <Input
-        placeholder="nama@email.com"
+        placeholder="nama@email.com / 2601008xx"
         className="
         h-12
         rounded-2xl

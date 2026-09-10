@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShieldAlert, UserCog } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import ClaimRegisterForm from "../components/ClaimRegisterForm";
@@ -17,14 +17,24 @@ export default function ClaimAccountPage() {
 
   const [notFound, setNotFound] = useState(false);
 
+  // Fase G: hanya Admin Pesantren yang boleh klaim akun
+  const [bukanAdmin, setBukanAdmin] = useState(false);
+
   const checkNiam = useCheckNiam();
 
   const handleSearch = async (values) => {
     setMember(null);
     setNotFound(false);
+    setBukanAdmin(false);
 
     try {
       const result = await checkNiam.mutateAsync(values.niam);
+
+      // Anggota biasa tidak perlu (dan tidak boleh) klaim akun sendiri
+      if (!result?.data?.is_admin_lembaga) {
+        setBukanAdmin(true);
+        return;
+      }
 
       setMember(result.data);
     } catch (error) {
@@ -119,6 +129,33 @@ export default function ClaimAccountPage() {
           </>
         )}
         {notFound && <NotFoundMember />}
+
+        {bukanAdmin && (
+          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
+            <ShieldAlert
+              size={28}
+              className="mx-auto text-amber-600"
+            />
+
+            <p className="mt-3 font-semibold text-amber-900">
+              Klaim akun khusus Admin Pesantren
+            </p>
+
+            <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-amber-800">
+              NIAM ini terdaftar sebagai <strong>anggota biasa</strong>. Anggota
+              tidak perlu klaim akun — akun anggota dibuatkan otomatis oleh
+              Admin Pesantren. Silakan hubungi pengurus/PIC pesantren Anda.
+            </p>
+
+            <Link
+              to="/login"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-5 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+            >
+              <UserCog size={16} />
+              Saya Admin Pesantren — Masuk
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

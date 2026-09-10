@@ -159,7 +159,7 @@ export default function EventSection() {
                         className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-green-300 hover:text-green-700"
                       >
                         <Ticket size={16} />
-                        {isLomba ? "Daftar Lembaga" : "Klaim Akun"}
+                        {isLomba ? "Daftar Lembaga" : "Masuk Admin Pesantren"}
                       </Link>
                     )}
                   </div>
@@ -183,7 +183,7 @@ export default function EventSection() {
               to="/klaim-akun"
               className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
             >
-              Klaim Akun & Lihat Event
+              Klaim Akun Admin Pesantren
               <ArrowRight
                 size={18}
                 className="transition-transform group-hover:translate-x-1"

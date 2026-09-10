@@ -95,7 +95,7 @@ export default function HeroSection() {
                 to="/klaim-akun"
                 className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-7 py-4 font-semibold text-white shadow-lg shadow-green-500/30 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-green-500/40"
               >
-                Klaim Akun Anggota
+                Klaim Akun Admin Pesantren
                 <ArrowRight
                   size={18}
                   className="transition-transform group-hover:translate-x-1"

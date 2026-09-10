@@ -49,8 +49,8 @@ export default function LombaRegistrationPage() {
     institutionId
   );
 
-  // Hanya anggota yang sudah punya akun MPJ Fest yang bisa jadi PIC
-  const picOptions = (memberData?.data || []).filter((m) => m.punya_akun);
+  // Fase G: PIC cukup dipilih dari anggota — akunnya dibuatkan otomatis
+  const picOptions = memberData?.data || [];
 
   const registerLembaga = useRegisterLembaga();
 
@@ -64,7 +64,7 @@ export default function LombaRegistrationPage() {
       const res = await registerLembaga.mutateAsync({
         eventId: Number(eventId),
         institutionId,
-        picUserId: picUserId ? Number(picUserId) : null,
+        picMpjappsId: picUserId || null,
       });
 
       toast.success(
@@ -211,7 +211,7 @@ export default function LombaRegistrationPage() {
                 <option value="">— Tanpa PIC —</option>
 
                 {picOptions.map((member) => (
-                  <option key={member.mpjapps_id} value={member.user_id}>
+                  <option key={member.mpjapps_id} value={member.mpjapps_id}>
                     {member.nama}
                     {member.jabatan ? ` (${member.jabatan})` : ""}
                   </option>
@@ -222,8 +222,7 @@ export default function LombaRegistrationPage() {
             {picOptions.length === 0 && !memberLoading && (
               <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
                 <Info size={14} className="mt-0.5 shrink-0" />
-                Belum ada anggota lembaga ini yang memiliki akun MPJ Fest. Minta
-                anggota mengklaim akun dengan NIAM agar bisa ditunjuk sebagai PIC.
+                Belum ada anggota terdaftar pada lembaga ini di MPJApps.
               </p>
             )}
           </div>

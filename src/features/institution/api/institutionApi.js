@@ -27,4 +27,20 @@ export const institutionApi = {
     const res = await api.get(`/institutions/${mpjappsId}/members`, { params });
     return res.data;
   },
+
+  // ── Fase G: akun anggota dikelola Admin Pesantren ──
+  provisionAccounts: async (institutionId, memberMpjappsIds) => {
+    const res = await api.post("/admin-pesantren/members/accounts", {
+      institution_id: institutionId,
+      member_mpjapps_ids: memberMpjappsIds,
+    });
+    return res.data;
+  },
+
+  resetMemberPassword: async (userId) => {
+    const res = await api.post(
+      `/admin-pesantren/members/${userId}/reset-password`
+    );
+    return res.data;
+  },
 };

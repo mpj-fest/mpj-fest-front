@@ -11,8 +11,8 @@ import { UserPlus, Ticket, CreditCard, FileUp, Award } from "lucide-react";
 export const REGISTRATION_STEPS = [
   {
     icon: UserPlus,
-    title: "Buat / Klaim Akun",
-    desc: "Daftar akun baru atau klaim akun dengan NIAM agar tertaut data anggota MPJApps.",
+    title: "Akun Admin Pesantren",
+    desc: "Hanya Admin Pesantren yang klaim akun (NIAM). Akun anggota dibuatkan otomatis oleh Admin Pesantren.",
   },
   {
     icon: Ticket,
