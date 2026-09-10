@@ -387,9 +387,15 @@ export default function PublicVotingPage() {
                   const rank = startIndex + index + 1;
                   const isVoted = votedId === item.id;
                   const nama =
-                    item.registration?.user?.nama || "Peserta";
+                    item.registration?.institution?.nama ||
+                    item.registration?.user?.nama ||
+                    "Peserta";
                   const pesantren =
-                    item.registration?.user?.pesantren || "";
+                    item.registration?.institution?.nama
+                      ? item.registration?.user?.nama
+                        ? `PIC: ${item.registration.user.nama}`
+                        : "Lembaga"
+                      : item.registration?.user?.pesantren || "";
                   const votes = Number(item.votes_count || 0);
                   const rankClass =
                     RANK_BADGE[rank - 1] || RANK_BADGE[3];

@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { institutionApi } from "../api/institutionApi";
 
 /** Lembaga milik user yang login (sumber MPJApps). */
-export const useMyInstitutions = () =>
+export const useMyInstitutions = (options = {}) =>
   useQuery({
     queryKey: ["my-institutions"],
     queryFn: institutionApi.myInstitutions,
+    enabled: options.enabled ?? true,
   });
 
 /** Pencarian lembaga. */

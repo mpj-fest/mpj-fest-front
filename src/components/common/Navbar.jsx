@@ -11,6 +11,7 @@ export default function Navbar() {
   const menus = [
     { label: "Festival", section: "festival" },
     { label: "Event", section: "event" },
+    { label: "Jalur Peserta", section: "jalur" },
     { label: "Alur", section: "alur" },
   ];
 

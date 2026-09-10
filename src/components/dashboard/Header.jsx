@@ -3,6 +3,7 @@ import { Globe } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu } from "@/config/sidebarMenu";
+import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 import UserDropdown from "./UserDropdown";
 
 const roleSubtitles = {
@@ -16,6 +17,19 @@ export default function Header() {
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
   const menus = sidebarMenu[user?.role] || [];
+
+  // Capability Admin Lembaga (peserta yang ditandai PIC pesantren di MPJApps)
+  const { data: institutionData } = useMyInstitutions({
+    enabled: user?.role === "peserta",
+  });
+
+  const isAdminLembaga =
+    user?.role === "peserta" && (institutionData?.data || []).length > 0;
+
+  const subtitle =
+    isAdminLembaga
+      ? "Portal Peserta · Admin Lembaga"
+      : roleSubtitles[user?.role] || "MPJ Fest Admin Panel";
 
   // Judul dinamis mengikuti menu aktif (paling spesifik = prefix terpanjang)
   const activeMenu = menus
@@ -45,7 +59,7 @@ export default function Header() {
             </p>
 
             <p className="truncate text-[11px] text-slate-500">
-              {roleSubtitles[user?.role] || "MPJ Fest Admin Panel"}
+              {subtitle}
             </p>
           </div>
         </div>

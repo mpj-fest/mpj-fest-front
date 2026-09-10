@@ -223,9 +223,13 @@ export default function PaymentHistoryPage() {
                 {payment.order_id}
               </p>
 
-              {isAdminView && payment.user?.nama && (
+              {isAdminView && (payment.institution?.nama || payment.user?.nama) && (
                 <p className="mt-1 text-sm font-medium text-slate-700">
-                  {payment.user.nama}
+                  {payment.institution?.nama
+                    ? `Lembaga: ${payment.institution.nama}${
+                        payment.pic?.nama ? ` · PIC: ${payment.pic.nama}` : ""
+                      }`
+                    : payment.user.nama}
                   {payment.user?.whatsapp ? ` • ${payment.user.whatsapp}` : ""}
                 </p>
               )}

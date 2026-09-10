@@ -3,31 +3,35 @@ import { UserPlus, Ticket, CreditCard, FileUp, Award } from "lucide-react";
 /**
  * Definisi 5 langkah alur pendaftaran event MPJ Fest.
  * Dipakai bersama: landing page (informatif) & dashboard peserta (completion).
+ *
+ * Catatan revisi major 2026:
+ * - NON-LOMBA → peserta = anggota (mendaftar sendiri, atau didaftarkan Admin Lembaga)
+ * - LOMBA     → peserta = LEMBAGA (didaftarkan Admin Lembaga; anggota hanya PIC)
  */
 export const REGISTRATION_STEPS = [
   {
     icon: UserPlus,
-    title: "Buat Akun",
-    desc: "Daftar akun baru atau klaim akun sebagai peserta MPJ.",
+    title: "Buat / Klaim Akun",
+    desc: "Daftar akun baru atau klaim akun dengan NIAM agar tertaut data anggota MPJApps.",
   },
   {
     icon: Ticket,
-    title: "Daftar ke Event",
-    desc: "Pilih event favoritmu dan lengkapi data pendaftaran.",
+    title: "Daftar Event",
+    desc: "Non-lomba: daftar sendiri. Lomba: Admin Lembaga mendaftarkan lembaganya (+ PIC bila perlu).",
   },
   {
     icon: CreditCard,
-    title: "Bayar HTM",
-    desc: "Selesaikan pembayaran lewat Midtrans — transfer, VA, atau e-wallet.",
+    title: "Bayar Biaya",
+    desc: "Bayar per anggota (non-lomba) atau per entry lembaga (lomba) — Midtrans atau transfer manual.",
   },
   {
     icon: FileUp,
-    title: "Unggah Karya",
-    desc: "Untuk event lomba, kirim karya terbaikmu sebelum tenggat.",
+    title: "Unggah Karya / Ikuti Acara",
+    desc: "Lomba: PIC mengunggah karya lembaga. Non-lomba: cukup hadir dengan tiket QR.",
   },
   {
     icon: Award,
-    title: "Terima Sertifikat",
-    desc: "Ikuti acara hingga tuntas dan unduh sertifikat digitalmu.",
+    title: "Sertifikat & Hasil",
+    desc: "Ikuti kegiatan hingga tuntas, lalu unduh sertifikat digital (lomba: hasil atas nama lembaga).",
   },
 ];

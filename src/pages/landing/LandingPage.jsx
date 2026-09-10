@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import HeroSection from "@/features/landing/components/HeroSection";
 import FestivalSection from "@/features/landing/components/FestivalSection";
 import EventSection from "@/features/landing/components/EventSection";
+import ParticipationSection from "@/features/landing/components/ParticipationSection";
 import StepsSection from "@/features/landing/components/StepsSection";
 import { Helmet } from "react-helmet-async";
 
@@ -39,6 +40,7 @@ export default function LandingPage() {
       <HeroSection />
       <FestivalSection />
       <EventSection />
+      <ParticipationSection />
       <StepsSection />
     </>
   );

@@ -226,7 +226,8 @@ export default function SubmissionsPage() {
                   </div>
 
                   <p className="text-sm text-slate-500">
-                    {submission?.registration?.user?.nama}
+                    {submission?.registration?.institution?.nama ||
+                      submission?.registration?.user?.nama}
 
                     {" • "}
 

@@ -229,9 +229,16 @@ export default function PublicEventPage() {
                 const medal = MEDAL_STYLE[pos] || MEDAL_STYLE[2];
                 const isChamp = pos === 0;
                 const nama =
-                  item.registration?.user?.nama || "Peserta";
+                  item.registration?.institution?.nama ||
+                  item.registration?.user?.nama ||
+                  "Peserta";
                 const pesantren =
-                  item.registration?.user?.pesantren || "Pesantren";
+                  // Lomba: karya atas nama lembaga → tampilkan PIC sebagai keterangan
+                  item.registration?.institution?.nama
+                    ? item.registration?.user?.nama
+                      ? `PIC: ${item.registration.user.nama}`
+                      : "Lembaga"
+                    : item.registration?.user?.pesantren || "Pesantren";
                 const votes = Number(item.votes_count || 0);
 
                 return (

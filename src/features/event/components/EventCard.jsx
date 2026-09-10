@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Calendar, MapPin, ChevronRight, Users } from "lucide-react";
+import { Calendar, MapPin, ChevronRight, Users, Building2, UserRound } from "lucide-react";
 
 export default function EventCard({ event }) {
 
@@ -68,11 +68,12 @@ const permission = getPermissionLabel(event.permission_peserta);
               py-1
               text-xs
               font-semibold
+              ring-1
               ${
                 event.jenis ===
                 "lomba"
-                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                  : "bg-green-50 text-green-700 ring-1 ring-green-200"
+                  ? "bg-amber-50 text-amber-700 ring-amber-200"
+                  : "bg-emerald-50 text-emerald-700 ring-emerald-200"
               }
             `}
           >
@@ -104,7 +105,24 @@ const permission = getPermissionLabel(event.permission_peserta);
 
         <div className="flex items-center gap-3">
           <Users size={16} className="text-slate-400" />
-          <span>Kuota {event.kuota}</span>
+          <span>
+            Kuota {event.kuota}{" "}
+            {event.jenis === "lomba" ? "lembaga" : "peserta"}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {event.jenis === "lomba" ? (
+            <Building2 size={16} className="text-amber-500" />
+          ) : (
+            <UserRound size={16} className="text-slate-400" />
+          )}
+          <span>
+            Peserta:{" "}
+            {event.jenis === "lomba"
+              ? "Lembaga (via Admin Lembaga)"
+              : "Anggota"}
+          </span>
         </div>
 
         <div className="flex items-center gap-3">

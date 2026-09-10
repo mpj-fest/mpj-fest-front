@@ -39,6 +39,10 @@ export default function EventSection() {
           <p className="mt-4 text-lg text-slate-600">
             Dari lomba fotografi hingga sarasehan media — semua bisa diikuti
             santri media pondok pesantren se-Jawa Timur.
+            <span className="mt-2 block text-sm text-slate-500">
+              Lomba didaftarkan oleh Admin Lembaga (peserta = lembaga);
+              kegiatan non-lomba didaftarkan per anggota.
+            </span>
           </p>
         </div>
 
@@ -76,8 +80,8 @@ export default function EventSection() {
                   <div
                     className={`absolute inset-x-0 top-0 h-1 ${
                       isLomba
-                        ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc]"
-                        : "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e]"
+                        ? "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e]"
+                        : "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc]"
                     }`}
                   />
 
@@ -85,8 +89,8 @@ export default function EventSection() {
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                         isLomba
-                          ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
-                          : "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
+                          ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
+                          : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
                       }`}
                     >
                       {isLomba ? "Lomba" : "Non Lomba"}
@@ -94,7 +98,7 @@ export default function EventSection() {
 
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
                       <Users size={13} />
-                      Kuota {event.kuota}
+                      Kuota {event.kuota} {isLomba ? "lembaga" : "peserta"}
                     </span>
                   </div>
 
@@ -119,12 +123,20 @@ export default function EventSection() {
                       />
                       {formatTanggal(event.waktu_mulai)}
                     </p>
+
+                    <p className="flex items-center gap-2">
+                      <Users size={14} className="shrink-0 text-green-600" />
+                      Peserta:{" "}
+                      <strong className="font-semibold text-slate-700">
+                        {isLomba ? "Lembaga (via Admin Lembaga)" : "Anggota"}
+                      </strong>
+                    </p>
                   </div>
 
                   <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Harga Tiket
+                        {isLomba ? "Biaya per Lembaga" : "Harga Tiket"}
                       </p>
 
                       <p className="text-lg font-black text-green-700">
@@ -144,11 +156,11 @@ export default function EventSection() {
                       </Link>
                     ) : (
                       <Link
-                        to="/klaim-akun"
+                        to={isLomba ? "/login" : "/klaim-akun"}
                         className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-green-300 hover:text-green-700"
                       >
                         <Ticket size={16} />
-                        Daftar
+                        {isLomba ? "Daftar Lembaga" : "Daftar"}
                       </Link>
                     )}
                   </div>

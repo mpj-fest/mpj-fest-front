@@ -13,6 +13,7 @@ import {
   Route,
   ScanLine,
   Ticket,
+  Building2,
 } from "lucide-react";
 
 import { REGISTRATION_STEPS } from "@/features/registration/registrationSteps";
@@ -29,7 +30,13 @@ function statusRegistrasi(r) {
 
   if (cert) return { key: "done", label: "Sertifikat terbit", done: true };
   if (!paid)
-    return { key: "bayar", label: "Menunggu pembayaran HTM", done: false };
+    return {
+      key: "bayar",
+      label: isLomba
+        ? "Menunggu pembayaran biaya lomba"
+        : "Menunggu pembayaran HTM",
+      done: false,
+    };
   if (isLomba && !submitted)
     return { key: "karya", label: "Belum unggah karya", done: false };
   if (isLomba && submitted)
@@ -271,10 +278,19 @@ export default function RegistrationProgress({ registrations = [] }) {
                     <p className="truncate font-bold text-slate-900">
                       {reg.event?.nama || "Event"}
                     </p>
-                    <p className="flex items-center gap-1 truncate text-xs text-slate-400">
-                      <MapPin size={11} className="shrink-0" />
-                      {reg.event?.lokasi || "Jawa Timur"}
-                    </p>
+
+                    {reg.institution?.nama ? (
+                      <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-amber-700">
+                        <Building2 size={11} className="shrink-0" />
+                        {reg.institution.nama}
+                        {reg.pic?.nama ? ` · PIC: ${reg.pic.nama}` : ""}
+                      </p>
+                    ) : (
+                      <p className="flex items-center gap-1 truncate text-xs text-slate-400">
+                        <MapPin size={11} className="shrink-0" />
+                        {reg.event?.lokasi || "Jawa Timur"}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex shrink-0 flex-col items-end gap-2">

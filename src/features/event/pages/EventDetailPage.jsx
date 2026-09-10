@@ -5,6 +5,8 @@ import {
   Ticket,
   Tag,
   CheckCircle,
+  Building2,
+  UserRound,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -156,41 +158,90 @@ export default function EventDetailPage() {
         {/* Content */}
         <div className="p-6 md:p-8">
           <div className="grid md:grid-cols-2 gap-6">
-            <Info icon={<Tag size={18} />} label="Jenis Event" value={event?.jenis} />
+            <Info
+              icon={<Tag size={18} />}
+              label="Jenis Event"
+              value={
+                event?.jenis === "lomba"
+                  ? "Lomba"
+                  : event?.jenis === "non_lomba"
+                    ? "Non Lomba"
+                    : event?.jenis
+              }
+            />
+
+            <Info
+              icon={
+                event?.jenis === "lomba" ? (
+                  <Building2 size={18} />
+                ) : (
+                  <UserRound size={18} />
+                )
+              }
+              label="Peserta"
+              value={
+                event?.jenis === "lomba"
+                  ? "Lembaga / Pesantren"
+                  : "Anggota (individu)"
+              }
+            />
 
             <Info
               icon={<Users size={18} />}
               label="Kuota"
-              value={`${event?.kuota} Peserta`}
+              value={`${event?.kuota} ${
+                event?.jenis === "lomba" ? "Lembaga" : "Peserta"
+              }`}
             />
 
             <Info icon={<MapPin size={18} />} label="Lokasi" value={event?.lokasi} />
 
             <Info
               icon={<Ticket size={18} />}
-              label="HTM"
+              label={event?.jenis === "lomba" ? "Biaya per Entry" : "HTM"}
               value={`Rp ${Number(event?.htm || 0).toLocaleString("id-ID")}`}
             />
           </div>
 
+          {event?.jenis === "lomba" && (
+            <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
+              <strong>Event ini adalah lomba.</strong> Peserta lomba adalah{" "}
+              <strong>lembaga/pesantren</strong> — pendaftaran dilakukan oleh{" "}
+              <strong>Admin Lembaga</strong> (PIC pesantren). Anggota hanya
+              ditunjuk sebagai PIC/perwakilan, dan karya yang dikirim atas nama
+              lembaga.
+            </p>
+          )}
+
           <div className="mt-8 pt-6 border-t border-slate-100">
             {isRegistered ? (
-              <div className="h-12 rounded-xl bg-green-50 border border-green-200 flex items-center justify-center gap-2 text-green-700 font-semibold">
+              <div className="h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center gap-2 text-emerald-700 font-semibold">
                 <CheckCircle size={18} />
-                Sudah Terdaftar
+                {event?.jenis === "lomba"
+                  ? "Lembaga Anda Sudah Terdaftar"
+                  : "Sudah Terdaftar"}
               </div>
             ) : (
-              <button
-                onClick={handleRegister}
-                disabled={registerEvent.isPending}
-                className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {event?.jenis === "lomba"
-                  ? "Daftar Lembaga"
-                  : registerEvent.isPending
-                    ? "Memproses..."
-                    : "Daftar Event"}
-              </button>
+              <>
+                <button
+                  onClick={handleRegister}
+                  disabled={registerEvent.isPending}
+                  className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {event?.jenis === "lomba"
+                    ? "Daftar Lembaga"
+                    : registerEvent.isPending
+                      ? "Memproses..."
+                      : "Daftar Event"}
+                </button>
+
+                {event?.jenis === "lomba" && (
+                  <p className="mt-3 text-center text-xs text-slate-500">
+                    Hanya Admin Lembaga yang dapat mendaftarkan lembaganya.
+                    Pastikan akun Anda sudah diklaim dengan NIAM.
+                  </p>
+                )}
+              </>
             )}
           </div>
         </div>
