@@ -227,7 +227,7 @@ export default function PaymentHistoryPage() {
                 <p className="mt-1 text-sm font-medium text-slate-700">
                   {payment.institution?.nama
                     ? `Lembaga: ${payment.institution.nama}${
-                        payment.pic?.nama ? ` · PIC: ${payment.pic.nama}` : ""
+                        payment.pic?.nama ? ` · Anggota: ${payment.pic.nama}` : ""
                       }`
                     : payment.user.nama}
                   {payment.user?.whatsapp ? ` • ${payment.user.whatsapp}` : ""}

@@ -194,7 +194,7 @@ export default function LembagaPage() {
             <p className="font-semibold">Akun ini bukan Admin Pesantren</p>
 
             <p className="mt-1 text-amber-700">
-              Panel ini untuk pengurus/PIC pesantren (Admin Pesantren) yang
+              Panel ini untuk pengurus pesantren (Admin Pesantren) yang
               ditunjuk di MPJApps. Pastikan akun sudah diklaim dengan NIAM Anda
               melalui halaman Klaim Akun.
             </p>
@@ -428,7 +428,7 @@ export default function LembagaPage() {
               <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
                 <Info size={14} className="mt-0.5 shrink-0" />
                 Anggota login dengan NIAM + sandi awal untuk melihat tiket
-                (absen mandiri) dan mengunggah karya bila ditunjuk PIC.
+                (absen mandiri) dan mengunggah karya bila ditunjuk sebagai anggota perwakilan.
               </p>
             </>
           ) : (

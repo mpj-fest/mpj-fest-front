@@ -21,6 +21,8 @@ const MyEventsPage = lazy(() => import("@/features/registration/pages/MyEventsPa
 const RegistrationDetailPage = lazy(() => import("@/features/registration/pages/RegistrationDetailPage"));
 const LombaRegistrationPage = lazy(() => import("@/features/registration/pages/LombaRegistrationPage"));
 const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"));
+const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAttendancePage"));
+const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
 const SubmissionPage = lazy(() => import("@/features/participant/pages/SubmissionPage"));
 const AdminEventsPage = lazy(() => import("@/features/super-admin/admin-events/pages/AdminEventsPage"));
 const SubmissionsPage = lazy(() => import("@/features/admin-event/pages/SubmissionsPage"));
@@ -149,6 +151,10 @@ export const routes = [
             element: <AssignEventPage />,
           },
         ],
+      },
+      {
+        path: "reports",
+        element: <ReportsPage />,
       },
       {
         path: "attendance",
@@ -322,6 +328,10 @@ export const routes = [
         ],
       },
       {
+        path: "reports",
+        element: <ReportsPage />,
+      },
+      {
         path: "attendance",
         children: [
           {
@@ -401,6 +411,10 @@ export const routes = [
       {
         path: "my-events",
         element: <MyEventsPage />,
+      },
+      {
+        path: "kehadiran",
+        element: <MyAttendancePage />,
       },
 
       {

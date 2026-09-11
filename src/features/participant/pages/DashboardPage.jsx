@@ -131,7 +131,7 @@ export default function DashboardPage() {
             <p>
               <strong className="text-slate-800">Akun Anda dibuatkan Admin Pesantren.</strong>{" "}
               Saat hadir di lokasi, buka menu <strong>Tiket Saya</strong> dan
-              tunjukkan QR untuk absen. Bila Anda PIC lomba, menu karya akan muncul
+              tunjukkan QR untuk absen. Bila Anda anggota perwakilan lomba, menu karya akan muncul
               di Event Saya.
             </p>
           )}

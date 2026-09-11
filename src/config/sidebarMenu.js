@@ -19,6 +19,7 @@ import {
   UserRound,
   MessageCircle,
   Building2,
+  BarChart3,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -71,6 +72,11 @@ export const sidebarMenu = {
       icon: CalendarCheck,
     },
     {
+      title: "Laporan",
+      path: "/super-admin/reports",
+      icon: BarChart3,
+    },
+    {
       title: "Profil",
       path: "/super-admin/profile",
       icon: UserRound,
@@ -93,6 +99,11 @@ export const sidebarMenu = {
       title: "Daftar Hadir",
       path: "/admin-event/attendance",
       icon: CalendarCheck,
+    },
+    {
+      title: "Laporan",
+      path: "/admin-event/reports",
+      icon: BarChart3,
     },
     {
       title: "Pengaturan Lomba",
@@ -156,6 +167,11 @@ export const sidebarMenu = {
       title: "Event Saya",
       path: "/participant/my-events",
       icon: Ticket,
+    },
+    {
+      title: "Kehadiran",
+      path: "/participant/kehadiran",
+      icon: CalendarCheck,
     },
     {
       title: "Kelola Pesantren",

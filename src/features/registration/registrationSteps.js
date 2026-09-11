@@ -6,7 +6,7 @@ import { UserPlus, Ticket, CreditCard, FileUp, Award } from "lucide-react";
  *
  * Catatan revisi major 2026:
  * - NON-LOMBA → peserta = anggota (mendaftar sendiri, atau didaftarkan Admin Pesantren)
- * - LOMBA     → peserta = LEMBAGA (didaftarkan Admin Pesantren; anggota hanya PIC)
+ * - LOMBA     → peserta = LEMBAGA (didaftarkan Admin Pesantren; anggota hanya perwakilan)
  */
 export const REGISTRATION_STEPS = [
   {
@@ -17,7 +17,7 @@ export const REGISTRATION_STEPS = [
   {
     icon: Ticket,
     title: "Didaftarkan Admin Pesantren",
-    desc: "Tidak ada pendaftaran personal. Admin Pesantren mendaftarkan anggota (non-lomba) atau lembaganya (lomba, plus PIC bila perlu).",
+    desc: "Tidak ada pendaftaran personal. Admin Pesantren mendaftarkan anggota (non-lomba) atau lembaganya (lomba, plus anggota perwakilan bila perlu).",
   },
   {
     icon: CreditCard,
@@ -27,7 +27,7 @@ export const REGISTRATION_STEPS = [
   {
     icon: FileUp,
     title: "Unggah Karya / Ikuti Acara",
-    desc: "Lomba: PIC mengunggah karya lembaga. Non-lomba: cukup hadir dengan tiket QR.",
+    desc: "Lomba: anggota perwakilan mengunggah karya lembaga. Non-lomba: cukup hadir dengan tiket QR.",
   },
   {
     icon: Award,

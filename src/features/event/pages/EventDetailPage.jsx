@@ -162,8 +162,8 @@ export default function EventDetailPage() {
             <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
               <strong>Event ini adalah lomba.</strong> Peserta lomba adalah{" "}
               <strong>lembaga/pesantren</strong> — pendaftaran dilakukan oleh{" "}
-              <strong>Admin Pesantren</strong> (PIC pesantren). Anggota hanya
-              ditunjuk sebagai PIC/perwakilan, dan karya yang dikirim atas nama
+              <strong>Admin Pesantren</strong> (pengurus pesantren). Anggota hanya
+              ditunjuk sebagai anggota perwakilan, dan karya yang dikirim atas nama
               lembaga.
             </p>
           )}

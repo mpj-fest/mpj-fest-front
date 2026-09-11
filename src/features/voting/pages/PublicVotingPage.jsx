@@ -393,7 +393,7 @@ export default function PublicVotingPage() {
                   const pesantren =
                     item.registration?.institution?.nama
                       ? item.registration?.user?.nama
-                        ? `PIC: ${item.registration.user.nama}`
+                        ? `Anggota: ${item.registration.user.nama}`
                         : "Lembaga"
                       : item.registration?.user?.pesantren || "";
                   const votes = Number(item.votes_count || 0);

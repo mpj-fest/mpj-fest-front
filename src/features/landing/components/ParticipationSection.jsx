@@ -11,7 +11,7 @@ import {
 /**
  * Revisi major MPJ Fest 2026 — penjelasan DUA JALUR PENDAFTARAN:
  * non-lomba → peserta = ANGGOTA (individu);
- * lomba     → peserta = LEMBAGA (anggota hanya PIC/perwakilan).
+ * lomba     → peserta = LEMBAGA (anggota hanya anggota perwakilan).
  */
 export default function ParticipationSection() {
   return (
@@ -35,7 +35,7 @@ export default function ParticipationSection() {
           </h2>
 
           <p className="mt-4 text-lg text-slate-600">
-            Semua peserta <strong>didaftarkan oleh Admin Pesantren</strong> (pengurus/PIC pesantren di MPJApps) - tidak ada pendaftaran personal. Bedanya: kegiatan non-lomba pesertanya <strong>anggota</strong>, sedangkan lomba pesertanya <strong>lembaga</strong>.
+            Semua peserta <strong>didaftarkan oleh Admin Pesantren</strong> (pengurus pesantren di MPJApps) - tidak ada pendaftaran personal. Bedanya: kegiatan non-lomba pesertanya <strong>anggota</strong>, sedangkan lomba pesertanya <strong>lembaga</strong>.
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export default function ParticipationSection() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#c88f1e]" />
-                Didaftarkan oleh <strong>Admin Pesantren</strong> (PIC pesantren)
+                Didaftarkan oleh <strong>Admin Pesantren</strong> (pengurus pesantren)
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#c88f1e]" />
@@ -119,7 +119,7 @@ export default function ParticipationSection() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#c88f1e]" />
-                Anggota dapat ditunjuk sebagai <strong>PIC</strong> (bukan peserta)
+                Anggota dapat ditunjuk sebagai <strong>anggota perwakilan</strong> (bukan peserta)
               </li>
             </ul>
 

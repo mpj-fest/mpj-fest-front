@@ -15,8 +15,8 @@ export const registrationApi = {
     return response.data;
   },
 
-  // Revisi major: LOMBA → peserta = LEMBAGA (anggota hanya PIC/perwakilan)
-  // Fase G: PIC cukup dipilih dari anggota (akun dibuatkan otomatis bila belum ada)
+  // Revisi major: LOMBA → peserta = LEMBAGA (anggota hanya anggota perwakilan)
+  // Fase G: anggota perwakilan cukup dipilih dari daftar anggota (akun dibuatkan otomatis bila belum ada)
   registerLembaga: async ({
     eventId,
     institutionId,

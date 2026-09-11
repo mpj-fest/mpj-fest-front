@@ -18,7 +18,7 @@ export default function Header() {
   const user = useAuthStore((state) => state.user);
   const menus = sidebarMenu[user?.role] || [];
 
-  // Capability Admin Pesantren (peserta yang ditandai PIC pesantren di MPJApps)
+  // Capability Admin Pesantren (peserta yang ditandai pengurus pesantren di MPJApps)
   const { data: institutionData } = useMyInstitutions({
     enabled: user?.role === "peserta",
   });

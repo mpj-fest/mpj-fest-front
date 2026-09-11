@@ -114,7 +114,8 @@ export default function CertificatesPage() {
                         {item.event_name}
                       </h3>
                       <p className="text-sm text-slate-500">
-                        Event Certificate
+                        {item.peserta ? `Untuk: ${item.peserta}` : "Sertifikat event"}
+                        {item.lembaga ? ` · ${item.lembaga}` : ""}
                       </p>
                     </div>
                   </div>

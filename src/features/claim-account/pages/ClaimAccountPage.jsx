@@ -98,7 +98,7 @@ export default function ClaimAccountPage() {
         </h1>
 
         <p className="mx-auto -mt-2 mb-4 max-w-md text-center text-sm text-slate-500">
-          Halaman ini <strong>khusus Admin Pesantren</strong> (pengurus/PIC
+          Halaman ini <strong>khusus Admin Pesantren</strong> (pengurus
           pesantren). Anggota tidak perlu klaim akun — akunnya dibuatkan otomatis
           oleh Admin Pesantren.
         </p>
@@ -151,7 +151,7 @@ export default function ClaimAccountPage() {
             <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-amber-800">
               NIAM ini terdaftar sebagai <strong>anggota biasa</strong>. Anggota
               tidak perlu klaim akun — akun anggota dibuatkan otomatis oleh
-              Admin Pesantren. Silakan hubungi pengurus/PIC pesantren Anda.
+              Admin Pesantren. Silakan hubungi pengurus pesantren Anda.
             </p>
 
             <Link

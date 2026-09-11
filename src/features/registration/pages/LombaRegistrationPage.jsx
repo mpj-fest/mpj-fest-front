@@ -19,7 +19,7 @@ import LoadingState from "@/components/shared/LoadingState";
  * Fase C revisi major: pendaftaran LOMBA.
  *
  * Peserta lomba = LEMBAGA (1 lembaga = 1 entry per lomba).
- * Anggota hanya dipilih sebagai PIC/perwakilan (opsional).
+ * Anggota hanya dipilih sebagai anggota perwakilan (opsional).
  */
 export default function LombaRegistrationPage() {
   const { eventId } = useParams();
@@ -49,7 +49,7 @@ export default function LombaRegistrationPage() {
     institutionId
   );
 
-  // Fase G: PIC cukup dipilih dari anggota — akunnya dibuatkan otomatis
+  // Fase G: anggota perwakilan cukup dipilih dari daftar anggota — akunnya dibuatkan otomatis
   const picOptions = memberData?.data || [];
 
   const registerLembaga = useRegisterLembaga();
@@ -113,7 +113,7 @@ export default function LombaRegistrationPage() {
 
           <p className="mt-2 max-w-2xl text-slate-500">
             Yang terdaftar sebagai peserta adalah <strong>lembaga/pesantren</strong>.
-            Anggota hanya ditunjuk sebagai PIC/perwakilan bila diperlukan.
+            Anggota hanya ditunjuk sebagai anggota perwakilan bila diperlukan.
           </p>
 
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
@@ -142,7 +142,7 @@ export default function LombaRegistrationPage() {
 
               <p className="mt-1 text-amber-700">
                 Pendaftaran lomba hanya dapat dilakukan oleh <strong>Admin Pesantren</strong>
-                (PIC pesantren yang ditunjuk di MPJApps). Jika Anda Admin Pesantren,
+                (pengurus pesantren yang ditunjuk di MPJApps). Jika Anda Admin Pesantren,
                 pastikan akun sudah diklaim dengan NIAM Anda. Bila perlu, hubungi
                 panitia MPJ Fest.
               </p>
@@ -186,18 +186,18 @@ export default function LombaRegistrationPage() {
             )}
           </div>
 
-          {/* PIC opsional */}
+          {/* Anggota perwakilan opsional */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6">
             <div className="flex items-center gap-2">
               <UserCheck size={16} className="text-[#2a7d4b]" />
               <h2 className="font-semibold text-slate-900">
-                PIC / Perwakilan <span className="font-normal text-slate-400">(opsional)</span>
+                Anggota Perwakilan <span className="font-normal text-slate-400">(opsional)</span>
               </h2>
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
               Anggota yang bertanggung jawab mengunggah karya & berkoordinasi.
-              <strong> PIC bukan peserta lomba</strong> — peserta tetap lembaga.
+              <strong> Anggota perwakilan bukan peserta lomba</strong> — peserta tetap lembaga.
             </p>
 
             {memberLoading ? (
@@ -208,7 +208,7 @@ export default function LombaRegistrationPage() {
                 onChange={(e) => setPicUserId(e.target.value)}
                 className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500"
               >
-                <option value="">— Tanpa PIC —</option>
+                <option value="">— Tanpa perwakilan —</option>
 
                 {picOptions.map((member) => (
                   <option key={member.mpjapps_id} value={member.mpjapps_id}>

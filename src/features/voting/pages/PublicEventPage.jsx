@@ -233,10 +233,10 @@ export default function PublicEventPage() {
                   item.registration?.user?.nama ||
                   "Peserta";
                 const pesantren =
-                  // Lomba: karya atas nama lembaga → tampilkan PIC sebagai keterangan
+                  // Lomba: karya atas nama lembaga → tampilkan anggota perwakilan sebagai keterangan
                   item.registration?.institution?.nama
                     ? item.registration?.user?.nama
-                      ? `PIC: ${item.registration.user.nama}`
+                      ? `Anggota: ${item.registration.user.nama}`
                       : "Lembaga"
                     : item.registration?.user?.pesantren || "Pesantren";
                 const votes = Number(item.votes_count || 0);

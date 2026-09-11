@@ -1,0 +1,282 @@
+import { useState } from "react";
+import {
+  BarChart3,
+  Download,
+  Users,
+  Building2,
+  Wallet,
+  CalendarCheck,
+  Award,
+  Info,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { useReportSummary } from "../hooks/useReport";
+import { getReportParticipants } from "@/features/attendance/api/attendanceReportApi";
+import LoadingState from "@/components/shared/LoadingState";
+
+const rupiah = (value) =>
+  `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
+
+const csvDownload = (rows, filename) => {
+  const url = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+/**
+ * Laporan panitia (Fase E).
+ * Memisahkan peserta LOMBA (= lembaga) dan NON-LOMBA (= anggota).
+ */
+export default function ReportsPage() {
+  const { data, isLoading } = useReportSummary();
+  const [busy, setBusy] = useState(false);
+
+  const events = data?.data?.events || [];
+  const total = data?.data?.total || {};
+  const perJenis = data?.data?.per_jenis || {};
+
+  const unduhRekap = () => {
+    if (events.length === 0) return;
+
+    csvDownload(
+      [
+        "Event;Jenis;Peserta;Lembaga;Lunas;Pending;Hadir;Sertifikat;Pendapatan",
+        ...events.map((e) =>
+          [
+            e.event,
+            e.jenis === "lomba" ? "Lomba (lembaga)" : "Non-Lomba (anggota)",
+            e.peserta,
+            e.lembaga,
+            e.lunas,
+            e.pending,
+            e.hadir,
+            e.sertifikat,
+            e.pendapatan,
+          ].join(";")
+        ),
+      ],
+      "laporan-mpj-fest.csv"
+    );
+  };
+
+  const unduhPeserta = async (eventId, eventName) => {
+    try {
+      setBusy(true);
+
+      const res = await getReportParticipants(eventId);
+      const rows = res?.data || [];
+
+      if (rows.length === 0) {
+        toast.error("Belum ada peserta pada event ini");
+        return;
+      }
+
+      csvDownload(
+        [
+          "Peserta;NIAM;Lembaga;WhatsApp;Status Bayar;Hadir;Waktu Absen;No Sertifikat",
+          ...rows.map((r) =>
+            [
+              r.peserta,
+              r.niam || "-",
+              r.lembaga || "-",
+              r.whatsapp || "-",
+              r.status_pembayaran,
+              r.hadir ? "Hadir" : "Belum",
+              r.scanned_at || "-",
+              r.nomor_sertifikat || "-",
+            ].join(";")
+          ),
+        ],
+        `peserta-${eventName}.csv`
+      );
+
+      toast.success(`${rows.length} peserta diunduh`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Gagal mengunduh daftar peserta");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const kartu = [
+    {
+      label: "Total peserta",
+      value: total.peserta || 0,
+      icon: Users,
+      color: "text-slate-900",
+    },
+    {
+      label: "Peserta lomba (lembaga)",
+      value: perJenis.lomba || 0,
+      icon: Building2,
+      color: "text-[#c88f1e]",
+    },
+    {
+      label: "Peserta non-lomba (anggota)",
+      value: perJenis.non_lomba || 0,
+      icon: Users,
+      color: "text-[#2a7d4b]",
+    },
+    {
+      label: "Pembayaran lunas",
+      value: total.lunas || 0,
+      icon: Wallet,
+      color: "text-slate-900",
+    },
+    {
+      label: "Sudah hadir",
+      value: total.hadir || 0,
+      icon: CalendarCheck,
+      color: "text-slate-900",
+    },
+    {
+      label: "Sertifikat terbit",
+      value: total.sertifikat || 0,
+      icon: Award,
+      color: "text-slate-900",
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* HERO */}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
+
+        <div className="relative">
+          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+            <BarChart3 size={12} />
+            Laporan
+          </span>
+
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+            Laporan Festival
+          </h1>
+
+          <p className="mt-2 max-w-2xl text-slate-500">
+            Rekap peserta, pembayaran, kehadiran, dan sertifikat per event —
+            dipisah antara peserta <strong>lomba (lembaga)</strong> dan{" "}
+            <strong>non-lomba (anggota)</strong>.
+          </p>
+        </div>
+      </div>
+
+      {/* KARTU RINGKAS */}
+      {isLoading ? (
+        <LoadingState label="Memuat laporan…" />
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {kartu.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-2xl border border-slate-200 bg-white p-5"
+              >
+                <div className="flex items-center gap-2 text-slate-500">
+                  <item.icon size={15} className={item.color} />
+                  <p className="text-sm">{item.label}</p>
+                </div>
+
+                <p className={`mt-2 text-3xl font-bold ${item.color}`}>
+                  {item.value}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={unduhRekap}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-2.5 text-sm font-semibold text-white transition hover:shadow-md"
+            >
+              <Download size={15} />
+              Unduh rekap (CSV)
+            </button>
+
+            <span className="text-sm text-slate-500">
+              Total pendapatan tercatat:{" "}
+              <strong className="text-slate-900">{rupiah(total.pendapatan)}</strong>
+            </span>
+          </div>
+
+          {/* TABEL PER EVENT */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6">
+            <h2 className="font-semibold text-slate-900">Rekap per Event</h2>
+
+            {events.length === 0 ? (
+              <p className="mt-4 flex items-start gap-2 rounded-2xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
+                <Info size={14} className="mt-0.5 shrink-0" />
+                Belum ada event untuk dilaporkan.
+              </p>
+            ) : (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[760px] text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">
+                      <th className="py-2 pr-4">Event</th>
+                      <th className="py-2 pr-4">Jenis</th>
+                      <th className="py-2 pr-4 text-right">Peserta</th>
+                      <th className="py-2 pr-4 text-right">Lembaga</th>
+                      <th className="py-2 pr-4 text-right">Lunas</th>
+                      <th className="py-2 pr-4 text-right">Hadir</th>
+                      <th className="py-2 pr-4 text-right">Sertifikat</th>
+                      <th className="py-2 pr-4 text-right">Pendapatan</th>
+                      <th className="py-2 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {events.map((event) => (
+                      <tr key={event.event_id} className="border-b border-slate-100">
+                        <td className="py-3 pr-4 font-medium text-slate-800">
+                          {event.event}
+                        </td>
+
+                        <td className="py-3 pr-4">
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                              event.jenis === "lomba"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-emerald-50 text-emerald-700"
+                            }`}
+                          >
+                            {event.jenis === "lomba" ? "Lomba" : "Non-Lomba"}
+                          </span>
+                        </td>
+
+                        <td className="py-3 pr-4 text-right">{event.peserta}</td>
+                        <td className="py-3 pr-4 text-right">{event.lembaga}</td>
+                        <td className="py-3 pr-4 text-right">{event.lunas}</td>
+                        <td className="py-3 pr-4 text-right">{event.hadir}</td>
+                        <td className="py-3 pr-4 text-right">{event.sertifikat}</td>
+                        <td className="py-3 pr-4 text-right">
+                          {rupiah(event.pendapatan)}
+                        </td>
+
+                        <td className="py-3 text-right">
+                          <button
+                            disabled={busy}
+                            onClick={() => unduhPeserta(event.event_id, event.event)}
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                          >
+                            <Download size={12} />
+                            Peserta
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
