@@ -1,1 +1,0 @@
-import{v as e}from"./index-hAyKnO2D.js";var t=t=>e.get(`/judges`,{params:{festival_id:t===`all`?void 0:t}}),n=t=>e.get(`/judges/${t}`),r=t=>e.post(`/judges`,t),i=(t,n)=>e.put(`/judges/${t}`,n),a=t=>e.delete(`/judges/${t}`),o=(t,n)=>e.post(`/judges/${t}/assign-events`,n),s=async()=>(await e.get(`/judge-events`)).data;export{s as a,n as i,r as n,t as o,a as r,i as s,o as t};
