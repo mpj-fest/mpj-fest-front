@@ -77,7 +77,18 @@ max-w-xl
         text-slate-500
       "
         >
-          Masukkan Nomor Induk Anggota Madrasah untuk melakukan pencarian data.
+          Masukkan <strong>Nomor Induk Anggota Media (NIAM)</strong> untuk
+          melakukan pencarian data.
+        </p>
+
+        <p
+          className="
+        mt-1
+        text-xs
+        text-slate-400
+      "
+        >
+          NIAM = Nomor Induk Anggota Media · NIP = Nomor Induk Pesantren
         </p>
 
         <form onSubmit={handleSubmit(onSearch)} className="mt-8 space-y-5">
@@ -92,6 +103,9 @@ max-w-xl
           "
             >
               Nomor NIAM
+              <span className="block text-xs font-normal text-slate-400">
+                Nomor Induk Anggota Media
+              </span>
             </label>
 
             <div className="relative">

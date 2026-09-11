@@ -81,9 +81,9 @@ const festival =
               <p className="flex gap-2">
                 <span className="font-semibold text-[#2a7d4b]">1.</span>
                 <span>
-                  <strong>Admin Pesantren</strong> (pengurus pesantren):
-                  login memakai <strong>NIAM</strong> atau email, sandi yang Anda
-                  buat saat klaim akun.
+                  <strong>Admin Pesantren</strong> (pengurus pesantren): login
+                  memakai <strong>NIAM</strong> (Nomor Induk Anggota Media) atau
+                  email, sandi yang Anda buat saat klaim akun.
                 </span>
               </p>
 
