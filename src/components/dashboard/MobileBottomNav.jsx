@@ -4,6 +4,7 @@ import { LayoutGrid, X } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu } from "@/config/sidebarMenu";
+import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 
 /**
  * Bottom navigation khusus tampilan HP (hidden di lg+).
@@ -15,7 +16,18 @@ export default function MobileBottomNav() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
-  const menus = sidebarMenu[user?.role] || [];
+
+  // Fase G: menu khusus Admin Pesantren hanya tampil bila capability aktif
+  const { data: institutionData } = useMyInstitutions({
+    enabled: user?.role === "peserta",
+  });
+
+  const isAdminPesantren =
+    user?.role === "peserta" && (institutionData?.data || []).length > 0;
+
+  const menus = (sidebarMenu[user?.role] || []).filter(
+    (menu) => !menu.requiresAdminPesantren || isAdminPesantren,
+  );
 
   const MAX_MAIN = 4;
   const showMore = menus.length > MAX_MAIN;

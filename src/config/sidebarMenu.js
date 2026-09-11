@@ -158,9 +158,10 @@ export const sidebarMenu = {
       icon: Ticket,
     },
     {
-      title: "Kelola Lembaga",
+      title: "Kelola Pesantren",
       path: "/participant/lembaga",
       icon: Building2,
+      requiresAdminPesantren: true,
     },
     {
       title: "Pembayaran",

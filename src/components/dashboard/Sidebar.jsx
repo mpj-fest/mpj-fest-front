@@ -4,6 +4,7 @@ import { ChevronsLeft, ChevronsRight } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu } from "@/config/sidebarMenu";
+import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 
 const STORAGE_KEY = "mpj-sidebar-collapsed";
 const AUTO_COLLAPSE_WIDTH = 1280; // di bawah xl → otomatis ciut
@@ -34,7 +35,18 @@ const savePref = (v) => {
 export default function Sidebar() {
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
-  const menus = sidebarMenu[user?.role] || [];
+
+  // Fase G: menu khusus Admin Pesantren hanya tampil bila capability aktif
+  const { data: institutionData } = useMyInstitutions({
+    enabled: user?.role === "peserta",
+  });
+
+  const isAdminPesantren =
+    user?.role === "peserta" && (institutionData?.data || []).length > 0;
+
+  const menus = (sidebarMenu[user?.role] || []).filter(
+    (menu) => !menu.requiresAdminPesantren || isAdminPesantren,
+  );
 
   const [collapsed, setCollapsed] = useState(
     () => (typeof window !== "undefined" && window.innerWidth < AUTO_COLLAPSE_WIDTH) || loadPref(),

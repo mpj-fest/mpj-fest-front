@@ -71,6 +71,39 @@ const festival =
               penilaian lomba, administrasi event,
               dan monitoring festival secara real-time.
             </p>
+
+            {/* Panduan singkat untuk pengguna awam */}
+            <div className="mt-8 max-w-xl space-y-3 rounded-3xl border border-slate-200 bg-white/80 p-5 text-sm text-slate-600">
+              <p className="font-semibold text-slate-800">
+                Cara masuk
+              </p>
+
+              <p className="flex gap-2">
+                <span className="font-semibold text-[#2a7d4b]">1.</span>
+                <span>
+                  <strong>Admin Pesantren</strong> (pengurus/PIC pesantren):
+                  login memakai <strong>NIAM</strong> atau email, sandi yang Anda
+                  buat saat klaim akun.
+                </span>
+              </p>
+
+              <p className="flex gap-2">
+                <span className="font-semibold text-[#2a7d4b]">2.</span>
+                <span>
+                  <strong>Anggota</strong>: login memakai <strong>NIAM</strong>{" "}
+                  dengan sandi awal dari Admin Pesantren (bisa minta setel ulang
+                  kapan saja).
+                </span>
+              </p>
+
+              <p className="flex gap-2">
+                <span className="font-semibold text-[#2a7d4b]">3.</span>
+                <span>
+                  Belum punya akun? Anggota tidak mendaftar sendiri — hubungi
+                  Admin Pesantren.
+                </span>
+              </p>
+            </div>
           </div>
 
           {/* RIGHT */}

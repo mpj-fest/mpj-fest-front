@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
   Users,
@@ -58,6 +59,11 @@ export default function LembagaPage() {
   const events = (eventData?.data || []).filter((e) => e.jenis !== "lomba");
 
   const bulkRegister = useBulkRegister();
+  const queryClient = useQueryClient();
+
+  // Segarkan daftar anggota (badge akun berubah setelah pembuatan/reset)
+  const refreshMembers = () =>
+    queryClient.invalidateQueries({ queryKey: ["institution-members"] });
 
   const filtered = members.filter((m) =>
     (m.nama || "").toLowerCase().includes(search.toLowerCase())
@@ -72,7 +78,9 @@ export default function LembagaPage() {
 
   const toggleAll = () =>
     setSelected((prev) =>
-      prev.length === filtered.length ? [] : filtered.map((m) => m.mpjapps_id)
+      prev.length === filtered.filter((m) => m.niam).length
+        ? []
+        : filtered.filter((m) => m.niam).map((m) => m.mpjapps_id)
     );
 
   // ── Fase G: buatkan akun anggota ──
@@ -92,6 +100,7 @@ export default function LembagaPage() {
 
       setResult(res?.data ? { ...res.data, jenis: "akun" } : null);
       setSelected([]);
+      refreshMembers();
       toast.success(res?.message || "Akun anggota dibuat");
     } catch (err) {
       toast.error(err.response?.data?.message || "Gagal membuatkan akun");
@@ -122,6 +131,7 @@ export default function LembagaPage() {
       });
 
       toast.success("Sandi anggota disetel ulang");
+      refreshMembers();
     } catch (err) {
       toast.error(err.response?.data?.message || "Gagal menyetel ulang sandi");
     }
@@ -147,6 +157,7 @@ export default function LembagaPage() {
 
       setResult(res?.data ? { ...res.data, jenis: "pendaftaran" } : null);
       setSelected([]);
+      refreshMembers();
       toast.success(res?.message || "Pendaftaran berhasil");
     } catch (err) {
       toast.error(err.response?.data?.message || "Gagal mendaftarkan anggota");
@@ -328,9 +339,14 @@ export default function LembagaPage() {
                   key={member.mpjapps_id}
                   className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3"
                 >
-                  <label className="flex cursor-pointer items-center gap-3">
+                  <label
+                    className={`flex items-center gap-3 ${
+                      member.niam ? "cursor-pointer" : "cursor-not-allowed opacity-70"
+                    }`}
+                  >
                     <input
                       type="checkbox"
+                      disabled={!member.niam}
                       checked={selected.includes(member.mpjapps_id)}
                       onChange={() => toggle(member)}
                       className="h-4 w-4 accent-[#2a7d4b]"
@@ -342,7 +358,7 @@ export default function LembagaPage() {
                       </span>
 
                       <span className="block text-xs text-slate-500">
-                        {member.niam ? `NIAM ${member.niam}` : "Tanpa NIAM"}
+                        {member.niam ? `NIAM ${member.niam}` : "Belum ber-NIAM"}
                         {member.jabatan ? ` · ${member.jabatan}` : ""}
                       </span>
                     </span>
@@ -364,10 +380,15 @@ export default function LembagaPage() {
                           Reset sandi
                         </button>
                       </>
-                    ) : (
+                    ) : member.niam ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
                         <AlertTriangle size={12} />
                         Belum ada akun
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">
+                        <Info size={12} />
+                        Belum ber-NIAM di MPJApps
                       </span>
                     )}
                   </div>

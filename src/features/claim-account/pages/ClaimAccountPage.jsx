@@ -96,6 +96,13 @@ export default function ClaimAccountPage() {
         >
           Klaim Akun
         </h1>
+
+        <p className="mx-auto -mt-2 mb-4 max-w-md text-center text-sm text-slate-500">
+          Halaman ini <strong>khusus Admin Pesantren</strong> (pengurus/PIC
+          pesantren). Anggota tidak perlu klaim akun — akunnya dibuatkan otomatis
+          oleh Admin Pesantren.
+        </p>
+
         <div className="mb-6 mt-5 flex justify-center">
           <Link
             to="/"
