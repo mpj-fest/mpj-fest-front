@@ -1,0 +1,1 @@
+import{m as e,q as t}from"./index-hAyKnO2D.js";var n=(n,r=`all`)=>t({queryKey:[`event-detail`,n,r],queryFn:()=>e.getDetail(n,r),enabled:!!n});export{n as t};

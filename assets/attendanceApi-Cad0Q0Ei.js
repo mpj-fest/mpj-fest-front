@@ -1,1 +1,0 @@
-import{v as e}from"./index-CvBjoczL.js";var t=async t=>{let n={};t&&t!==`all`&&(n.festival_id=t);let{data:r}=await e.get(`/attendances`,{params:n});return r},n=async(t,n)=>{let r={};n&&n!==`all`&&(r.festival_id=n);let{data:i}=await e.get(`/attendances/${t}`,{params:r});return i};export{t as n,n as t};

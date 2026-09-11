@@ -1,1 +1,0 @@
-import{m as e,q as t}from"./index-CvBjoczL.js";var n=(n,r=`all`)=>t({queryKey:[`event-detail`,n,r],queryFn:()=>e.getDetail(n,r),enabled:!!n});export{n as t};
