@@ -3,6 +3,8 @@ import {
   useParams
 }
  from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { useSubmission } from "../hooks/useSubmission";
 import { useVerifySubmission } from "../hooks/useVerifySubmission";
 import { useRejectSubmission } from "../hooks/useRejectSubmission";
@@ -32,11 +34,13 @@ searchParams.get(
 const {
   data,
   isLoading,
+  refetch,
 } = useSubmission(
   id,
   festivalId
 );
 
+  const queryClient = useQueryClient();
   const verifyMutation = useVerifySubmission();
   const rejectMutation = useRejectSubmission();
 
@@ -51,7 +55,9 @@ const {
     ?.match(/\.(jpg|jpeg|png|gif|webp)$/i);
 
   const baseFileUrl = submission?.file_url
-    ? `https://api-mpj-fest.ingintau.my.id/${submission.file_url}`
+    ? `${String(import.meta.env.VITE_API_URL || "").replace(/\/api\/?$/, "")}/${
+        submission.file_url
+      }`
     : null;
 
   const statusConfig = {
@@ -63,13 +69,31 @@ const {
   const statusLabel = submission?.status || "pending";
 
   const verify = async () => {
-    await verifyMutation.mutateAsync(id);
-    await refetch();
+    try {
+      await verifyMutation.mutateAsync(id);
+
+      toast.success("Karya berhasil diverifikasi");
+
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ["submissions"] });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Gagal memverifikasi karya"
+      );
+    }
   };
 
   const reject = async () => {
-    await rejectMutation.mutateAsync(id);
-    await refetch();
+    try {
+      await rejectMutation.mutateAsync(id);
+
+      toast.success("Karya ditolak");
+
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ["submissions"] });
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Gagal menolak karya");
+    }
   };
 
   return (

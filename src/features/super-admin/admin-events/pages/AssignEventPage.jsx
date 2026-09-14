@@ -18,6 +18,8 @@ import {
 import { useAdminEvent } from "../hooks/useAdminEvent";
 import { useEvents } from "../hooks/useEvents";
 import { useAssignEvents } from "../hooks/useAssignEvents";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export default function AssignEventPage() {
   const { id } = useParams();
@@ -33,11 +35,18 @@ export default function AssignEventPage() {
     useAssignEvents();
 
   const [selectedEvents, setSelectedEvents] = useState([]);
+  const queryClient = useQueryClient();
 
   const admin = adminData?.data;
   const events = eventData?.data || [];
   
 useEffect(() => {
+  // backend mengirim `managed_event_ids` (dan `managed_events` sebagai cadangan)
+  if (admin?.managed_event_ids) {
+    setSelectedEvents(admin.managed_event_ids.map((id) => Number(id)));
+    return;
+  }
+
   if (admin?.managed_events) {
     setSelectedEvents(
       admin.managed_events.map(
@@ -56,14 +65,26 @@ useEffect(() => {
   };
 
   const save = async () => {
-    await assignMutation.mutateAsync({
-      id,
-      payload: {
-        event_ids: selectedEvents,
-      },
-    });
+    try {
+      await assignMutation.mutateAsync({
+        id,
+        payload: {
+          event_ids: selectedEvents,
+        },
+      });
 
-    navigate("/super-admin/admin-events");
+      toast.success("Penugasan event disimpan");
+
+      queryClient.invalidateQueries({ queryKey: ["admin-events"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-event", id] });
+
+      navigate("/super-admin/admin-events");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Gagal menyimpan penugasan event. Coba lagi."
+      );
+    }
   };
 
   return (

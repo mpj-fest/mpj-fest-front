@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 import {
   User,
@@ -40,11 +41,30 @@ const [form, setForm] = useState({
 const submit = async (e) => {
   e.preventDefault();
 
+  // Validasi sederhana di sisi klien agar kesalahan terlihat jelas
+  if (!form.nama.trim()) return toast.error("Nama lengkap wajib diisi");
+  if (!form.email.trim()) return toast.error("Email wajib diisi");
+  if (!/^\S+@\S+\.\S+$/.test(form.email)) return toast.error("Format email tidak valid");
+  if (form.password.length < 6) return toast.error("Password minimal 6 karakter");
+  if (form.password !== form.password_confirmation)
+    return toast.error("Konfirmasi password tidak sama");
+  if (!form.festival_id) return toast.error("Pilih festival terlebih dahulu");
+
   try {
     await mutation.mutateAsync(form);
+
+    toast.success("Admin event berhasil dibuat");
+
     navigate("/super-admin/admin-events");
   } catch (error) {
-    console.log(error.response?.data);
+    const errors = error.response?.data?.errors;
+    const firstError = errors ? Object.values(errors)[0]?.[0] : null;
+
+    toast.error(
+      firstError ||
+        error.response?.data?.message ||
+        "Gagal membuat admin event. Periksa kembali data yang diisi."
+    );
   }
 };
 

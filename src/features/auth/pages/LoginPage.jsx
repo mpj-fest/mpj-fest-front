@@ -100,7 +100,16 @@ const festival =
                 <span className="font-semibold text-[#2a7d4b]">3.</span>
                 <span>
                   Belum punya akun? Anggota tidak mendaftar sendiri — hubungi
-                  Admin Pesantren.
+                  Admin Pesantren. Belum punya NIAM/NIP?{" "}
+                  <a
+                    href={import.meta.env.VITE_MPJ_APPS_URL || "https://mpj.demotesting.fun"}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#2a7d4b] underline"
+                  >
+                    urus di MPJApps
+                  </a>
+                  .
                 </span>
               </p>
             </div>

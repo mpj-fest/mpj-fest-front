@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, ShieldAlert, UserCog } from "lucide-react";
+import { ArrowLeft, ShieldAlert, UserCog, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import ClaimRegisterForm from "../components/ClaimRegisterForm";
@@ -127,6 +127,27 @@ export default function ClaimAccountPage() {
         </div>
 
         <NiamSearchForm onSearch={handleSearch} loading={checkNiam.isPending} />
+
+        {/* Usul: backlink ke MPJApps untuk mendapatkan NIAM/NIP */}
+        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <p className="font-semibold">Belum punya NIAM atau NIP?</p>
+
+          <p className="mt-1 leading-relaxed text-emerald-800">
+            Data pesantren (NIP) dan anggota media (NIAM) bersumber dari{" "}
+            <strong>MPJApps</strong>. Urus/ajukan datanya di MPJApps lebih dulu,
+            setelah itu baru klaim akun di sini.
+          </p>
+
+          <a
+            href={import.meta.env.VITE_MPJ_APPS_URL || "https://mpj.demotesting.fun"}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
+          >
+            <ExternalLink size={14} />
+            Buka MPJApps
+          </a>
+        </div>
 
         {member && (
           <>
