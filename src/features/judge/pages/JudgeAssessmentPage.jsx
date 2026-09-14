@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -60,6 +61,21 @@ export default function JudgeAssessmentPage() {
       submission?.criteria || []
     );
 
+  /**
+   * PENTING: `useState` hanya berjalan sekali (saat data masih loading),
+   * sehingga kriteria tidak muncul pada kunjungan pertama. Sinkronkan
+   * ketika detail karya selesai dimuat / berganti karya.
+   * Dependensi sengaja memakai `submission?.id` saja agar penyegaran
+   * latar belakang tidak menimpa nilai yang sedang diisi juri.
+   */
+  useEffect(() => {
+    if (!submission?.id) return;
+
+    setCriteria(submission.criteria || []);
+    setCatatan(submission.catatan || "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submission?.id]);
+
   const totalNilai =
     useMemo(() => {
       return criteria
@@ -78,6 +94,15 @@ export default function JudgeAssessmentPage() {
 
   const handleSave =
     async () => {
+      if (!submission?.id) return;
+
+      if (criteria.length === 0) {
+        toast.error(
+          "Kriteria penilaian belum tersedia untuk event ini"
+        );
+        return;
+      }
+
       try {
         await api.post(
           "/judge/assessment",
@@ -238,6 +263,20 @@ export default function JudgeAssessmentPage() {
       )}
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6">
+        {criteria.length === 0 && (
+          <div className="mb-2 rounded-2xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
+            <p className="font-semibold text-slate-700">
+              Kriteria penilaian belum tersedia
+            </p>
+
+            <p className="mt-1 leading-relaxed">
+              Panitia/Admin Event belum menetapkan kriteria untuk event ini.
+              Kriteria disusun di menu <strong>Pengaturan Lomba → Kriteria
+              Penilaian</strong>. Muat ulang halaman ini setelah kriteria dibuat.
+            </p>
+          </div>
+        )}
+
         <div className="space-y-5">
           {criteria.map(
             (item) => (
