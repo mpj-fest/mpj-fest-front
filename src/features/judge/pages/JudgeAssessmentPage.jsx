@@ -103,6 +103,19 @@ export default function JudgeAssessmentPage() {
         return;
       }
 
+      const belumLengkap = criteria.some(
+        (item) =>
+          item.nilai === "" ||
+          item.nilai === null ||
+          item.nilai === undefined ||
+          Number.isNaN(Number(item.nilai))
+      );
+
+      if (belumLengkap) {
+        toast.error("Lengkapi semua nilai kriteria (0–100) sebelum menyimpan");
+        return;
+      }
+
       try {
         await api.post(
           "/judge/assessment",
@@ -296,6 +309,8 @@ export default function JudgeAssessmentPage() {
 
                 <input
                   type="number"
+                  min="0"
+                  max="100"
                   disabled={terkunci}
                   value={
                     item.nilai ??
