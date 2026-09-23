@@ -1,0 +1,1 @@
+import{Y as e,v as t}from"./index-d9Hcqh0k.js";var n=async()=>(await t.get(`/admin-event/events`)).data,r=()=>e({queryKey:[`admin-event-events`],queryFn:n});export{r as t};
