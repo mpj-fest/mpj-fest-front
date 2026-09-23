@@ -102,6 +102,28 @@ navigate("/participant");
           return;
         }
 
+        // Kebijakan "1 NIP = 1 akun" — pesantren sudah punya Admin Pesantren
+        if (error.response?.status === 409) {
+          const info = error.response?.data?.data;
+
+          toast.error(
+            error.response?.data?.message ||
+              "Pesantren ini sudah memiliki akun Admin Pesantren.",
+            { duration: 8000 },
+          );
+
+          if (info?.nama_admin) {
+            toast.info(
+              `Pemegang akun saat ini: ${info.nama_admin} (${
+                info.whatsapp_masked || "-"
+              })`,
+              { duration: 8000 },
+            );
+          }
+
+          return;
+        }
+
         toast.error(
           error.response
             ?.data

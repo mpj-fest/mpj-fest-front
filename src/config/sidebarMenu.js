@@ -51,6 +51,11 @@ export const sidebarMenu = {
       icon: UserCog,
     },
     {
+      title: "Admin Pesantren",
+      path: "/super-admin/admin-pesantren",
+      icon: Building2,
+    },
+    {
       title: "Pembayaran",
       path: "/super-admin/payments",
       icon: Receipt,

@@ -23,6 +23,7 @@ const LombaRegistrationPage = lazy(() => import("@/features/registration/pages/L
 const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"));
 const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAttendancePage"));
 const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
+const PesantrenAdminsPage = lazy(() => import("@/features/super-admin/pages/PesantrenAdminsPage"));
 const SubmissionPage = lazy(() => import("@/features/participant/pages/SubmissionPage"));
 const AdminEventsPage = lazy(() => import("@/features/super-admin/admin-events/pages/AdminEventsPage"));
 const SubmissionsPage = lazy(() => import("@/features/admin-event/pages/SubmissionsPage"));
@@ -132,6 +133,10 @@ export const routes = [
       {
         index: true,
         element: <SuperAdminDashboard />,
+      },
+      {
+        path: "admin-pesantren",
+        element: <PesantrenAdminsPage />,
       },
       {
         path: "admin-events",
