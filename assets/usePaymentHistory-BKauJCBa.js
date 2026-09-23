@@ -1,1 +1,0 @@
-import{Y as e,v as t}from"./index-DWBHYFan.js";var n=async(e,n)=>{let r={};return e&&e!==`all`&&(r.festival_id=e),n&&n!==`all`&&(r.status_pembayaran=n),(await t.get(`/payments/history`,{params:r})).data};function r(t,r=`all`){return e({queryKey:[`payments`,t,r],queryFn:()=>n(t,r),enabled:t!==null})}export{r as t};
