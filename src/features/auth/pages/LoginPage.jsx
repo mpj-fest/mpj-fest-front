@@ -82,8 +82,8 @@ const festival =
                 <span className="font-semibold text-[#2a7d4b]">1.</span>
                 <span>
                   <strong>Admin Pesantren</strong> (pengurus pesantren): login
-                  memakai <strong>NIAM</strong> (Nomor Induk Anggota Media) atau
-                  email, sandi yang Anda buat saat klaim akun.
+                  memakai <strong>NIP</strong> (Nomor Induk Pesantren) atau email,
+                  sandi yang Anda buat saat klaim akun.
                 </span>
               </p>
 
@@ -91,7 +91,7 @@ const festival =
                 <span className="font-semibold text-[#2a7d4b]">2.</span>
                 <span>
                   <strong>Anggota</strong>: login memakai <strong>NIAM</strong>{" "}
-                  dengan sandi awal dari Admin Pesantren (bisa minta setel ulang
+                  (Nomor Induk Anggota Media) dengan sandi awal dari Admin Pesantren (bisa minta setel ulang
                   kapan saja).
                 </span>
               </p>
@@ -100,7 +100,7 @@ const festival =
                 <span className="font-semibold text-[#2a7d4b]">3.</span>
                 <span>
                   Belum punya akun? Anggota tidak mendaftar sendiri — hubungi
-                  Admin Pesantren. Belum punya NIAM/NIP?{" "}
+                  Admin Pesantren. Belum punya NIP?{" "}
                   <a
                     href={import.meta.env.VITE_MPJ_APPS_URL || "https://mpj.demotesting.fun"}
                     target="_blank"

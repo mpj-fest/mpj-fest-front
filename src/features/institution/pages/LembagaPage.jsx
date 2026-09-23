@@ -195,7 +195,7 @@ export default function LembagaPage() {
 
             <p className="mt-1 text-amber-700">
               Panel ini untuk pengurus pesantren (Admin Pesantren) yang
-              ditunjuk di MPJApps. Pastikan akun sudah diklaim dengan NIAM Anda
+              ditunjuk di MPJApps. Pastikan akun sudah diklaim dengan NIP pesantren
               melalui halaman Klaim Akun.
             </p>
 

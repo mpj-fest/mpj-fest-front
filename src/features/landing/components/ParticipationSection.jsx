@@ -139,7 +139,7 @@ export default function ParticipationSection() {
         {/* CATATAN */}
         <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-slate-500">
           Data anggota & lembaga bersumber dari <strong>MPJApps</strong> (master
-          data komunitas MPJ). Klaim akun dengan NIAM untuk menautkan akun Anda.
+          data komunitas MPJ). Admin Pesantren klaim akun dengan NIP pesantren.
         </p>
       </div>
     </section>

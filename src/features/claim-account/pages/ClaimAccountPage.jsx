@@ -1,52 +1,44 @@
 import { useState } from "react";
-import { ArrowLeft, ShieldAlert, UserCog, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, ShieldAlert, SearchX } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-import ClaimRegisterForm from "../components/ClaimRegisterForm";
 
-import NiamSearchForm from "../components/NiamSearchForm";
+import NipSearchForm from "../components/NipSearchForm";
+import PesantrenCard from "../components/PesantrenCard";
+import PesantrenClaimForm from "../components/PesantrenClaimForm";
+import { useCheckNip } from "../hooks/useCheckNip";
 
-import MemberCard from "../components/MemberCard";
-
-import NotFoundMember from "../components/NotFoundMember";
-
-import { useCheckNiam } from "../hooks/useCheckNiam";
-
+/**
+ * Klaim akun ADMIN PESANTREN memakai NIP (Nomor Induk Pesantren).
+ *
+ * - Klaim NIAM sudah dihentikan (11 Sep 2026).
+ * - Anggota tidak klaim akun: akunnya dibuatkan Admin Pesantren.
+ * - Satu pesantren hanya boleh punya satu akun Admin Pesantren.
+ */
 export default function ClaimAccountPage() {
-  const [member, setMember] = useState(null);
-
+  const [pesantren, setPesantren] = useState(null);
   const [notFound, setNotFound] = useState(false);
+  const [pesanError, setPesanError] = useState(null);
 
-  // Fase G: hanya Admin Pesantren yang boleh klaim akun
-  const [bukanAdmin, setBukanAdmin] = useState(false);
+  const checkNip = useCheckNip();
 
-  const checkNiam = useCheckNiam();
-
-  const handleSearch = async (values) => {
-    setMember(null);
+  const handleSearch = async (nip) => {
+    setPesantren(null);
     setNotFound(false);
-    setBukanAdmin(false);
+    setPesanError(null);
 
     try {
-      const result = await checkNiam.mutateAsync(values.niam);
+      const result = await checkNip.mutateAsync(nip);
 
-      // Anggota biasa tidak perlu (dan tidak boleh) klaim akun sendiri
-      if (!result?.data?.is_admin_lembaga) {
-        setBukanAdmin(true);
-        return;
-      }
-
-      setMember(result.data);
+      setPesantren(result.data);
     } catch (error) {
       const status = error.response?.status;
 
-      // NIAM tidak ditemukan di data MPJ
       if (status === 404) {
         setNotFound(true);
         return;
       }
 
-      // Rate limit API (throttle) — beri tahu pengguna agar tidak bingung
       if (status === 429) {
         toast.error(
           "Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.",
@@ -55,7 +47,7 @@ export default function ClaimAccountPage() {
         return;
       }
 
-      toast.error(
+      setPesanError(
         error.response?.data?.message ||
           "Terjadi kesalahan. Silakan coba lagi.",
       );
@@ -63,83 +55,100 @@ export default function ClaimAccountPage() {
   };
 
   return (
-    <section
-      className="
-      min-h-screen
-      flex
-      items-center
-      justify-center
-      bg-gradient-to-br
-      from-green-50
-      via-white
-      to-yellow-50
-      px-4
-    "
-    >
-      <div
-        className="
-        bg-white
-        rounded-3xl
-        shadow-lg
-        p-8
-        w-full
-        max-w-xl
-        "
-      >
-        <h1
-          className="
-          text-3xl
-          font-bold
-          text-center
-          mb-6
-          "
-        >
-          Klaim Akun
-        </h1>
+    <section className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-50 via-white to-yellow-50 px-4 py-10">
+      <div className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-lg">
+        <h1 className="text-center text-3xl font-bold">Klaim Akun</h1>
 
-        <p className="mx-auto -mt-2 mb-4 max-w-md text-center text-sm text-slate-500">
-          Halaman ini <strong>khusus Admin Pesantren</strong> (pengurus
-          pesantren). Anggota tidak perlu klaim akun — akunnya dibuatkan otomatis
-          oleh Admin Pesantren.
+        <p className="mx-auto mt-2 max-w-md text-center text-sm text-slate-500">
+          Khusus <strong>Admin Pesantren</strong> (pengurus/PIC pesantren),
+          memakai <strong>NIP</strong>. Anggota tidak perlu klaim akun — akunnya
+          dibuatkan otomatis oleh Admin Pesantren.
         </p>
 
-        <div className="mb-6 mt-5 flex justify-center">
+        <div className="mt-5 mb-6 flex justify-center">
           <Link
             to="/"
-            className="
-      inline-flex
-      items-center
-      gap-2
-
-      text-sm
-      font-medium
-
-      text-slate-500
-
-      transition-colors
-
-      hover:text-green-600
-    "
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-green-600"
           >
             <ArrowLeft size={16} />
             Kembali ke Beranda
           </Link>
         </div>
 
-        <NiamSearchForm onSearch={handleSearch} loading={checkNiam.isPending} />
+        <NipSearchForm onSearch={handleSearch} loading={checkNip.isPending} />
 
-        {/* Usul: backlink ke MPJApps untuk mendapatkan NIAM/NIP */}
+        {/* NIP tidak ditemukan */}
+        {notFound && (
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+            <SearchX size={26} className="mx-auto text-slate-400" />
+
+            <p className="mt-3 font-semibold text-slate-800">
+              NIP tidak ditemukan
+            </p>
+
+            <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-500">
+              Pastikan NIP sudah benar dan pesantren sudah terdaftar di MPJApps.
+              Bila pesantren baru didaftarkan, minta panitia MPJ menyinkronkan
+              data pesantren terlebih dahulu.
+            </p>
+          </div>
+        )}
+
+        {pesanError && (
+          <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {pesanError}
+          </div>
+        )}
+
+        {/* Pesantren sudah punya admin */}
+        {pesantren?.sudah_punya_admin && (
+          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
+            <ShieldAlert size={26} className="mx-auto text-amber-600" />
+
+            <p className="mt-3 font-semibold text-amber-900">
+              Pesantren ini sudah memiliki akun Admin Pesantren
+            </p>
+
+            <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-amber-800">
+              Satu pesantren hanya boleh punya <strong>satu</strong> akun admin.
+              {pesantren.nama_admin
+                ? ` Pemegang akun saat ini: ${pesantren.nama_admin}.`
+                : ""}{" "}
+              Bila sandi hilang atau pengurus berganti, hubungi panitia MPJ untuk
+              setel ulang / alihkan akun.
+            </p>
+          </div>
+        )}
+
+        {pesantren && !pesantren.sudah_punya_admin && (
+          <>
+            <PesantrenCard data={pesantren} />
+
+            {pesantren.is_active ? (
+              <PesantrenClaimForm pesantren={pesantren} />
+            ) : (
+              <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+                Pesantren ini berstatus <strong>non-aktif</strong> di MPJApps,
+                sehingga belum bisa dipakai untuk mendaftarkan peserta. Hubungi
+                panitia MPJ.
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Backlink ke MPJApps untuk mendapatkan NIP */}
         <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p className="font-semibold">Belum punya NIAM atau NIP?</p>
+          <p className="font-semibold">Belum punya NIP?</p>
 
           <p className="mt-1 leading-relaxed text-emerald-800">
-            Data pesantren (NIP) dan anggota media (NIAM) bersumber dari{" "}
-            <strong>MPJApps</strong>. Urus/ajukan datanya di MPJApps lebih dulu,
-            setelah itu baru klaim akun di sini.
+            NIP (Nomor Induk Pesantren) diterbitkan di <strong>MPJApps</strong>.
+            Daftarkan/urus data pesantren Anda di sana, lalu klaim akun di sini.
           </p>
 
           <a
-            href={import.meta.env.VITE_MPJ_APPS_URL || "https://mpj.demotesting.fun"}
+            href={
+              import.meta.env.VITE_MPJ_APPS_URL || "https://mpj.demotesting.fun"
+            }
             target="_blank"
             rel="noreferrer"
             className="mt-3 inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
@@ -148,42 +157,6 @@ export default function ClaimAccountPage() {
             Buka MPJApps
           </a>
         </div>
-
-        {member && (
-          <>
-            <MemberCard data={member} />
-
-            <ClaimRegisterForm member={member} />
-          </>
-        )}
-        {notFound && <NotFoundMember />}
-
-        {bukanAdmin && (
-          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
-            <ShieldAlert
-              size={28}
-              className="mx-auto text-amber-600"
-            />
-
-            <p className="mt-3 font-semibold text-amber-900">
-              Klaim akun khusus Admin Pesantren
-            </p>
-
-            <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-amber-800">
-              NIAM ini terdaftar sebagai <strong>anggota biasa</strong>. Anggota
-              tidak perlu klaim akun — akun anggota dibuatkan otomatis oleh
-              Admin Pesantren. Silakan hubungi pengurus pesantren Anda.
-            </p>
-
-            <Link
-              to="/login"
-              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-5 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
-            >
-              <UserCog size={16} />
-              Saya Admin Pesantren — Masuk
-            </Link>
-          </div>
-        )}
       </div>
     </section>
   );

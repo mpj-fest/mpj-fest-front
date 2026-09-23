@@ -143,7 +143,7 @@ export default function LombaRegistrationPage() {
               <p className="mt-1 text-amber-700">
                 Pendaftaran lomba hanya dapat dilakukan oleh <strong>Admin Pesantren</strong>
                 (pengurus pesantren yang ditunjuk di MPJApps). Jika Anda Admin Pesantren,
-                pastikan akun sudah diklaim dengan NIAM Anda. Bila perlu, hubungi
+                pastikan akun sudah diklaim dengan NIP pesantren. Bila perlu, hubungi
                 panitia MPJ Fest.
               </p>
             </div>

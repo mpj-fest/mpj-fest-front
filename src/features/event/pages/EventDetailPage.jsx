@@ -187,7 +187,7 @@ export default function EventDetailPage() {
 
                 <p className="mt-3 text-center text-xs text-slate-500">
                   Hanya Admin Pesantren yang dapat mendaftarkan lembaganya.
-                  Pastikan akun Anda sudah diklaim dengan NIAM.
+                  Pastikan akun Admin Pesantren sudah diklaim dengan NIP.
                 </p>
               </>
             ) : (
