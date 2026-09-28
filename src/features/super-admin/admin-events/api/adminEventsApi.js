@@ -69,3 +69,15 @@ export const assignEvents =
 
     return response.data;
   };
+
+/** Ubah data Admin Event (nama, email; sandi opsional). */
+export const updateAdminEvent =
+  async (id, payload) => {
+    const response =
+      await axiosClient.put(
+        `/admin-events/${id}`,
+        payload
+      );
+
+    return response.data;
+  };

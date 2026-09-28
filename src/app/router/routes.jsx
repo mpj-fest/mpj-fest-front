@@ -30,6 +30,7 @@ const SubmissionsPage = lazy(() => import("@/features/admin-event/pages/Submissi
 const AdminEventDashboard = lazy(() => import("@/features/admin-event/pages/DashboardPage"));
 const AssignEventPage = lazy(() => import("@/features/super-admin/admin-events/pages/AssignEventPage"));
 const CreateAdminEventPage = lazy(() => import("@/features/super-admin/admin-events/pages/CreateAdminEventPage"));
+const EditAdminEventPage = lazy(() => import("@/features/super-admin/admin-events/pages/EditAdminEventPage"));
 const SubmissionDetailPage = lazy(() => import("@/features/admin-event/pages/SubmissionDetailPage"));
 const FestivalListPage = lazy(() => import("@/features/super-admin/festivals/pages/FestivalListPage"));
 
@@ -149,6 +150,11 @@ export const routes = [
           {
             path: "create",
             element: <CreateAdminEventPage />,
+          },
+
+          {
+            path: ":id/edit",
+            element: <EditAdminEventPage />,
           },
 
           {
