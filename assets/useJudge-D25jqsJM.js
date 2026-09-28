@@ -1,0 +1,1 @@
+import{Y as e}from"./index-DY02HpUw.js";import{i as t}from"./judgeApi-BT1GYxL8.js";function n(n){return e({queryKey:[`judge`,n],queryFn:async()=>{let{data:e}=await t(n);return e},enabled:!!n})}export{n as t};
