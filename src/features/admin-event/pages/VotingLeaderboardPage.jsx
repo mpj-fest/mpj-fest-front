@@ -6,7 +6,7 @@ import LoadingState from "@/components/shared/LoadingState";
 
 export default function VotingLeaderboardPage() {
   const { eventId } = useParams();
-  const [sort, setSort] = useState("votes");
+  const [sort] = useState("votes");
 
   const { data, isLoading } = useLeaderboard(eventId, sort);
 

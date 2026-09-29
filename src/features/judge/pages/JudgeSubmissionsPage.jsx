@@ -7,8 +7,7 @@ import { Toaster } from "sonner";
 import LoadingState from "@/components/shared/LoadingState";
 
 export default function JudgeSubmissionsPage() {
-  const { data, isLoading, refetch } =
-    useJudgeSubmissions();
+  const { data, isLoading } = useJudgeSubmissions();
 
   const [search, setSearch] =
     useState("");

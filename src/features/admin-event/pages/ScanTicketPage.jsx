@@ -25,7 +25,9 @@ export default function ScanTicketPage() {
       successAudioRef.current.volume = 0.4;
       successAudioRef.current.currentTime = 0;
       successAudioRef.current.play();
-    } catch {}
+    } catch {
+      /* diabaikan: audio notifikasi bersifat opsional */
+    }
   };
 
   // =========================
@@ -74,13 +76,17 @@ export default function ScanTicketPage() {
 
               try {
                 qr.pause(true);
-              } catch {}
+              } catch {
+                /* diabaikan: kamera mungkin sudah berhenti */
+              }
 
               setTimeout(() => {
                 isProcessingRef.current = false;
                 try {
                   qr.resume();
-                } catch {}
+                } catch {
+                  /* diabaikan: kamera mungkin sudah mati */
+                }
               }, 2500);
             } catch (err) {
               toast.error(
@@ -114,7 +120,9 @@ export default function ScanTicketPage() {
             await qrRef.current.stop();
           }
           await qrRef.current?.clear();
-        } catch {}
+        } catch {
+          /* diabaikan: pembersihan kamera saat unmount */
+        }
 
         qrRef.current = null;
         isMountedRef.current = false;

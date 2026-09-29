@@ -10,7 +10,7 @@ export default function useEventLeaderboard(eventId) {
       setLoading(true);
       const res = await eventApi.getLeaderboard(eventId);
       setData(res.data || []);
-    } catch (err) {
+    } catch {
       setData([]);
     } finally {
       setLoading(false);

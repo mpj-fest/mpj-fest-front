@@ -9,10 +9,7 @@ export function useTicket(registrationId) {
 
     enabled: !!registrationId,
 
-    // 🔥 AUTO REFRESH TIAP 3 DETIK
-    refetchInterval: 3000,
-
-    // 🧠 OPTIONAL: stop kalau sudah scanned
+    // 🧠 AUTO REFRESH: berhenti sendiri kalau tiket sudah di-scan
     refetchInterval: (data) => {
       const isScanned = data?.data?.is_scanned === "1";
       return isScanned ? false : 3000;

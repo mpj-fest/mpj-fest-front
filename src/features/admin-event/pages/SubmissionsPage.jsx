@@ -45,11 +45,7 @@ export default function SubmissionsPage() {
     festivalId ??
     (!initialized.current ? publishedFestival?.id?.toString() : "all");
 
-  const {
-    data,
-
-    isLoading,
-  } = useSubmissions(activeFestivalId);
+  const { data } = useSubmissions(activeFestivalId);
 
   const submissions = data?.data || [];
 

@@ -35,24 +35,6 @@ onSubmit(form);
 
 const isEdit = mode === "edit";
 
-const statusConfig = {
-draft: {
-text: "Draft",
-className:
-"bg-slate-50 text-slate-700 border-slate-200",
-},
-published: {
-text: "Published",
-className:
-"bg-emerald-50 text-emerald-700 border-emerald-200",
-},
-completed: {
-text: "Completed",
-className:
-"bg-blue-50 text-blue-700 border-blue-200",
-},
-};
-
 return ( <form
    onSubmit={handleSubmit}
    className="space-y-8"

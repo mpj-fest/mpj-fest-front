@@ -2,7 +2,7 @@ import { useState } from "react";
 import { getGoogleLoginUrl } from "@/api/votingApi";
 
 export default function useVotingAuth() {
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
 
   const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
 

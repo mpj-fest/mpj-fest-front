@@ -12,7 +12,7 @@ export default function EventsPage() {
   const { data: festivalsData, isLoading: isLoadingFestivals } =
     usePublicFestivals();
 
-  const [search, setSearch] = useState("");
+  const [search] = useState("");
 const [selectedFestival, setSelectedFestival] = useState(null);
 
 const festivals = festivalsData?.data ?? [];

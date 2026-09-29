@@ -14,6 +14,11 @@ export default function FestivalList({
   festivals,
   onDelete,
 }) {
+  // Hook WAJIB dipanggil sebelum early-return apa pun (aturan React Hooks).
+  // Sebelumnya hook ini dipanggil SETELAH `if (festivals.length === 0) return ...`
+  // sehingga urutan hook antar-render tidak konsisten (bug).
+  const { updateMutation } = useFestivalMutations();
+
   if (festivals.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
@@ -28,7 +33,6 @@ export default function FestivalList({
     );
   }
 
-  const { updateMutation, deleteMutation } = useFestivalMutations();
   const handleStatusChange = (festival, status) => {
   updateMutation.mutate({
     id: festival.id,

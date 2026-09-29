@@ -42,7 +42,6 @@ export default function AttendanceDetailPage() {
 
   const event = data?.event;
   const attendances = data?.data || [];
-  const totalHadir = data?.total_hadir || 0;
 
   return (
     <div className="space-y-8">

@@ -40,14 +40,6 @@ export default function AdminEventDashboardPage() {
     (p) => p.status_pembayaran === "settlement",
   ).length;
 
-  const pendingPayments = payments.filter(
-    (p) => p.status_pembayaran !== "settlement",
-  ).length;
-
-  const totalRevenue = payments.reduce((acc, p) => {
-    return acc + Number(p.event?.htm || 0);
-  }, 0);
-
   return (
     <>
       <Helmet>
