@@ -1,0 +1,1 @@
+import{et as e}from"./index-Dv6IcuAp.js";import{r as t}from"./adminEventsApi-Dehit46M.js";function n(n){return e({queryKey:[`admin-event`,n],queryFn:()=>t(n),enabled:!!n})}export{n as t};
