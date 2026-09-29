@@ -1,0 +1,1 @@
+import{$ as e}from"./index-BXiFMEGe.js";import{n as t}from"./submissionsApi-THuTtChI.js";function n(n){return e({queryKey:[`submissions`,n],queryFn:()=>t(n)})}export{n as t};

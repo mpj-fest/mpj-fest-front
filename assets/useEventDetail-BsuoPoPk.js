@@ -1,0 +1,1 @@
+import{$ as e,_ as t}from"./index-BXiFMEGe.js";var n=(n,r=`all`)=>e({queryKey:[`event-detail`,n,r],queryFn:()=>t.getDetail(n,r),enabled:!!n});export{n as t};

@@ -1,0 +1,1 @@
+import{$ as e}from"./index-BXiFMEGe.js";import{i as t}from"./festivalApi-BneOcl-B.js";var n=()=>e({queryKey:[`festivals`],queryFn:t});export{n as t};
