@@ -38,6 +38,7 @@ export default function DashboardPage() {
       icon: Users,
       tone: "amber",
       description: "Peserta terdaftar",
+      trend: s.tren?.registrasi,
     },
     {
       title: "Voting",
@@ -48,11 +49,39 @@ export default function DashboardPage() {
     },
   ];
 
+  // Grafik kartu ringkasan memakai data ASLI: `s.tren` = seri 7 hari dari API.
+  const lunas = Number(s.total_pembayaran_settlement ?? 0);
+  const totalPeserta = Number(s.total_peserta ?? 0);
+  const persenLunas = totalPeserta
+    ? Math.round((lunas / totalPeserta) * 100)
+    : 0;
+
   const summary = [
-    { label: "Registrasi Hari Ini", value: s.registrasi_hari_ini ?? 0, tone: "sky" },
-    { label: "Pembayaran Hari Ini", value: s.pembayaran_hari_ini ?? 0, tone: "emerald" },
-    { label: "Karya Hari Ini", value: s.submission_hari_ini ?? 0, tone: "violet" },
-    { label: "Pembayaran Lunas", value: s.total_pembayaran_settlement ?? 0, tone: "amber" },
+    {
+      label: "Registrasi Hari Ini",
+      value: s.registrasi_hari_ini ?? 0,
+      tone: "sky",
+      trend: s.tren?.registrasi,
+    },
+    {
+      label: "Pembayaran Hari Ini",
+      value: s.pembayaran_hari_ini ?? 0,
+      tone: "emerald",
+      trend: s.tren?.pembayaran,
+    },
+    {
+      label: "Karya Hari Ini",
+      value: s.submission_hari_ini ?? 0,
+      tone: "violet",
+      trend: s.tren?.submission,
+    },
+    {
+      label: "Pembayaran Lunas",
+      value: lunas,
+      tone: "amber",
+      progress: persenLunas,
+      progressLabel: `${lunas}/${totalPeserta}`,
+    },
   ];
 
   const { data: activityData, isLoading } = useRecentActivities();
@@ -113,6 +142,7 @@ export default function DashboardPage() {
               icon={item.icon}
               tone={item.tone}
               description={item.description}
+              trend={item.trend}
             />
           ))}
         </div>
@@ -213,12 +243,7 @@ export default function DashboardPage() {
             ) : (
               <div className="mt-6 grid gap-3">
                 {summary.map((item, index) => (
-                  <SummaryItem
-                    key={index}
-                    label={item.label}
-                    value={item.value}
-                    tone={item.tone}
-                  />
+                  <SummaryItem key={index} {...item} />
                 ))}
               </div>
             )}
@@ -229,6 +254,16 @@ export default function DashboardPage() {
   );
 }
 
-function SummaryItem({ label, value, tone }) {
-  return <StatCard variant="compact" title={label} value={value} tone={tone} />;
+function SummaryItem({ label, value, tone, trend, progress, progressLabel }) {
+  return (
+    <StatCard
+      variant="compact"
+      title={label}
+      value={value}
+      tone={tone}
+      trend={trend}
+      progress={progress}
+      progressLabel={progressLabel}
+    />
+  );
 }

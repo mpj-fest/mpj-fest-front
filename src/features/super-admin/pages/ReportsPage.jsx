@@ -104,10 +104,16 @@ export default function ReportsPage() {
     }
   };
 
+  // Bar progres = pangsa dari total peserta (data asli).
+  const persen = (bagian, keseluruhan) =>
+    keseluruhan ? Math.round((bagian / keseluruhan) * 100) : 0;
+
+  const pesertaTotal = total.peserta || 0;
+
   const kartu = [
     {
       label: "Total peserta",
-      value: total.peserta || 0,
+      value: pesertaTotal,
       icon: Users,
       tone: "slate",
     },
@@ -116,30 +122,40 @@ export default function ReportsPage() {
       value: perJenis.lomba || 0,
       icon: Building2,
       tone: "amber",
+      progress: persen(perJenis.lomba || 0, pesertaTotal),
+      progressLabel: `${perJenis.lomba || 0}/${pesertaTotal}`,
     },
     {
       label: "Peserta non-lomba (anggota)",
       value: perJenis.non_lomba || 0,
       icon: Users,
       tone: "emerald",
+      progress: persen(perJenis.non_lomba || 0, pesertaTotal),
+      progressLabel: `${perJenis.non_lomba || 0}/${pesertaTotal}`,
     },
     {
       label: "Pembayaran lunas",
       value: total.lunas || 0,
       icon: Wallet,
       tone: "sky",
+      progress: persen(total.lunas || 0, pesertaTotal),
+      progressLabel: `${total.lunas || 0}/${pesertaTotal}`,
     },
     {
       label: "Sudah hadir",
       value: total.hadir || 0,
       icon: CalendarCheck,
       tone: "violet",
+      progress: persen(total.hadir || 0, pesertaTotal),
+      progressLabel: `${total.hadir || 0}/${pesertaTotal}`,
     },
     {
       label: "Sertifikat terbit",
       value: total.sertifikat || 0,
       icon: Award,
       tone: "rose",
+      progress: persen(total.sertifikat || 0, pesertaTotal),
+      progressLabel: `${total.sertifikat || 0}/${pesertaTotal}`,
     },
   ];
 
@@ -174,14 +190,7 @@ export default function ReportsPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {kartu.map((item) => (
-              <StatCard
-                key={item.label}
-                variant="compact"
-                title={item.label}
-                value={item.value}
-                icon={item.icon}
-                tone={item.tone}
-              />
+              <StatCard key={item.label} variant="compact" {...item} title={item.label} />
             ))}
           </div>
 

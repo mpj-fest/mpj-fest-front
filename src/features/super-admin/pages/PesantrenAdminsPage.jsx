@@ -172,6 +172,8 @@ export default function PesantrenAdminsPage() {
           value={sudahPunya}
           icon={ShieldCheck}
           tone="emerald"
+          progress={rows.length ? Math.round((sudahPunya / rows.length) * 100) : 0}
+          progressLabel={`${sudahPunya}/${rows.length}`}
         />
 
         <StatCard
@@ -180,6 +182,12 @@ export default function PesantrenAdminsPage() {
           value={rows.length - sudahPunya}
           icon={ShieldAlert}
           tone="amber"
+          progress={
+            rows.length
+              ? Math.round(((rows.length - sudahPunya) / rows.length) * 100)
+              : 0
+          }
+          progressLabel={`${rows.length - sudahPunya}/${rows.length}`}
         />
       </div>
 

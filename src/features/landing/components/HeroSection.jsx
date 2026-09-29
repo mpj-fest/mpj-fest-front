@@ -16,40 +16,20 @@ import { formatRupiah } from "@/lib/format";
 
 const HERO_TONES = {
   emerald: {
-    card: "border-emerald-100 from-emerald-50/90 via-white to-white",
-    blob: "bg-emerald-300/40",
-    chip: "from-emerald-500 to-emerald-600",
-    chipShadow: "shadow-emerald-500/30",
-    bar: "from-emerald-400 to-emerald-600",
-    label: "text-emerald-700",
-    value: "text-emerald-950",
+    block: "from-emerald-500 to-emerald-700",
+    shadow: "shadow-emerald-600/30 hover:shadow-emerald-700/40",
   },
   amber: {
-    card: "border-amber-100 from-amber-50/90 via-white to-white",
-    blob: "bg-amber-300/40",
-    chip: "from-amber-400 to-amber-500",
-    chipShadow: "shadow-amber-500/30",
-    bar: "from-amber-300 to-amber-500",
-    label: "text-amber-700",
-    value: "text-amber-950",
+    block: "from-amber-500 to-orange-600",
+    shadow: "shadow-amber-600/30 hover:shadow-amber-700/40",
   },
   sky: {
-    card: "border-sky-100 from-sky-50/90 via-white to-white",
-    blob: "bg-sky-300/40",
-    chip: "from-sky-500 to-blue-600",
-    chipShadow: "shadow-sky-500/30",
-    bar: "from-sky-400 to-blue-600",
-    label: "text-sky-700",
-    value: "text-sky-950",
+    block: "from-sky-500 to-blue-700",
+    shadow: "shadow-sky-600/30 hover:shadow-sky-700/40",
   },
   violet: {
-    card: "border-violet-100 from-violet-50/90 via-white to-white",
-    blob: "bg-violet-300/40",
-    chip: "from-violet-500 to-purple-600",
-    chipShadow: "shadow-violet-500/30",
-    bar: "from-violet-400 to-purple-600",
-    label: "text-violet-700",
-    value: "text-violet-950",
+    block: "from-violet-500 to-purple-700",
+    shadow: "shadow-violet-600/30 hover:shadow-violet-700/40",
   },
 };
 
@@ -59,35 +39,25 @@ function StatTile({ icon: Icon, value, suffix, label, tone = "emerald" }) {
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] sm:p-5 ${t.card}`}
+      className={`group relative overflow-hidden rounded-3xl bg-gradient-to-br p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-5 ${t.block} ${t.shadow}`}
     >
-      <div
-        className={`pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl ${t.blob}`}
-      />
-      <div
-        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.bar}`}
-      />
+      <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/10 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-10 -left-8 h-24 w-24 rounded-full bg-white/5 blur-2xl" />
 
       <div className="relative flex items-center gap-4">
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition duration-300 group-hover:scale-105 ${t.chip} ${t.chipShadow}`}
-        >
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-white transition duration-300 group-hover:scale-110">
           <Icon size={22} />
         </div>
 
         <div className="min-w-0">
-          <p
-            className={`text-2xl font-black tracking-tight tabular-nums sm:text-3xl ${t.value}`}
-          >
+          <p className="text-2xl font-black tracking-tight tabular-nums sm:text-3xl">
             {display}
             {suffix && (
-              <span className="text-base font-bold opacity-60">{suffix}</span>
+              <span className="text-base font-bold text-white/70">{suffix}</span>
             )}
           </p>
 
-          <p
-            className={`truncate text-xs font-bold uppercase tracking-[0.12em] sm:text-[13px] ${t.label}`}
-          >
+          <p className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-white/80 sm:text-[13px]">
             {label}
           </p>
         </div>

@@ -120,6 +120,8 @@ export default function JudgeDashboard() {
           icon={FileCheck}
           tone="emerald"
           description="Karya sudah diberi nilai"
+          progress={progress}
+          progressLabel={`${dinilai}/${total}`}
         />
 
         <StatCard
@@ -128,6 +130,8 @@ export default function JudgeDashboard() {
           icon={Clock}
           tone="amber"
           description="Karya menunggu penilaian"
+          progress={total > 0 ? 100 - progress : 0}
+          progressLabel={`${total - dinilai}/${total}`}
         />
       </div>
 

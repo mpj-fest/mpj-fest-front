@@ -40,6 +40,15 @@ export default function AdminEventDashboardPage() {
     (p) => p.status_pembayaran === "settlement",
   ).length;
 
+  // Bar progres memakai rasio ASLI (bukan angka karangan).
+  const persenSubmission = submissions.length
+    ? Math.round((verifiedSubmissions / submissions.length) * 100)
+    : 0;
+
+  const persenPembayaran = payments.length
+    ? Math.round((paidPayments / payments.length) * 100)
+    : 0;
+
   return (
     <>
       <Helmet>
@@ -101,6 +110,8 @@ export default function AdminEventDashboardPage() {
             icon={UserCheck}
             tone="emerald"
             description="Karya yang sudah divalidasi"
+            progress={persenSubmission}
+            progressLabel={`${verifiedSubmissions}/${submissions.length}`}
           />
 
           <StatCard
@@ -109,6 +120,8 @@ export default function AdminEventDashboardPage() {
             icon={CreditCard}
             tone="amber"
             description="Sudah lunas (settlement)"
+            progress={persenPembayaran}
+            progressLabel={`${paidPayments}/${payments.length}`}
           />
         </div>
 
