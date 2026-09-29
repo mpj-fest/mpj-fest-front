@@ -5,6 +5,7 @@ import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu } from "@/config/sidebarMenu";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
+import { getRoleLabel } from "@/lib/utils";
 
 const STORAGE_KEY = "mpj-sidebar-collapsed";
 const AUTO_COLLAPSE_WIDTH = 1280; // di bawah xl → otomatis ciut
@@ -72,13 +73,6 @@ export default function Sidebar() {
       if (window.innerWidth >= AUTO_COLLAPSE_WIDTH) savePref(next);
       return next;
     });
-  };
-
-  const roleLabels = {
-    super_admin: "Super Admin",
-    admin_event: "Admin Event",
-    peserta: "Peserta",
-    juri: "Juri",
   };
 
   const isMenuActive = (menu) =>
@@ -202,7 +196,7 @@ export default function Sidebar() {
               </p>
 
               <span className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-green-700 ring-1 ring-green-600/15">
-                {roleLabels[user?.role] || "-"}
+                {getRoleLabel(user)}
               </span>
             </div>
           )}

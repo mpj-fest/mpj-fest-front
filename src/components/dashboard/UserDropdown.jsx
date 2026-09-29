@@ -4,13 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/app/store/authStore";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { Building2, LogOut, UserRound } from "lucide-react";
-
-const roleLabels = {
-  super_admin: "Super Admin",
-  admin_event: "Admin Event",
-  peserta: "Peserta",
-  juri: "Juri",
-};
+import { getRoleLabel } from "@/lib/utils";
 
 export default function UserDropdown() {
   const [open, setOpen] = useState(false);
@@ -57,7 +51,7 @@ export default function UserDropdown() {
         <div className="hidden text-left leading-tight sm:block">
           <p className="text-sm font-medium text-slate-900">{user?.nama}</p>
           <p className="text-[11px] text-slate-500">
-            {roleLabels[user?.role] || "-"}
+            {getRoleLabel(user)}
             {user?.pesantren ? ` • ${user.pesantren}` : ""}
           </p>
         </div>
@@ -91,7 +85,7 @@ export default function UserDropdown() {
                 {user?.nama}
               </p>
               <p className="truncate text-xs text-slate-500">
-                {roleLabels[user?.role] || "-"}
+                {getRoleLabel(user)}
               </p>
             </div>
           </div>

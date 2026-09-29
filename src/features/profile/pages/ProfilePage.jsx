@@ -17,13 +17,7 @@ import {
 import { useAuthStore } from "@/app/store/authStore";
 import { useUpdateProfile } from "../hooks/useUpdateProfile";
 import PondokPicker from "@/components/shared/PondokPicker";
-
-const roleLabels = {
-  super_admin: "Super Admin",
-  admin_event: "Admin Event",
-  peserta: "Peserta",
-  juri: "Juri",
-};
+import { getRoleLabel } from "@/lib/utils";
 
 const inputClass =
   "h-13 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm shadow-sm outline-none transition focus:border-green-500 focus:ring-4 focus:ring-green-500/10";
@@ -118,7 +112,7 @@ export default function ProfilePage() {
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
               <BadgeCheck size={13} />
-              {roleLabels[user?.role] || user?.role}
+              {getRoleLabel(user)}
             </span>
             <h1 className="mt-2 text-2xl font-black text-slate-900">
               {nama || "Profil Saya"}
