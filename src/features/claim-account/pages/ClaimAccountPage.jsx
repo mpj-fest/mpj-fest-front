@@ -147,7 +147,7 @@ export default function ClaimAccountPage() {
 
           <a
             href={
-              import.meta.env.VITE_MPJ_APPS_URL || "https://mpj.demotesting.fun"
+              import.meta.env.VITE_MPJ_APPS_URL || "https://apps.mediapondokjatim.id"
             }
             target="_blank"
             rel="noreferrer"
