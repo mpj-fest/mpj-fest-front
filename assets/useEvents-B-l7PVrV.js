@@ -1,0 +1,1 @@
+import{_ as e,tt as t}from"./index-BwAuIKRD.js";var n=(n=`all`)=>t({queryKey:[`events`,n],queryFn:()=>e.getAll(n)});export{n as t};
