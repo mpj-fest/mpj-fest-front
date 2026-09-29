@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   CheckCircle2,
+  RefreshCw,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ import {
   resetPesantrenAdminPassword,
   releasePesantrenAdmin,
   approvePesantrenAdmin,
+  syncPesantren,
 } from "../api/pesantrenAdminApi";
 import LoadingState from "@/components/shared/LoadingState";
 
@@ -32,6 +34,7 @@ export default function PesantrenAdminsPage() {
   const [kredensial, setKredensial] = useState(null);
   const [copied, setCopied] = useState(false);
   const [busyId, setBusyId] = useState(null);
+  const [syncing, setSyncing] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -92,6 +95,23 @@ export default function PesantrenAdminsPage() {
       toast.error(err.response?.data?.message || "Gagal menyetujui akun");
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const sinkron = async () => {
+    try {
+      setSyncing(true);
+
+      const res = await syncPesantren();
+
+      toast.success(res?.message || "Sinkronisasi selesai");
+      queryClient.invalidateQueries({ queryKey: ["pesantren-admins"] });
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || "Gagal sinkron data pesantren",
+      );
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -200,20 +220,41 @@ export default function PesantrenAdminsPage() {
             Daftar Pesantren &amp; Admin
           </h2>
 
-          <div className="relative">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
 
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama / NIP…"
-              className="w-64 rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500"
-            />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari nama / NIP…"
+                className="w-64 rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <button
+              onClick={sinkron}
+              disabled={syncing}
+              title="Tarik data pesantren & NIP terbaru dari MPJApps"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-4 py-2.5 text-sm font-semibold text-white transition hover:shadow-md disabled:opacity-60"
+            >
+              <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
+              {syncing ? "Menyinkronkan…" : "Sinkron Pesantren"}
+            </button>
           </div>
         </div>
+
+        <p className="mt-2.5 flex items-start gap-1.5 text-xs text-slate-500">
+          <Info size={13} className="mt-0.5 shrink-0" />
+          <span>
+            <strong>Sinkron Pesantren</strong> menarik data pesantren &amp; NIP
+            terbaru dari MPJApps — sumber pencarian NIP saat Admin Pesantren
+            klaim akun.
+          </span>
+        </p>
 
         {isLoading ? (
           <LoadingState compact label="Memuat data pesantren…" />

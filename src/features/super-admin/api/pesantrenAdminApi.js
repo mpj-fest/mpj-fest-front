@@ -34,3 +34,10 @@ export const approvePesantrenAdmin = async (userId) => {
 
   return data;
 };
+
+/** Tarik data pesantren & NIP terbaru dari MPJApps (snapshot lokal). */
+export const syncPesantren = async () => {
+  const { data } = await axiosClient.post("/admin-pesantren/sync");
+
+  return data;
+};
