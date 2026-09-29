@@ -6,7 +6,6 @@ import { User, Mail, Phone, Lock, ShieldCheck } from "lucide-react";
 
 import { claimPesantrenSchema } from "../schemas/claimPesantrenSchema";
 import { useClaimPesantren } from "../hooks/useCheckNip";
-import { useAuthStore } from "@/app/store/authStore";
 
 /**
  * Form pembuatan akun Admin Pesantren (NIP sudah ditemukan).
@@ -15,7 +14,6 @@ import { useAuthStore } from "@/app/store/authStore";
 export default function PesantrenClaimForm({ pesantren }) {
   const claim = useClaimPesantren();
   const navigate = useNavigate();
-  const login = useAuthStore((state) => state.login);
 
   const {
     register,
@@ -43,14 +41,13 @@ export default function PesantrenClaimForm({ pesantren }) {
         password_confirmation: values.password_confirmation,
       });
 
-      login(result.data, result.token);
-
       toast.success(
-        result.message || "Akun Admin Pesantren berhasil dibuat",
-        { duration: 6000 },
+        result.message ||
+          "Permohonan diterima. Akun akan aktif setelah disetujui panitia.",
+        { duration: 8000 },
       );
 
-      navigate("/participant");
+      navigate("/login");
     } catch (error) {
       const status = error.response?.status;
       const info = error.response?.data?.data;

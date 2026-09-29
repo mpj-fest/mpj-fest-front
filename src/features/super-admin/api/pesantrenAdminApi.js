@@ -26,3 +26,11 @@ export const releasePesantrenAdmin = async (userId) => {
 
   return data;
 };
+
+export const approvePesantrenAdmin = async (userId) => {
+  const { data } = await axiosClient.post(
+    `/admin-pesantren/admins/${userId}/approve`
+  );
+
+  return data;
+};

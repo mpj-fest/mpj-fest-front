@@ -9,6 +9,7 @@ import {
   Info,
   ShieldCheck,
   ShieldAlert,
+  CheckCircle2,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ import {
   getPesantrenAdmins,
   resetPesantrenAdminPassword,
   releasePesantrenAdmin,
+  approvePesantrenAdmin,
 } from "../api/pesantrenAdminApi";
 import LoadingState from "@/components/shared/LoadingState";
 
@@ -73,6 +75,21 @@ export default function PesantrenAdminsPage() {
       queryClient.invalidateQueries({ queryKey: ["pesantren-admins"] });
     } catch (err) {
       toast.error(err.response?.data?.message || "Gagal mencabut admin");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const setujuiAdmin = async (row) => {
+    try {
+      setBusyId(row.admin.user_id);
+
+      await approvePesantrenAdmin(row.admin.user_id);
+
+      toast.success("Akun Admin Pesantren disetujui");
+      queryClient.invalidateQueries({ queryKey: ["pesantren-admins"] });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Gagal menyetujui akun");
     } finally {
       setBusyId(null);
     }
@@ -234,7 +251,12 @@ export default function PesantrenAdminsPage() {
                     </td>
 
                     <td className="py-3 pr-4">
-                      {row.punya_admin ? (
+                      {row.punya_admin && !row.admin.is_approved ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                          <ShieldAlert size={12} />
+                          Menunggu verifikasi
+                        </span>
+                      ) : row.punya_admin ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
                           <ShieldCheck size={12} />
                           Sudah diklaim
@@ -266,6 +288,17 @@ export default function PesantrenAdminsPage() {
                     <td className="py-3 text-right">
                       {row.punya_admin && (
                         <div className="flex justify-end gap-2">
+                          {!row.admin.is_approved && (
+                            <button
+                              disabled={busyId === row.admin.user_id}
+                              onClick={() => setujuiAdmin(row)}
+                              className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
+                            >
+                              <CheckCircle2 size={12} />
+                              Setujui
+                            </button>
+                          )}
+
                           <button
                             disabled={busyId === row.admin.user_id}
                             onClick={() => resetSandi(row)}
