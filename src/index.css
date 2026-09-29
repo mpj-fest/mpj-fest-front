@@ -244,11 +244,69 @@ section .rounded-\[32px\].border {
    HILANGKAN OUTLINE/RING
    ========================= */
 
+/* Hanya buang ring bawaan untuk interaksi MOUSE; navigasi KEYBOARD tetap
+   mendapat indikator fokus (sebelumnya outline dihapus total tanpa pengganti
+   → pengguna keyboard tidak tahu sedang fokus di elemen mana). */
 a:focus,
+button:focus {
+  outline: none;
+}
+
 a:focus-visible,
-button:focus,
-button:focus-visible {
-  outline: none !important;
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #2a7d4b;
+  outline-offset: 2px;
+}
+
+/* =========================
+   SKELETON (placeholder loading)
+   ========================= */
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(226 232 240 / 0.7);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+/* =========================
+   SCROLL HALUS
+   ========================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .skeleton::after {
+    animation: none;
+  }
 }
 
 /* =========================

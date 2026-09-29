@@ -7,7 +7,8 @@ import { useDashboardStats } from "../hooks/useDashboardStats";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
-import LoadingState from "@/components/shared/LoadingState";
+import { SkeletonList } from "@/components/shared/Skeleton";
+import ListEmpty from "@/components/shared/ListEmpty";
 dayjs.extend(relativeTime);
 
 export default function DashboardPage() {
@@ -156,16 +157,13 @@ export default function DashboardPage() {
             </div>
 
             {isLoading ? (
-              <LoadingState compact label="Memuat aktivitas…" />
+              <SkeletonList rows={4} className="mt-6" />
             ) : recentActivities.length === 0 ? (
-              <div className="flex min-h-[240px] flex-col items-center justify-center text-center">
-                <p className="font-medium text-slate-700">
-                  Belum ada aktivitas
-                </p>
-                <p className="mt-1 text-sm text-slate-500">
-                  Aktivitas terbaru akan muncul di sini.
-                </p>
-              </div>
+              <ListEmpty
+                className="mt-6"
+                title="Belum ada aktivitas"
+                description="Aktivitas terbaru akan muncul di sini."
+              />
             ) : (
               <div className="mt-6 space-y-4">
                 {recentActivities.map((activity) => {

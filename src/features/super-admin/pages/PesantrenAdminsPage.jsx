@@ -22,7 +22,8 @@ import {
   approvePesantrenAdmin,
   syncPesantren,
 } from "../api/pesantrenAdminApi";
-import LoadingState from "@/components/shared/LoadingState";
+import { SkeletonTable } from "@/components/shared/Skeleton";
+import ListEmpty from "@/components/shared/ListEmpty";
 import StatCard from "@/components/dashboard/StatCard";
 
 /**
@@ -273,13 +274,14 @@ export default function PesantrenAdminsPage() {
         </p>
 
         {isLoading ? (
-          <LoadingState compact label="Memuat data pesantren…" />
+          <SkeletonTable rows={5} cols={4} className="mt-5" />
         ) : rows.length === 0 ? (
-          <p className="mt-4 flex items-start gap-2 rounded-2xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
-            <Info size={14} className="mt-0.5 shrink-0" />
-            Belum ada data pesantren pada snapshot lokal. Data terisi otomatis
-            saat Admin Pesantren klaim akun atau saat anggota diakses.
-          </p>
+          <ListEmpty
+            className="mt-4"
+            icon={Building2}
+            title="Belum ada data pesantren"
+            description="Snapshot lokal terisi otomatis saat Admin Pesantren klaim akun atau saat data anggota diakses — atau tekan tombol Sinkron Pesantren di atas."
+          />
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">

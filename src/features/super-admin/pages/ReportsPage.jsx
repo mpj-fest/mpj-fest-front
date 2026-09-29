@@ -13,7 +13,7 @@ import { toast } from "sonner";
 
 import { useReportSummary } from "../hooks/useReport";
 import { getReportParticipants } from "@/features/attendance/api/attendanceReportApi";
-import LoadingState from "@/components/shared/LoadingState";
+import { Skeleton, SkeletonCardGrid } from "@/components/shared/Skeleton";
 import StatCard from "@/components/dashboard/StatCard";
 
 const rupiah = (value) =>
@@ -185,7 +185,13 @@ export default function ReportsPage() {
 
       {/* KARTU RINGKAS */}
       {isLoading ? (
-        <LoadingState label="Memuat laporan…" />
+        <>
+          <SkeletonCardGrid
+            count={6}
+            grid="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          />
+          <Skeleton className="h-64 w-full rounded-3xl" />
+        </>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

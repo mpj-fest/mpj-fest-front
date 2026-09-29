@@ -18,6 +18,8 @@ import {
 } from "@/features/attendance/hooks/useAttendanceReport";
 import { useEvents } from "@/features/event/hooks/useEvents";
 import LoadingState from "@/components/shared/LoadingState";
+import { SkeletonList } from "@/components/shared/Skeleton";
+import ListEmpty from "@/components/shared/ListEmpty";
 
 const tanggal = (value) => {
   if (!value) return "-";
@@ -104,12 +106,13 @@ export default function MyAttendancePage() {
         <h2 className="font-semibold text-slate-900">Riwayat Kehadiran</h2>
 
         {isLoading ? (
-          <LoadingState compact label="Memuat riwayat…" />
+          <SkeletonList rows={3} className="mt-5" />
         ) : rows.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-            Belum ada kegiatan. Kegiatan yang diikuti akan muncul di sini setelah
-            Admin Pesantren mendaftarkan Anda.
-          </p>
+          <ListEmpty
+            className="mt-4"
+            title="Belum ada kegiatan diikuti"
+            description="Kegiatan yang Anda ikuti akan muncul di sini setelah Admin Pesantren mendaftarkan Anda."
+          />
         ) : (
           <div className="mt-4 space-y-2">
             {rows.map((row) => (

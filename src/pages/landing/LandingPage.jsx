@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import HeroSection from "@/features/landing/components/HeroSection";
+import RegistrationCountdown from "@/features/landing/components/RegistrationCountdown";
 import FestivalSection from "@/features/landing/components/FestivalSection";
 import TimelineSection from "@/features/landing/components/TimelineSection";
 import EventSection from "@/features/landing/components/EventSection";
@@ -39,6 +40,7 @@ export default function LandingPage() {
       </Helmet>
 
       <HeroSection />
+      <RegistrationCountdown />
       <FestivalSection />
       <TimelineSection />
       <EventSection />
