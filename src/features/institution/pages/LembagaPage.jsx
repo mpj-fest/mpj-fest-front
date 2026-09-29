@@ -13,6 +13,11 @@ import {
   UserPlus,
   Copy,
   Check,
+  ClipboardList,
+  ArrowRight,
+  X,
+  BadgeCheck,
+  UserRoundX,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,33 +28,71 @@ import {
 import { institutionApi } from "../api/institutionApi";
 import { useEvents } from "@/features/event/hooks/useEvents";
 import { useBulkRegister } from "@/features/registration/hooks/useRegisterLembaga";
-import LoadingState from "@/components/shared/LoadingState";
+import StatCard from "@/components/dashboard/StatCard";
+import ListEmpty from "@/components/shared/ListEmpty";
+import { SkeletonList } from "@/components/shared/Skeleton";
 
 /**
- * Panel Admin Pesantren (Fase B + G).
+ * Panel Admin Pesantren — "Kelola Pesantren".
  *
- * - Tab "Akun Anggota": buatkan/reset akun anggota (anggota tidak klaim sendiri)
- * - Tab "Pendaftaran Event": daftarkan anggota ke kegiatan non-lomba (akun
- *   anggota dibuat otomatis bila belum ada)
+ * Alur dibuat sejelas mungkin (sebelumnya berupa 2 tab yang membingungkan):
+ *  ① Buatkan akun anggota (login memakai NIAM)
+ *  ② Daftarkan anggota terpilih ke kegiatan non-lomba
+ *
+ * Aksi dikumpulkan pada BULK ACTION BAR di bawah daftar sehingga tidak ada
+ * konsep "tab" yang harus ditebak pengguna.
  */
+const FILTER = [
+  { key: "semua", label: "Semua" },
+  { key: "punya", label: "Punya akun" },
+  { key: "belum", label: "Belum ada akun" },
+  { key: "tanpa_niam", label: "Belum NIAM" },
+];
+
+const statusMember = (m) => {
+  if (m.punya_akun) {
+    return {
+      teks: "Punya akun",
+      kelas: "bg-emerald-50 text-emerald-700",
+      Icon: CheckCircle2,
+    };
+  }
+
+  if (m.niam) {
+    return {
+      teks: "Belum ada akun",
+      kelas: "bg-amber-50 text-amber-700",
+      Icon: AlertTriangle,
+    };
+  }
+
+  return {
+    teks: "Belum NIAM di MPJApps",
+    kelas: "bg-slate-100 text-slate-500",
+    Icon: Info,
+  };
+};
+
 export default function LembagaPage() {
   const { data: myData, isLoading } = useMyInstitutions();
   const institutions = myData?.data || [];
 
   const [institutionId, setInstitutionId] = useState("");
   const active = useMemo(
-    () => institutions.find((i) => i.mpjapps_id === institutionId) || institutions[0],
-    [institutions, institutionId]
+    () =>
+      institutions.find((i) => i.mpjapps_id === institutionId) || institutions[0],
+    [institutions, institutionId],
   );
 
   const { data: memberData, isLoading: memberLoading } = useInstitutionMembers(
-    active?.mpjapps_id
+    active?.mpjapps_id,
   );
   const members = memberData?.data || [];
 
-  const [tab, setTab] = useState("akun");
+  const [filter, setFilter] = useState("semua");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState([]);
+  const [panelDaftar, setPanelDaftar] = useState(false);
   const [eventId, setEventId] = useState("");
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -61,29 +104,50 @@ export default function LembagaPage() {
   const bulkRegister = useBulkRegister();
   const queryClient = useQueryClient();
 
-  // Segarkan daftar anggota (badge akun berubah setelah pembuatan/reset)
   const refreshMembers = () =>
     queryClient.invalidateQueries({ queryKey: ["institution-members"] });
 
-  const filtered = members.filter((m) =>
-    (m.nama || "").toLowerCase().includes(search.toLowerCase())
-  );
+  // ── Turunan data ──
+  const ringkas = useMemo(() => {
+    const punyaAkun = members.filter((m) => m.punya_akun).length;
+    const belumAkun = members.filter((m) => m.niam && !m.punya_akun).length;
+    const tanpaNiam = members.filter((m) => !m.niam).length;
+
+    return { total: members.length, punyaAkun, belumAkun, tanpaNiam };
+  }, [members]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
+    return members.filter((m) => {
+      if (q && !(m.nama || "").toLowerCase().includes(q)) return false;
+      if (filter === "punya") return !!m.punya_akun;
+      if (filter === "belum") return !!m.niam && !m.punya_akun;
+      if (filter === "tanpa_niam") return !m.niam;
+      return true;
+    });
+  }, [members, search, filter]);
+
+  const bisaDipilih = filtered.filter((m) => m.niam);
+  const semuaTerpilih =
+    bisaDipilih.length > 0 && selected.length === bisaDipilih.length;
 
   const toggle = (member) =>
     setSelected((prev) =>
       prev.includes(member.mpjapps_id)
         ? prev.filter((id) => id !== member.mpjapps_id)
-        : [...prev, member.mpjapps_id]
+        : [...prev, member.mpjapps_id],
     );
 
   const toggleAll = () =>
-    setSelected((prev) =>
-      prev.length === filtered.filter((m) => m.niam).length
-        ? []
-        : filtered.filter((m) => m.niam).map((m) => m.mpjapps_id)
-    );
+    setSelected(semuaTerpilih ? [] : bisaDipilih.map((m) => m.mpjapps_id));
 
-  // ── Fase G: buatkan akun anggota ──
+  const gantiTab = (key) => {
+    setFilter(key);
+    setSelected([]);
+  };
+
+  // ── ① Buatkan akun anggota ──
   const handleProvision = async () => {
     if (selected.length === 0) {
       toast.error("Pilih minimal satu anggota");
@@ -95,7 +159,7 @@ export default function LembagaPage() {
 
       const res = await institutionApi.provisionAccounts(
         active.mpjapps_id,
-        selected
+        selected,
       );
 
       setResult(res?.data ? { ...res.data, jenis: "akun" } : null);
@@ -137,6 +201,7 @@ export default function LembagaPage() {
     }
   };
 
+  // ── ② Daftarkan ke kegiatan ──
   const handleRegister = async () => {
     if (selected.length === 0) {
       toast.error("Pilih minimal satu anggota");
@@ -144,7 +209,7 @@ export default function LembagaPage() {
     }
 
     if (!eventId) {
-      toast.error("Pilih event yang akan diikuti");
+      toast.error("Pilih kegiatan yang akan diikuti");
       return;
     }
 
@@ -157,6 +222,8 @@ export default function LembagaPage() {
 
       setResult(res?.data ? { ...res.data, jenis: "pendaftaran" } : null);
       setSelected([]);
+      setPanelDaftar(false);
+      setEventId("");
       refreshMembers();
       toast.success(res?.message || "Pendaftaran berhasil");
     } catch (err) {
@@ -181,39 +248,48 @@ export default function LembagaPage() {
   };
 
   if (isLoading) {
-    return <LoadingState label="Memuat data lembaga…" />;
+    return (
+      <div className="space-y-8">
+        <div className="h-40 rounded-3xl bg-white/70 shadow-sm" />
+        <SkeletonList rows={5} className="rounded-3xl bg-white/70 p-6" />
+      </div>
+    );
   }
 
+  /* ── Bukan Admin Pesantren ── */
   if (institutions.length === 0) {
     return (
-      <div className="rounded-3xl border border-amber-200 bg-amber-50 p-8">
-        <div className="flex items-start gap-3">
-          <Building2 size={22} className="mt-0.5 shrink-0 text-amber-600" />
-
-          <div className="text-sm text-amber-800">
-            <p className="font-semibold">Akun ini bukan Admin Pesantren</p>
-
-            <p className="mt-1 text-amber-700">
-              Panel ini untuk pengurus pesantren (Admin Pesantren) yang
-              ditunjuk di MPJApps. Pastikan akun sudah diklaim dengan NIP pesantren
-              melalui halaman Klaim Akun.
-            </p>
-
-            <Link
-              to="/klaim-akun"
-              className="mt-3 inline-block font-semibold text-amber-900 underline"
-            >
-              Klaim akun Admin Pesantren
-            </Link>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="w-full max-w-lg rounded-[32px] border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white p-8 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-100 text-amber-600">
+            <Building2 size={30} />
           </div>
+
+          <h1 className="mt-5 text-2xl font-black text-slate-900">
+            Akun ini belum terhubung ke pesantren
+          </h1>
+
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+            Halaman ini untuk <strong>Admin Pesantren</strong> (pengurus yang
+            ditunjuk di MPJApps). Klaim dulu akunnya memakai <strong>NIP</strong>{" "}
+            pesantren, lalu tunggu persetujuan panitia.
+          </p>
+
+          <Link
+            to="/klaim-akun"
+            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:-translate-y-0.5"
+          >
+            Klaim akun Admin Pesantren
+            <ArrowRight size={16} />
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      {/* HERO */}
+    <div className="space-y-8 pb-28">
+      {/* ── HERO ── */}
       <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
 
@@ -228,370 +304,466 @@ export default function LembagaPage() {
           </h1>
 
           <p className="mt-2 max-w-2xl text-slate-500">
-            Buatkan akun anggota, lalu daftarkan mereka ke kegiatan. Anggota
-            tidak mendaftar sendiri — semua melalui panel ini.
+            Semua pendaftaran anggota dilakukan dari sini — anggota tidak
+            mendaftar sendiri.
           </p>
-        </div>
-      </div>
 
-      {institutions.length > 1 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <label className="text-sm font-medium text-slate-700">Pesantren</label>
-
-          <select
-            value={active?.mpjapps_id || ""}
-            onChange={(e) => {
-              setInstitutionId(e.target.value);
-              setSelected([]);
-              setResult(null);
-            }}
-            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 sm:max-w-md"
-          >
-            {institutions.map((item) => (
-              <option key={item.mpjapps_id} value={item.mpjapps_id}>
-                {item.nama}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {/* TABS */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2">
-        <button
-          onClick={() => {
-            setTab("akun");
-            setSelected([]);
-            setResult(null);
-          }}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            tab === "akun"
-              ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white"
-              : "text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          <UserPlus size={16} />
-          Akun Anggota
-        </button>
-
-        <button
-          onClick={() => {
-            setTab("daftar");
-            setSelected([]);
-            setResult(null);
-          }}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            tab === "daftar"
-              ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white"
-              : "text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          <Send size={16} />
-          Pendaftaran Event
-        </button>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* DAFTAR ANGGOTA */}
-        <div className="lg:col-span-2 rounded-3xl border border-slate-200 bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Users size={16} className="text-[#2a7d4b]" />
-              <h2 className="font-semibold text-slate-900">
-                Anggota {active?.nama}
-              </h2>
+          {/* ALUR */}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-stretch">
+            <div className="flex items-center gap-3 rounded-2xl bg-white/80 px-4 py-3 ring-1 ring-emerald-100">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-sm font-black text-white">
+                1
+              </span>
+              <p className="text-sm font-semibold text-slate-700">
+                Buatkan akun anggota
+              </p>
             </div>
 
-            <button
-              onClick={toggleAll}
-              className="text-xs font-semibold text-[#2a7d4b] hover:underline"
-            >
-              {selected.length === filtered.length && filtered.length > 0
-                ? "Batal pilih semua"
-                : "Pilih semua"}
-            </button>
+            <div className="hidden items-center sm:flex">
+              <ArrowRight size={18} className="text-slate-300" />
+            </div>
+
+            <div className="flex items-center gap-3 rounded-2xl bg-white/80 px-4 py-3 ring-1 ring-emerald-100">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e4b93a] to-[#c88f1e] text-sm font-black text-white">
+                2
+              </span>
+              <p className="text-sm font-semibold text-slate-700">
+                Daftarkan ke kegiatan
+              </p>
+            </div>
           </div>
 
-          <div className="relative mt-4">
+          {institutions.length > 1 && (
+            <div className="mt-6 max-w-md">
+              <label className="text-sm font-medium text-slate-700">
+                Pesantren yang dikelola
+              </label>
+
+              <select
+                value={active?.mpjapps_id || ""}
+                onChange={(e) => {
+                  setInstitutionId(e.target.value);
+                  setSelected([]);
+                  setResult(null);
+                }}
+                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500"
+              >
+                {institutions.map((item) => (
+                  <option key={item.mpjapps_id} value={item.mpjapps_id}>
+                    {item.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── RINGKASAN ANGGOTA ── */}
+      <div className="grid gap-6 sm:grid-cols-3">
+        <StatCard
+          variant="compact"
+          title="Total anggota"
+          value={ringkas.total}
+          icon={Users}
+          tone="sky"
+        />
+        <StatCard
+          variant="compact"
+          title="Sudah punya akun"
+          value={ringkas.punyaAkun}
+          icon={BadgeCheck}
+          tone="emerald"
+          progress={
+            ringkas.total
+              ? Math.round((ringkas.punyaAkun / ringkas.total) * 100)
+              : 0
+          }
+          progressLabel={`${ringkas.punyaAkun}/${ringkas.total}`}
+        />
+        <StatCard
+          variant="compact"
+          title="Belum punya akun"
+          value={ringkas.belumAkun}
+          icon={UserRoundX}
+          tone="amber"
+          progress={
+            ringkas.total
+              ? Math.round((ringkas.belumAkun / ringkas.total) * 100)
+              : 0
+          }
+          progressLabel={`${ringkas.belumAkun}/${ringkas.total}`}
+        />
+      </div>
+
+      {/* ── DAFTAR ANGGOTA ── */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-black text-slate-900">
+              <Users size={17} className="text-[#2a7d4b]" />
+              Anggota {active?.nama}
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {filtered.length} dari {ringkas.total} anggota ditampilkan
+            </p>
+          </div>
+
+          <button
+            onClick={toggleAll}
+            disabled={bisaDipilih.length === 0}
+            className="rounded-xl px-3 py-2 text-xs font-bold text-[#2a7d4b] transition hover:bg-emerald-50 disabled:opacity-40"
+          >
+            {semuaTerpilih ? "Batal pilih semua" : "Pilih semua yang bisa dipilih"}
+          </button>
+        </div>
+
+        {/* Pencarian + filter status */}
+        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
             <Search
               size={16}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
-
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama anggota…"
-              className="w-full rounded-xl border border-slate-200 py-3 pl-9 pr-4 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-emerald-500"
             />
           </div>
 
-          {memberLoading ? (
-            <LoadingState compact label="Memuat anggota…" />
-          ) : filtered.length === 0 ? (
-            <p className="mt-4 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-              Tidak ada anggota yang cocok.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-2">
-              {filtered.map((member) => (
+          <div className="flex flex-wrap gap-2">
+            {FILTER.map((f) => (
+              <button
+                key={f.key}
+                onClick={() => gantiTab(f.key)}
+                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                  filter === f.key
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {memberLoading ? (
+          <SkeletonList rows={5} className="mt-6" />
+        ) : filtered.length === 0 ? (
+          <ListEmpty
+            className="mt-5"
+            icon={Users}
+            title="Tidak ada anggota yang cocok"
+            description={
+              members.length === 0
+                ? "Data anggota diambil dari MPJApps. Pastikan data anggota pesantren sudah sinkron di sana."
+                : "Coba ubah kata kunci pencarian atau pilih filter status lain."
+            }
+          />
+        ) : (
+          <div className="mt-5 space-y-2">
+            {filtered.map((member) => {
+              const st = statusMember(member);
+              const StatusIcon = st.Icon;
+              const dipilih = selected.includes(member.mpjapps_id);
+
+              return (
                 <div
                   key={member.mpjapps_id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3"
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
+                    dipilih
+                      ? "border-emerald-300 bg-emerald-50/50"
+                      : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
+                  }`}
                 >
                   <label
-                    className={`flex items-center gap-3 ${
-                      member.niam ? "cursor-pointer" : "cursor-not-allowed opacity-70"
+                    className={`flex min-w-0 flex-1 items-center gap-3 ${
+                      member.niam
+                        ? "cursor-pointer"
+                        : "cursor-not-allowed opacity-70"
                     }`}
                   >
                     <input
                       type="checkbox"
                       disabled={!member.niam}
-                      checked={selected.includes(member.mpjapps_id)}
+                      checked={dipilih}
                       onChange={() => toggle(member)}
-                      className="h-4 w-4 accent-[#2a7d4b]"
+                      className="h-4 w-4 shrink-0 accent-[#2a7d4b]"
                     />
 
-                    <span>
-                      <span className="block text-sm font-medium text-slate-800">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700">
+                      {(member.nama || "?").trim().charAt(0).toUpperCase()}
+                    </span>
+
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-slate-800">
                         {member.nama}
                       </span>
 
-                      <span className="block text-xs text-slate-500">
+                      <span className="block truncate text-xs text-slate-500">
                         {member.niam ? `NIAM ${member.niam}` : "Belum ber-NIAM"}
                         {member.jabatan ? ` · ${member.jabatan}` : ""}
                       </span>
                     </span>
                   </label>
 
-                  <div className="flex items-center gap-2">
-                    {member.punya_akun ? (
-                      <>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                          <CheckCircle2 size={12} />
-                          Punya akun
-                        </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${st.kelas}`}
+                    >
+                      <StatusIcon size={12} />
+                      {st.teks}
+                    </span>
 
-                        <button
-                          onClick={() => handleReset(member)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50"
-                        >
-                          <KeyRound size={12} />
-                          Reset sandi
-                        </button>
-                      </>
-                    ) : member.niam ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
-                        <AlertTriangle size={12} />
-                        Belum ada akun
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">
-                        <Info size={12} />
-                        Belum ber-NIAM di MPJApps
-                      </span>
+                    {member.punya_akun && (
+                      <button
+                        onClick={() => handleReset(member)}
+                        title="Setel ulang sandi anggota"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50"
+                      >
+                        <KeyRound size={12} />
+                        Reset sandi
+                      </button>
                     )}
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
-        {/* PANEL AKSI */}
+      {/* ── HASIL AKSI ── */}
+      {result && (
         <div className="rounded-3xl border border-slate-200 bg-white p-6">
-          {tab === "akun" ? (
-            <>
-              <h2 className="font-semibold text-slate-900">Buatkan Akun</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-black text-slate-900">
+              <ClipboardList size={17} className="text-[#2a7d4b]" />
+              {result.jenis === "pendaftaran"
+                ? "Hasil pendaftaran"
+                : "Kredensial akun anggota"}
+            </h2>
 
-              <p className="mt-1 text-sm text-slate-500">
-                Akun dibuat otomatis dari data anggota MPJApps (login memakai
-                NIAM). Bagikan kredensial ke anggota.
-              </p>
+            <button
+              onClick={() => setResult(null)}
+              className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-500 transition hover:bg-slate-100"
+            >
+              <X size={13} />
+              Tutup
+            </button>
+          </div>
 
-              <div className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
-                Terpilih:{" "}
-                <strong className="text-slate-900">
-                  {selected.length} anggota
-                </strong>
-              </div>
-
-              <button
-                onClick={handleProvision}
-                disabled={busy}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 font-semibold text-white transition-all hover:shadow-md disabled:opacity-60"
-              >
-                <UserPlus size={16} />
-                {busy ? "Memproses…" : "Buatkan Akun Anggota"}
-              </button>
-
-              <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
-                <Info size={14} className="mt-0.5 shrink-0" />
-                Anggota login dengan NIAM + sandi awal untuk melihat tiket
-                (absen mandiri) dan mengunggah karya bila ditunjuk sebagai anggota perwakilan.
-              </p>
-            </>
-          ) : (
-            <>
-              <h2 className="font-semibold text-slate-900">Daftarkan ke Event</h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Pilih kegiatan non-lomba, lalu daftarkan anggota terpilih.
-              </p>
-
-              <select
-                value={eventId}
-                onChange={(e) => setEventId(e.target.value)}
-                className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500"
-              >
-                <option value="">— Pilih event —</option>
-
-                {events.map((event) => (
-                  <option key={event.id} value={event.id}>
-                    {event.nama}
-                    {Number(event.htm) > 0
-                      ? ` · Rp ${Number(event.htm).toLocaleString("id-ID")}/anggota`
-                      : " · Gratis"}
-                  </option>
-                ))}
-              </select>
-
-              <div className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
-                Terpilih:{" "}
-                <strong className="text-slate-900">
-                  {selected.length} anggota
-                </strong>
-              </div>
-
-              <button
-                onClick={handleRegister}
-                disabled={bulkRegister.isPending}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 font-semibold text-white transition-all hover:shadow-md disabled:opacity-60"
-              >
-                <Send size={16} />
-                {bulkRegister.isPending ? "Memproses…" : "Daftarkan Anggota"}
-              </button>
-
-              <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
-                <Info size={14} className="mt-0.5 shrink-0" />
-                Akun anggota yang belum ada akan dibuatkan otomatis. Pembayaran
-                dihitung per anggota (non-lomba).
-              </p>
-            </>
-          )}
-
-          {/* HASIL */}
-          {result && (
-            <div className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-xs">
-              {result.jenis === "pendaftaran" ? (
-                <>
-                  <p className="font-semibold text-slate-700">
-                    Hasil pendaftaran — {result.lembaga}
-                  </p>
-
-                  {result.dibuat?.length > 0 && (
-                    <p className="text-emerald-700">
-                      {result.dibuat.length} anggota berhasil didaftarkan
-                    </p>
-                  )}
-
-                  {result.dilewati?.length > 0 && (
-                    <div className="text-amber-700">
-                      <p className="font-medium">Dilewati:</p>
-
-                      <ul className="mt-1 list-inside list-disc space-y-0.5">
-                        {result.dilewati.map((item, i) => (
-                          <li key={i}>
-                            {item.nama || item.mpjapps_id} — {item.alasan}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {result.belum_punya_akun?.length > 0 && (
-                    <div className="text-slate-600">
-                      <p className="font-medium">Akun belum bisa dibuat:</p>
-
-                      <ul className="mt-1 list-inside list-disc space-y-0.5">
-                        {result.belum_punya_akun.map((item, i) => (
-                          <li key={i}>
-                            {item.nama} {item.niam ? `(NIAM ${item.niam})` : ""}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p className="font-semibold text-slate-700">
-                    Kredensial akun anggota
-                  </p>
-
-                  {result.dibuat?.length > 0 ? (
-                    <>
-                      <div className="space-y-1.5">
-                        {result.dibuat.map((c, i) => (
-                          <div
-                            key={i}
-                            className="rounded-xl border border-slate-200 bg-slate-50 p-2.5"
-                          >
-                            <p className="font-medium text-slate-800">{c.nama}</p>
-                            <p className="text-slate-600">
-                              Login: <strong>{c.login || c.niam}</strong> · Sandi:{" "}
-                              <strong>{c.password}</strong>
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-
-                      <button
-                        onClick={handleCopy}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 font-semibold text-slate-700 transition hover:bg-slate-50"
-                      >
-                        {copied ? <Check size={13} /> : <Copy size={13} />}
-                        {copied ? "Tersalin" : "Salin semua kredensial"}
-                      </button>
-                    </>
-                  ) : (
-                    <p className="text-slate-500">
-                      Tidak ada akun baru dibuat.
-                    </p>
-                  )}
-
-                  {result.sudah_ada?.length > 0 && (
-                    <p className="text-slate-600">
-                      {result.sudah_ada.length} anggota sudah punya akun.
-                    </p>
-                  )}
-
-                  {result.gagal?.length > 0 && (
-                    <div className="text-amber-700">
-                      <p className="font-medium">Gagal dibuat:</p>
-
-                      <ul className="mt-1 list-inside list-disc space-y-0.5">
-                        {result.gagal.map((item, i) => (
-                          <li key={i}>
-                            {item.nama || item.mpjapps_id} — {item.alasan}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </>
+          {result.jenis === "pendaftaran" ? (
+            <div className="mt-4 space-y-3 text-sm">
+              {result.lembaga && (
+                <p className="text-slate-600">
+                  Pesantren: <strong className="text-slate-900">{result.lembaga}</strong>
+                </p>
               )}
 
-              <Link
-                to="/participant/my-events"
-                className="inline-block font-semibold text-[#2a7d4b] hover:underline"
-              >
-                Lihat event anggota →
-              </Link>
+              {result.dibuat?.length > 0 && (
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                  <CheckCircle2 size={13} />
+                  {result.dibuat.length} anggota berhasil didaftarkan
+                </p>
+              )}
+
+              {result.dilewati?.length > 0 && (
+                <div className="rounded-2xl bg-amber-50 p-4 text-amber-800">
+                  <p className="font-bold">
+                    Dilewati ({result.dilewati.length})
+                  </p>
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {result.dilewati.map((item, i) => (
+                      <li key={i}>
+                        {item.nama || item.mpjapps_id} — {item.alasan}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {result.belum_punya_akun?.length > 0 && (
+                <div className="rounded-2xl bg-slate-50 p-4 text-slate-700">
+                  <p className="font-bold">
+                    Akun belum bisa dibuat ({result.belum_punya_akun.length})
+                  </p>
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {result.belum_punya_akun.map((item, i) => (
+                      <li key={i}>
+                        {item.nama} {item.niam ? `(NIAM ${item.niam})` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="mt-4">
+              {result.dibuat?.length > 0 ? (
+                <>
+                  <div className="overflow-x-auto rounded-2xl bg-slate-50 p-4">
+                    <p className="mb-3 flex items-start gap-2 text-xs text-slate-500">
+                      <Info size={13} className="mt-0.5 shrink-0" />
+                      Bagikan kredensial ini ke anggota. Sandi hanya tampil sekali
+                      — simpan sekarang.
+                    </p>
+
+                    <div className="space-y-2">
+                      {result.dibuat.map((c, i) => (
+                        <div
+                          key={i}
+                          className="rounded-xl border border-slate-200 bg-white p-3 text-sm"
+                        >
+                          <p className="font-semibold text-slate-800">{c.nama}</p>
+                          <p className="mt-0.5 text-xs text-slate-600">
+                            Login:{" "}
+                            <strong className="font-mono">
+                              {c.login || c.niam}
+                            </strong>{" "}
+                            · Sandi:{" "}
+                            <strong className="font-mono">{c.password}</strong>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleCopy}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                  >
+                    {copied ? <Check size={13} /> : <Copy size={13} />}
+                    {copied ? "Tersalin" : "Salin semua kredensial"}
+                  </button>
+                </>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  Tidak ada akun baru yang dibuat.
+                </p>
+              )}
+
+              {result.sudah_ada?.length > 0 && (
+                <p className="mt-3 text-sm text-slate-600">
+                  {result.sudah_ada.length} anggota sudah punya akun sebelumnya.
+                </p>
+              )}
+
+              {result.gagal?.length > 0 && (
+                <div className="mt-3 rounded-2xl bg-amber-50 p-4 text-amber-800">
+                  <p className="font-bold">Gagal dibuat ({result.gagal.length})</p>
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {result.gagal.map((item, i) => (
+                      <li key={i}>
+                        {item.nama || item.mpjapps_id} — {item.alasan}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
+
+          <Link
+            to="/participant/my-events"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#2a7d4b] hover:underline"
+          >
+            Lihat event anggota
+            <ArrowRight size={15} />
+          </Link>
         </div>
-      </div>
+      )}
+
+      {/* ── BULK ACTION BAR ── */}
+      {selected.length > 0 && (
+        <div className="sticky bottom-4 z-30">
+          <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-[#2a7d4b] to-[#1c5039] text-white shadow-[0_20px_50px_rgba(42,125,75,0.4)]">
+            {/* Panel pilih kegiatan */}
+            {panelDaftar && (
+              <div className="border-b border-white/15 p-5">
+                <p className="text-sm font-bold">Daftarkan ke kegiatan</p>
+
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <select
+                    value={eventId}
+                    onChange={(e) => setEventId(e.target.value)}
+                    className="flex-1 rounded-xl border-0 bg-white/95 px-4 py-2.5 text-sm text-slate-800 outline-none"
+                  >
+                    <option value="">— Pilih kegiatan —</option>
+                    {events.map((event) => (
+                      <option key={event.id} value={event.id}>
+                        {event.nama}
+                        {Number(event.htm) > 0
+                          ? ` · Rp ${Number(event.htm).toLocaleString("id-ID")}/anggota`
+                          : " · Gratis"}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    onClick={handleRegister}
+                    disabled={bulkRegister.isPending}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-black text-[#1c5039] transition hover:bg-white/90 disabled:opacity-60"
+                  >
+                    <Send size={15} />
+                    {bulkRegister.isPending ? "Memproses…" : "Daftarkan"}
+                  </button>
+                </div>
+
+                {events.length === 0 && (
+                  <p className="mt-2 text-xs text-white/80">
+                    Belum ada kegiatan non-lomba yang tersedia.
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-sm font-black">
+                  {selected.length}
+                </span>
+                <p className="text-sm font-bold">
+                  anggota terpilih
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleProvision}
+                  disabled={busy}
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#1c5039] transition hover:bg-white/90 disabled:opacity-60"
+                >
+                  <UserPlus size={15} />
+                  {busy ? "Memproses…" : "Buatkan Akun"}
+                </button>
+
+                <button
+                  onClick={() => setPanelDaftar((v) => !v)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/30"
+                >
+                  <Send size={15} />
+                  Daftarkan ke Kegiatan
+                </button>
+
+                <button
+                  onClick={() => {
+                    setSelected([]);
+                    setPanelDaftar(false);
+                  }}
+                  title="Batalkan pilihan"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/80 transition hover:bg-white/15"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
