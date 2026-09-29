@@ -57,6 +57,9 @@ const ProfilePage = lazy(() => import("@/features/profile/pages/ProfilePage"));
 const ContactSettingsPage = lazy(() =>
   import("@/features/contacts/pages/ContactSettingsPage"),
 );
+const TimelineSettingsPage = lazy(() =>
+  import("@/features/timeline/pages/TimelineSettingsPage"),
+);
 const InvoicePage = lazy(() => import("@/features/payments/pages/InvoicePage"));
 
 const AttendancesPage = lazy(() => import("@/features/attendance/pages/AttendancesPage"));
@@ -268,6 +271,10 @@ export const routes = [
       {
         path: "contacts",
         element: <ContactSettingsPage />,
+      },
+      {
+        path: "timeline",
+        element: <TimelineSettingsPage />,
       },
       {
         path: "profile",

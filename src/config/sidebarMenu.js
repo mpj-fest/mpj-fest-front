@@ -20,6 +20,7 @@ import {
   MessageCircle,
   Building2,
   BarChart3,
+  CalendarClock,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -34,6 +35,11 @@ export const sidebarMenu = {
       title: "Festival",
       path: "/super-admin/festivals",
       icon: Trophy,
+    },
+    {
+      title: "Timeline Kegiatan",
+      path: "/super-admin/timeline",
+      icon: CalendarClock,
     },
     {
       title: "Event",
