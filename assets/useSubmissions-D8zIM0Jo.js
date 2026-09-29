@@ -1,1 +1,0 @@
-import{Y as e}from"./index-Cs8uOgn3.js";import{n as t}from"./submissionsApi-DaoMSmSK.js";function n(n){return e({queryKey:[`submissions`,n],queryFn:()=>t(n)})}export{n as t};
