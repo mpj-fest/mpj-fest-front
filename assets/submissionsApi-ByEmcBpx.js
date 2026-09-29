@@ -1,1 +1,0 @@
-import{v as e}from"./index-DY02HpUw.js";var t=async t=>(await e.get(`/admin/submissions`,{params:t?{festival_id:t}:{}})).data,n=async(t,n)=>(await e.get(`/admin/submissions/${t}`,{params:n?{festival_id:n}:{}})).data,r=async t=>(await e.put(`/admin/submissions/${t}/verify`)).data,i=async t=>(await e.put(`/admin/submissions/${t}/reject`)).data;export{r as i,t as n,i as r,n as t};
