@@ -86,6 +86,10 @@ section[id] {
 
 
 body {
+  /* Warna teks dasar seluruh halaman. Dipakai <p> melalui `color: inherit`
+     pada @layer base di atas — jangan dihapus. */
+  color: #475569;
+
   background-color: #f8fafc;
 
   background-image:
@@ -119,8 +123,14 @@ body {
     font-weight: 700;
   }
 
+  /* PENTING — jangan kembalikan ke warna tetap!
+     Selector elemen seperti `p { color: #475569 }` MENGALAHKAN warna warisan
+     dari induk, sehingga setiap <p> di atas kartu bergradasi gelap (hijau
+     tua/emas) ikut berwarna abu gelap dan tidak terbaca. Dengan `inherit`,
+     <p> mengikuti warna induknya; default tetap #475569 karena diatur di
+     `body`. */
   p {
-    color: #475569;
+    color: inherit;
     line-height: 1.7;
     margin: 0;
   }

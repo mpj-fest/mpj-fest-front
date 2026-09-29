@@ -99,7 +99,7 @@ export default function RegistrationCountdown() {
                       key={k.label}
                       className="w-[68px] rounded-2xl bg-white/15 px-2 py-3 text-center backdrop-blur sm:w-[76px]"
                     >
-                      <p className="text-2xl font-black leading-none tabular-nums sm:text-3xl">
+                      <p className="text-2xl font-black leading-none tabular-nums text-white sm:text-3xl">
                         {dua(k.nilai)}
                       </p>
                       <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">

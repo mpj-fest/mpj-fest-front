@@ -62,7 +62,7 @@ export default function VotingTeaserSection() {
                     Lomba
                   </div>
 
-                  <p className="mt-2 font-black leading-snug">{event.nama}</p>
+                  <p className="mt-2 font-black leading-snug text-white">{event.nama}</p>
 
                   <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white/90">
                     <Sparkles size={12} />

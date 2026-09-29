@@ -14,7 +14,7 @@ export default function FestivalHero({
       p-8
       "
     >
-      <p className="text-sm opacity-80">
+      <p className="text-sm text-white/80">
         Festival Aktif
       </p>
 
@@ -28,11 +28,11 @@ export default function FestivalHero({
         {festival.nama}
       </h1>
 
-      <p className="mt-4">
+      <p className="mt-4 text-white/90">
         {festival.lokasi}
       </p>
 
-      <p className="mt-2 text-sm">
+      <p className="mt-2 text-sm text-white/80">
         {festival.tanggal_mulai}
         {" - "}
         {festival.tanggal_selesai}

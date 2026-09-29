@@ -684,7 +684,7 @@ export default function LembagaPage() {
             {/* Panel pilih kegiatan */}
             {panelDaftar && (
               <div className="border-b border-white/15 p-5">
-                <p className="text-sm font-bold">Daftarkan ke kegiatan</p>
+                <p className="text-sm font-bold text-white">Daftarkan ke kegiatan</p>
 
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <select
@@ -726,7 +726,7 @@ export default function LembagaPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-sm font-black">
                   {selected.length}
                 </span>
-                <p className="text-sm font-bold">
+                <p className="text-sm font-bold text-white">
                   anggota terpilih
                 </p>
               </div>
