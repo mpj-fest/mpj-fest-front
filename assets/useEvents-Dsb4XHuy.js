@@ -1,1 +1,0 @@
-import{Y as e,m as t}from"./index-DdsqYcK_.js";var n=(n=`all`)=>e({queryKey:[`events`,n],queryFn:()=>t.getAll(n)});export{n as t};
