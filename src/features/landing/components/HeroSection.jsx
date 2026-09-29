@@ -14,28 +14,83 @@ import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { useCountUp } from "@/hooks/useCountUp";
 import { formatRupiah } from "@/lib/format";
 
-function StatTile({ icon: Icon, value, suffix, label, tint }) {
+const HERO_TONES = {
+  emerald: {
+    card: "border-emerald-100 from-emerald-50/90 via-white to-white",
+    blob: "bg-emerald-300/40",
+    chip: "from-emerald-500 to-emerald-600",
+    chipShadow: "shadow-emerald-500/30",
+    bar: "from-emerald-400 to-emerald-600",
+    label: "text-emerald-700",
+    value: "text-emerald-950",
+  },
+  amber: {
+    card: "border-amber-100 from-amber-50/90 via-white to-white",
+    blob: "bg-amber-300/40",
+    chip: "from-amber-400 to-amber-500",
+    chipShadow: "shadow-amber-500/30",
+    bar: "from-amber-300 to-amber-500",
+    label: "text-amber-700",
+    value: "text-amber-950",
+  },
+  sky: {
+    card: "border-sky-100 from-sky-50/90 via-white to-white",
+    blob: "bg-sky-300/40",
+    chip: "from-sky-500 to-blue-600",
+    chipShadow: "shadow-sky-500/30",
+    bar: "from-sky-400 to-blue-600",
+    label: "text-sky-700",
+    value: "text-sky-950",
+  },
+  violet: {
+    card: "border-violet-100 from-violet-50/90 via-white to-white",
+    blob: "bg-violet-300/40",
+    chip: "from-violet-500 to-purple-600",
+    chipShadow: "shadow-violet-500/30",
+    bar: "from-violet-400 to-purple-600",
+    label: "text-violet-700",
+    value: "text-violet-950",
+  },
+};
+
+function StatTile({ icon: Icon, value, suffix, label, tone = "emerald" }) {
+  const t = HERO_TONES[tone] ?? HERO_TONES.emerald;
   const display = useCountUp(value);
 
   return (
-    <div className="flex items-center gap-4 rounded-3xl border border-white/60 bg-white/70 p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl sm:p-5">
+    <div
+      className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] sm:p-5 ${t.card}`}
+    >
       <div
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${tint}`}
-      >
-        <Icon size={22} />
-      </div>
+        className={`pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl ${t.blob}`}
+      />
+      <div
+        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.bar}`}
+      />
 
-      <div className="min-w-0">
-        <p className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-          {display}
-          {suffix && (
-            <span className="text-base font-bold text-slate-400">{suffix}</span>
-          )}
-        </p>
+      <div className="relative flex items-center gap-4">
+        <div
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition duration-300 group-hover:scale-105 ${t.chip} ${t.chipShadow}`}
+        >
+          <Icon size={22} />
+        </div>
 
-        <p className="truncate text-xs font-medium text-slate-500 sm:text-sm">
-          {label}
-        </p>
+        <div className="min-w-0">
+          <p
+            className={`text-2xl font-black tracking-tight tabular-nums sm:text-3xl ${t.value}`}
+          >
+            {display}
+            {suffix && (
+              <span className="text-base font-bold opacity-60">{suffix}</span>
+            )}
+          </p>
+
+          <p
+            className={`truncate text-xs font-bold uppercase tracking-[0.12em] sm:text-[13px] ${t.label}`}
+          >
+            {label}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -191,21 +246,21 @@ export default function HeroSection() {
             icon={CalendarDays}
             value={totalEvent}
             label="Total Event"
-            tint="bg-green-100 text-green-700"
+            tone="emerald"
           />
 
           <StatTile
             icon={Users}
             value={totalKuota}
             label="Kuota Peserta"
-            tint="bg-yellow-100 text-yellow-700"
+            tone="amber"
           />
 
           <StatTile
             icon={Shapes}
             value={totalKategori}
             label="Kategori Kegiatan"
-            tint="bg-blue-100 text-blue-700"
+            tone="sky"
           />
 
           <StatTile
@@ -215,7 +270,7 @@ export default function HeroSection() {
             label={
               events.length > 0 ? "HTM Mulai Dari" : "Segera Hadir"
             }
-            tint="bg-purple-100 text-purple-700"
+            tone="violet"
           />
         </div>
       </div>

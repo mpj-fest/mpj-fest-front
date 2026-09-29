@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { useReportSummary } from "../hooks/useReport";
 import { getReportParticipants } from "@/features/attendance/api/attendanceReportApi";
 import LoadingState from "@/components/shared/LoadingState";
+import StatCard from "@/components/dashboard/StatCard";
 
 const rupiah = (value) =>
   `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
@@ -108,37 +109,37 @@ export default function ReportsPage() {
       label: "Total peserta",
       value: total.peserta || 0,
       icon: Users,
-      color: "text-slate-900",
+      tone: "slate",
     },
     {
       label: "Peserta lomba (lembaga)",
       value: perJenis.lomba || 0,
       icon: Building2,
-      color: "text-[#c88f1e]",
+      tone: "amber",
     },
     {
       label: "Peserta non-lomba (anggota)",
       value: perJenis.non_lomba || 0,
       icon: Users,
-      color: "text-[#2a7d4b]",
+      tone: "emerald",
     },
     {
       label: "Pembayaran lunas",
       value: total.lunas || 0,
       icon: Wallet,
-      color: "text-slate-900",
+      tone: "sky",
     },
     {
       label: "Sudah hadir",
       value: total.hadir || 0,
       icon: CalendarCheck,
-      color: "text-slate-900",
+      tone: "violet",
     },
     {
       label: "Sertifikat terbit",
       value: total.sertifikat || 0,
       icon: Award,
-      color: "text-slate-900",
+      tone: "rose",
     },
   ];
 
@@ -173,19 +174,14 @@ export default function ReportsPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {kartu.map((item) => (
-              <div
+              <StatCard
                 key={item.label}
-                className="rounded-2xl border border-slate-200 bg-white p-5"
-              >
-                <div className="flex items-center gap-2 text-slate-500">
-                  <item.icon size={15} className={item.color} />
-                  <p className="text-sm">{item.label}</p>
-                </div>
-
-                <p className={`mt-2 text-3xl font-bold ${item.color}`}>
-                  {item.value}
-                </p>
-              </div>
+                variant="compact"
+                title={item.label}
+                value={item.value}
+                icon={item.icon}
+                tone={item.tone}
+              />
             ))}
           </div>
 

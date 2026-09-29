@@ -23,6 +23,7 @@ import {
   syncPesantren,
 } from "../api/pesantrenAdminApi";
 import LoadingState from "@/components/shared/LoadingState";
+import StatCard from "@/components/dashboard/StatCard";
 
 /**
  * Panel panitia: daftar pesantren & Admin Pesantren pemegang akun.
@@ -157,22 +158,29 @@ export default function PesantrenAdminsPage() {
 
       {/* RINGKASAN */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-sm text-slate-500">Total pesantren (snapshot)</p>
-          <p className="mt-1 text-3xl font-bold text-slate-900">{rows.length}</p>
-        </div>
+        <StatCard
+          variant="compact"
+          title="Total pesantren (snapshot)"
+          value={rows.length}
+          icon={Building2}
+          tone="sky"
+        />
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-sm text-slate-500">Sudah punya akun admin</p>
-          <p className="mt-1 text-3xl font-bold text-[#2a7d4b]">{sudahPunya}</p>
-        </div>
+        <StatCard
+          variant="compact"
+          title="Sudah punya akun admin"
+          value={sudahPunya}
+          icon={ShieldCheck}
+          tone="emerald"
+        />
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-sm text-slate-500">Belum diklaim</p>
-          <p className="mt-1 text-3xl font-bold text-slate-900">
-            {rows.length - sudahPunya}
-          </p>
-        </div>
+        <StatCard
+          variant="compact"
+          title="Belum diklaim"
+          value={rows.length - sudahPunya}
+          icon={ShieldAlert}
+          tone="amber"
+        />
       </div>
 
       {/* KREDENSIAL HASIL RESET */}

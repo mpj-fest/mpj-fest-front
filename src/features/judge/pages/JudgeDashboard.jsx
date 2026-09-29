@@ -102,94 +102,32 @@ export default function JudgeDashboard() {
           title="Total Event"
           value={stats?.total_event ?? 0}
           icon={FolderKanban}
-          iconColor="rgba(59,130,246,.12)"
-          description={
-            <div className="mt-4 flex items-center gap-3">
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl"
-                style={{
-                  background: "rgba(59,130,246,.12)",
-                  color: "#2563EB",
-                }}
-              >
-                <FolderKanban size={18} />
-              </div>
-
-              <span className="text-sm text-slate-500">
-                Total event yang dinilai
-              </span>
-            </div>
-          }
+          tone="sky"
+          description="Total event yang dinilai"
         />
 
         <StatCard
           title="Total Karya"
           value={stats?.total_karya ?? 0}
           icon={Trophy}
-          iconColor="rgba(168,85,247,.12)"
-          description={
-            <div className="mt-4 flex items-center gap-3">
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl"
-                style={{
-                  background: "rgba(168,85,247,.12)",
-                  color: "#9333EA",
-                }}
-              >
-                <Trophy size={18} />
-              </div>
-
-              <span className="text-sm text-slate-500">Total karya masuk</span>
-            </div>
-          }
+          tone="violet"
+          description="Total karya masuk"
         />
 
         <StatCard
           title="Sudah Dinilai"
           value={stats?.sudah_dinilai ?? 0}
           icon={FileCheck}
-          iconColor="rgba(42,125,75,.15)"
-          description={
-            <div className="mt-4 flex items-center gap-3">
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl"
-                style={{
-                  background: "rgba(42,125,75,.15)",
-                  color: "#16A34A",
-                }}
-              >
-                <FileCheck size={18} />
-              </div>
-
-              <span className="text-sm text-slate-500">
-                Karya sudah diberi nilai
-              </span>
-            </div>
-          }
+          tone="emerald"
+          description="Karya sudah diberi nilai"
         />
 
         <StatCard
           title="Belum Dinilai"
           value={stats?.belum_dinilai ?? 0}
           icon={Clock}
-          iconColor="rgba(249,115,22,.12)"
-          description={
-            <div className="mt-4 flex items-center gap-3">
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl"
-                style={{
-                  background: "rgba(249,115,22,.12)",
-                  color: "#EA580C",
-                }}
-              >
-                <Clock size={18} />
-              </div>
-
-              <span className="text-sm text-slate-500">
-                Karya menunggu penilaian
-              </span>
-            </div>
-          }
+          tone="amber"
+          description="Karya menunggu penilaian"
         />
       </div>
 

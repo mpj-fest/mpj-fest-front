@@ -91,36 +91,24 @@ export default function AdminEventDashboardPage() {
             title="Event Dikelola"
             value={totalEvents}
             icon={LayoutDashboard}
-            iconColor="rgba(59,130,246,.12)"
-            description={
-              <span className="text-sm text-slate-500">
-                Total event yang Anda kelola
-              </span>
-            }
+            tone="sky"
+            description="Total event yang Anda kelola"
           />
 
           <StatCard
             title="Submission Diverifikasi"
             value={verifiedSubmissions}
             icon={UserCheck}
-            iconColor="rgba(42,125,75,.15)"
-            description={
-              <span className="text-sm text-slate-500">
-                Karya yang sudah divalidasi
-              </span>
-            }
+            tone="emerald"
+            description="Karya yang sudah divalidasi"
           />
 
           <StatCard
             title="Pembayaran Berhasil"
             value={paidPayments}
             icon={CreditCard}
-            iconColor="rgba(42,125,75,.15)"
-            description={
-              <span className="text-sm text-slate-500">
-                Sudah lunas (settlement)
-              </span>
-            }
+            tone="amber"
+            description="Sudah lunas (settlement)"
           />
         </div>
 

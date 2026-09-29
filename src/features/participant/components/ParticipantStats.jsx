@@ -11,52 +11,34 @@ export default function ParticipantStats({
       title: "Event Saya",
       value: totalEvents,
       icon: Calendar,
-      color: "rgba(42,125,75,.15)",
+      tone: "emerald",
     },
     {
       title: "Pembayaran",
       value: paidCount,
       icon: CreditCard,
-      color: "rgba(228,185,58,.15)",
+      tone: "amber",
     },
     {
       title: "Sertifikat",
       value: certificateCount,
       icon: Award,
-      color: "rgba(59,130,246,.12)",
+      tone: "sky",
     },
   ];
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
-      {stats.map((item, i) => {
-        const Icon = item.icon;
-
-        return (
-          <StatCard
-            key={i}
-            title={item.title}
-            value={item.value}
-            description={
-              <div className="mt-4 flex items-center gap-3">
-                <div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl"
-                  style={{
-                    background: item.color,
-                    color: "#256a4a",
-                  }}
-                >
-                  <Icon size={18} />
-                </div>
-
-                <span className="text-sm text-slate-500">
-                  Total {item.title.toLowerCase()}
-                </span>
-              </div>
-            }
-          />
-        );
-      })}
+      {stats.map((item) => (
+        <StatCard
+          key={item.title}
+          title={item.title}
+          value={item.value}
+          icon={item.icon}
+          tone={item.tone}
+          description={`Total ${item.title.toLowerCase()}`}
+        />
+      ))}
     </div>
   );
 }

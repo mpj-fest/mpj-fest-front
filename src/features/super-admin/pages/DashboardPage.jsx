@@ -22,37 +22,37 @@ export default function DashboardPage() {
       title: "Festival",
       value: s.total_festival ?? 0,
       icon: CalendarDays,
-      color: "rgba(42,125,75,.15)",
+      tone: "emerald",
       description: festival ? festival.nama : "Data belum tersedia",
     },
     {
       title: "Event",
       value: s.total_event ?? 0,
       icon: Calendar,
-      color: "rgba(59,130,246,.12)",
+      tone: "sky",
       description: "Total event aktif",
     },
     {
       title: "Peserta",
       value: s.total_peserta ?? 0,
       icon: Users,
-      color: "rgba(228,185,58,.15)",
+      tone: "amber",
       description: "Peserta terdaftar",
     },
     {
       title: "Voting",
       value: s.total_vote ?? 0,
       icon: Vote,
-      color: "rgba(239,68,68,.12)",
+      tone: "rose",
       description: "Total suara masuk",
     },
   ];
 
   const summary = [
-    { label: "Registrasi Hari Ini", value: String(s.registrasi_hari_ini ?? 0) },
-    { label: "Pembayaran Hari Ini", value: String(s.pembayaran_hari_ini ?? 0) },
-    { label: "Karya Hari Ini", value: String(s.submission_hari_ini ?? 0) },
-    { label: "Pembayaran Lunas", value: String(s.total_pembayaran_settlement ?? 0) },
+    { label: "Registrasi Hari Ini", value: s.registrasi_hari_ini ?? 0, tone: "sky" },
+    { label: "Pembayaran Hari Ini", value: s.pembayaran_hari_ini ?? 0, tone: "emerald" },
+    { label: "Karya Hari Ini", value: s.submission_hari_ini ?? 0, tone: "violet" },
+    { label: "Pembayaran Lunas", value: s.total_pembayaran_settlement ?? 0, tone: "amber" },
   ];
 
   const { data: activityData, isLoading } = useRecentActivities();
@@ -111,7 +111,7 @@ export default function DashboardPage() {
               title={item.title}
               value={item.value}
               icon={item.icon}
-              iconColor={item.color}
+              tone={item.tone}
               description={item.description}
             />
           ))}
@@ -211,12 +211,13 @@ export default function DashboardPage() {
                 </p>
               </div>
             ) : (
-              <div className="mt-6 space-y-6">
+              <div className="mt-6 grid gap-3">
                 {summary.map((item, index) => (
                   <SummaryItem
                     key={index}
                     label={item.label}
                     value={item.value}
+                    tone={item.tone}
                   />
                 ))}
               </div>
@@ -228,13 +229,6 @@ export default function DashboardPage() {
   );
 }
 
-function SummaryItem({ label, value }) {
-  return (
-    <div>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-3xl font-black" style={{ color: "#256a4a" }}>
-        {value}
-      </p>
-    </div>
-  );
+function SummaryItem({ label, value, tone }) {
+  return <StatCard variant="compact" title={label} value={value} tone={tone} />;
 }
