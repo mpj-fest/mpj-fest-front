@@ -1,0 +1,1 @@
+import{tt as e,x as t}from"./index-kOYv5TSu.js";var n=async()=>(await t.get(`/festivals/public`)).data;function r(){return e({queryKey:[`public-festivals`],queryFn:n})}export{r as t};
