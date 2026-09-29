@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { useSubmissions } from "../hooks/useSubmissions";
 
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
+import ListEmpty from "@/components/shared/ListEmpty";
 
 export default function SubmissionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -160,23 +161,11 @@ export default function SubmissionsPage() {
       {/* EMPTY */}
 
       {submissions.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-          <FileText
-            size={44}
-            className="
-              mx-auto
-              text-slate-300
-            "
-          />
-
-          <h3 className="mt-4 text-lg font-semibold text-slate-900">
-            Belum ada submission
-          </h3>
-
-          <p className="mt-1 text-slate-500">
-            Karya peserta akan muncul secara otomatis di sini
-          </p>
-        </div>
+        <ListEmpty
+          icon={FileText}
+          title="Belum ada submission"
+          description="Karya peserta akan muncul secara otomatis di sini."
+        />
       ) : (
         <div className="space-y-4">
           {submissions.map((submission) => (

@@ -243,7 +243,7 @@ export default function ReportsPage() {
 
                   <tbody>
                     {events.map((event) => (
-                      <tr key={event.event_id} className="border-b border-slate-100">
+                      <tr key={event.event_id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/70">
                         <td className="py-3 pr-4 font-medium text-slate-800">
                           {event.event}
                         </td>

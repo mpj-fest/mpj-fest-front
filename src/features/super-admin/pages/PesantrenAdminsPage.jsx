@@ -297,7 +297,7 @@ export default function PesantrenAdminsPage() {
 
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.institution_id} className="border-b border-slate-100">
+                  <tr key={row.institution_id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/70">
                     <td className="py-3 pr-4">
                       <p className="font-medium text-slate-800">{row.nama}</p>
                       <p className="text-xs text-slate-500">

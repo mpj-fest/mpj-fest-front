@@ -260,7 +260,7 @@ export default function MyAttendancePage() {
 
                 <tbody>
                   {(memberData?.data || []).map((row) => (
-                    <tr key={row.registration_id} className="border-b border-slate-100">
+                    <tr key={row.registration_id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/70">
                       <td className="py-2.5 pr-4 font-medium text-slate-800">
                         {row.peserta}
                       </td>

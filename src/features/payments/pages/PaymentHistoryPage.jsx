@@ -15,7 +15,8 @@ import {
 import { usePaymentHistory } from "../hooks/usePaymentHistory";
 import { usePublicFestivals } from "../hooks/usePublicFestivals";
 import StatusBadge from "../components/StatusBadge";
-import LoadingState from "@/components/shared/LoadingState";
+import { Skeleton, SkeletonTable } from "@/components/shared/Skeleton";
+import ListEmpty from "@/components/shared/ListEmpty";
 import { useVerifyPayment } from "../hooks/useManualPayment";
 import {
   useAdminVotePurchases,
@@ -92,7 +93,16 @@ export default function PaymentHistoryPage() {
   };
 
   if (selectedFestival === null || isLoading) {
-    return <LoadingState label="Memuat pembayaran…" />;
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-32 w-full rounded-3xl" />
+        <SkeletonTable
+          rows={5}
+          cols={4}
+          className="rounded-3xl bg-white/70 p-6 shadow-sm"
+        />
+      </div>
+    );
   }
 
   const perPage = 10;
@@ -186,21 +196,12 @@ export default function PaymentHistoryPage() {
 
       {/* EMPTY */}
       {payments.length === 0 && (
-  <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-    <Receipt
-      size={40}
-      className="mx-auto text-slate-400"
-    />
-
-    <h3 className="mt-4 text-lg font-semibold text-slate-900">
-      Belum ada transaksi
-    </h3>
-
-    <p className="mt-1 text-slate-500">
-      Riwayat pembayaran akan muncul di sini
-    </p>
-  </div>
-)}
+        <ListEmpty
+          icon={Receipt}
+          title="Belum ada transaksi"
+          description="Riwayat pembayaran akan muncul di sini setelah peserta mendaftar dan membayar."
+        />
+      )}
 
       {/* ── PEMBELIAN VOTE BERBAYAR (admin) ── */}
       {isAdminView && (

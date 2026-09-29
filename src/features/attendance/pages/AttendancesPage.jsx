@@ -12,7 +12,8 @@ import {
 import { useAttendances } from "../hooks/useAttendances";
 
 import { useState, useEffect } from "react";
-import LoadingState from "@/components/shared/LoadingState";
+import { Skeleton, SkeletonTable } from "@/components/shared/Skeleton";
+import ListEmpty from "@/components/shared/ListEmpty";
 
 import { usePublicFestivals }
 from "../../payments/hooks/usePublicFestivals";
@@ -76,7 +77,16 @@ const {
 );
 
   if (isLoading) {
-    return <LoadingState label="Memuat event…" />;
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-32 w-full rounded-3xl" />
+        <SkeletonTable
+          rows={4}
+          cols={3}
+          className="rounded-3xl bg-white/70 p-6 shadow-sm"
+        />
+      </div>
+    );
   }
 
   const events = data?.data || [];
@@ -185,21 +195,12 @@ const {
       {/* Empty State */}
 
       {events.length === 0 ? (
-  <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-    <Users
-      size={40}
-      className="mx-auto text-slate-400"
-    />
-
-    <h3 className="mt-4 text-lg font-semibold text-slate-900">
-      Belum ada event
-    </h3>
-
-    <p className="mt-1 text-slate-500">
-      Event yang memiliki absensi akan muncul di sini
-    </p>
-  </div>
-) : (
+        <ListEmpty
+          icon={Users}
+          title="Belum ada event"
+          description="Event yang memiliki absensi akan muncul di sini."
+        />
+      ) : (
         <div className="space-y-4">
           {events.map((event) => {
             const hadir = Number(event.total_hadir);
