@@ -2,13 +2,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  Loader2,
   MessageCircle,
   Phone,
   Plus,
-  Save,
-  Trash2,
-  X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -17,44 +13,58 @@ import {
   useDeleteContact,
   useSaveContact,
 } from "@/features/contacts/hooks/useContacts";
+import ListItemCard, { CopyButton, Field } from "@/components/shared/ListItemCard";
+import ListEmpty from "@/components/shared/ListEmpty";
+import { SkeletonList } from "@/components/shared/Skeleton";
+import { inputClass } from "@/lib/formStyles";
 
 const KOSONG = { label: "", note: "", wa_number: "", is_active: true };
 
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500";
-
+/**
+ * Kontak WhatsApp — "Daftar Nomor".
+ *
+ * Daftar memakai pola LIHAT dulu, UBAH bila perlu (ListItemCard): hanya satu
+ * baris yang membuka form sehingga daftar tetap rapi walau kontaknya banyak.
+ */
 export default function ContactSettingsPage() {
   const { data: contacts = [], isLoading, isError } = useContacts();
   const saveMutation = useSaveContact();
   const deleteMutation = useDeleteContact();
 
-  const [drafts, setDrafts] = useState({}); // id 'baru-{n}' utk baris belum tersimpan
+  // Hanya satu baris yang sedang diubah: { key, item, persisted }
+  const [edit, setEdit] = useState(null);
 
-  const handleSave = (key, item) => {
+  const mulaiUbah = (item) =>
+    setEdit({ key: String(item.id), item: { ...item }, persisted: true });
+
+  const tambah = () =>
+    setEdit({ key: `baru-${Date.now()}`, item: { ...KOSONG }, persisted: false });
+
+  const setField = (field, value) =>
+    setEdit((e) => (e ? { ...e, item: { ...e.item, [field]: value } } : e));
+
+  const batal = () => setEdit(null);
+
+  const handleSave = () => {
+    if (!edit) return;
+
     const payload = {
-      label: item.label?.trim(),
-      note: item.note?.trim() || null,
-      wa_number: item.wa_number?.trim(),
-      is_active: item.is_active,
+      label: edit.item.label?.trim(),
+      note: edit.item.note?.trim() || null,
+      wa_number: edit.item.wa_number?.trim(),
+      is_active: !!edit.item.is_active,
     };
 
     if (!payload.label) return toast.error("Nama kontak wajib diisi.");
     if (!payload.wa_number || !/^[0-9]+$/.test(payload.wa_number))
       return toast.error("Nomor WhatsApp harus angka (format 628…).");
 
-    const isNew = String(key).startsWith("baru-");
-
     saveMutation.mutate(
-      { id: isNew ? null : Number(key), payload },
+      { id: edit.persisted ? Number(edit.key) : null, payload },
       {
         onSuccess: (res) => {
           toast.success(res?.message || "Tersimpan.");
-          // Bersihkan draft lokal; daftar di-refetch dari server
-          setDrafts((d) => {
-            const next = { ...d };
-            delete next[key];
-            return next;
-          });
+          setEdit(null);
         },
         onError: (err) =>
           toast.error(err?.response?.data?.message || "Gagal menyimpan."),
@@ -72,38 +82,63 @@ export default function ContactSettingsPage() {
     });
   };
 
-  const addNew = () => {
-    const key = `baru-${Date.now()}`;
-    setDrafts((d) => ({ ...d, [key]: { ...KOSONG } }));
-  };
+  const busy = saveMutation.isPending || deleteMutation.isPending;
+  const jumlah = contacts.length + (edit && !edit.persisted ? 1 : 0);
 
-  const setDraft = (key, field, value) =>
-    setDrafts((d) => ({ ...d, [key]: { ...d[key], [field]: value } }));
+  /* Form editor — dipakai bersama oleh mode "ubah" dan baris baru. */
+  const editor = (
+    <div className="grid gap-4 md:grid-cols-3">
+      <Field label="Nama / Bagian">
+        <input
+          value={edit?.item.label ?? ""}
+          onChange={(e) => setField("label", e.target.value)}
+          placeholder="Admin Pusat"
+          className={inputClass}
+        />
+      </Field>
 
-  const updateRow = (id, field, value) =>
-    setDrafts((d) => ({
-      ...d,
-      [id]: {
-        ...(d[id] || {}),
-        [field]: value,
-      },
-    }));
+      <Field label="Keterangan">
+        <input
+          value={edit?.item.note ?? ""}
+          onChange={(e) => setField("note", e.target.value)}
+          placeholder="Pendaftaran & pembayaran"
+          className={inputClass}
+        />
+      </Field>
 
-  const busy =
-    saveMutation.isPending || deleteMutation.isPending;
+      <Field label="Nomor WhatsApp" hint="Awali dengan 62, tanpa tanda + atau spasi.">
+        <input
+          value={edit?.item.wa_number ?? ""}
+          onChange={(e) => setField("wa_number", e.target.value)}
+          placeholder="6281234567890"
+          inputMode="numeric"
+          className={inputClass}
+        />
+      </Field>
 
-  const rows = [
-    ...contacts.map((c) => ({
-      key: String(c.id),
-      item: { ...c, ...(drafts[String(c.id)] || {}) },
-      persisted: true,
-    })),
-    ...Object.entries(drafts).map(([key, item]) => ({
-      key,
-      item,
-      persisted: false,
-    })),
-  ].filter((r) => !(r.persisted === false && !String(r.key).startsWith("baru-")));
+      <label className="flex cursor-pointer items-center gap-3 md:col-span-3">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!!edit?.item.is_active}
+          onClick={() => setField("is_active", !edit?.item.is_active)}
+          className={`relative h-6 w-11 shrink-0 rounded-full transition ${
+            edit?.item.is_active ? "bg-emerald-500" : "bg-slate-200"
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+              edit?.item.is_active ? "left-[22px]" : "left-0.5"
+            }`}
+          />
+        </button>
+
+        <span className="text-sm font-semibold text-slate-700">
+          Tampilkan nomor ini pada tombol &quot;Hubungi Admin&quot;
+        </span>
+      </label>
+    </div>
+  );
 
   return (
     <div className="space-y-8">
@@ -130,22 +165,30 @@ export default function ContactSettingsPage() {
           </h1>
 
           <p className="mt-2 max-w-2xl text-slate-500">
-            Nomor yang muncul pada tombol melayang "Hubungi Admin" (kanan-bawah
-            dashboard). Perubahan langsung berlaku untuk semua pengguna.
+            Nomor yang muncul pada tombol melayang &quot;Hubungi Admin&quot;
+            (kanan-bawah dashboard). Perubahan langsung berlaku untuk semua
+            pengguna.
           </p>
         </div>
       </div>
 
-      {/* LIST */}
+      {/* DAFTAR */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-black text-slate-900">
-            Daftar Nomor ({rows.length})
-          </h2>
+          <div>
+            <h2 className="font-black text-slate-900">
+              Daftar Nomor ({jumlah})
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              Klik <strong>Edit</strong> untuk mengubah satu nomor — nomor lain
+              tetap tampil rapi.
+            </p>
+          </div>
 
           <button
-            onClick={addNew}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+            onClick={tambah}
+            disabled={!!edit && !edit.persisted}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
           >
             <Plus size={15} />
             Tambah Nomor
@@ -153,138 +196,77 @@ export default function ContactSettingsPage() {
         </div>
 
         {isLoading ? (
-          <p className="flex items-center justify-center gap-2 py-10 text-sm text-slate-400">
-            <Loader2 size={15} className="animate-spin" />
-            Memuat kontak…
-          </p>
+          <SkeletonList rows={2} className="py-2" />
         ) : isError ? (
-          <p className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
-            Gagal memuat kontak (backend lama?) — deploy backend lalu muat
-            ulang.
-          </p>
-        ) : rows.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
-            Belum ada nomor — klik "Tambah Nomor" untuk membuat kontak pertama.
-          </p>
+          <ListEmpty
+            icon={MessageCircle}
+            title="Gagal memuat kontak"
+            description="Backend belum diperbarui (endpoint kontak belum ada). Deploy backend lalu muat ulang halaman ini."
+          />
         ) : (
           <div className="space-y-3">
-            {rows.map(({ key, item, persisted }) => (
-              <div
-                key={key}
-                className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4"
+            {contacts.map((item) => (
+              <ListItemCard
+                key={item.id}
+                editing={edit?.key === String(item.id)}
+                saving={busy}
+                editorTitle="Ubah kontak"
+                badge={<Phone size={18} />}
+                title={item.label}
+                subtitle={item.note}
+                status={{
+                  label: item.is_active ? "Aktif" : "Nonaktif",
+                  aktif: !!item.is_active,
+                }}
+                meta={
+                  <>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-slate-700">
+                      <Phone size={12} className="text-emerald-600" />
+                      {item.wa_number}
+                      <CopyButton value={item.wa_number} title="Salin nomor" />
+                    </span>
+
+                    <a
+                      href={`https://wa.me/${item.wa_number}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"
+                    >
+                      <MessageCircle size={12} />
+                      Uji chat
+                    </a>
+                  </>
+                }
+                onEdit={() => mulaiUbah(item)}
+                onDelete={() => handleDelete(item)}
+                onSave={handleSave}
+                onCancel={batal}
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-600">
-                  <Phone size={18} />
-                </div>
-
-                <div className="flex min-w-[150px] flex-1 flex-col gap-1">
-                  <span className="text-xs font-semibold text-slate-400">
-                    Nama / Bagian
-                  </span>
-                  <input
-                    value={item.label}
-                    onChange={(e) =>
-                      persisted
-                        ? updateRow(key, "label", e.target.value)
-                        : setDraft(key, "label", e.target.value)
-                    }
-                    placeholder="Admin Pusat"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="flex min-w-[150px] flex-1 flex-col gap-1">
-                  <span className="text-xs font-semibold text-slate-400">
-                    Keterangan
-                  </span>
-                  <input
-                    value={item.note || ""}
-                    onChange={(e) =>
-                      persisted
-                        ? updateRow(key, "note", e.target.value)
-                        : setDraft(key, "note", e.target.value)
-                    }
-                    placeholder="Pendaftaran & pembayaran"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="flex min-w-[150px] flex-1 flex-col gap-1">
-                  <span className="text-xs font-semibold text-slate-400">
-                    Nomor WhatsApp (628…)
-                  </span>
-                  <input
-                    value={item.wa_number || ""}
-                    onChange={(e) =>
-                      persisted
-                        ? updateRow(key, "wa_number", e.target.value)
-                        : setDraft(key, "wa_number", e.target.value)
-                    }
-                    placeholder="6281234567890"
-                    className={inputClass}
-                  />
-                </div>
-
-                <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-xs font-semibold text-slate-500">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={!!item.is_active}
-                    onClick={() =>
-                      persisted
-                        ? updateRow(key, "is_active", !item.is_active)
-                        : setDraft(key, "is_active", !item.is_active)
-                    }
-                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                      item.is_active ? "bg-green-500" : "bg-slate-200"
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-                        item.is_active ? "left-[22px]" : "left-0.5"
-                      }`}
-                    />
-                  </button>
-                  Aktif
-                </label>
-
-                <div className="flex gap-2 pb-1">
-                  <button
-                    onClick={() => handleSave(key, item)}
-                    disabled={busy}
-                    title="Simpan"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow transition hover:bg-emerald-700 disabled:opacity-50"
-                  >
-                    <Save size={16} />
-                  </button>
-
-                  {persisted ? (
-                    <button
-                      onClick={() => handleDelete(item)}
-                      disabled={busy}
-                      title="Hapus"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() =>
-                        setDrafts((d) => {
-                          const next = { ...d };
-                          delete next[key];
-                          return next;
-                        })
-                      }
-                      title="Batal"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:bg-slate-50"
-                    >
-                      <X size={16} />
-                    </button>
-                  )}
-                </div>
-              </div>
+                {editor}
+              </ListItemCard>
             ))}
+
+            {/* Baris baru (belum tersimpan) */}
+            {edit && !edit.persisted ? (
+              <ListItemCard
+                editing
+                saving={busy}
+                editorTitle="Kontak baru"
+                onSave={handleSave}
+                onCancel={batal}
+              >
+                {editor}
+              </ListItemCard>
+            ) : null}
+
+            {contacts.length === 0 && !edit ? (
+              <ListEmpty
+                icon={MessageCircle}
+                title="Belum ada nomor"
+                description='Klik "Tambah Nomor" untuk membuat kontak pertama yang tampil di tombol "Hubungi Admin".'
+                className="mt-0"
+              />
+            ) : null}
           </div>
         )}
       </div>

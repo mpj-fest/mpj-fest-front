@@ -11,7 +11,6 @@ import {
   Settings2,
   Sparkles,
   Trash2,
-  Building2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -19,6 +18,8 @@ import {
   usePaymentConfig,
   useSavePaymentConfig,
 } from "@/features/payments/hooks/useManualPayment";
+import { Field } from "@/components/shared/ListItemCard";
+import { inputClass } from "@/lib/formStyles";
 
 const KOSONG = {
   bank_name: "",
@@ -195,51 +196,50 @@ export default function PaymentSettingsPage() {
               {banks.map((bank, i) => (
                 <div
                   key={i}
-                  className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+                  className="flex flex-wrap items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-200"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
-                    <Building2 size={20} />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-base font-black text-emerald-700">
+                    {i + 1}
                   </div>
 
-                  <div className="flex min-w-[180px] flex-1 flex-col gap-1">
-                    <span className="text-xs font-semibold text-slate-400">
-                      Nama Bank
-                    </span>
-                    <input
-                      value={bank.bank_name}
-                      onChange={(e) => updateBank(i, "bank_name", e.target.value)}
-                      placeholder="BCA / BRI / Mandiri …"
-                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
-                    />
-                  </div>
+                  <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-3">
+                    <Field label="Nama Bank">
+                      <input
+                        value={bank.bank_name}
+                        onChange={(e) => updateBank(i, "bank_name", e.target.value)}
+                        placeholder="BCA / BRI / Mandiri …"
+                        className={inputClass}
+                      />
+                    </Field>
 
-                  <div className="flex min-w-[160px] flex-1 flex-col gap-1">
-                    <span className="text-xs font-semibold text-slate-400">
-                      Nomor Rekening
-                    </span>
-                    <input
-                      value={bank.account_number}
-                      onChange={(e) => updateBank(i, "account_number", e.target.value)}
-                      placeholder="1234567890"
-                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
-                    />
-                  </div>
+                    <Field label="Nomor Rekening">
+                      <input
+                        value={bank.account_number}
+                        onChange={(e) =>
+                          updateBank(i, "account_number", e.target.value)
+                        }
+                        placeholder="1234567890"
+                        inputMode="numeric"
+                        className={inputClass}
+                      />
+                    </Field>
 
-                  <div className="flex min-w-[160px] flex-1 flex-col gap-1">
-                    <span className="text-xs font-semibold text-slate-400">
-                      Atas Nama
-                    </span>
-                    <input
-                      value={bank.account_holder}
-                      onChange={(e) => updateBank(i, "account_holder", e.target.value)}
-                      placeholder="Nama Pemilik Rekening"
-                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
-                    />
+                    <Field label="Atas Nama">
+                      <input
+                        value={bank.account_holder}
+                        onChange={(e) =>
+                          updateBank(i, "account_holder", e.target.value)
+                        }
+                        placeholder="Nama Pemilik Rekening"
+                        className={inputClass}
+                      />
+                    </Field>
                   </div>
 
                   <button
                     onClick={() => setBanks((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-100 text-red-500 transition hover:bg-red-50"
+                    title="Hapus rekening"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-100 text-red-500 transition hover:bg-red-50"
                   >
                     <Trash2 size={16} />
                   </button>

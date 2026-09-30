@@ -3,11 +3,8 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   CalendarClock,
-  Loader2,
+  CalendarDays,
   Plus,
-  Save,
-  Trash2,
-  X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -16,6 +13,11 @@ import {
   useDeleteTimeline,
   useSaveTimeline,
 } from "@/features/timeline/hooks/useTimelines";
+import ListItemCard, { Field } from "@/components/shared/ListItemCard";
+import ListEmpty from "@/components/shared/ListEmpty";
+import { SkeletonList } from "@/components/shared/Skeleton";
+import { inputClass } from "@/lib/formStyles";
+import { formatTanggal } from "@/lib/format";
 
 const KOSONG = {
   judul: "",
@@ -25,36 +27,67 @@ const KOSONG = {
   urutan: "",
 };
 
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500";
-
 /** API mengirim tanggal ISO ("2026-09-25T00:00:00.000000Z"); input date butuh "YYYY-MM-DD". */
 const keTanggalInput = (nilai) => (nilai ? String(nilai).slice(0, 10) : "");
 
+/** "1 Okt 2026 — 30 Nov 2026", atau hanya satu tanggal bila selesai kosong. */
+const rentang = (mulai, selesai) => {
+  if (!mulai && !selesai) return "Tanggal belum diisi";
+  if (!selesai) return formatTanggal(mulai);
+  if (!mulai) return formatTanggal(selesai);
+  return `${formatTanggal(mulai)} — ${formatTanggal(selesai)}`;
+};
+
 /**
  * Panel panitia: kelola timeline/rundown kegiatan festival.
- * Perubahan langsung tampil di halaman beranda (section "Timeline Kegiatan").
+ * Perubahan langsung tampil di section "Timeline Kegiatan" pada beranda.
+ *
+ * Memakai pola LIHAT dulu, UBAH bila perlu (sama seperti Kontak WhatsApp) supaya
+ * daftar tidak tampak seperti spreadsheet penuh input.
  */
 export default function TimelineSettingsPage() {
   const { data, isLoading, isError } = useTimelines();
   const saveMutation = useSaveTimeline();
   const deleteMutation = useDeleteTimeline();
 
-  const [drafts, setDrafts] = useState({}); // kunci `baru-<ts>` utk baris belum tersimpan
-
   const timelines = data?.data ?? [];
   const festival = data?.festival;
 
-  const handleSave = (key, item) => {
+  const [edit, setEdit] = useState(null); // { key, item, persisted }
+
+  const mulaiUbah = (item) =>
+    setEdit({
+      key: String(item.id),
+      item: {
+        ...item,
+        tanggal_mulai: keTanggalInput(item.tanggal_mulai),
+        tanggal_selesai: keTanggalInput(item.tanggal_selesai),
+      },
+      persisted: true,
+    });
+
+  const tambah = () =>
+    setEdit({ key: `baru-${Date.now()}`, item: { ...KOSONG }, persisted: false });
+
+  const setField = (field, value) =>
+    setEdit((e) => (e ? { ...e, item: { ...e.item, [field]: value } } : e));
+
+  const batal = () => setEdit(null);
+
+  const handleSave = () => {
+    if (!edit) return;
+
     const payload = {
-      judul: item.judul?.trim(),
-      tanggal_mulai: item.tanggal_mulai || null,
-      tanggal_selesai: item.tanggal_selesai || null,
-      keterangan: item.keterangan?.trim() || null,
+      judul: edit.item.judul?.trim(),
+      tanggal_mulai: edit.item.tanggal_mulai || null,
+      tanggal_selesai: edit.item.tanggal_selesai || null,
+      keterangan: edit.item.keterangan?.trim() || null,
       urutan:
-        item.urutan === "" || item.urutan === null || item.urutan === undefined
+        edit.item.urutan === "" ||
+        edit.item.urutan === null ||
+        edit.item.urutan === undefined
           ? null
-          : Number(item.urutan),
+          : Number(edit.item.urutan),
     };
 
     if (!payload.judul) return toast.error("Nama kegiatan wajib diisi.");
@@ -67,18 +100,12 @@ export default function TimelineSettingsPage() {
       return toast.error("Tanggal selesai tidak boleh sebelum tanggal mulai.");
     }
 
-    const isNew = String(key).startsWith("baru-");
-
     saveMutation.mutate(
-      { id: isNew ? null : Number(key), payload },
+      { id: edit.persisted ? Number(edit.key) : null, payload },
       {
         onSuccess: (res) => {
           toast.success(res?.message || "Tersimpan.");
-          setDrafts((d) => {
-            const next = { ...d };
-            delete next[key];
-            return next;
-          });
+          setEdit(null);
         },
         onError: (err) =>
           toast.error(err?.response?.data?.message || "Gagal menyimpan."),
@@ -96,37 +123,64 @@ export default function TimelineSettingsPage() {
     });
   };
 
-  const addNew = () => {
-    const key = `baru-${Date.now()}`;
-    setDrafts((d) => ({ ...d, [key]: { ...KOSONG } }));
-  };
-
-  const setDraft = (key, field, value) =>
-    setDrafts((d) => ({ ...d, [key]: { ...d[key], [field]: value } }));
-
-  const updateRow = (id, field, value) =>
-    setDrafts((d) => ({ ...d, [id]: { ...(d[id] || {}), [field]: value } }));
-
-  const ubah = (persisted, key, field, value) =>
-    persisted ? updateRow(key, field, value) : setDraft(key, field, value);
-
   const busy = saveMutation.isPending || deleteMutation.isPending;
+  const jumlah = timelines.length + (edit && !edit.persisted ? 1 : 0);
 
-  const rows = [
-    ...timelines.map((t) => ({
-      key: String(t.id),
-      item: {
-        ...t,
-        tanggal_mulai: keTanggalInput(t.tanggal_mulai),
-        tanggal_selesai: keTanggalInput(t.tanggal_selesai),
-        ...(drafts[String(t.id)] || {}),
-      },
-      persisted: true,
-    })),
-    ...Object.entries(drafts)
-      .filter(([key]) => key.startsWith("baru-"))
-      .map(([key, item]) => ({ key, item, persisted: false })),
-  ];
+  /* Form editor — dipakai bersama oleh mode "ubah" dan baris baru. */
+  const editor = (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Field label="Nama Kegiatan" className="md:col-span-2">
+        <input
+          value={edit?.item.judul ?? ""}
+          onChange={(e) => setField("judul", e.target.value)}
+          placeholder="Technical Meeting"
+          className={inputClass}
+        />
+      </Field>
+
+      <Field label="Tanggal Mulai">
+        <input
+          type="date"
+          value={edit?.item.tanggal_mulai ?? ""}
+          onChange={(e) => setField("tanggal_mulai", e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field label="Tanggal Selesai">
+        <input
+          type="date"
+          value={edit?.item.tanggal_selesai ?? ""}
+          onChange={(e) => setField("tanggal_selesai", e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field label="Urutan" hint="Angka kecil tampil lebih atas.">
+        <input
+          type="number"
+          min="0"
+          max="999"
+          value={edit?.item.urutan ?? ""}
+          onChange={(e) => setField("urutan", e.target.value)}
+          placeholder="1"
+          className={inputClass}
+        />
+      </Field>
+
+      <Field
+        label="Keterangan (opsional)"
+        className="md:col-span-2 lg:col-span-3"
+      >
+        <input
+          value={edit?.item.keterangan ?? ""}
+          onChange={(e) => setField("keterangan", e.target.value)}
+          placeholder="Khusus Lomba Film: pemilihan 10 nominasi 1–9 Des…"
+          className={inputClass}
+        />
+      </Field>
+    </div>
+  );
 
   return (
     <div className="space-y-8">
@@ -153,9 +207,9 @@ export default function TimelineSettingsPage() {
           </h1>
 
           <p className="mt-2 max-w-2xl text-slate-500">
-            Rundown yang tampil pada section <strong>Timeline Kegiatan</strong> di
-            halaman beranda. Urutkan dengan kolom <strong>Urutan</strong> (kecil di
-            atas). Perubahan langsung berlaku tanpa perlu deploy.
+            Rundown yang tampil pada section <strong>Timeline Kegiatan</strong>{" "}
+            di halaman beranda. Urutkan dengan kolom <strong>Urutan</strong>{" "}
+            (kecil di atas). Perubahan langsung berlaku tanpa perlu deploy.
             {festival?.nama ? (
               <>
                 {" "}
@@ -169,13 +223,19 @@ export default function TimelineSettingsPage() {
       {/* DAFTAR */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-black text-slate-900">
-            Daftar Kegiatan ({rows.length})
-          </h2>
+          <div>
+            <h2 className="font-black text-slate-900">
+              Daftar Kegiatan ({jumlah})
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              Klik <strong>Edit</strong> untuk mengubah satu kegiatan.
+            </p>
+          </div>
 
           <button
-            onClick={addNew}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+            onClick={tambah}
+            disabled={!!edit && !edit.persisted}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
           >
             <Plus size={15} />
             Tambah Kegiatan
@@ -183,143 +243,65 @@ export default function TimelineSettingsPage() {
         </div>
 
         {isLoading ? (
-          <p className="flex items-center justify-center gap-2 py-10 text-sm text-slate-400">
-            <Loader2 size={15} className="animate-spin" />
-            Memuat timeline…
-          </p>
+          <SkeletonList rows={4} className="py-2" />
         ) : isError ? (
-          <p className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
-            Gagal memuat timeline (backend lama?) — deploy backend lalu muat
-            ulang.
-          </p>
-        ) : rows.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
-            Belum ada kegiatan — klik &quot;Tambah Kegiatan&quot; untuk membuat
-            baris pertama.
-          </p>
+          <ListEmpty
+            icon={CalendarClock}
+            title="Gagal memuat timeline"
+            description="Backend belum diperbarui (endpoint timeline belum ada). Deploy backend lalu muat ulang halaman ini."
+          />
         ) : (
-          <div className="space-y-4">
-            {rows.map(({ key, item, persisted }, index) => (
-              <div
-                key={key}
-                className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4"
-              >
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-100 text-sm font-black text-green-700">
-                    {index + 1}
-                  </div>
-
-                  <label className="flex min-w-[220px] flex-[2] flex-col gap-1">
-                    <span className="text-xs font-semibold text-slate-400">
-                      Nama Kegiatan
-                    </span>
-                    <input
-                      value={item.judul || ""}
-                      onChange={(e) =>
-                        ubah(persisted, key, "judul", e.target.value)
-                      }
-                      placeholder="Technical Meeting"
-                      className={inputClass}
-                    />
-                  </label>
-
-                  <label className="flex min-w-[150px] flex-1 flex-col gap-1">
-                    <span className="text-xs font-semibold text-slate-400">
-                      Tanggal Mulai
-                    </span>
-                    <input
-                      type="date"
-                      value={item.tanggal_mulai || ""}
-                      onChange={(e) =>
-                        ubah(persisted, key, "tanggal_mulai", e.target.value)
-                      }
-                      className={inputClass}
-                    />
-                  </label>
-
-                  <label className="flex min-w-[150px] flex-1 flex-col gap-1">
-                    <span className="text-xs font-semibold text-slate-400">
-                      Tanggal Selesai
-                    </span>
-                    <input
-                      type="date"
-                      value={item.tanggal_selesai || ""}
-                      onChange={(e) =>
-                        ubah(persisted, key, "tanggal_selesai", e.target.value)
-                      }
-                      className={inputClass}
-                    />
-                  </label>
-
-                  <label className="flex w-24 flex-col gap-1">
-                    <span className="text-xs font-semibold text-slate-400">
-                      Urutan
-                    </span>
-                    <input
-                      type="number"
-                      min="0"
-                      max="999"
-                      value={item.urutan ?? ""}
-                      onChange={(e) =>
-                        ubah(persisted, key, "urutan", e.target.value)
-                      }
-                      placeholder="1"
-                      className={inputClass}
-                    />
-                  </label>
-
-                  <div className="flex gap-2 pb-1">
-                    <button
-                      onClick={() => handleSave(key, item)}
-                      disabled={busy}
-                      title="Simpan"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow transition hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      <Save size={16} />
-                    </button>
-
-                    {persisted ? (
-                      <button
-                        onClick={() => handleDelete(item)}
-                        disabled={busy}
-                        title="Hapus"
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() =>
-                          setDrafts((d) => {
-                            const next = { ...d };
-                            delete next[key];
-                            return next;
-                          })
-                        }
-                        title="Batal"
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:bg-slate-50"
-                      >
-                        <X size={16} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <label className="mt-3 flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-slate-400">
-                    Keterangan (opsional)
+          <div className="space-y-3">
+            {timelines.map((item, index) => (
+              <ListItemCard
+                key={item.id}
+                editing={edit?.key === String(item.id)}
+                saving={busy}
+                editorTitle="Ubah kegiatan"
+                badge={item.urutan ?? index + 1}
+                title={item.judul}
+                subtitle={item.keterangan}
+                chips={
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-500">
+                    Urutan {item.urutan ?? "—"}
                   </span>
-                  <input
-                    value={item.keterangan || ""}
-                    onChange={(e) =>
-                      ubah(persisted, key, "keterangan", e.target.value)
-                    }
-                    placeholder="Khusus Lomba Film: pemilihan 10 nominasi 1–9 Des…"
-                    className={inputClass}
-                  />
-                </label>
-              </div>
+                }
+                meta={
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays size={12} className="text-emerald-600" />
+                    {rentang(item.tanggal_mulai, item.tanggal_selesai)}
+                  </span>
+                }
+                onEdit={() => mulaiUbah(item)}
+                onDelete={() => handleDelete(item)}
+                onSave={handleSave}
+                onCancel={batal}
+              >
+                {editor}
+              </ListItemCard>
             ))}
+
+            {/* Baris baru (belum tersimpan) */}
+            {edit && !edit.persisted ? (
+              <ListItemCard
+                editing
+                saving={busy}
+                editorTitle="Kegiatan baru"
+                onSave={handleSave}
+                onCancel={batal}
+              >
+                {editor}
+              </ListItemCard>
+            ) : null}
+
+            {timelines.length === 0 && !edit ? (
+              <ListEmpty
+                icon={CalendarClock}
+                title="Belum ada kegiatan"
+                description='Klik "Tambah Kegiatan" untuk membuat baris pertama pada rundown beranda.'
+                className="mt-0"
+              />
+            ) : null}
           </div>
         )}
       </div>
