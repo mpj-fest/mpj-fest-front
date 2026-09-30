@@ -1,0 +1,1 @@
+import{t as e}from"./axios-DISIYBmR.js";import{et as t}from"./index-Ckoisb9D.js";var n=async(t,n)=>{let r={};return t&&t!==`all`&&(r.festival_id=t),n&&n!==`all`&&(r.status_pembayaran=n),(await e.get(`/payments/history`,{params:r})).data};function r(e,r=`all`){return t({queryKey:[`payments`,e,r],queryFn:()=>n(e,r),enabled:e!==null})}export{r as t};

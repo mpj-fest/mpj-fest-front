@@ -1,1 +1,0 @@
-import{t as e}from"./axios-DISIYBmR.js";import{et as t}from"./index-Ccxp514f.js";var n=async()=>(await e.get(`/admin-event/events`)).data,r=()=>t({queryKey:[`admin-event-events`],queryFn:n});export{r as t};

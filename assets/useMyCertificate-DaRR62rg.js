@@ -1,1 +1,0 @@
-import{t as e}from"./axios-DISIYBmR.js";import{et as t}from"./index-Ccxp514f.js";var n=async()=>(await e.get(`/certificates`)).data.data,r=async t=>(await e.get(`/certificates/${t}`)).data.data,i=()=>t({queryKey:[`my-certificates`],queryFn:n}),a=e=>t({queryKey:[`my-certificate`,e],queryFn:()=>r(e),enabled:!!e,retry:!1});export{i as n,a as t};

@@ -1,1 +1,0 @@
-import{_ as e,et as t}from"./index-Ccxp514f.js";var n=(n,r=`all`)=>t({queryKey:[`event-detail`,n,r],queryFn:()=>e.getDetail(n,r),enabled:!!n});export{n as t};
