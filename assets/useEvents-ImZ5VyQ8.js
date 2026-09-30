@@ -1,0 +1,1 @@
+import{_ as e,et as t}from"./index-Ccxp514f.js";var n=(n=`all`)=>t({queryKey:[`events`,n],queryFn:()=>e.getAll(n)});export{n as t};

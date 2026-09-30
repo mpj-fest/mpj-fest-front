@@ -1,0 +1,1 @@
+import{t as e}from"./axios-DISIYBmR.js";import{et as t}from"./index-Ccxp514f.js";var n=async()=>(await e.get(`/festivals/public`)).data;function r(){return t({queryKey:[`public-festivals`],queryFn:n})}export{r as t};

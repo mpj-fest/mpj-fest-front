@@ -1,0 +1,1 @@
+import{et as e}from"./index-Ccxp514f.js";import{r as t}from"./adminEventsApi-BRpXBcL0.js";function n(n){return e({queryKey:[`admin-event`,n],queryFn:()=>t(n),enabled:!!n})}export{n as t};
