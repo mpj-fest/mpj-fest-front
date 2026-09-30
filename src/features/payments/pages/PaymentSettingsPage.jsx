@@ -19,6 +19,7 @@ import {
   useSavePaymentConfig,
 } from "@/features/payments/hooks/useManualPayment";
 import { Field } from "@/components/shared/ListItemCard";
+import CountBadge from "@/components/shared/CountBadge";
 import { inputClass } from "@/lib/formStyles";
 
 const KOSONG = {
@@ -173,9 +174,15 @@ export default function PaymentSettingsPage() {
         {/* REKENING */}
         <div>
           <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Landmark size={18} className="text-emerald-600" />
-              <h3 className="font-semibold text-slate-900">Rekening Bank</h3>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25">
+                <Landmark size={17} />
+              </div>
+
+              <h3 className="flex flex-wrap items-center gap-2 font-black text-slate-900">
+                Rekening Bank
+                <CountBadge value={banks.length} satuan="rekening" />
+              </h3>
             </div>
 
             <button

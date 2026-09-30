@@ -14,6 +14,7 @@ import {
   useSaveContact,
 } from "@/features/contacts/hooks/useContacts";
 import ListItemCard, { CopyButton, Field } from "@/components/shared/ListItemCard";
+import CountBadge from "@/components/shared/CountBadge";
 import ListEmpty from "@/components/shared/ListEmpty";
 import { SkeletonList } from "@/components/shared/Skeleton";
 import { inputClass } from "@/lib/formStyles";
@@ -175,14 +176,21 @@ export default function ContactSettingsPage() {
       {/* DAFTAR */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-black text-slate-900">
-              Daftar Nomor ({jumlah})
-            </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
-              Klik <strong>Edit</strong> untuk mengubah satu nomor — nomor lain
-              tetap tampil rapi.
-            </p>
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/25">
+              <Phone size={19} />
+            </div>
+
+            <div>
+              <h2 className="flex flex-wrap items-center gap-2 text-lg font-black text-slate-900">
+                Daftar Nomor
+                <CountBadge value={jumlah} satuan="nomor" />
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-500">
+                Klik <strong>Edit</strong> untuk mengubah satu nomor — nomor lain
+                tetap tampil rapi.
+              </p>
+            </div>
           </div>
 
           <button

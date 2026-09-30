@@ -29,6 +29,7 @@ import { institutionApi } from "../api/institutionApi";
 import { useEvents } from "@/features/event/hooks/useEvents";
 import { useBulkRegister } from "@/features/registration/hooks/useRegisterLembaga";
 import StatCard from "@/components/dashboard/StatCard";
+import CountBadge from "@/components/shared/CountBadge";
 import ListEmpty from "@/components/shared/ListEmpty";
 import { SkeletonList } from "@/components/shared/Skeleton";
 
@@ -400,9 +401,10 @@ export default function LembagaPage() {
       <div className="rounded-3xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 font-black text-slate-900">
+            <h2 className="flex flex-wrap items-center gap-2 font-black text-slate-900">
               <Users size={17} className="text-[#2a7d4b]" />
               Anggota {active?.nama}
+              <CountBadge value={ringkas.total} satuan="anggota" />
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
               {filtered.length} dari {ringkas.total} anggota ditampilkan
@@ -573,8 +575,13 @@ export default function LembagaPage() {
 
               {result.dilewati?.length > 0 && (
                 <div className="rounded-2xl bg-amber-50 p-4 text-amber-800">
-                  <p className="font-bold">
-                    Dilewati ({result.dilewati.length})
+                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                    Dilewati
+                    <CountBadge
+                      value={result.dilewati.length}
+                      satuan="anggota"
+                      tone="putih"
+                    />
                   </p>
                   <ul className="mt-2 space-y-1 text-xs">
                     {result.dilewati.map((item, i) => (
@@ -588,8 +595,13 @@ export default function LembagaPage() {
 
               {result.belum_punya_akun?.length > 0 && (
                 <div className="rounded-2xl bg-slate-50 p-4 text-slate-700">
-                  <p className="font-bold">
-                    Akun belum bisa dibuat ({result.belum_punya_akun.length})
+                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                    Akun belum bisa dibuat
+                    <CountBadge
+                      value={result.belum_punya_akun.length}
+                      satuan="anggota"
+                      tone="putih"
+                    />
                   </p>
                   <ul className="mt-2 space-y-1 text-xs">
                     {result.belum_punya_akun.map((item, i) => (
@@ -654,7 +666,14 @@ export default function LembagaPage() {
 
               {result.gagal?.length > 0 && (
                 <div className="mt-3 rounded-2xl bg-amber-50 p-4 text-amber-800">
-                  <p className="font-bold">Gagal dibuat ({result.gagal.length})</p>
+                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                    Gagal dibuat
+                    <CountBadge
+                      value={result.gagal.length}
+                      satuan="anggota"
+                      tone="putih"
+                    />
+                  </p>
                   <ul className="mt-2 space-y-1 text-xs">
                     {result.gagal.map((item, i) => (
                       <li key={i}>
