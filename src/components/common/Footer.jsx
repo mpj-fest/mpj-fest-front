@@ -83,6 +83,13 @@ export default function Footer() {
                 to="/register"
                 className="text-slate-500 hover:text-green-600"
               >
+                Daftar
+              </Link>
+
+              <Link
+                to="/klaim-akun"
+                className="text-slate-500 hover:text-green-600"
+              >
                 Klaim Akun
               </Link>
             </div>

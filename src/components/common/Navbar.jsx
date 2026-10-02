@@ -71,8 +71,8 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Menu */}
-            <div className="hidden md:flex items-center gap-12">
-              <nav className="flex items-center gap-10">
+            <div className="hidden lg:flex items-center gap-8">
+              <nav className="flex items-center gap-8">
                 {menus.map((item) => (
                   <SectionLink
                     key={item.label}
@@ -100,6 +100,7 @@ export default function Navbar() {
                     bg-white/70
                     text-slate-700
                     font-medium
+                    whitespace-nowrap
                     transition-all
                     duration-300
                     hover:bg-white
@@ -110,7 +111,7 @@ export default function Navbar() {
                 </Link>
 
                 <Link
-                  to="/klaim-akun"
+                  to="/register"
                   className="
                     relative
                     overflow-hidden
@@ -119,6 +120,7 @@ export default function Navbar() {
                     py-2.5
                     font-semibold
                     text-white
+                    whitespace-nowrap
                     transition-all
                     duration-300
                     hover:scale-[1.03]
@@ -127,6 +129,27 @@ export default function Navbar() {
                     from-[#2a7d4b]
                     via-[#2a7d4b]
                     to-[#2a7d4bcc]
+                  "
+                >
+                  Daftar
+                </Link>
+
+                <Link
+                  to="/klaim-akun"
+                  className="
+                    px-5
+                    py-2.5
+                    rounded-2xl
+                    border
+                    border-slate-200
+                    bg-white/70
+                    text-slate-700
+                    font-medium
+                    whitespace-nowrap
+                    transition-all
+                    duration-300
+                    hover:bg-white
+                    hover:shadow-lg
                   "
                 >
                   Klaim Akun
@@ -138,7 +161,7 @@ export default function Navbar() {
             <button
               onClick={() => setOpen(!open)}
               className="
-                md:hidden
+                lg:hidden
                 flex
                 items-center
                 justify-center
@@ -159,11 +182,11 @@ export default function Navbar() {
           {/* Mobile Menu */}
           <div
             className={`
-              md:hidden
+              lg:hidden
               overflow-hidden
               transition-all
               duration-300
-              ${open ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0"}
+              ${open ? "max-h-[520px] opacity-100" : "max-h-0 opacity-0"}
             `}
           >
             <div className="border-t border-slate-200/60 px-6 py-6">
@@ -219,7 +242,7 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    to="/klaim-akun"
+                    to="/register"
                     onClick={() => setOpen(false)}
                     className="
                       w-full
@@ -233,6 +256,24 @@ export default function Navbar() {
                       via-[#2a7d4b]
                       to-[#2a7d4bcc]
                       shadow-lg
+                    "
+                  >
+                    Daftar
+                  </Link>
+
+                  <Link
+                    to="/klaim-akun"
+                    onClick={() => setOpen(false)}
+                    className="
+                      w-full
+                      text-center
+                      rounded-2xl
+                      border
+                      border-slate-200
+                      bg-white
+                      py-3
+                      font-medium
+                      text-slate-700
                     "
                   >
                     Klaim Akun

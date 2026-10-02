@@ -1,4 +1,5 @@
 import LoginForm from "../components/LoginForm";
+import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import {
   useActiveFestival,
@@ -99,8 +100,23 @@ const festival =
               <p className="flex gap-2">
                 <span className="font-semibold text-[#2a7d4b]">3.</span>
                 <span>
-                  Belum punya akun? Anggota tidak mendaftar sendiri — hubungi
-                  Admin Pesantren. Belum punya NIP?{" "}
+                  <strong>Peserta umum</strong>: belum punya akun?{" "}
+                  <Link
+                    to="/register"
+                    className="font-semibold text-[#2a7d4b] underline"
+                  >
+                    Daftar di sini
+                  </Link>{" "}
+                  — cukup nama, email, dan sandi.
+                </span>
+              </p>
+
+              <p className="flex gap-2">
+                <span className="font-semibold text-[#2a7d4b]">4.</span>
+                <span>
+                  <strong>Anggota MPJ</strong> tidak mendaftar sendiri — akun
+                  dibuatkan Admin Pesantren lewat menu Kelola Pesantren. Belum
+                  punya NIP?{" "}
                   <a
                     href={import.meta.env.VITE_MPJ_APPS_URL || "https://apps.mediapondokjatim.id"}
                     target="_blank"

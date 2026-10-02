@@ -5,7 +5,7 @@ import { loginSchema } from "../schemas/loginSchema";
 import { useLogin } from "../hooks/useLogin";
 
 import { useAuthStore } from "@/app/store/authStore";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   Card,
@@ -230,6 +230,27 @@ shadow-xl
     <div className="pt-2">
       <div className="h-px bg-slate-100" />
     </div>
+
+    {/* Ajakan daftar — pendaftaran publik dibuka kembali */}
+    <p className="text-center text-sm text-slate-600">
+      Belum punya akun?{" "}
+      <Link
+        to="/register"
+        className="font-semibold text-[#2a7d4b] underline underline-offset-2 transition-colors hover:text-[#256a4a]"
+      >
+        Daftar di sini
+      </Link>
+    </p>
+
+    <p className="text-center text-xs text-slate-400">
+      Pesantren yang sudah punya NIP?{" "}
+      <Link
+        to="/klaim-akun"
+        className="font-medium text-slate-500 underline underline-offset-2 transition-colors hover:text-[#2a7d4b]"
+      >
+        Klaim Akun
+      </Link>
+    </p>
 
     {/* Footer */}
     <p

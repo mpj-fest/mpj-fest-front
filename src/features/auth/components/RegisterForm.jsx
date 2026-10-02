@@ -38,6 +38,7 @@ export default function RegisterForm() {
         nama: values.nama,
         email: values.email,
         password: values.password,
+        password_confirmation: values.confirmPassword,
         whatsapp: whatsapp.trim() || null,
         pesantren: pondok?.name || null,
         pesantren_region: pondok?.region || null,
