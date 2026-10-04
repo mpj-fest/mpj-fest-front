@@ -25,6 +25,9 @@ const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAtten
 const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
 const PesantrenAdminsPage = lazy(() => import("@/features/super-admin/pages/PesantrenAdminsPage"));
 const SystemStatusPage = lazy(() => import("@/features/super-admin/system-status/pages/SystemStatusPage"));
+const AuditLogPage = lazy(() => import("@/features/super-admin/audit-log/pages/AuditLogPage"));
+const PasswordResetsPage = lazy(() => import("@/features/super-admin/password-resets/pages/PasswordResetsPage"));
+const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswordPage"));
 const SubmissionPage = lazy(() => import("@/features/participant/pages/SubmissionPage"));
 const AdminEventsPage = lazy(() => import("@/features/super-admin/admin-events/pages/AdminEventsPage"));
 const SubmissionsPage = lazy(() => import("@/features/admin-event/pages/SubmissionsPage"));
@@ -146,6 +149,14 @@ export const routes = [
       {
         path: "system",
         element: <SystemStatusPage />,
+      },
+      {
+        path: "audit",
+        element: <AuditLogPage />,
+      },
+      {
+        path: "password-resets",
+        element: <PasswordResetsPage />,
       },
       {
         path: "admin-events",
@@ -403,6 +414,14 @@ export const routes = [
     element: (
       <GuestRoute>
         <RegisterPage />
+      </GuestRoute>
+    ),
+  },
+  {
+    path: "/lupa-sandi",
+    element: (
+      <GuestRoute>
+        <ForgotPasswordPage />
       </GuestRoute>
     ),
   },

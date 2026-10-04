@@ -22,6 +22,8 @@ import {
   BarChart3,
   CalendarClock,
   Server,
+  History,
+  KeyRound,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -92,6 +94,16 @@ export const sidebarMenu = {
       title: "Status Server",
       path: "/super-admin/system",
       icon: Server,
+    },
+    {
+      title: "Permintaan Sandi",
+      path: "/super-admin/password-resets",
+      icon: KeyRound,
+    },
+    {
+      title: "Jejak Audit",
+      path: "/super-admin/audit",
+      icon: History,
     },
     {
       title: "Profil",

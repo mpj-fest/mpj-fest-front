@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import QRCode from "react-qr-code";
+import api from "@/lib/axios";
+import { Printer } from "lucide-react";
 import {
   Building2,
   Users,
@@ -98,6 +101,9 @@ export default function LembagaPage() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Cetak tiket massal: { tiket: [...], namaEvent, namaLembaga } atau null
+  const [massal, setMassal] = useState(null);
+  const [siapkanTiket, setSiapkanTiket] = useState(false);
 
   const { data: eventData } = useEvents("all");
   const events = (eventData?.data || []).filter((e) => e.jenis !== "lomba");
@@ -142,6 +148,53 @@ export default function LembagaPage() {
 
   const toggleAll = () =>
     setSelected(semuaTerpilih ? [] : bisaDipilih.map((m) => m.mpjapps_id));
+
+  /**
+   * Cetak tiket SELURUH anggota lembaga pada kegiatan terpilih.
+   * Hanya tiket yang sudah lunas; QR dirender react-qr-code lalu window.print()
+   * memakai aturan #tiket-massal-print di index.css.
+   */
+  const cetakTiketMassal = async () => {
+    if (!eventId) {
+      toast.error("Pilih kegiatan terlebih dahulu.");
+      return;
+    }
+
+    setSiapkanTiket(true);
+
+    try {
+      const { data } = await api.get(`/institutions/${active.mpjapps_id}/tickets`, {
+        params: { event_id: Number(eventId) },
+      });
+
+      const payload = data?.data;
+      const bisa = (payload?.tiket || []).filter((t) => t.bisa_dicetak);
+
+      if (bisa.length === 0) {
+        const belum = payload?.ringkasan?.belum_lunas ?? 0;
+        toast.error(
+          belum > 0
+            ? `Belum ada tiket yang bisa dicetak — ${belum} anggota masih menunggu verifikasi pembayaran.`
+            : "Belum ada anggota yang terdaftar pada kegiatan ini."
+        );
+        return;
+      }
+
+      setMassal({
+        tiket: bisa,
+        event: payload.event,
+        lembaga: payload.lembaga,
+        ringkasan: payload.ringkasan,
+      });
+
+      // beri waktu QR ter-render sebelum dialog cetak dibuka
+      setTimeout(() => window.print(), 500);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal menyiapkan tiket.");
+    } finally {
+      setSiapkanTiket(false);
+    }
+  };
 
   const gantiTab = (key) => {
     setFilter(key);
@@ -730,6 +783,17 @@ export default function LembagaPage() {
                     <Send size={15} />
                     {bulkRegister.isPending ? "Memproses…" : "Daftarkan"}
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={cetakTiketMassal}
+                    disabled={siapkanTiket || !eventId}
+                    title="Cetak tiket semua anggota yang sudah lunas pada kegiatan ini"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
+                  >
+                    <Printer size={15} />
+                    {siapkanTiket ? "Menyiapkan…" : "Cetak tiket"}
+                  </button>
                 </div>
 
                 {events.length === 0 && (
@@ -780,6 +844,64 @@ export default function LembagaPage() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── BLOK CETAK TIKET MASSAL (hanya tampil saat dicetak) ── */}
+      {massal && (
+        <div id="tiket-massal-print" className="hidden bg-white text-slate-900 print:block">
+          <div className="mb-4 text-center">
+            <p className="text-lg font-bold">{massal.event?.nama}</p>
+            <p className="text-sm">
+              {massal.lembaga?.nama} · {massal.tiket.length} tiket
+            </p>
+            <p className="text-xs text-slate-500">
+              Dicetak {new Date().toLocaleString("id-ID")}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            {massal.tiket.map((t) => (
+              <div
+                key={t.ticket_id}
+                className="break-inside-avoid rounded-xl border border-slate-300 p-3 text-center"
+              >
+                <p className="truncate text-sm font-bold">{t.nama_peserta}</p>
+                <p className="text-[11px] text-slate-500">
+                  {t.niam ? `NIAM ${t.niam}` : "Peserta umum"}
+                </p>
+
+                <div className="mx-auto my-2 w-[110px]">
+                  <QRCode value={t.qr_code_content || String(t.ticket_id)} size={110} />
+                </div>
+
+                <p className="text-[10px] text-slate-500">
+                  {t.order_id || `#${t.ticket_id}`}
+                </p>
+                <p className="text-[10px] font-semibold">
+                  {t.is_scanned ? "SUDAH HADIR" : "Belum hadir"}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 flex justify-center gap-3 print:hidden">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              Cetak lagi
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMassal(null)}
+              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-600"
+            >
+              Tutup
+            </button>
           </div>
         </div>
       )}
