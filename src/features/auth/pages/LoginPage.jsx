@@ -100,14 +100,19 @@ const festival =
               <p className="flex gap-2">
                 <span className="font-semibold text-[#2a7d4b]">3.</span>
                 <span>
-                  <strong>Peserta umum</strong>: belum punya akun?{" "}
+                  <strong>Peserta umum</strong> (bukan anggota MPJ): belum punya
+                  akun?{" "}
                   <Link
                     to="/register"
                     className="font-semibold text-[#2a7d4b] underline"
                   >
                     Daftar di sini
                   </Link>{" "}
-                  — cukup nama, email, dan sandi.
+                  — cukup nama, email, dan sandi. Akun ini hanya bisa mengikuti{" "}
+                  <strong>event tertentu</strong>, yaitu event bertanda{" "}
+                  <strong>“Terbuka Untuk Semua”</strong> atau{" "}
+                  <strong>“Peserta Umum”</strong>; event{" "}
+                  <strong>“Khusus Anggota Aktif”</strong> tidak bisa diikuti.
                 </span>
               </p>
 

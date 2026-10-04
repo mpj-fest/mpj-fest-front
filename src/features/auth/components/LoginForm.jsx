@@ -242,6 +242,12 @@ shadow-xl
       </Link>
     </p>
 
+    <p className="text-center text-xs leading-relaxed text-slate-400">
+      Pendaftaran hanya untuk <strong>peserta umum</strong> — bukan anggota MPJ.
+      Akun peserta umum hanya bisa mengikuti event bertanda “Terbuka Untuk
+      Semua” atau “Peserta Umum”.
+    </p>
+
     <p className="text-center text-xs text-slate-400">
       Pesantren yang sudah punya NIP?{" "}
       <Link

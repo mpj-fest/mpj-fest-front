@@ -1,5 +1,5 @@
 import RegisterForm from "../components/RegisterForm";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function RegisterPage() {
@@ -15,6 +15,7 @@ export default function RegisterPage() {
       via-white
       to-yellow-50
       px-4
+      py-12
   "
     >
       <div
@@ -40,7 +41,7 @@ export default function RegisterPage() {
         </h1>
 
         <p className="mb-6 text-center text-sm text-slate-500">
-          Untuk peserta umum. Punya NIP pesantren?{" "}
+          Punya NIP pesantren?{" "}
           <Link
             to="/klaim-akun"
             className="font-semibold text-[#2a7d4b] underline"
@@ -50,8 +51,68 @@ export default function RegisterPage() {
           .
         </p>
 
+        {/* INFO — batasan pendaftaran (dikunci pemilik produk) */}
+        <div className="mb-7 rounded-3xl border border-[#e4b93a]/50 bg-[#fdf8ea] p-5 text-left">
+          <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <Info size={16} className="shrink-0 text-[#c88f1e]" />
+            Akun ini hanya untuk Peserta Umum
+          </p>
+
+          <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+            <li className="flex gap-2">
+              <span className="font-semibold text-[#2a7d4b]">•</span>
+              <span>
+                Pendaftaran di halaman ini <strong>terbuka untuk umum</strong>,
+                bukan untuk anggota MPJ.
+              </span>
+            </li>
+
+            <li className="flex gap-2">
+              <span className="font-semibold text-[#2a7d4b]">•</span>
+              <span>
+                <strong>Anggota MPJ tidak mendaftar di sini</strong> — akunnya
+                dibuatkan Admin Pesantren, lalu masuk memakai NIAM.
+              </span>
+            </li>
+
+            <li className="flex gap-2">
+              <span className="font-semibold text-[#2a7d4b]">•</span>
+              <span>
+                Karena itu Anda hanya bisa mengikuti{" "}
+                <strong>event tertentu</strong>, yaitu event bertanda{" "}
+                <strong>“Terbuka Untuk Semua”</strong> atau{" "}
+                <strong>“Peserta Umum”</strong>. Event bertanda{" "}
+                <strong>“Khusus Anggota Aktif”</strong> tidak bisa diikuti akun
+                ini.
+              </span>
+            </li>
+
+            <li className="flex gap-2">
+              <span className="font-semibold text-[#2a7d4b]">•</span>
+              <span>
+                Untuk <strong>lomba</strong>, pesertanya adalah{" "}
+                <strong>lembaga/pesantren</strong> — pendaftarannya dilakukan
+                Admin Pesantren lewat halaman Klaim Akun (NIP).
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        {/* FORM */}
+        <RegisterForm />
+
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Sudah punya akun?{" "}
+          <Link
+            to="/login"
+            className="font-semibold text-[#2a7d4b] underline"
+          >
+            Masuk di sini
+          </Link>
+        </p>
+
         {/* BACK BUTTON (same as ClaimAccountPage) */}
-        <div className="mb-6 mt-5 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <Link
             to="/"
             className="
@@ -73,19 +134,6 @@ export default function RegisterPage() {
             Kembali ke Beranda
           </Link>
         </div>
-
-        {/* FORM */}
-        <RegisterForm />
-
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Sudah punya akun?{" "}
-          <Link
-            to="/login"
-            className="font-semibold text-[#2a7d4b] underline"
-          >
-            Masuk di sini
-          </Link>
-        </p>
       </div>
     </section>
   );
