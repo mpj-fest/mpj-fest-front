@@ -1,4 +1,4 @@
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   MapPin,
   Users,
@@ -7,15 +7,49 @@ import {
   CheckCircle,
   Building2,
   UserRound,
+  Lock,
 } from "lucide-react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { useEventDetail } from "../hooks/useEventDetail";
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
+import { useRegisterEvent } from "@/features/registration/hooks/useRegisterEvent";
+import { useAuthStore } from "@/app/store/authStore";
 
 import LoadingState from "@/components/shared/LoadingState";
+
+/** Label permission_peserta — samakan dengan EventCard/EventForm. */
+const labelPermission = (perm) => {
+  switch (perm) {
+    case "aktif":
+      return "Khusus Anggota Aktif";
+    case "umum":
+      return "Peserta Umum";
+    default:
+      return "Terbuka Untuk Semua";
+  }
+};
+
+/**
+ * Kelayakan mengikuti event menurut permission_peserta:
+ *  - semua : siapa pun yang sudah masuk
+ *  - umum  : hanya akun Peserta Umum (hasil Daftar mandiri)
+ *  - aktif : hanya anggota MPJ (akun dibuatkan Admin Pesantren)
+ */
+const bolehIkutEvent = (perm, statusAnggota) => {
+  if (perm === "umum") return statusAnggota === "umum";
+  if (perm === "aktif") return statusAnggota === "anggota_mpj";
+  return true;
+};
+
 export default function EventDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const user = useAuthStore((state) => state.user);
+  const registerEvent = useRegisterEvent();
 
   const { data, isLoading } = useEventDetail(id);
 
@@ -61,6 +95,21 @@ export default function EventDetailPage() {
   const permission = getPermissionLabel(
     event?.permission_peserta
   );
+
+  const statusAnggota = user?.status_anggota;
+  const bolehIkut = bolehIkutEvent(event?.permission_peserta, statusAnggota);
+
+  const handleDaftar = async () => {
+    try {
+      await registerEvent.mutateAsync(Number(id));
+      toast.success("Pendaftaran berhasil");
+      queryClient.invalidateQueries({ queryKey: ["my-registrations"] });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Pendaftaran gagal. Coba lagi."
+      );
+    }
+  };
 
   if (isLoading || isLoadingRegistrations) {
     return <LoadingState label="Memuat event…" />;
@@ -177,39 +226,65 @@ export default function EventDetailPage() {
                   : "Sudah Terdaftar"}
               </div>
             ) : event?.jenis === "lomba" ? (
+              bolehIkut ? (
+                <>
+                  <button
+                    onClick={() => navigate(`/participant/daftar-lomba/${id}`)}
+                    className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
+                  >
+                    Daftar Lembaga
+                  </button>
+
+                  <p className="mt-3 text-center text-xs text-slate-500">
+                    Hanya Admin Pesantren yang dapat mendaftarkan lembaganya.
+                    Pastikan akun Admin Pesantren sudah diklaim dengan NIP.
+                  </p>
+                </>
+              ) : (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+                  <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
+                    <Lock size={16} className="text-slate-400" />
+                    Pendaftaran lembaga tidak berlaku
+                  </p>
+
+                  <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+                    Event ini bertanda{" "}
+                    <strong>{labelPermission(event?.permission_peserta)}</strong>,
+                    jadi hanya dibuka untuk peserta umum secara perorangan —
+                    bukan pendaftaran lembaga/pesantren.
+                  </p>
+                </div>
+              )
+            ) : bolehIkut ? (
               <>
                 <button
-                  onClick={() => navigate(`/participant/daftar-lomba/${id}`)}
-                  className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
+                  onClick={handleDaftar}
+                  disabled={registerEvent.isPending}
+                  className="w-full h-12 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white font-semibold transition-colors hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Daftar Lembaga
+                  {registerEvent.isPending ? "Memproses…" : "Daftar Sekarang"}
                 </button>
 
                 <p className="mt-3 text-center text-xs text-slate-500">
-                  Hanya Admin Pesantren yang dapat mendaftarkan lembaganya.
-                  Pastikan akun Admin Pesantren sudah diklaim dengan NIP.
+                  {statusAnggota === "umum"
+                    ? "Anda terdaftar sebagai peserta umum — keikutsertaan dibatasi pada event yang dibuka untuk umum."
+                    : "Pendaftaran atas nama Anda sendiri sebagai peserta."}
                 </p>
               </>
             ) : (
-              /* Kebijakan 2026: tidak ada pendaftaran personal */
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
-                <p className="text-sm font-semibold text-slate-800">
-                  Pendaftaran hanya melalui Admin Pesantren
+                <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
+                  <Lock size={16} className="text-slate-400" />
+                  Belum memenuhi syarat
                 </p>
 
                 <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
-                  Anggota tidak mendaftar sendiri. Admin Pesantren mendaftarkan
-                  anggota lembaganya (bisa sekaligus banyak) melalui menu Kelola
-                  Lembaga.
+                  Event ini bertanda{" "}
+                  <strong>{labelPermission(event?.permission_peserta)}</strong>.{" "}
+                  {event?.permission_peserta === "aktif"
+                    ? "Hanya anggota MPJ — akun yang dibuatkan Admin Pesantren — yang dapat mengikutinya."
+                    : "Hanya akun Peserta Umum yang dapat mengikutinya."}
                 </p>
-
-                <Link
-                  to="/participant/lembaga"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-semibold text-white transition hover:shadow-md"
-                >
-                  <Building2 size={16} />
-                  Buka Kelola Lembaga
-                </Link>
               </div>
             )}
           </div>
