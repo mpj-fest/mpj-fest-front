@@ -256,6 +256,13 @@ shadow-xl
       >
         Klaim Akun
       </Link>
+      {" · "}
+      <Link
+        to="/lupa-sandi"
+        className="font-medium text-slate-500 underline underline-offset-2 transition-colors hover:text-[#2a7d4b]"
+      >
+        Lupa sandi?
+      </Link>
     </p>
 
     {/* Footer */}

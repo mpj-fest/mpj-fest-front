@@ -127,6 +127,16 @@ export default function DashboardPage() {
               (1) buatkan akun anggota, (2) daftarkan anggota ke kegiatan, (3)
               unggah bukti bayar bila diminta, (4) bagikan tiket/QR ke anggota.
             </p>
+          ) : user?.status_anggota === "umum" ? (
+            <p>
+              <strong className="text-slate-800">
+                Anda masuk sebagai peserta umum.
+              </strong>{" "}
+              Akun ini Anda daftarkan sendiri, jadi belum terhubung ke
+              lembaga/pesantren mana pun. Karena itu Anda hanya dapat mengikuti{" "}
+              <strong>event yang dibuka untuk umum</strong> — untuk kegiatan
+              lembaga atau lomba, pendaftarannya dilakukan Admin Pesantren.
+            </p>
           ) : (
             <p>
               <strong className="text-slate-800">Akun Anda dibuatkan Admin Pesantren.</strong>{" "}

@@ -60,7 +60,7 @@ export default function ClaimAccountPage() {
         <h1 className="text-center text-3xl font-bold">Klaim Akun</h1>
 
         <p className="mx-auto mt-2 max-w-md text-center text-sm text-slate-500">
-          Khusus <strong>Admin Pesantren</strong> (pengurus/PIC pesantren),
+          Khusus <strong>Admin Pesantren</strong> (pengurus pesantren),
           memakai <strong>NIP</strong>. Anggota tidak perlu klaim akun — akunnya
           dibuatkan otomatis oleh Admin Pesantren.
         </p>
