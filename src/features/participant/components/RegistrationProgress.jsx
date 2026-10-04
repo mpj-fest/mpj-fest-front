@@ -20,11 +20,18 @@ import { REGISTRATION_STEPS } from "@/features/registration/registrationSteps";
 
 /**
  * Status per registrasi event (mendukung peserta dengan BANYAK event).
+ *
+ * Penting: status KARYA tidak boleh disimpulkan dari "ada karya atau belum".
+ * Dulu hanya `submissions_count` yang tersedia, sehingga begitu karya diunggah
+ * labelnya terkunci di "Karya menunggu verifikasi" (dengan spinner) walaupun
+ * panitia sudah memverifikasinya — itulah bug yang dilaporkan Admin Pesantren.
+ * Sekarang backend mengirim `submissions_verified_count` / `submissions_pending_count`.
  */
 function statusRegistrasi(r) {
   const paid = r.status_pembayaran === "settlement";
   const isLomba = (r.event?.jenis || "").toLowerCase() === "lomba";
-  const submitted = Number(r.submissions_count || 0) > 0;
+  const jumlahKarya = Number(r.submissions_count || 0);
+  const karyaTerverifikasi = Number(r.submissions_verified_count || 0) > 0;
   const cert = r.nomor_sertifikat != null;
   const scanned = Number(r.is_scanned || 0) === 1;
 
@@ -37,9 +44,11 @@ function statusRegistrasi(r) {
         : "Menunggu pembayaran HTM",
       done: false,
     };
-  if (isLomba && !submitted)
+  if (isLomba && jumlahKarya === 0)
     return { key: "karya", label: "Belum unggah karya", done: false };
-  if (isLomba && submitted)
+  if (isLomba && karyaTerverifikasi)
+    return { key: "terverifikasi", label: "Karya terverifikasi", done: true };
+  if (isLomba && jumlahKarya > 0)
     return { key: "proses", label: "Karya menunggu verifikasi", done: false };
   if (!isLomba && !scanned)
     return { key: "hadir", label: "Belum scan presensi (hadir)", done: false };
@@ -48,6 +57,7 @@ function statusRegistrasi(r) {
 
 const STATUS_STYLE = {
   done: "bg-green-100 text-green-700 ring-green-200",
+  terverifikasi: "bg-green-100 text-green-700 ring-green-200",
   bayar: "bg-amber-50 text-amber-700 ring-amber-200",
   karya: "bg-amber-50 text-amber-700 ring-amber-200",
   hadir: "bg-sky-50 text-sky-700 ring-sky-200",
@@ -94,7 +104,11 @@ export default function RegistrationProgress({ registrations = [] }) {
   const needAction = rows.filter((x) =>
     ["bayar", "karya", "hadir"].includes(x.status.key),
   );
-  const inProses = rows.filter((x) => x.status.key === "proses");
+  // Termasuk "terverifikasi": karyanya sudah lolos verifikasi, tapi panitia
+  // masih harus menerbitkan sertifikat — jadi masih relevan disebut diproses.
+  const inProses = rows.filter((x) =>
+    ["proses", "terverifikasi"].includes(x.status.key),
+  );
 
   // ringkasan chip per langkah (mendukung banyak event)
   const STEP_SUMMARY = [
