@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   MapPin,
   Users,
@@ -15,6 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEventDetail } from "../hooks/useEventDetail";
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
 import { useRegisterEvent } from "@/features/registration/hooks/useRegisterEvent";
+import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 import { useAuthStore } from "@/app/store/authStore";
 
 import LoadingState from "@/components/shared/LoadingState";
@@ -98,6 +99,16 @@ export default function EventDetailPage() {
 
   const statusAnggota = user?.status_anggota;
   const bolehIkut = bolehIkutEvent(event?.permission_peserta, statusAnggota);
+
+  // Siapa yang boleh mendaftarkan LEMBAGA ke lomba: panitia, atau pengurus pesantren
+  // (punya lembaga dengan is_admin_lembaga). Sebelumnya tombol ini tampil untuk siapa
+  // pun yang lolos permission_peserta, lalu ditolak backend dengan 403.
+  const { data: institusiData } = useMyInstitutions();
+  const lembagaDiKelola = institusiData?.data || [];
+  const bisaDaftarLembaga =
+    user?.role === "super_admin" ||
+    user?.role === "admin_event" ||
+    lembagaDiKelola.some((l) => l?.is_admin_lembaga === true);
 
   const handleDaftar = async () => {
     try {
@@ -227,19 +238,42 @@ export default function EventDetailPage() {
               </div>
             ) : event?.jenis === "lomba" ? (
               bolehIkut ? (
-                <>
-                  <button
-                    onClick={() => navigate(`/participant/daftar-lomba/${id}`)}
-                    className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
-                  >
-                    Daftar Lembaga
-                  </button>
+                bisaDaftarLembaga ? (
+                  <>
+                    <button
+                      onClick={() => navigate(`/participant/daftar-lomba/${id}`)}
+                      className="w-full h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
+                    >
+                      Daftar Lembaga
+                    </button>
 
-                  <p className="mt-3 text-center text-xs text-slate-500">
-                    Hanya Admin Pesantren yang dapat mendaftarkan lembaganya.
-                    Pastikan akun Admin Pesantren sudah diklaim dengan NIP.
-                  </p>
-                </>
+                    <p className="mt-3 text-center text-xs text-slate-500">
+                      Hanya Admin Pesantren yang dapat mendaftarkan lembaganya.
+                      Pastikan akun Admin Pesantren sudah diklaim dengan NIP.
+                    </p>
+                  </>
+                ) : (
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+                    <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
+                      <Lock size={16} className="text-slate-400" />
+                      Khusus Admin Pesantren
+                    </p>
+
+                    <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+                      Peserta lomba adalah <strong>lembaga/pesantren</strong>, jadi
+                      pendaftarannya dilakukan oleh pengurus pesantren. Akun Anda
+                      belum terhubung ke lembaga mana pun.
+                    </p>
+
+                    <Link
+                      to="/klaim-akun"
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-semibold text-white transition hover:shadow-md"
+                    >
+                      <Building2 size={16} />
+                      Klaim Akun dengan NIP
+                    </Link>
+                  </div>
+                )
               ) : (
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
                   <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
