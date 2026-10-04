@@ -21,6 +21,7 @@ import {
   Building2,
   BarChart3,
   CalendarClock,
+  Server,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -86,6 +87,11 @@ export const sidebarMenu = {
       title: "Laporan",
       path: "/super-admin/reports",
       icon: BarChart3,
+    },
+    {
+      title: "Status Server",
+      path: "/super-admin/system",
+      icon: Server,
     },
     {
       title: "Profil",
