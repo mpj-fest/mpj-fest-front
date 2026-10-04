@@ -356,10 +356,29 @@ export default function SystemStatusPage() {
           aksi={<Pil status={db.terhubung ? "ok" : "bahaya"} />}
         >
           <Baris kunci="Driver" nilai={db.driver} />
+          <Baris kunci="Versi" nilai={db.versi} />
           <Baris kunci="Nama" nilai={db.nama} judul />
           <Baris kunci="Ukuran" nilai={db.ukuran_manusia} />
           <Baris kunci="Jumlah migrasi" nilai={db.jumlah_migrasi} />
           <Baris kunci="Migrasi terakhir" nilai={db.migrasi_terakhir} judul />
+          <Baris
+            kunci="Proteksi 1 admin/pesantren"
+            nilai={
+              db.guard_admin_unik === true
+                ? "aktif (indeks unik)"
+                : db.guard_admin_unik === false
+                  ? "TIDAK AKTIF"
+                  : "—"
+            }
+          />
+
+          {db.guard_admin_pelanggaran > 0 && (
+            <p className="mt-2 rounded-2xl border border-[#e4b93a]/50 bg-[#fdf8ea] p-3 text-[11px] leading-relaxed text-slate-600">
+              Ada <strong>{db.guard_admin_pelanggaran} pesantren</strong> dengan lebih dari
+              satu Admin Pesantren. Indeks unik dilewati sampai data ini dirapikan — cabut
+              admin berlebih di menu Admin Pesantren, lalu jalankan ulang migrasi.
+            </p>
+          )}
         </Kartu>
 
         {/* ── Integrasi MPJApps ── */}
