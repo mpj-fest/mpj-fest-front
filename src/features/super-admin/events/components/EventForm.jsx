@@ -44,7 +44,21 @@ lokasi: "",
 deskripsi: "",
 permission_peserta:
 "aktif",
+pendaftaran_mulai: "",
+pendaftaran_tutup: "",
 });
+
+/**
+ * ISO dari API -> nilai untuk <input type="datetime-local"> (YYYY-MM-DDTHH:mm).
+ * Kosong bila tidak diisi — jendela pendaftaran memang opsional.
+ */
+const keInputLokal = (iso) => {
+if (!iso) return "";
+const d = new Date(iso);
+if (Number.isNaN(d.getTime())) return "";
+const pad = (n) => String(n).padStart(2, "0");
+return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 useEffect(() => {
 if (
@@ -86,6 +100,14 @@ defaultValues.deskripsi ||
 permission_peserta:
 defaultValues.permission_peserta ||
 "aktif",
+pendaftaran_mulai:
+keInputLokal(
+defaultValues.pendaftaran_mulai
+),
+pendaftaran_tutup:
+keInputLokal(
+defaultValues.pendaftaran_tutup
+),
 });
 }
 }, [defaultValues]);
@@ -347,6 +369,47 @@ return ( <form
         Semua
       </option>
     </select>
+  </div>
+
+  <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+    <p className="text-sm font-semibold text-slate-700">
+      Jendela Pendaftaran{" "}
+      <span className="font-normal text-slate-400">(opsional)</span>
+    </p>
+
+    <p className="mt-1 text-xs leading-relaxed text-slate-500">
+      Kosongkan bila pendaftaran dibuka sepanjang waktu. Kolom ini{" "}
+      <strong>terpisah</strong> dari waktu kegiatan — kegiatan yang baru
+      berlangsung bulan depan tetap bisa didaftari sekarang.
+    </p>
+
+    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label className="text-xs font-semibold text-slate-600">
+          Dibuka mulai
+        </label>
+        <input
+          type="datetime-local"
+          name="pendaftaran_mulai"
+          value={form.pendaftaran_mulai}
+          onChange={handleChange}
+          className="mt-1.5 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+        />
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold text-slate-600">
+          Ditutup pada
+        </label>
+        <input
+          type="datetime-local"
+          name="pendaftaran_tutup"
+          value={form.pendaftaran_tutup}
+          onChange={handleChange}
+          className="mt-1.5 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+        />
+      </div>
+    </div>
   </div>
 
   <div className="border-t border-slate-100 pt-6">

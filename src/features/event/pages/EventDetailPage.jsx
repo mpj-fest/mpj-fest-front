@@ -110,6 +110,30 @@ export default function EventDetailPage() {
     user?.role === "admin_event" ||
     lembagaDiKelola.some((l) => l?.is_admin_lembaga === true);
 
+  // Jendela pendaftaran (opsional). Kosong = selalu terbuka.
+  const tanggalIndo = (iso) =>
+    new Date(iso).toLocaleString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+  const alasanTutup = (() => {
+    const kini = new Date();
+
+    if (event?.pendaftaran_mulai && kini < new Date(event.pendaftaran_mulai)) {
+      return `Pendaftaran belum dibuka. Dibuka ${tanggalIndo(event.pendaftaran_mulai)}.`;
+    }
+
+    if (event?.pendaftaran_tutup && kini > new Date(event.pendaftaran_tutup)) {
+      return `Pendaftaran sudah ditutup pada ${tanggalIndo(event.pendaftaran_tutup)}.`;
+    }
+
+    return null;
+  })();
+
   const handleDaftar = async () => {
     try {
       await registerEvent.mutateAsync(Number(id));
@@ -235,6 +259,17 @@ export default function EventDetailPage() {
                 {event?.jenis === "lomba"
                   ? "Lembaga Anda Sudah Terdaftar"
                   : "Sudah Terdaftar"}
+              </div>
+            ) : alasanTutup ? (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+                <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
+                  <Lock size={16} className="text-slate-400" />
+                  Pendaftaran sedang ditutup
+                </p>
+
+                <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+                  {alasanTutup} Hubungi panitia bila Anda tetap perlu mendaftar.
+                </p>
               </div>
             ) : event?.jenis === "lomba" ? (
               bolehIkut ? (
