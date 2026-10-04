@@ -286,12 +286,25 @@ export default function SystemStatusPage() {
           />
 
           <div className="mt-4">
-            <Meter
-              judul="Swap terpakai"
-              persen={swap.persen_terpakai}
-              keterangan={`${swap.terpakai_manusia ?? "—"} dari ${swap.total_manusia ?? "—"}`}
-              ambang={ambang}
-            />
+            {swap.total_bytes ? (
+              <Meter
+                judul="Swap terpakai"
+                persen={swap.persen_terpakai}
+                keterangan={`${swap.terpakai_manusia ?? "—"} dari ${swap.total_manusia ?? "—"}`}
+                ambang={ambang}
+              />
+            ) : (
+              <div>
+                <span className={label}>Swap</span>
+
+                <p className="mt-1 text-sm font-semibold text-[#c88f1e]">Tidak ada swap aktif</p>
+
+                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+                  VPS berjalan tanpa file/partisi swap — proses yang kehabisan RAM akan
+                  langsung dibunuh (OOM), tidak dipindah ke disk.
+                </p>
+              </div>
+            )}
           </div>
         </Kartu>
 
