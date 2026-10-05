@@ -8,9 +8,15 @@ import usePublicEvents from "@/hooks/usePublicEvents";
  * pada kategori FAVORIT. Hanya tampil bila ada lomba yang membuka voting.
  */
 export default function VotingTeaserSection() {
-  const { data } = usePublicEvents("all");
+  // usePublicEvents mengembalikan { events, loading, error, refetch } — BUKAN { data }.
+  // Sebelumnya di sini tertulis `const { data } = usePublicEvents("all")`, sehingga
+  // `data` selalu undefined, daftarnya selalu kosong, dan SELURUH section voting
+  // tidak pernah tampil walau ada lomba yang sedang membuka voting.
+  const { events: semuaEvent } = usePublicEvents("all");
+  const daftar = Array.isArray(semuaEvent) ? semuaEvent : [];
+
   // Hanya lomba yang votingnya SEDANG dibuka (backend: voting_status === "open").
-  const events = (data?.data || []).filter(
+  const events = daftar.filter(
     (e) => e.jenis === "lomba" && e.voting_status === "open",
   );
 
