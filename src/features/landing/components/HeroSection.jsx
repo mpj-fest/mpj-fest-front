@@ -194,9 +194,9 @@ export default function HeroSection() {
                 {festival?.lokasi || "Jawa Timur, Indonesia"}
               </div>
 
-              {/* kartu mini event pertama */}
+              {/* daftar event */}
               <div className="mt-6 space-y-3">
-                {events.slice(0, 3).map((e) => (
+                {events.map((e) => (
                   <div
                     key={e.id}
                     className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white/80 px-4 py-3 transition hover:border-green-200"
@@ -216,6 +216,16 @@ export default function HeroSection() {
                     </span>
                   </div>
                 ))}
+
+                {events.length > 0 && (
+                  <SectionLink
+                    id="event"
+                    className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-slate-200 px-4 py-3 text-xs font-bold text-slate-500 transition hover:border-green-300 hover:text-green-700"
+                  >
+                    Lihat semua {events.length} event
+                    <ArrowRight size={14} />
+                  </SectionLink>
+                )}
 
                 {events.length === 0 && (
                   <div className="rounded-2xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">
