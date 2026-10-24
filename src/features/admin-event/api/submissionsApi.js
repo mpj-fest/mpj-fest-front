@@ -7,7 +7,7 @@ export const getSubmissions = async (
     await axiosClient.get(
       "/admin/submissions",
       {
-        params: festivalId
+        params: festivalId && festivalId !== "all"
           ? {
               festival_id:
                 festivalId,
@@ -28,7 +28,7 @@ export const getSubmission =
       await axiosClient.get(
         `/admin/submissions/${id}`,
         {
-          params: festivalId
+          params: festivalId && festivalId !== "all"
             ? {
                 festival_id:
                   festivalId,
