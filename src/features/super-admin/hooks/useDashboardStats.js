@@ -6,7 +6,7 @@ export function useDashboardStats(festivalId) {
     queryKey: ["dashboard-stats", festivalId],
     queryFn: async () => {
       const { data } = await api.get("/admin/dashboard/stats", {
-        params: festivalId ? { festival_id: festivalId } : {},
+        params: festivalId && festivalId !== "all" ? { festival_id: festivalId } : {},
       });
       return data;
     },
