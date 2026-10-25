@@ -12,6 +12,9 @@ import {
   CheckCircle2,
   RefreshCw,
   Trash2,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -26,6 +29,7 @@ import {
 import { deletePesantrenAdmin, deleteInstitution } from "../trash/api/trashApi";
 import { SkeletonTable } from "@/components/shared/Skeleton";
 import RowActionsMenu from "@/components/shared/RowActionsMenu";
+import DataTablePagination from "@/components/shared/DataTablePagination";
 import ListEmpty from "@/components/shared/ListEmpty";
 import StatCard from "@/components/dashboard/StatCard";
 
@@ -40,6 +44,18 @@ export default function PesantrenAdminsPage() {
   const [copied, setCopied] = useState(false);
   const [busyId, setBusyId] = useState(null);
   const [syncing, setSyncing] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("all"); // 'all' | 'claimed' | 'unclaimed' | 'pending'
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(25);
+  const [sortField, setSortField] = useState("nama");
+  const [sortDir, setSortDir] = useState("asc");
+
+  const toggleSort = (field) => {
+    if (sortField === field) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortField(field); setSortDir("asc"); }
+  };
+
+
 
   const queryClient = useQueryClient();
 
@@ -48,8 +64,34 @@ export default function PesantrenAdminsPage() {
     queryFn: () => getPesantrenAdmins(search),
   });
 
-  const rows = data?.data || [];
-  const sudahPunya = rows.filter((r) => r.punya_admin).length;
+  const rawRows = data?.data || [];
+  const sudahPunya = rawRows.filter((r) => r.punya_admin).length;
+
+  const filteredRows = rawRows
+    .filter((r) => {
+      if (statusFilter === "claimed") return r.punya_admin && r.admin?.is_approved;
+      if (statusFilter === "pending") return r.punya_admin && !r.admin?.is_approved;
+      if (statusFilter === "unclaimed") return !r.punya_admin;
+      return true;
+    })
+    .sort((a, b) => {
+      let va = "";
+      let vb = "";
+      if (sortField === "nama") { va = a.nama || ""; vb = b.nama || ""; }
+      else if (sortField === "nip") { va = a.nip || ""; vb = b.nip || ""; }
+      else if (sortField === "kota") { va = a.kota || ""; vb = b.kota || ""; }
+      else if (sortField === "admin") { va = a.admin?.nama || "\uffff"; vb = b.admin?.nama || "\uffff"; }
+      else if (sortField === "status") {
+        va = a.punya_admin ? (a.admin?.is_approved ? "1" : "2") : "3";
+        vb = b.punya_admin ? (b.admin?.is_approved ? "1" : "2") : "3";
+      }
+      const cmp = va.toString().localeCompare(vb.toString(), "id", { numeric: true });
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+
+  const totalPages = Math.ceil(filteredRows.length / perPage) || 1;
+  const paginatedRows = filteredRows.slice((page - 1) * perPage, page * perPage);
+  const rows = paginatedRows;
 
   const resetSandi = async (row) => {
     try {
@@ -219,7 +261,7 @@ export default function PesantrenAdminsPage() {
         <StatCard
           variant="compact"
           title="Total pesantren (snapshot)"
-          value={rows.length}
+          value={rawRows.length}
           icon={Building2}
           tone="sky"
         />
@@ -230,22 +272,22 @@ export default function PesantrenAdminsPage() {
           value={sudahPunya}
           icon={ShieldCheck}
           tone="emerald"
-          progress={rows.length ? Math.round((sudahPunya / rows.length) * 100) : 0}
-          progressLabel={`${sudahPunya}/${rows.length}`}
+progress={rawRows.length ? Math.round((sudahPunya / rawRows.length) * 100) : 0}
+          progressLabel={`${sudahPunya}/${rawRows.length}`}
         />
 
         <StatCard
           variant="compact"
           title="Belum diklaim"
-          value={rows.length - sudahPunya}
+          value={rawRows.length - sudahPunya}
           icon={ShieldAlert}
           tone="amber"
           progress={
-            rows.length
-              ? Math.round(((rows.length - sudahPunya) / rows.length) * 100)
-              : 0
+rawRows.length
+              ? Math.round(((rawRows.length - sudahPunya) / rawRows.length) * 100)
+  : 0
           }
-          progressLabel={`${rows.length - sudahPunya}/${rows.length}`}
+          progressLabel={`${rawRows.length - sudahPunya}/${rawRows.length}`}
         />
       </div>
 
@@ -290,9 +332,14 @@ export default function PesantrenAdminsPage() {
       {/* DAFTAR */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-slate-900">
-            Daftar Pesantren &amp; Admin
-          </h2>
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Daftar Pesantren &amp; Admin
+            </h2>
+            <p className="text-xs text-slate-500">
+              Total {rawRows.length} pesantren · {filteredRows.length} sesuai filter
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -303,7 +350,7 @@ export default function PesantrenAdminsPage() {
 
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Cari nama / NIP…"
                 className="w-64 rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500"
               />
@@ -330,9 +377,33 @@ export default function PesantrenAdminsPage() {
           </span>
         </p>
 
-        {isLoading ? (
+
+        {/* Filter status tab */}
+        <div className="mt-4 flex flex-wrap gap-2 border-b border-slate-100 pb-3">
+          {[
+            { key: "all", label: `Semua (${rawRows.length})` },
+            { key: "claimed", label: `Sudah Diklaim (${rawRows.filter(r => r.punya_admin && r.admin?.is_approved).length})` },
+            { key: "pending", label: `Menunggu (${rawRows.filter(r => r.punya_admin && !r.admin?.is_approved).length})` },
+            { key: "unclaimed", label: `Belum Diklaim (${rawRows.filter(r => !r.punya_admin).length})` },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => { setStatusFilter(tab.key); setPage(1); }}
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                statusFilter === tab.key
+                  ? "bg-[#2a7d4b] text-white shadow-sm"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+                {isLoading ? (
           <SkeletonTable rows={5} cols={4} className="mt-5" />
-        ) : rows.length === 0 ? (
+        ) : filteredRows.length === 0 ? (
           <ListEmpty
             className="mt-4"
             icon={Building2}
@@ -340,15 +411,32 @@ export default function PesantrenAdminsPage() {
             description="Snapshot lokal terisi otomatis saat Admin Pesantren klaim akun atau saat data anggota diakses — atau tekan tombol Sinkron Pesantren di atas."
           />
         ) : (
+          <>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">
-                  <th className="py-2 pr-4">Pesantren</th>
-                  <th className="py-2 pr-4">NIP</th>
-                  <th className="py-2 pr-4">Status</th>
-                  <th className="py-2 pr-4">Admin Pemegang Akun</th>
-                  <th className="py-2 text-right">Aksi</th>
+                  <th className="py-2 pr-4">
+                    <button type="button" onClick={() => toggleSort("nama")} className="inline-flex items-center gap-1.5 hover:text-slate-900">
+                      Pesantren
+                      {sortField === "nama" ? (sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="opacity-40" />}
+                    </button>
+                  </th>                  <th className="py-2 pr-4">
+                    <button type="button" onClick={() => toggleSort("nip")} className="inline-flex items-center gap-1.5 hover:text-slate-900">
+                      NIP
+                      {sortField === "nip" ? (sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="opacity-40" />}
+                    </button>
+                  </th>                  <th className="py-2 pr-4">
+                    <button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1.5 hover:text-slate-900">
+                      Status
+                      {sortField === "status" ? (sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="opacity-40" />}
+                    </button>
+                  </th>                  <th className="py-2 pr-4">
+                    <button type="button" onClick={() => toggleSort("admin")} className="inline-flex items-center gap-1.5 hover:text-slate-900">
+                      Admin Pemegang Akun
+                      {sortField === "admin" ? (sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="opacity-40" />}
+                    </button>
+                  </th>                  <th className="py-2 text-right">Aksi</th>
                 </tr>
               </thead>
 
@@ -450,6 +538,16 @@ export default function PesantrenAdminsPage() {
               </tbody>
             </table>
           </div>
+
+          <DataTablePagination
+            page={page}
+            totalPages={totalPages}
+            perPage={perPage}
+            total={filteredRows.length}
+            onPageChange={setPage}
+            onPerPageChange={(n) => { setPerPage(n); setPage(1); }}
+          />
+          </>
         )}
       </div>
     </div>
