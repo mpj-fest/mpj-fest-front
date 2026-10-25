@@ -25,6 +25,7 @@ import {
 } from "../api/pesantrenAdminApi";
 import { deletePesantrenAdmin, deleteInstitution } from "../trash/api/trashApi";
 import { SkeletonTable } from "@/components/shared/Skeleton";
+import RowActionsMenu from "@/components/shared/RowActionsMenu";
 import ListEmpty from "@/components/shared/ListEmpty";
 import StatCard from "@/components/dashboard/StatCard";
 
@@ -401,57 +402,48 @@ export default function PesantrenAdminsPage() {
                     </td>
 
                     <td className="py-3 text-right">
-                      <div className="flex flex-wrap justify-end gap-2">
-                      {row.punya_admin && (
-                        <div className="flex justify-end gap-2">
-                          {!row.admin.is_approved && (
-                            <button
-                              disabled={busyId === row.admin.user_id}
-                              onClick={() => setujuiAdmin(row)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
-                            >
-                              <CheckCircle2 size={12} />
-                              Setujui
-                            </button>
-                          )}
-
-                          <button
-                            disabled={busyId === row.admin.user_id}
-                            onClick={() => resetSandi(row)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-                          >
-                            <KeyRound size={12} />
-                            Reset sandi
-                          </button>
-
-                          <button
-                            disabled={busyId === row.admin.user_id}
-                            onClick={() => cabutAdmin(row)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                          >
-                            <UserMinus size={12} />
-                            Cabut admin
-                          </button>
-                          <button
-                            disabled={busyId === row.admin.user_id}
-                            onClick={() => hapusAdmin(row)}
-                            className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
-                          >
-                            <Trash2 size={12} />
-                            Hapus akun
-                          </button>
-                        </div>
-                      )}
-
-                      <button
-                        disabled={busyId === `inst-${row.institution_id}`}
-                        onClick={() => hapusPesantren(row)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
-                      >
-                        <Trash2 size={12} />
-                        Hapus pesantren
-                      </button>
-                      </div>
+                      <RowActionsMenu
+                        items={[
+                          ...(row.punya_admin
+                            ? [
+                                ...(row.admin.is_approved
+                                  ? []
+                                  : [
+                                      {
+                                        label: "Setujui",
+                                        icon: CheckCircle2,
+                                        onClick: () => setujuiAdmin(row),
+                                      },
+                                    ]),
+                                {
+                                  label: "Reset sandi",
+                                  icon: KeyRound,
+                                  onClick: () => resetSandi(row),
+                                },
+                                {
+                                  label: "Cabut admin",
+                                  icon: UserMinus,
+                                  onClick: () => cabutAdmin(row),
+                                },
+                                {
+                                  label: "Hapus akun",
+                                  icon: Trash2,
+                                  tone: "danger",
+                                  onClick: () => hapusAdmin(row),
+                                  divider: true,
+                                },
+                              ]
+                            : []),
+                          {
+                            label: "Hapus pesantren",
+                            icon: Trash2,
+                            tone: "danger",
+                            onClick: () => hapusPesantren(row),
+                          },
+                        ]}
+                        disabled={busyId === row.admin?.user_id || busyId === `inst-${row.institution_id}`}
+                        label="Aksi"
+                      />
                     </td>
                   </tr>
                 ))}
