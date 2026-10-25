@@ -10,6 +10,7 @@ import {
   X,
   ImageIcon,
   Vote,
+  Trash2,
 } from "lucide-react";
 
 import { usePaymentHistory } from "../hooks/usePaymentHistory";
@@ -24,6 +25,8 @@ import {
 } from "@/features/voting/hooks/useVotePurchaseAdmin";
 
 import { useAuthStore } from "@/app/store/authStore";
+import { useQueryClient } from "@tanstack/react-query";
+import { deleteRegistrationPermanent } from "@/features/super-admin/trash/api/trashApi";
 import { getRoleBasePath } from "@/utils/rolePath";
 
 export default function PaymentHistoryPage() {
@@ -70,6 +73,32 @@ export default function PaymentHistoryPage() {
   const baseUrl = apiUrl.replace(/\/api\/?$/, "");
 
   const verifyMutation = useVerifyPayment();
+
+  const queryClient = useQueryClient();
+  const [deletingId, setDeletingId] = useState(null);
+  const isSuperAdmin = user?.role === "super_admin";
+
+  const handleDeleteRegistration = async (payment) => {
+    const pendaftar =
+      payment.institution?.nama || payment.user?.nama || `#${payment.id}`;
+    const yakin = window.confirm(
+      `Hapus PERMANEN pendaftar "${pendaftar}" di ${payment.event?.nama || "event ini"}?\n\n` +
+        "Ikut terhapus: riwayat pembayaran & bukti transfer, karya, nilai juri, vote, dan kehadiran. " +
+        "Akun peserta tidak dihapus.\n\nTindakan ini tidak bisa dibatalkan."
+    );
+    if (!yakin) return;
+
+    try {
+      setDeletingId(payment.id);
+      const res = await deleteRegistrationPermanent(payment.id);
+      toast.success(res?.message || "Pendaftar dihapus permanen");
+      queryClient.invalidateQueries();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal menghapus pendaftar");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const handleVerify = (registrationId, action) => {
     const confirmMsg =
@@ -294,6 +323,17 @@ export default function PaymentHistoryPage() {
               <Receipt size={16} />
               Lihat Invoice
             </Link>
+
+            {isSuperAdmin && (
+              <button
+                onClick={() => handleDeleteRegistration(payment)}
+                disabled={deletingId === payment.id}
+                className="ml-2 inline-flex items-center gap-2 rounded-2xl border border-red-200 px-4 py-2 font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+              >
+                <Trash2 size={16} />
+                Hapus Pendaftar
+              </button>
+            )}
           </div>
         </div>
       ))}

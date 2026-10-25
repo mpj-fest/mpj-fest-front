@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   CheckCircle2,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ import {
   approvePesantrenAdmin,
   syncPesantren,
 } from "../api/pesantrenAdminApi";
+import { deletePesantrenAdmin } from "../trash/api/trashApi";
 import { SkeletonTable } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
 import StatCard from "@/components/dashboard/StatCard";
@@ -80,6 +82,30 @@ export default function PesantrenAdminsPage() {
       queryClient.invalidateQueries({ queryKey: ["pesantren-admins"] });
     } catch (err) {
       toast.error(err.response?.data?.message || "Gagal mencabut admin");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const hapusAdmin = async (row) => {
+    const yakin = window.confirm(
+      `Hapus akun Admin Pesantren ${row.admin.nama} (${row.nama})?\n\n` +
+        "Akun dipindah ke menu Sampah dan bisa dipulihkan. Data pesantren dari MPJApps tetap ada, " +
+        "dan NIP pesantren bisa diklaim ulang oleh pengurus yang sah."
+    );
+
+    if (!yakin) return;
+
+    try {
+      setBusyId(row.admin.user_id);
+
+      const res = await deletePesantrenAdmin(row.admin.user_id);
+
+      toast.success(res?.message || "Akun dipindahkan ke Sampah");
+      queryClient.invalidateQueries({ queryKey: ["pesantren-admins"] });
+      queryClient.invalidateQueries({ queryKey: ["trash"] });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Gagal menghapus akun");
     } finally {
       setBusyId(null);
     }
@@ -374,6 +400,14 @@ export default function PesantrenAdminsPage() {
                           >
                             <UserMinus size={12} />
                             Cabut admin
+                          </button>
+                          <button
+                            disabled={busyId === row.admin.user_id}
+                            onClick={() => hapusAdmin(row)}
+                            className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+                          >
+                            <Trash2 size={12} />
+                            Hapus
                           </button>
                         </div>
                       )}
