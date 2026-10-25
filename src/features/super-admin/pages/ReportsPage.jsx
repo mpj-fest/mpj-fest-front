@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   Award,
   Info,
+  FileSpreadsheet,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,19 +16,10 @@ import { useReportSummary } from "../hooks/useReport";
 import { getReportParticipants } from "@/features/attendance/api/attendanceReportApi";
 import { Skeleton, SkeletonCardGrid } from "@/components/shared/Skeleton";
 import StatCard from "@/components/dashboard/StatCard";
+import { exportRekapXlsx, exportPesertaXlsx } from "@/utils/reportExportExcel";
 
 const rupiah = (value) =>
   `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
-
-const csvDownload = (rows, filename) => {
-  const url = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
-  const a = document.createElement("a");
-
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-};
 
 /**
  * Laporan panitia (Fase E).
@@ -35,39 +27,38 @@ const csvDownload = (rows, filename) => {
  */
 export default function ReportsPage() {
   const { data, isLoading } = useReportSummary();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null);
 
   const events = data?.data?.events || [];
   const total = data?.data?.total || {};
   const perJenis = data?.data?.per_jenis || {};
 
-  const unduhRekap = () => {
-    if (events.length === 0) return;
+  const unduhRekap = async () => {
+    if (events.length === 0) {
+      toast.error("Belum ada event untuk direkap");
+      return;
+    }
 
-    csvDownload(
-      [
-        "Event;Jenis;Peserta;Lembaga;Lunas;Pending;Hadir;Sertifikat;Pendapatan",
-        ...events.map((e) =>
-          [
-            e.event,
-            e.jenis === "lomba" ? "Lomba (lembaga)" : "Non-Lomba (anggota)",
-            e.peserta,
-            e.lembaga,
-            e.lunas,
-            e.pending,
-            e.hadir,
-            e.sertifikat,
-            e.pendapatan,
-          ].join(";")
-        ),
-      ],
-      "laporan-mpj-fest.csv"
-    );
+    try {
+      setBusy("rekap");
+      await exportRekapXlsx({
+        events,
+        total,
+        perJenis,
+        dibuatOleh: data?.data?.dibuat_oleh,
+      });
+      toast.success("Rekap XLSX diunduh");
+    } catch (err) {
+      console.error(err);
+      toast.error("Gagal membuat file rekap");
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const unduhPeserta = async (eventId, eventName) => {
+  const unduhPeserta = async (eventId) => {
     try {
-      setBusy(true);
+      setBusy(eventId);
 
       const res = await getReportParticipants(eventId);
       const rows = res?.data || [];
@@ -77,30 +68,18 @@ export default function ReportsPage() {
         return;
       }
 
-      csvDownload(
-        [
-          "Peserta;NIAM;Lembaga;WhatsApp;Status Bayar;Hadir;Waktu Absen;No Sertifikat",
-          ...rows.map((r) =>
-            [
-              r.peserta,
-              r.niam || "-",
-              r.lembaga || "-",
-              r.whatsapp || "-",
-              r.status_pembayaran,
-              r.hadir ? "Hadir" : "Belum",
-              r.scanned_at || "-",
-              r.nomor_sertifikat || "-",
-            ].join(";")
-          ),
-        ],
-        `peserta-${eventName}.csv`
-      );
+      await exportPesertaXlsx({
+        event: res.event,
+        peserta: rows,
+        dibuatOleh: data?.data?.dibuat_oleh,
+      });
 
-      toast.success(`${rows.length} peserta diunduh`);
+      toast.success(`${rows.length} peserta diunduh (XLSX)`);
     } catch (err) {
+      console.error(err);
       toast.error(err.response?.data?.message || "Gagal mengunduh daftar peserta");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -203,15 +182,22 @@ export default function ReportsPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={unduhRekap}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-2.5 text-sm font-semibold text-white transition hover:shadow-md"
+              disabled={busy !== null}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-2.5 text-sm font-semibold text-white transition hover:shadow-md disabled:opacity-60"
             >
-              <Download size={15} />
-              Unduh rekap (CSV)
+              <FileSpreadsheet size={15} />
+              {busy === "rekap" ? "Menyiapkan…" : "Unduh rekap (Excel)"}
             </button>
 
             <span className="text-sm text-slate-500">
               Total pendapatan tercatat:{" "}
               <strong className="text-slate-900">{rupiah(total.pendapatan)}</strong>
+              {total.potensi > 0 && (
+                <>
+                  {" "}· belum masuk{" "}
+                  <strong className="text-amber-700">{rupiah(total.potensi)}</strong>
+                </>
+              )}
             </span>
           </div>
 
@@ -226,7 +212,7 @@ export default function ReportsPage() {
               </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[760px] text-sm">
+                <table className="w-full min-w-[1000px] text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">
                       <th className="py-2 pr-4">Event</th>
@@ -234,8 +220,11 @@ export default function ReportsPage() {
                       <th className="py-2 pr-4 text-right">Peserta</th>
                       <th className="py-2 pr-4 text-right">Lembaga</th>
                       <th className="py-2 pr-4 text-right">Lunas</th>
+                      <th className="py-2 pr-4 text-right">Belum Lunas</th>
+                      <th className="py-2 pr-4 text-right">Gagal</th>
                       <th className="py-2 pr-4 text-right">Hadir</th>
                       <th className="py-2 pr-4 text-right">Sertifikat</th>
+                      <th className="py-2 pr-4 text-right">Karya</th>
                       <th className="py-2 pr-4 text-right">Pendapatan</th>
                       <th className="py-2 text-right">Aksi</th>
                     </tr>
@@ -244,8 +233,12 @@ export default function ReportsPage() {
                   <tbody>
                     {events.map((event) => (
                       <tr key={event.event_id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/70">
-                        <td className="py-3 pr-4 font-medium text-slate-800">
-                          {event.event}
+                        <td className="py-3 pr-4">
+                          <p className="font-medium text-slate-800">{event.event}</p>
+                          <p className="text-xs text-slate-400">
+                            {rupiah(event.htm)} · kuota {event.kuota ?? "∞"}
+                            {event.kuota ? ` (${persen(event.peserta, event.kuota)}% terisi)` : ""}
+                          </p>
                         </td>
 
                         <td className="py-3 pr-4">
@@ -263,20 +256,31 @@ export default function ReportsPage() {
                         <td className="py-3 pr-4 text-right">{event.peserta}</td>
                         <td className="py-3 pr-4 text-right">{event.lembaga}</td>
                         <td className="py-3 pr-4 text-right">{event.lunas}</td>
-                        <td className="py-3 pr-4 text-right">{event.hadir}</td>
-                        <td className="py-3 pr-4 text-right">{event.sertifikat}</td>
+                        <td className="py-3 pr-4 text-right text-amber-700">{(event.pending || 0) + (event.verifikasi || 0)}</td>
+                        <td className="py-3 pr-4 text-right text-red-600">{event.gagal || 0}</td>
                         <td className="py-3 pr-4 text-right">
-                          {rupiah(event.pendapatan)}
+                          {event.hadir}
+                          {event.lunas > 0 && (
+                            <span className="ml-1 text-xs text-slate-400">({persen(event.hadir, event.lunas)}%)</span>
+                          )}
+                        </td>
+                        <td className="py-3 pr-4 text-right">{event.sertifikat}</td>
+                        <td className="py-3 pr-4 text-right">{event.jenis === "lomba" ? event.karya || 0 : "–"}</td>
+                        <td className="py-3 pr-4 text-right">
+                          <p>{rupiah(event.pendapatan)}</p>
+                          {event.potensi > 0 && (
+                            <p className="text-xs text-amber-600">+{rupiah(event.potensi)} tertunda</p>
+                          )}
                         </td>
 
                         <td className="py-3 text-right">
                           <button
-                            disabled={busy}
-                            onClick={() => unduhPeserta(event.event_id, event.event)}
+                            disabled={busy !== null}
+                            onClick={() => unduhPeserta(event.event_id)}
                             className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
                           >
-                            <Download size={12} />
-                            Peserta
+                            <FileSpreadsheet size={12} />
+                            {busy === event.event_id ? "Menyiapkan…" : "Peserta (Excel)"}
                           </button>
                         </td>
                       </tr>
