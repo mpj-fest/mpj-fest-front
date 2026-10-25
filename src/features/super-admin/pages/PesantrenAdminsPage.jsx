@@ -23,7 +23,7 @@ import {
   approvePesantrenAdmin,
   syncPesantren,
 } from "../api/pesantrenAdminApi";
-import { deletePesantrenAdmin } from "../trash/api/trashApi";
+import { deletePesantrenAdmin, deleteInstitution } from "../trash/api/trashApi";
 import { SkeletonTable } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
 import StatCard from "@/components/dashboard/StatCard";
@@ -106,6 +106,36 @@ export default function PesantrenAdminsPage() {
       queryClient.invalidateQueries({ queryKey: ["trash"] });
     } catch (err) {
       toast.error(err.response?.data?.message || "Gagal menghapus akun");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const hapusPesantren = async (row) => {
+    const yakin = window.confirm(
+      `Hapus data pesantren "${row.nama}"${row.nip ? ` (NIP ${row.nip})` : ""}?\n\n` +
+        (row.punya_admin
+          ? `Akun Admin Pesantren ${row.admin.nama} juga ikut dipindah ke Sampah.\n`
+          : "") +
+        "Data masuk ke menu Sampah dan bisa dipulihkan. Data di MPJApps tidak berubah, " +
+        "dan sinkronisasi tidak akan menghidupkannya lagi selama masih di Sampah."
+    );
+
+    if (!yakin) return;
+
+    try {
+      setBusyId(`inst-${row.institution_id}`);
+
+      if (row.punya_admin) {
+        await deletePesantrenAdmin(row.admin.user_id);
+      }
+      const res = await deleteInstitution(row.institution_id);
+
+      toast.success(res?.message || "Pesantren dipindahkan ke Sampah");
+      queryClient.invalidateQueries({ queryKey: ["pesantren-admins"] });
+      queryClient.invalidateQueries({ queryKey: ["trash"] });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Gagal menghapus pesantren");
     } finally {
       setBusyId(null);
     }
@@ -371,6 +401,7 @@ export default function PesantrenAdminsPage() {
                     </td>
 
                     <td className="py-3 text-right">
+                      <div className="flex flex-wrap justify-end gap-2">
                       {row.punya_admin && (
                         <div className="flex justify-end gap-2">
                           {!row.admin.is_approved && (
@@ -407,10 +438,20 @@ export default function PesantrenAdminsPage() {
                             className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
                           >
                             <Trash2 size={12} />
-                            Hapus
+                            Hapus akun
                           </button>
                         </div>
                       )}
+
+                      <button
+                        disabled={busyId === `inst-${row.institution_id}`}
+                        onClick={() => hapusPesantren(row)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                      >
+                        <Trash2 size={12} />
+                        Hapus pesantren
+                      </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -27,7 +27,8 @@ const TABS = [
   { key: "events", label: "Event" },
   { key: "timelines", label: "Timeline" },
   { key: "contacts", label: "Kontak" },
-  { key: "admin_pesantren", label: "Admin Pesantren" },
+  { key: "institutions", label: "Pesantren" },
+  { key: "admin_pesantren", label: "Akun Admin Pesantren" },
   { key: "judges", label: "Juri" },
 ];
 
@@ -37,7 +38,8 @@ const TYPE_META = {
   event: { path: "events", label: "Event", icon: CalendarDays },
   timeline: { path: "timelines", label: "Timeline", icon: CalendarClock },
   contact: { path: "contacts", label: "Kontak", icon: MessageCircle },
-  admin_pesantren: { path: "admin_pesantren", label: "Admin Pesantren", icon: Building2 },
+  institution: { path: "institutions", label: "Pesantren", icon: Building2 },
+  admin_pesantren: { path: "admin_pesantren", label: "Akun Admin Pesantren", icon: Users },
   judge: { path: "judges", label: "Juri", icon: Users },
 };
 
@@ -59,6 +61,8 @@ const detailText = (item) => {
       return d.festival ? `Festival: ${d.festival}` : "";
     case "contact":
       return d.number || "";
+    case "institution":
+      return [d.nip ? `NIP ${d.nip}` : "belum ada NIP", d.kota, d.region].filter(Boolean).join(" · ");
     case "admin_pesantren":
       return [d.pesantren, d.email].filter(Boolean).join(" · ");
     case "judge":
