@@ -4,7 +4,8 @@
  */
 
 export const loadWorkbook = async () => {
-  const { Workbook } = await import("exceljs");
+  const mod = await import("exceljs");
+  const Workbook = mod.Workbook || mod.default?.Workbook || mod.default;
   const wb = new Workbook();
   wb.creator = "MPJ Fest";
   wb.created = new Date();
@@ -211,7 +212,9 @@ export const downloadWorkbook = async (wb, filename) => {
 
 export const wib = (value, withTime = true) => {
   if (!value) return "-";
-  const d = new Date(value);
+  // Tanggal tanpa zona waktu (mis. "2026-11-30 23:59:00") dari backend = WIB.
+  const naive = typeof value === "string" && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(value);
+  const d = new Date(naive ? `${value.replace(" ", "T")}+07:00` : value);
   if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleString("id-ID", {
     timeZone: "Asia/Jakarta",
