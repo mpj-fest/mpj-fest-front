@@ -1,5 +1,6 @@
 import {
   LayoutDashboard,
+  Trash2,
   CalendarDays,
   Trophy,
   Users,
@@ -109,6 +110,11 @@ export const sidebarMenu = {
       title: "Profil",
       path: "/super-admin/profile",
       icon: UserRound,
+    },
+    {
+      title: "Sampah",
+      path: "/super-admin/trash",
+      icon: Trash2,
     },
   ],
 

@@ -25,6 +25,7 @@ const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAtten
 const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
 const PesantrenAdminsPage = lazy(() => import("@/features/super-admin/pages/PesantrenAdminsPage"));
 const SystemStatusPage = lazy(() => import("@/features/super-admin/system-status/pages/SystemStatusPage"));
+const TrashPage = lazy(() => import("@/features/super-admin/trash/pages/TrashPage"));
 const AuditLogPage = lazy(() => import("@/features/super-admin/audit-log/pages/AuditLogPage"));
 const PasswordResetsPage = lazy(() => import("@/features/super-admin/password-resets/pages/PasswordResetsPage"));
 const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswordPage"));
@@ -153,6 +154,10 @@ export const routes = [
       {
         path: "audit",
         element: <AuditLogPage />,
+      },
+      {
+        path: "trash",
+        element: <TrashPage />,
       },
       {
         path: "password-resets",
