@@ -25,3 +25,10 @@ export const deletePesantrenAdmin = async (userId) => {
   const { data } = await axiosClient.delete(`/admin-pesantren/admins/${userId}`);
   return data;
 };
+
+export const deleteInstitution = async (institutionId) => {
+  const { data } = await axiosClient.delete(
+    `/admin-pesantren/institutions/${institutionId}`
+  );
+  return data;
+};
