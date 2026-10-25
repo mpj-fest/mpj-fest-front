@@ -41,13 +41,25 @@ export default function ReportsPage() {
 
     try {
       setBusy("rekap");
+
+      // Ambil daftar peserta tiap event (paralel) untuk sheet per event
+      const hasil = await Promise.all(
+        events.map((e) =>
+          e.peserta > 0
+            ? getReportParticipants(e.event_id).then((res) => [e.event_id, res?.data || []])
+            : Promise.resolve([e.event_id, []])
+        )
+      );
+      const participantsMap = Object.fromEntries(hasil);
+
       await exportRekapXlsx({
         events,
         total,
         perJenis,
         dibuatOleh: data?.data?.dibuat_oleh,
+        participantsMap,
       });
-      toast.success("Rekap XLSX diunduh");
+      toast.success(`Rekap diunduh: ringkasan + ${events.length} sheet peserta per event`);
     } catch (err) {
       console.error(err);
       toast.error("Gagal membuat file rekap");
