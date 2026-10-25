@@ -8,6 +8,123 @@ import {
   TONE,
 } from "./excelExport";
 
+/**
+ * Sanitasi nama sheet Excel:
+ * - Maksimal 31 karakter
+ * - Karakter terlarang: : \ / ? * [ ]
+ * - Hindari duplikasi jika ada event bernama mirip
+ */
+export const sanitizeSheetName = (nama, fallback = "Sheet", usedNames = new Set()) => {
+  let clean = String(nama || fallback)
+    .replace(/[:\\/?*[\]]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 31);
+
+  if (!clean) clean = fallback.slice(0, 31);
+
+  let candidate = clean;
+  let counter = 2;
+  while (usedNames.has(candidate.toLowerCase())) {
+    const suffix = ` (${counter})`;
+    candidate = clean.slice(0, 31 - suffix.length) + suffix;
+    counter += 1;
+  }
+  usedNames.add(candidate.toLowerCase());
+  return candidate;
+};
+
+/**
+ * Buat satu sheet daftar peserta untuk satu event ke dalam workbook.
+ */
+export const appendPesertaSheet = (wb, { event, peserta, sheetName, dibuatOleh }) => {
+  const lomba = event.jenis === "lomba";
+
+  const rows = peserta.map((p, i) => ({
+    no: i + 1,
+    order: p.order_id || "-",
+    daftar: wib(p.tanggal_daftar),
+    nama: p.peserta || "-",
+    niam: p.niam || "-",
+    jabatan: p.jabatan || "-",
+    jalur: p.jalur || "-",
+    lembaga: p.lembaga || "-",
+    nip: p.nip || "-",
+    kota: p.kota || "-",
+    kecamatan: p.kecamatan || "-",
+    region: p.region || "-",
+    wa: p.whatsapp || "-",
+    email: p.email || "-",
+    pic: p.pic_nama || "-",
+    pic_wa: p.pic_whatsapp || "-",
+    bayar: LABEL_BAYAR[p.status_pembayaran] || p.status_pembayaran || "-",
+    tagihan: p.tagihan || 0,
+    dibayar: p.nominal || 0,
+    bukti: p.bukti_transfer ? "Ada" : "-",
+    hadir: p.hadir ? "Hadir" : "Belum",
+    waktu_hadir: p.hadir ? wib(p.scanned_at) : "-",
+    sertifikat: p.nomor_sertifikat || "-",
+    karya: p.karya_judul || "-",
+    karya_status: p.karya_status ? LABEL_KARYA[p.karya_status] || p.karya_status : "-",
+    karya_link: p.karya_link || "-",
+    karya_kirim: wib(p.karya_dikirim),
+    juri: p.jumlah_juri || 0,
+    nilai: p.nilai_rata ?? "-",
+  }));
+
+  const kolomDasar = [
+    { header: "No", key: "no", width: 5, align: "center" },
+    { header: "Order ID", key: "order", width: 22 },
+    { header: "Tgl Daftar", key: "daftar", width: 18, align: "center" },
+    { header: "Nama Peserta", key: "nama", width: 28 },
+    { header: "NIAM", key: "niam", width: 14, align: "center" },
+    { header: "Jabatan", key: "jabatan", width: 16 },
+    { header: "Jalur", key: "jalur", width: 14, align: "center" },
+    { header: "Lembaga / Pesantren", key: "lembaga", width: 32 },
+    { header: "NIP Lembaga", key: "nip", width: 12, align: "center" },
+    { header: "Kota / Kab.", key: "kota", width: 20 },
+    { header: "Kecamatan", key: "kecamatan", width: 16 },
+    { header: "Region", key: "region", width: 16 },
+    { header: "WhatsApp", key: "wa", width: 16, align: "center" },
+    { header: "Email", key: "email", width: 28 },
+    { header: "PIC", key: "pic", width: 22 },
+    { header: "WhatsApp PIC", key: "pic_wa", width: 16, align: "center" },
+    { header: "Status Bayar", key: "bayar", width: 20, align: "center", tone: toneBayar },
+    { header: "Tagihan", key: "tagihan", width: 14, align: "right", format: RP },
+    { header: "Dibayar", key: "dibayar", width: 14, align: "right", format: RP },
+    { header: "Bukti Transfer", key: "bukti", width: 10, align: "center" },
+    { header: "Kehadiran", key: "hadir", width: 11, align: "center", tone: (v) => (v === "Hadir" ? TONE.hijau : undefined) },
+    { header: "Waktu Hadir", key: "waktu_hadir", width: 18, align: "center" },
+    { header: "No. Sertifikat", key: "sertifikat", width: 14, align: "center" },
+  ];
+
+  const kolomKarya = [
+    { header: "Judul Karya", key: "karya", width: 30 },
+    { header: "Status Karya", key: "karya_status", width: 15, align: "center", tone: toneKarya },
+    { header: "Tautan Karya", key: "karya_link", width: 36 },
+    { header: "Dikirim", key: "karya_kirim", width: 18, align: "center" },
+    { header: "Juri Menilai", key: "juri", width: 10, align: "center" },
+    { header: "Rata-rata Nilai", key: "nilai", width: 12, align: "center", format: "0.00" },
+  ];
+
+  const lunas = peserta.filter((p) => p.nominal > 0 || ["settlement", "success"].includes(p.status_pembayaran)).length;
+  const hadir = peserta.filter((p) => p.hadir).length;
+
+  return buildSheet(wb, sheetName, {
+    title: `Daftar Peserta — ${event.nama}`,
+    info: [
+      `Jenis: ${lomba ? "Lomba (peserta = lembaga)" : "Non-lomba (peserta = anggota)"}  ·  HTM: Rp ${Number(event.htm || 0).toLocaleString("id-ID")}  ·  Kuota: ${event.kuota ?? "tanpa batas"}`,
+      `Jadwal: ${wib(event.waktu_mulai, false)} – ${wib(event.waktu_selesai, false)}  ·  Lokasi: ${event.lokasi || "-"}`,
+      `Total ${peserta.length} pendaftar  ·  ${lunas} lunas  ·  ${hadir} hadir${dibuatOleh ? `  ·  Dibuat oleh: ${dibuatOleh}` : ""}`,
+      stamp(),
+    ],
+    columns: lomba ? [...kolomDasar, ...kolomKarya] : kolomDasar,
+    rows,
+    totals: { tagihan: "SUM", dibayar: "SUM" },
+    totalLabel: "TOTAL",
+  });
+};
+
 const RP = '"Rp" #,##0';
 const hariIni = () => new Date().toISOString().slice(0, 10);
 const stamp = () => `Dicetak: ${wib(new Date())} WIB`;
@@ -39,7 +156,7 @@ const persen = (a, b) => (b ? a / b : 0);
 /**
  * Rekap seluruh event → workbook 2 sheet: "Rekap per Event" & "Ringkasan".
  */
-export const exportRekapXlsx = async ({ events, total, perJenis, dibuatOleh, festivalLabel }) => {
+export const exportRekapXlsx = async ({ events, total, perJenis, dibuatOleh, festivalLabel, participantsMap = {} }) => {
   const wb = await loadWorkbook();
 
   const rows = events.map((e, i) => ({
@@ -140,6 +257,35 @@ export const exportRekapXlsx = async ({ events, total, perJenis, dibuatOleh, fes
     ],
   });
 
+
+  // ==========================================================
+  // SHEET PER EVENT: DAFTAR PESERTA SETIAP EVENT
+  // ==========================================================
+  const usedSheetNames = new Set(["rekap per event", "ringkasan"]);
+
+  events.forEach((ev) => {
+    const rawList = participantsMap[ev.event_id] || [];
+    const eventObj = {
+      nama: ev.event,
+      jenis: ev.jenis,
+      htm: ev.htm,
+      kuota: ev.kuota,
+      waktu_mulai: ev.waktu_mulai,
+      waktu_selesai: ev.waktu_selesai,
+      lokasi: ev.lokasi,
+    };
+
+    // Bersihkan nama sheet (max 31 karakter)
+    const sheetTitle = sanitizeSheetName(ev.event, `Event ${ev.event_id}`, usedSheetNames);
+
+    appendPesertaSheet(wb, {
+      event: eventObj,
+      peserta: rawList,
+      sheetName: sheetTitle,
+      dibuatOleh,
+    });
+  });
+
   await downloadWorkbook(wb, `Rekap_MPJ_Fest_${hariIni()}.xlsx`);
 };
 
@@ -148,91 +294,11 @@ export const exportRekapXlsx = async ({ events, total, perJenis, dibuatOleh, fes
  */
 export const exportPesertaXlsx = async ({ event, peserta, dibuatOleh }) => {
   const wb = await loadWorkbook();
-  const lomba = event.jenis === "lomba";
-
-  const rows = peserta.map((p, i) => ({
-    no: i + 1,
-    order: p.order_id || "-",
-    daftar: wib(p.tanggal_daftar),
-    nama: p.peserta || "-",
-    niam: p.niam || "-",
-    jabatan: p.jabatan || "-",
-    jalur: p.jalur || "-",
-    lembaga: p.lembaga || "-",
-    nip: p.nip || "-",
-    kota: p.kota || "-",
-    kecamatan: p.kecamatan || "-",
-    region: p.region || "-",
-    wa: p.whatsapp || "-",
-    email: p.email || "-",
-    pic: p.pic_nama || "-",
-    pic_wa: p.pic_whatsapp || "-",
-    bayar: LABEL_BAYAR[p.status_pembayaran] || p.status_pembayaran || "-",
-    tagihan: p.tagihan || 0,
-    dibayar: p.nominal || 0,
-    bukti: p.bukti_transfer ? "Ada" : "-",
-    hadir: p.hadir ? "Hadir" : "Belum",
-    waktu_hadir: p.hadir ? wib(p.scanned_at) : "-",
-    sertifikat: p.nomor_sertifikat || "-",
-    karya: p.karya_judul || "-",
-    karya_status: p.karya_status ? LABEL_KARYA[p.karya_status] || p.karya_status : "-",
-    karya_link: p.karya_link || "-",
-    karya_kirim: wib(p.karya_dikirim),
-    juri: p.jumlah_juri || 0,
-    nilai: p.nilai_rata ?? "-",
-  }));
-
-  const kolomDasar = [
-    { header: "No", key: "no", width: 5, align: "center" },
-    { header: "Order ID", key: "order", width: 22 },
-    { header: "Tgl Daftar", key: "daftar", width: 18, align: "center" },
-    { header: "Nama Peserta", key: "nama", width: 28 },
-    { header: "NIAM", key: "niam", width: 14, align: "center" },
-    { header: "Jabatan", key: "jabatan", width: 16 },
-    { header: "Jalur", key: "jalur", width: 14, align: "center" },
-    { header: "Lembaga / Pesantren", key: "lembaga", width: 32 },
-    { header: "NIP Lembaga", key: "nip", width: 12, align: "center" },
-    { header: "Kota / Kab.", key: "kota", width: 20 },
-    { header: "Kecamatan", key: "kecamatan", width: 16 },
-    { header: "Region", key: "region", width: 16 },
-    { header: "WhatsApp", key: "wa", width: 16, align: "center" },
-    { header: "Email", key: "email", width: 28 },
-    { header: "PIC", key: "pic", width: 22 },
-    { header: "WhatsApp PIC", key: "pic_wa", width: 16, align: "center" },
-    { header: "Status Bayar", key: "bayar", width: 20, align: "center", tone: toneBayar },
-    { header: "Tagihan", key: "tagihan", width: 14, align: "right", format: RP },
-    { header: "Dibayar", key: "dibayar", width: 14, align: "right", format: RP },
-    { header: "Bukti Transfer", key: "bukti", width: 10, align: "center" },
-    { header: "Kehadiran", key: "hadir", width: 11, align: "center", tone: (v) => (v === "Hadir" ? TONE.hijau : undefined) },
-    { header: "Waktu Hadir", key: "waktu_hadir", width: 18, align: "center" },
-    { header: "No. Sertifikat", key: "sertifikat", width: 14, align: "center" },
-  ];
-
-  const kolomKarya = [
-    { header: "Judul Karya", key: "karya", width: 30 },
-    { header: "Status Karya", key: "karya_status", width: 15, align: "center", tone: toneKarya },
-    { header: "Tautan Karya", key: "karya_link", width: 36 },
-    { header: "Dikirim", key: "karya_kirim", width: 18, align: "center" },
-    { header: "Juri Menilai", key: "juri", width: 10, align: "center" },
-    { header: "Rata-rata Nilai", key: "nilai", width: 12, align: "center", format: "0.00" },
-  ];
-
-  const lunas = peserta.filter((p) => p.nominal > 0 || ["settlement", "success"].includes(p.status_pembayaran)).length;
-  const hadir = peserta.filter((p) => p.hadir).length;
-
-  buildSheet(wb, "Peserta", {
-    title: `Daftar Peserta — ${event.nama}`,
-    info: [
-      `Jenis: ${lomba ? "Lomba (peserta = lembaga)" : "Non-lomba (peserta = anggota)"}  ·  HTM: Rp ${Number(event.htm || 0).toLocaleString("id-ID")}  ·  Kuota: ${event.kuota ?? "tanpa batas"}`,
-      `Jadwal: ${wib(event.waktu_mulai, false)} – ${wib(event.waktu_selesai, false)}  ·  Lokasi: ${event.lokasi || "-"}`,
-      `Total ${peserta.length} pendaftar  ·  ${lunas} lunas  ·  ${hadir} hadir${dibuatOleh ? `  ·  Dibuat oleh: ${dibuatOleh}` : ""}`,
-      stamp(),
-    ],
-    columns: lomba ? [...kolomDasar, ...kolomKarya] : kolomDasar,
-    rows,
-    totals: { tagihan: "SUM", dibayar: "SUM" },
-    totalLabel: "TOTAL",
+  appendPesertaSheet(wb, {
+    event,
+    peserta,
+    sheetName: "Peserta",
+    dibuatOleh,
   });
-
   await downloadWorkbook(wb, `Peserta_${namaFile(event.nama)}_${hariIni()}.xlsx`);
 };
