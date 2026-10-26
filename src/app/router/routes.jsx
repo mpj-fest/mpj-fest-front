@@ -69,6 +69,8 @@ const InvoicePage = lazy(() => import("@/features/payments/pages/InvoicePage"));
 
 const AttendancesPage = lazy(() => import("@/features/attendance/pages/AttendancesPage"));
 const AttendanceDetailPage = lazy(() => import("@/features/attendance/pages/AttendanceDetailPage"));
+const ContestsPage = lazy(() => import("@/features/contest/pages/ContestsPage"));
+const ContestDetailPage = lazy(() => import("@/features/contest/pages/ContestDetailPage"));
 
 const JudgeDashboard = lazy(() => import("@/features/judge/pages/JudgeDashboard"));
 const JudgeSubmissionsPage = lazy(() => import("@/features/judge/pages/JudgeSubmissionsPage"));
@@ -203,6 +205,13 @@ export const routes = [
             path: ":eventId",
             element: <AttendanceDetailPage />,
           },
+        ],
+      },
+      {
+        path: "contests",
+        children: [
+          { index: true, element: <ContestsPage /> },
+          { path: ":eventId", element: <ContestDetailPage /> },
         ],
       },
       {
@@ -382,6 +391,13 @@ export const routes = [
             path: ":eventId",
             element: <AttendanceDetailPage />,
           },
+        ],
+      },
+      {
+        path: "contests",
+        children: [
+          { index: true, element: <ContestsPage /> },
+          { path: ":eventId", element: <ContestDetailPage /> },
         ],
       },
       {

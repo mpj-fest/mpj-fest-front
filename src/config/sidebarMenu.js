@@ -87,6 +87,11 @@ export const sidebarMenu = {
       icon: CalendarCheck,
     },
     {
+      title: "Peserta Lomba",
+      path: "/super-admin/contests",
+      icon: Trophy,
+    },
+    {
       title: "Laporan",
       path: "/super-admin/reports",
       icon: BarChart3,
@@ -134,6 +139,11 @@ export const sidebarMenu = {
       title: "Daftar Hadir",
       path: "/admin-event/attendance",
       icon: CalendarCheck,
+    },
+    {
+      title: "Peserta Lomba",
+      path: "/admin-event/contests",
+      icon: Trophy,
     },
     {
       title: "Laporan",
