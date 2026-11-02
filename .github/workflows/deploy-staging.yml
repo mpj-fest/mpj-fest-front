@@ -1,0 +1,33 @@
+name: Deploy Staging (home server)
+
+# Push ke develop -> build ulang SPA staging di home server (mpj-fest.backupmate.biz.id).
+# Runner: self-hosted di server home, label `mpj-staging`.
+# Produksi tetap lewat docker-deploy.yml (branch `production`, runner label `vps`).
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: mpj-staging-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy frontend staging
+    runs-on: [self-hosted, mpj-staging]
+    timeout-minutes: 30
+    steps:
+      # Tidak perlu actions/checkout: deploy.sh melakukan git pull di checkout staging
+      # (/opt/homelab/staging/mpj-fest/web), lalu build dengan VITE_API_URL staging.
+      - name: Build & recreate container staging
+        run: |
+          set -e
+          cd /opt/homelab/staging/mpj-fest
+          ./deploy.sh web
+
+      - name: Verifikasi
+        run: |
+          set -e
+          curl -fsS -o /dev/null https://mpj-fest.backupmate.biz.id/
+          echo "staging SPA sehat"
