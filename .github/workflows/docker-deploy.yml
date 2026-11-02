@@ -9,7 +9,9 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: self-hosted
+    # Label `vps` WAJIB: runner staging di home server juga punya label `self-hosted`,
+    # jadi tanpa label khusus job produksi bisa nyasar ke server staging.
+    runs-on: [self-hosted, vps]
 
     steps:
       - name: 📥 Checkout Repository
