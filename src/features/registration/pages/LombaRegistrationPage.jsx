@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useEventDetail } from "@/features/event/hooks/useEventDetail";
 import { useMyInstitutions, useInstitutionMembers } from "@/features/institution/hooks/useInstitutions";
 import { useRegisterLembaga } from "@/features/registration/hooks/useRegisterLembaga";
+import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
 import LoadingState from "@/components/shared/LoadingState";
 
 /**
@@ -31,13 +32,29 @@ export default function LombaRegistrationPage() {
   const { data: myData, isLoading: myLoading } = useMyInstitutions();
   const myInstitutions = myData?.data || [];
 
+  // Entry lomba tercatat per LEMBAGA: tandai lembaga yang sudah terdaftar pada event ini
+  // supaya dropdown tidak menawarkan (dan gagal 400 pada) lembaga yang sudah masuk.
+  const { data: registrationsData } = useMyRegistrations();
+  const lembagaTerdaftar = (registrationsData?.data || [])
+    .filter(
+      (item) =>
+        String(item.event_id) === String(eventId) &&
+        item.institution?.mpjapps_id
+    )
+    .map((item) => String(item.institution.mpjapps_id));
+
   const [institutionId, setInstitutionId] = useState("");
   const [picUserId, setPicUserId] = useState("");
 
   useEffect(() => {
-    if (!institutionId && myInstitutions.length > 0) {
-      setInstitutionId(myInstitutions[0].mpjapps_id);
-    }
+    if (institutionId || myInstitutions.length === 0) return;
+
+    const tersedia = myInstitutions.find(
+      (item) => !lembagaTerdaftar.includes(String(item.mpjapps_id))
+    );
+
+    setInstitutionId((tersedia || myInstitutions[0]).mpjapps_id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myInstitutions, institutionId]);
 
   const selected = useMemo(
@@ -57,6 +74,11 @@ export default function LombaRegistrationPage() {
   const handleSubmit = async () => {
     if (!institutionId) {
       toast.error("Pilih lembaga terlebih dahulu");
+      return;
+    }
+
+    if (lembagaTerdaftar.includes(String(institutionId))) {
+      toast.error("Lembaga ini sudah terdaftar pada lomba tersebut.");
       return;
     }
 
@@ -170,12 +192,21 @@ export default function LombaRegistrationPage() {
               }}
               className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500"
             >
-              {myInstitutions.map((item) => (
-                <option key={item.mpjapps_id} value={item.mpjapps_id}>
-                  {item.nama}
-                  {item.kota ? ` — ${item.kota}` : ""}
-                </option>
-              ))}
+              {myInstitutions.map((item) => {
+                const sudah = lembagaTerdaftar.includes(String(item.mpjapps_id));
+
+                return (
+                  <option
+                    key={item.mpjapps_id}
+                    value={item.mpjapps_id}
+                    disabled={sudah}
+                  >
+                    {item.nama}
+                    {item.kota ? ` — ${item.kota}` : ""}
+                    {sudah ? " (sudah terdaftar)" : ""}
+                  </option>
+                );
+              })}
             </select>
 
             {selected && !selected.is_admin_lembaga && (

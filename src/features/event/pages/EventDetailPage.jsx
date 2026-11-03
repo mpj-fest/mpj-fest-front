@@ -60,11 +60,14 @@ export default function EventDetailPage() {
   } = useMyRegistrations();
 
 
+  // Entry personal (non-lomba) milik user; entry lomba tercatat per LEMBAGA.
   const registrations = registrationsData?.data || [];
 
-  const isRegistered = registrations.some(
+  const registrationsEvent = registrations.filter(
     (item) => String(item.event_id) === String(id)
   );
+
+  const isRegistered = registrationsEvent.some((item) => !item.institution_id);
 
   const event = data?.data;
 
@@ -109,6 +112,21 @@ export default function EventDetailPage() {
     user?.role === "super_admin" ||
     user?.role === "admin_event" ||
     lembagaDiKelola.some((l) => l?.is_admin_lembaga === true);
+
+  // Satu user bisa menjadi Admin Pesantren lebih dari satu lembaga. Karena entry
+  // lomba tercatat per lembaga, tombol daftar hanya boleh hilang bila SEMUA lembaga
+  // yang dikelola sudah terdaftar — bukan begitu salah satunya terdaftar.
+  const lembagaTerdaftar = registrationsEvent
+    .map((item) => item.institution?.mpjapps_id)
+    .filter(Boolean)
+    .map(String);
+
+  const lembagaBelumDaftar = lembagaDiKelola.filter(
+    (l) => l?.mpjapps_id && !lembagaTerdaftar.includes(String(l.mpjapps_id))
+  );
+
+  const semuaLembagaTerdaftar =
+    lembagaDiKelola.length > 0 && lembagaBelumDaftar.length === 0;
 
   // Jendela pendaftaran (opsional). Kosong = selalu terbuka.
   const tanggalIndo = (iso) =>
@@ -253,7 +271,7 @@ export default function EventDetailPage() {
           )}
 
           <div className="mt-8 pt-6 border-t border-slate-100">
-            {isRegistered ? (
+            {(event?.jenis === "lomba" ? semuaLembagaTerdaftar : isRegistered) ? (
               <div className="h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center gap-2 text-emerald-700 font-semibold">
                 <CheckCircle size={18} />
                 {event?.jenis === "lomba"
