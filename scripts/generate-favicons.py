@@ -1,16 +1,20 @@
 """Buat set favicon MPJ Fest dari logo vertikal (public/mpj-vertical-color.png).
 
-Dua varian:
-- **Emblem saja** (api/nyala) untuk ikon kecil 16/32/48 px — wordmark "media Pondok
-  Jawa Timur" tidak terbaca di ukuran itu dan hanya jadi gumpalan.
-- **Logo penuh** (emblem + wordmark) untuk apple-touch-icon 180 px dan ikon PWA 192/512 px.
+Ikon diberi **lingkaran putih** sebagai dasar: logo MPJ berwarna hijau tua, sehingga di
+tab browser bertema gelap (Chrome/Firefox dark mode) bentuknya menyatu dengan latar dan
+nyaris tak terlihat. Lingkaran putih memberi kontras di tema terang maupun gelap.
 
-Semua di-trim dari margin transparan lalu dipadankan ke kanvas persegi.
+Dua varian isi:
+- **Emblem** (api/nyala) untuk ikon kecil 16/32/48/192 px — wordmark tidak terbaca.
+- **Logo penuh** (emblem + wordmark) untuk apple-touch-icon 180 px dan ikon PWA 512 px.
+
+Digambar 4x lalu diperkecil (supersampling) supaya tepi lingkaran halus.
 """
-from PIL import Image
+from PIL import Image, ImageDraw
 
 SRC = "public/mpj-vertical-color.png"
-PAD_RATIO = 0.06  # ruang kosong di sekeliling logo (proporsi sisi kanvas)
+SS = 4  # supersampling
+WHITE = (255, 255, 255, 255)
 
 
 def trim(img: Image.Image) -> Image.Image:
@@ -20,7 +24,7 @@ def trim(img: Image.Image) -> Image.Image:
 
 
 def split_emblem(img: Image.Image) -> Image.Image:
-    """Ambil bagian atas logo (emblem) sampai celah kosong terlebar sebelum wordmark."""
+    """Ambil bagian atas logo (emblem) sampai celah kosong pertama sebelum wordmark."""
     alpha = img.getchannel("A")
     w, h = img.size
     row_ink = [alpha.crop((0, y, w, y + 1)).getbbox() is not None for y in range(h)]
@@ -39,11 +43,10 @@ def split_emblem(img: Image.Image) -> Image.Image:
         return img
 
     # Celah pertama setelah emblem = batas emblem/wordmark
-    cut = gaps[0][0]
-    return trim(img.crop((0, 0, w, cut)))
+    return trim(img.crop((0, 0, w, gaps[0][0])))
 
 
-def square_canvas(img: Image.Image, pad_ratio: float = PAD_RATIO) -> Image.Image:
+def square_canvas(img: Image.Image, pad_ratio: float) -> Image.Image:
     side = max(img.size)
     canvas_side = int(round(side * (1 + pad_ratio * 2)))
     canvas = Image.new("RGBA", (canvas_side, canvas_side), (0, 0, 0, 0))
@@ -51,31 +54,45 @@ def square_canvas(img: Image.Image, pad_ratio: float = PAD_RATIO) -> Image.Image
     return canvas
 
 
-full = square_canvas(trim(Image.open(SRC).convert("RGBA")))
-emblem = square_canvas(split_emblem(trim(Image.open(SRC).convert("RGBA"))), pad_ratio=0.10)
+def _fit(img: Image.Image, box: int) -> Image.Image:
+    """Perkecil gambar agar muat dalam kotak box x box (rasio dijaga)."""
+    ratio = min(box / img.width, box / img.height)
+    return img.resize((max(1, int(img.width * ratio)), max(1, int(img.height * ratio))), Image.LANCZOS)
 
 
-def render(base: Image.Image, size: int, background=None) -> Image.Image:
-    img = base.resize((size, size), Image.LANCZOS)
-    if background is None:
-        return img
-    flat = Image.new("RGBA", (size, size), background)
-    flat.alpha_composite(img)
-    return flat
+def on_white_circle(logo: Image.Image, size: int, fill_ratio: float) -> Image.Image:
+    """Ikon size x size: lingkaran putih penuh kanvas + logo di tengahnya."""
+    big = size * SS
+    disc = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    ImageDraw.Draw(disc).ellipse((0, 0, big - 1, big - 1), fill=WHITE)
+
+    inner = _fit(logo, int(round(big * fill_ratio)))
+    disc.alpha_composite(inner, ((big - inner.width) // 2, (big - inner.height) // 2))
+    return disc.resize((size, size), Image.LANCZOS)
 
 
-# ── Ikon kecil: emblem saja supaya tetap terbaca ──
-render(emblem, 48).save(
-    "public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)]
-)
-render(emblem, 32).save("public/favicon-32x32.png")
-render(emblem, 16).save("public/favicon-16x16.png")
+def on_white_square(logo: Image.Image, size: int, fill_ratio: float) -> Image.Image:
+    big = size * SS
+    plate = Image.new("RGBA", (big, big), WHITE)
 
-# ── iOS: logo penuh, latar putih (iOS tidak mendukung transparansi) ──
-render(full, 180, (255, 255, 255, 255)).convert("RGB").save("public/apple-touch-icon.png")
+    inner = _fit(logo, int(round(big * fill_ratio)))
+    plate.alpha_composite(inner, ((big - inner.width) // 2, (big - inner.height) // 2))
+    return plate.resize((size, size), Image.LANCZOS)
 
-# ── Android / PWA: logo penuh ──
-render(full, 192).save("public/android-chrome-192x192.png")
-render(full, 512).save("public/android-chrome-512x512.png")
 
-print("favicon dibuat — emblem:", emblem.size, "| penuh:", full.size)
+full = square_canvas(trim(Image.open(SRC).convert("RGBA")), 0.02)
+emblem = square_canvas(split_emblem(trim(Image.open(SRC).convert("RGBA"))), 0.04)
+
+# ── Ikon kecil: emblem di atas lingkaran putih ──
+on_white_circle(emblem, 48, 0.70).save("public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+on_white_circle(emblem, 32, 0.70).save("public/favicon-32x32.png")
+on_white_circle(emblem, 16, 0.70).save("public/favicon-16x16.png")
+
+# ── iOS: kotak putih (iOS membulatkan sudutnya sendiri), logo penuh ──
+on_white_square(full, 180, 0.78).convert("RGB").save("public/apple-touch-icon.png")
+
+# ── Android / PWA ──
+on_white_circle(emblem, 192, 0.70).save("public/android-chrome-192x192.png")
+on_white_circle(full, 512, 0.74).save("public/android-chrome-512x512.png")
+
+print("favicon (lingkaran putih) dibuat — emblem:", emblem.size, "| penuh:", full.size)
