@@ -30,8 +30,9 @@ export default function SubmissionPage() {
   const registration = data?.data?.registration;
   const submission = data?.data?.submission;
 
-  const festivalStatus = registration?.event?.festival?.status;
-  const isFestivalActive = festivalStatus === "published";
+  const eventDeadline = registration?.event?.waktu_selesai;
+  const isSubmissionOpen =
+    Boolean(eventDeadline) && new Date(eventDeadline).getTime() >= Date.now();
 
   const status = submission?.status;
   const isPending = status === "pending";
@@ -94,7 +95,7 @@ export default function SubmissionPage() {
                 status={status}
               />
 
-              {(isPending || isRejected) && isFestivalActive && (
+              {(isPending || isRejected) && isSubmissionOpen && (
                 <div className="mt-6 pt-6 border-t border-slate-100">
                   <SubmissionForm
                     registrationId={registrationId}
@@ -115,7 +116,7 @@ export default function SubmissionPage() {
           )}
 
           {/* NO SUBMISSION */}
-          {!submission && isFestivalActive && (
+          {!submission && isSubmissionOpen && (
             <SubmissionForm
               registrationId={registrationId}
               uploadMutation={uploadMutation}
@@ -125,7 +126,7 @@ export default function SubmissionPage() {
           )}
 
           {/* FESTIVAL CLOSED */}
-          {!isFestivalActive && (
+          {!isSubmissionOpen && (
             <div className="text-center text-sm text-slate-500 mt-6">
               Pengumpulan karya sudah ditutup.
             </div>
