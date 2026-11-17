@@ -5,6 +5,8 @@ import {
   Ticket,
   Tag,
   CheckCircle,
+  CalendarDays,
+  Trophy,
   Building2,
   UserRound,
   Lock,
@@ -258,6 +260,25 @@ export default function EventDetailPage() {
               label={event?.jenis === "lomba" ? "Biaya per Entry" : "HTM"}
               value={`Rp ${Number(event?.htm || 0).toLocaleString("id-ID")}`}
             />
+
+            {event?.jenis === "lomba" && (
+              <>
+                <Info
+                  icon={<Trophy size={18} />}
+                  label="Karya per Pesantren"
+                  value={
+                    event?.keterangan_karya ||
+                    "Tidak ada batasan karya tiap pesantren."
+                  }
+                />
+
+                <Info
+                  icon={<CalendarDays size={18} />}
+                  label="Pengumpulan Karya"
+                  value={`Tutup ${tanggalIndo(event?.waktu_selesai)}`}
+                />
+              </>
+            )}
           </div>
 
           {event?.jenis === "lomba" && (
