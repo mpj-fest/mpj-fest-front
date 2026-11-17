@@ -4,10 +4,12 @@ import { UploadCloud } from "lucide-react";
 
 export default function SubmissionForm({
   registrationId,
+  submissionId,
   uploadMutation,
   refetch,
   initialData,
   isRevisi = false,
+  onCancel,
 }) {
   const [judul, setJudul] = useState(initialData?.judul_karya || "");
   const [deskripsi, setDeskripsi] = useState(
@@ -70,6 +72,11 @@ export default function SubmissionForm({
     const formData = new FormData();
 
     formData.append("registration_id", registrationId);
+
+    if (submissionId) {
+      formData.append("submission_id", submissionId);
+    }
+
     formData.append("judul_karya", judul);
     formData.append("deskripsi_karya", deskripsi);
     formData.append("link_drive", linkDrive);
@@ -241,6 +248,17 @@ export default function SubmissionForm({
                 ? "Kirim Revisi"
                 : "Kirim Karya"}
         </button>
+
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={uploadMutation.isPending}
+            className="mt-3 w-full h-11 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            Batal
+          </button>
+        )}
 
         <p className="mt-3 text-center text-xs text-slate-400">
           Dengan mengirimkan karya, kamu menyetujui ketentuan yang berlaku.

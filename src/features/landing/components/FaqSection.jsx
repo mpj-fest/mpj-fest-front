@@ -38,6 +38,12 @@ const DASAR = [
       "Literasi, Fotografi, dan Short Video: Rp100.000 untuk anggota terdaftar MPJApps dan Rp150.000 untuk non-anggota. Khusus Film Pendek: Rp150.000 untuk anggota dan Rp200.000 untuk non-anggota.",
   },
   {
+    icon: Building2,
+    tanya: "Berapa jumlah karya yang boleh dikirim tiap pesantren?",
+    jawab:
+      "Esai (Literasi), Fotografi, dan Short Video: tidak ada batasan karya tiap pesantren. Videografi (Film Pendek): maksimal 1 karya tiap pesantren. Semua lomba menerima pengumpulan karya paling lambat 30 November 2026.",
+  },
+  {
     icon: Trophy,
     tanya: "Apa saja kategori juaranya?",
     jawab:
