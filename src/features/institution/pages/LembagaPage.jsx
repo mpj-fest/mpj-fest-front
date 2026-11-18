@@ -127,7 +127,14 @@ export default function LembagaPage() {
     const q = search.trim().toLowerCase();
 
     return members.filter((m) => {
-      if (q && !(m.nama || "").toLowerCase().includes(q)) return false;
+      if (q) {
+        const teks = [m.nama, m.niam, m.jabatan, m.email, m.whatsapp]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        if (!teks.includes(q)) return false;
+      }
       if (filter === "punya") return !!m.punya_akun;
       if (filter === "belum") return !!m.niam && !m.punya_akun;
       if (filter === "tanpa_niam") return !m.niam;
@@ -520,14 +527,22 @@ export default function LembagaPage() {
           />
         ) : (
           <div className="mt-5 space-y-2">
-            {filtered.map((member) => {
+            {filtered.map((member, idx) => {
               const st = statusMember(member);
               const StatusIcon = st.Icon;
               const dipilih = selected.includes(member.mpjapps_id);
+              const namaTampil =
+                (member.nama || "").trim() ||
+                (member.niam
+                  ? `Anggota NIAM ${member.niam}`
+                  : "Anggota tanpa nama");
+              const inisial =
+                namaTampil.replace(/^Anggota\s+/i, "").trim().charAt(0).toUpperCase() ||
+                "?";
 
               return (
                 <div
-                  key={member.mpjapps_id}
+                  key={member.mpjapps_id || member.niam || `anggota-${idx}`}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
                     dipilih
                       ? "border-emerald-300 bg-emerald-50/50"
@@ -550,17 +565,18 @@ export default function LembagaPage() {
                     />
 
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700">
-                      {(member.nama || "?").trim().charAt(0).toUpperCase()}
+                      {inisial}
                     </span>
 
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-slate-800">
-                        {member.nama}
+                        {namaTampil}
                       </span>
 
                       <span className="block truncate text-xs text-slate-500">
                         {member.niam ? `NIAM ${member.niam}` : "Belum ber-NIAM"}
                         {member.jabatan ? ` · ${member.jabatan}` : ""}
+                        {member.whatsapp ? ` · ${member.whatsapp}` : ""}
                       </span>
                     </span>
                   </label>

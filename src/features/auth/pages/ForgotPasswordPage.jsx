@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Keterangan <span className="font-normal text-slate-400">(opsional)</span>
+                  Keterangan
                 </label>
                 <textarea
                   value={catatan}

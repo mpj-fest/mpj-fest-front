@@ -217,7 +217,6 @@ export default function EditAdminEventPage() {
             <KeyRound size={15} className="text-slate-500" />
             <p className="text-sm font-semibold text-slate-700">
               Ganti sandi{" "}
-              <span className="font-normal text-slate-400">(opsional)</span>
             </p>
           </div>
 

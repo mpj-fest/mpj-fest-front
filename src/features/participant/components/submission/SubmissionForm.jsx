@@ -189,7 +189,7 @@ export default function SubmissionForm({
         {/* UPLOAD COVER */}
         <div className={isLocked ? "opacity-60 pointer-events-none" : ""}>
           <label className="text-sm font-semibold text-slate-700">
-            Sampul Karya (Opsional)
+            Sampul Karya
           </label>
 
           <label className="mt-3 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 py-8 cursor-pointer hover:bg-emerald-50/40 hover:border-emerald-400 transition">

@@ -3,10 +3,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Building2,
+  Check,
+  ChevronRight,
+  Info,
+  ShieldCheck,
   Sparkles,
+  Ticket,
   Trophy,
   UserCheck,
-  Info,
+  Users,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -20,8 +26,19 @@ import LoadingState from "@/components/shared/LoadingState";
  * Fase C revisi major: pendaftaran LOMBA.
  *
  * Peserta lomba = LEMBAGA (1 lembaga = 1 entry per lomba).
- * Anggota hanya dipilih sebagai anggota perwakilan (opsional).
+ * Anggota hanya dipilih sebagai anggota perwakilan bila diperlukan.
  */
+
+const rupiah = (nilai) =>
+  nilai > 0 ? `Rp ${Number(nilai).toLocaleString("id-ID")}` : "Gratis";
+
+const namaAnggota = (member) =>
+  (member?.nama || "").trim() ||
+  (member?.niam ? `Anggota NIAM ${member.niam}` : "Anggota tanpa nama");
+
+const inisial = (teks) =>
+  teks.replace(/^Anggota\s+/i, "").trim().charAt(0).toUpperCase() || "?";
+
 export default function LombaRegistrationPage() {
   const { eventId } = useParams();
   const navigate = useNavigate();
@@ -68,8 +85,11 @@ export default function LombaRegistrationPage() {
 
   // Fase G: anggota perwakilan cukup dipilih dari daftar anggota — akunnya dibuatkan otomatis
   const picOptions = memberData?.data || [];
+  const perwakilan = picOptions.find((m) => m.mpjapps_id === picUserId);
 
   const registerLembaga = useRegisterLembaga();
+
+  const htm = Number(event?.htm || 0);
 
   const handleSubmit = async () => {
     if (!institutionId) {
@@ -107,48 +127,96 @@ export default function LombaRegistrationPage() {
     return <LoadingState label="Memuat data lomba…" />;
   }
 
-  const htm = Number(event?.htm || 0);
+  const langkah = [
+    { nomor: 1, label: "Pilih lembaga", selesai: !!institutionId },
+    { nomor: 2, label: "Anggota perwakilan", selesai: !!picUserId },
+    { nomor: 3, label: "Konfirmasi & bayar", selesai: false },
+  ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <button
         onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-2 text-slate-600"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-800"
       >
-        <ArrowLeft size={18} />
+        <ArrowLeft size={16} />
         Kembali
       </button>
 
-      {/* HERO */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
+      {/* ── HERO ── */}
+      <div className="relative overflow-hidden rounded-[32px] bg-[#0b2a1b] px-6 py-9 text-white shadow-xl shadow-emerald-950/20 sm:px-10 sm:py-11">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-[#e4b93a]/15 blur-3xl" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+            backgroundSize: "22px 22px",
+          }}
+        />
 
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Trophy size={12} />
-            Pendaftaran Lomba — Peserta: Lembaga
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            {event?.nama}
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Yang terdaftar sebagai peserta adalah <strong>lembaga/pesantren</strong>.
-            Anggota hanya ditunjuk sebagai anggota perwakilan bila diperlukan.
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <span className="rounded-xl border border-slate-200 px-3 py-1.5 text-slate-600">
-              Biaya per entry:{" "}
-              <strong className="text-slate-900">
-                {htm > 0 ? `Rp ${htm.toLocaleString("id-ID")}` : "Gratis"}
-              </strong>
+        <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-100 backdrop-blur">
+              <Trophy size={12} />
+              Pendaftaran lomba · peserta lembaga
             </span>
 
-            <span className="rounded-xl border border-slate-200 px-3 py-1.5 text-slate-600">
-              Kuota: <strong className="text-slate-900">{event?.kuota} lembaga</strong>
-            </span>
+            <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight sm:text-[2.6rem]">
+              {event?.nama || "Pendaftaran Lomba"}
+            </h1>
+
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-emerald-50/80">
+              Satu lembaga mendaftar satu kali untuk lomba ini. Anggota cukup
+              ditunjuk sebagai perwakilan yang mengunggah karya dan berkoordinasi
+              dengan panitia.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-semibold text-emerald-50">
+                <Wallet size={13} className="text-[#e4b93a]" />
+                {rupiah(htm)} / entry
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-semibold text-emerald-50">
+                <Users size={13} className="text-[#e4b93a]" />
+                Kuota {event?.kuota || 0} lembaga
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-semibold text-emerald-50">
+                <ShieldCheck size={13} className="text-[#e4b93a]" />
+                Akun perwakilan dibuat otomatis
+              </span>
+            </div>
+          </div>
+
+          {/* Langkah */}
+          <div className="w-full shrink-0 rounded-2xl border border-white/12 bg-white/[0.07] p-4 backdrop-blur lg:w-64">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-200/80">
+              Alur pendaftaran
+            </p>
+
+            <ol className="mt-3 space-y-2.5">
+              {langkah.map((l) => (
+                <li key={l.nomor} className="flex items-center gap-3">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-black ${
+                      l.selesai
+                        ? "bg-[#e4b93a] text-[#0b2a1b]"
+                        : "bg-white/12 text-emerald-100"
+                    }`}
+                  >
+                    {l.selesai ? <Check size={13} /> : l.nomor}
+                  </span>
+                  <span
+                    className={`text-xs font-semibold ${
+                      l.selesai ? "text-white" : "text-emerald-100/70"
+                    }`}
+                  >
+                    {l.label}
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>
@@ -172,113 +240,256 @@ export default function LombaRegistrationPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          {/* Pilih lembaga */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center gap-2">
-              <Building2 size={16} className="text-[#2a7d4b]" />
-              <h2 className="font-semibold text-slate-900">Lembaga Peserta</h2>
-            </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+          {/* ── KIRI: pilihan ── */}
+          <div className="space-y-5">
+            {/* 1. Lembaga */}
+            <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
+              <header className="flex items-center gap-3 border-b border-slate-100 px-6 py-5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-[#2a7d4b]">
+                  <Building2 size={17} />
+                </span>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Pilih lembaga yang akan didaftarkan pada lomba ini.
-            </p>
+                <div>
+                  <h2 className="text-sm font-black uppercase tracking-[0.1em] text-slate-900">
+                    Lembaga peserta
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Pilih lembaga yang mewakili pesantren Anda.
+                  </p>
+                </div>
+              </header>
 
-            <select
-              value={institutionId}
-              onChange={(e) => {
-                setInstitutionId(e.target.value);
-                setPicUserId("");
-              }}
-              className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500"
-            >
-              {myInstitutions.map((item) => {
-                const sudah = lembagaTerdaftar.includes(String(item.mpjapps_id));
+              <div className="space-y-2.5 p-5">
+                {myInstitutions.map((item) => {
+                  const sudah = lembagaTerdaftar.includes(String(item.mpjapps_id));
+                  const aktif = item.mpjapps_id === institutionId;
 
-                return (
-                  <option
-                    key={item.mpjapps_id}
-                    value={item.mpjapps_id}
-                    disabled={sudah}
-                  >
-                    {item.nama}
-                    {item.kota ? ` — ${item.kota}` : ""}
-                    {sudah ? " (sudah terdaftar)" : ""}
-                  </option>
-                );
-              })}
-            </select>
+                  return (
+                    <button
+                      type="button"
+                      key={item.mpjapps_id}
+                      disabled={sudah}
+                      onClick={() => {
+                        setInstitutionId(item.mpjapps_id);
+                        setPicUserId("");
+                      }}
+                      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
+                        sudah
+                          ? "cursor-not-allowed border-slate-200 bg-slate-50/70 opacity-70"
+                          : aktif
+                            ? "border-[#2a7d4b] bg-emerald-50/60 ring-1 ring-[#2a7d4b]/20"
+                            : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
+                          aktif
+                            ? "bg-gradient-to-br from-[#2a7d4b] to-emerald-600 text-white"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {inisial(item.nama || "P")}
+                      </span>
 
-            {selected && !selected.is_admin_lembaga && (
-              <p className="mt-3 text-xs text-amber-700">
-                Anda terdaftar di lembaga ini, tetapi bukan Admin Pesantren-nya.
-                Pendaftaran mungkin ditolak oleh sistem.
-              </p>
-            )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-bold text-slate-900">
+                          {item.nama}
+                        </span>
+                        <span className="block truncate text-xs text-slate-500">
+                          {item.kota || "Kota belum diisi"}
+                          {sudah ? " · sudah terdaftar di lomba ini" : ""}
+                        </span>
+                      </span>
+
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                          aktif
+                            ? "border-[#2a7d4b] bg-[#2a7d4b] text-white"
+                            : "border-slate-300 text-transparent"
+                        }`}
+                      >
+                        <Check size={13} />
+                      </span>
+                    </button>
+                  );
+                })}
+
+                {selected && !selected.is_admin_lembaga && (
+                  <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+                    <Info size={14} className="mt-0.5 shrink-0" />
+                    Anda terdaftar di lembaga ini, tetapi bukan Admin Pesantren-nya.
+                    Pendaftaran mungkin ditolak oleh sistem.
+                  </p>
+                )}
+              </div>
+            </section>
+
+            {/* 2. Anggota perwakilan */}
+            <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
+              <header className="flex items-center gap-3 border-b border-slate-100 px-6 py-5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-[#2a7d4b]">
+                  <UserCheck size={17} />
+                </span>
+
+                <div>
+                  <h2 className="text-sm font-black uppercase tracking-[0.1em] text-slate-900">
+                    Anggota perwakilan
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Penanggung jawab unggah karya. Peserta tetap lembaga.
+                  </p>
+                </div>
+              </header>
+
+              <div className="p-5">
+                {memberLoading ? (
+                  <LoadingState compact label="Memuat anggota lembaga…" />
+                ) : (
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setPicUserId("")}
+                      className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
+                        picUserId === ""
+                          ? "border-[#2a7d4b] bg-emerald-50/60 ring-1 ring-[#2a7d4b]/20"
+                          : "border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-50/60"
+                      }`}
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                        <Ticket size={15} />
+                      </span>
+
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-slate-800">
+                          Tanpa perwakilan
+                        </span>
+                        <span className="block text-xs text-slate-500">
+                          Lembaga mengurus sendiri
+                        </span>
+                      </span>
+                    </button>
+
+                    {picOptions.map((member, idx) => {
+                      const nama = namaAnggota(member);
+                      const aktif = member.mpjapps_id === picUserId;
+
+                      return (
+                        <button
+                          type="button"
+                          key={member.mpjapps_id || member.niam || `anggota-${idx}`}
+                          onClick={() => setPicUserId(member.mpjapps_id || "")}
+                          className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
+                            aktif
+                              ? "border-[#2a7d4b] bg-emerald-50/60 ring-1 ring-[#2a7d4b]/20"
+                              : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black ${
+                              aktif
+                                ? "bg-gradient-to-br from-[#2a7d4b] to-emerald-600 text-white"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            {inisial(nama)}
+                          </span>
+
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-bold text-slate-800">
+                              {nama}
+                            </span>
+                            <span className="block truncate text-xs text-slate-500">
+                              {member.jabatan || (member.niam ? `NIAM ${member.niam}` : "Anggota")}
+                            </span>
+                          </span>
+
+                          {aktif && (
+                            <Check size={15} className="ml-auto shrink-0 text-[#2a7d4b]" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {picOptions.length === 0 && !memberLoading && (
+                  <p className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+                    <Info size={14} className="mt-0.5 shrink-0" />
+                    Belum ada anggota terdaftar pada lembaga ini di MPJApps.
+                  </p>
+                )}
+              </div>
+            </section>
           </div>
 
-          {/* Anggota perwakilan opsional */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center gap-2">
-              <UserCheck size={16} className="text-[#2a7d4b]" />
-              <h2 className="font-semibold text-slate-900">
-                Anggota Perwakilan <span className="font-normal text-slate-400">(opsional)</span>
-              </h2>
+          {/* ── KANAN: ringkasan ── */}
+          <aside className="lg:sticky lg:top-6">
+            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
+              <div className="bg-[#0b2a1b] px-6 py-5 text-white">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-200/80">
+                  Ringkasan pendaftaran
+                </p>
+                <p className="mt-1 truncate text-lg font-black">
+                  {event?.nama || "Lomba"}
+                </p>
+              </div>
+
+              <div className="space-y-3 px-6 py-5 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-slate-500">Peserta</span>
+                  <span className="text-right font-semibold text-slate-800">
+                    Lembaga / pesantren
+                  </span>
+                </div>
+
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-slate-500">Lembaga</span>
+                  <span className="max-w-[60%] text-right font-semibold text-slate-800">
+                    {selected?.nama || "—"}
+                  </span>
+                </div>
+
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-slate-500">Perwakilan</span>
+                  <span className="max-w-[60%] text-right font-semibold text-slate-800">
+                    {perwakilan ? namaAnggota(perwakilan) : "Tanpa perwakilan"}
+                  </span>
+                </div>
+
+                <div className="border-t border-dashed border-slate-200 pt-3">
+                  <div className="flex items-end justify-between gap-3">
+                    <span className="text-slate-500">Total bayar</span>
+                    <span className="text-2xl font-black tracking-tight text-slate-900">
+                      {rupiah(htm)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Biaya per entry, dibayar setelah pendaftaran tercatat.
+                  </p>
+                </div>
+
+                <button
+                  onClick={handleSubmit}
+                  disabled={registerLembaga.isPending || !institutionId}
+                  className="group mt-1 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#1f6139] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60"
+                >
+                  <Sparkles size={16} />
+                  {registerLembaga.isPending ? "Memproses…" : "Daftar sebagai lembaga"}
+                  <ChevronRight
+                    size={16}
+                    className="transition group-hover:translate-x-0.5"
+                  />
+                </button>
+
+                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
+                  <ShieldCheck size={13} className="mt-0.5 shrink-0 text-[#2a7d4b]" />
+                  Akun anggota perwakilan dibuat otomatis. Sandi dikirim lewat
+                  halaman pendaftaran setelah pembayaran diverifikasi.
+                </p>
+              </div>
             </div>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Anggota yang bertanggung jawab mengunggah karya & berkoordinasi.
-              <strong> Anggota perwakilan bukan peserta lomba</strong> — peserta tetap lembaga.
-            </p>
-
-            {memberLoading ? (
-              <LoadingState compact label="Memuat anggota lembaga…" />
-            ) : (
-              <select
-                value={picUserId}
-                onChange={(e) => setPicUserId(e.target.value)}
-                className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500"
-              >
-                <option value="">— Tanpa perwakilan —</option>
-
-                {picOptions.map((member) => (
-                  <option key={member.mpjapps_id} value={member.mpjapps_id}>
-                    {member.nama}
-                    {member.jabatan ? ` (${member.jabatan})` : ""}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {picOptions.length === 0 && !memberLoading && (
-              <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
-                <Info size={14} className="mt-0.5 shrink-0" />
-                Belum ada anggota terdaftar pada lembaga ini di MPJApps.
-              </p>
-            )}
-          </div>
-
-          {/* Ringkasan & submit */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6">
-            <div>
-              <p className="text-sm text-slate-500">Total pembayaran (per entry)</p>
-
-              <p className="text-2xl font-bold text-slate-900">
-                {htm > 0 ? `Rp ${htm.toLocaleString("id-ID")}` : "Gratis"}
-              </p>
-            </div>
-
-            <button
-              onClick={handleSubmit}
-              disabled={registerLembaga.isPending || !institutionId}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 font-semibold text-white transition-all hover:shadow-md disabled:opacity-60"
-            >
-              <Sparkles size={18} />
-              {registerLembaga.isPending
-                ? "Memproses…"
-                : "Daftar sebagai Lembaga"}
-            </button>
-          </div>
+          </aside>
         </div>
       )}
     </div>
