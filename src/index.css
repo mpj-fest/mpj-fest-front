@@ -179,8 +179,9 @@ body {
 }
 
 /* FORM */
-
-input,
+/* checkbox/radio dikeluarkan: width:100% membuatnya mengembang memenuhi
+   label dan menutup konten di sebelahnya (mis. baris anggota). */
+input:not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
   width: 100%;
@@ -190,13 +191,13 @@ select {
   transition: all 0.25s;
 }
 
-input:hover,
+input:not([type="checkbox"]):not([type="radio"]):hover,
 textarea:hover,
 select:hover {
   border-color: rgba(42, 125, 75, 0.35);
 }
 
-input:focus,
+input:not([type="checkbox"]):not([type="radio"]):focus,
 textarea:focus,
 select:focus {
   outline: none;
