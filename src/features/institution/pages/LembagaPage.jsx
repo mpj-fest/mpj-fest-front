@@ -610,12 +610,12 @@ export default function LembagaPage() {
                         className="h-10 w-10 shrink-0 rounded-2xl bg-emerald-50 object-cover"
                       />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700 ring-1 ring-emerald-200">
                         {inisial}
                       </span>
                     )}
 
-                    <span className="min-w-0">
+                    <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-slate-800">
                         {namaTampil}
                       </span>
