@@ -17,6 +17,11 @@ export default function DashboardLayout() {
         <main className="p-4 pb-32 pt-4 sm:p-6 lg:px-8 lg:pb-8 lg:pt-6">
           <Outlet />
         </main>
+
+        {/* Stempel build: pembeda cepat bundel lama vs baru di browser user */}
+        <div className="px-4 pb-24 text-center text-[10px] font-medium tracking-wide text-slate-400 sm:px-6 lg:px-8 lg:pb-4">
+          build {typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev"}
+        </div>
       </div>
 
       {/* Bottom nav khusus HP */}
