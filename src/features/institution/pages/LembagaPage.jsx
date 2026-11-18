@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "react-qr-code";
@@ -97,6 +97,7 @@ export default function LembagaPage() {
   // halaman ini, supaya bisa dibedakan "data kosong" vs "render salah".
   const [searchParams] = useSearchParams();
   const debugAktif = searchParams.get("debug") === "1";
+  const [diag, setDiag] = useState("");
 
   const [filter, setFilter] = useState("semua");
   const [search, setSearch] = useState("");
@@ -115,6 +116,31 @@ export default function LembagaPage() {
 
   const bulkRegister = useBulkRegister();
   const queryClient = useQueryClient();
+
+  // Ambil HTML baris pertama setelah React benar-benar menempelkannya ke DOM,
+  // supaya kelihatan apa yang sebenarnya dirender (bukan sekadar data mentah).
+  useEffect(() => {
+    if (!debugAktif) return;
+
+    const el = document.querySelector("[data-baris-anggota]");
+    const nama = el?.querySelector("span.block.truncate");
+    const gaya = nama ? getComputedStyle(nama) : null;
+
+    setDiag(
+      JSON.stringify(
+        {
+          jumlah: members.length,
+          html: (el?.outerHTML || "(baris tidak ditemukan di DOM)").slice(0, 700),
+          teks: (el?.innerText || "").slice(0, 200),
+          nama_teks: nama?.textContent || null,
+          nama_warna: gaya?.color || null,
+          nama_lebar: gaya?.width || null,
+        },
+        null,
+        1,
+      ),
+    );
+  }, [debugAktif, members]);
 
   const refreshMembers = () =>
     queryClient.invalidateQueries({ queryKey: ["institution-members"] });
@@ -486,19 +512,8 @@ export default function LembagaPage() {
         </div>
 
         {debugAktif && (
-          <pre className="mt-4 max-h-72 overflow-auto rounded-2xl bg-slate-900 p-4 text-[11px] leading-relaxed text-emerald-200">
-{JSON.stringify(
-  {
-    institution: active?.mpjapps_id,
-    jumlah: members.length,
-    ditampilkan: filtered.length,
-    kunci: members[0] ? Object.keys(members[0]) : [],
-    baris1: members[0] || null,
-    error: memberData?.message || null,
-  },
-  null,
-  1,
-)}
+          <pre className="mt-4 max-h-80 overflow-auto rounded-2xl bg-slate-900 p-4 text-[11px] leading-relaxed text-emerald-200">
+{diag || "menunggu render…"}
           </pre>
         )}
 
@@ -565,6 +580,7 @@ export default function LembagaPage() {
               return (
                 <div
                   key={member.mpjapps_id || member.niam || `anggota-${idx}`}
+                  data-baris-anggota={idx === 0 ? "1" : undefined}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
                     dipilih
                       ? "border-emerald-300 bg-emerald-50/50"
