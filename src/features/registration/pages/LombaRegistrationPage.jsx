@@ -144,7 +144,7 @@ export default function LombaRegistrationPage() {
       </button>
 
       {/* ── HERO ── */}
-      <div className="relative overflow-hidden rounded-[32px] bg-[#0b2a1b] px-6 py-9 text-white shadow-xl shadow-emerald-950/20 sm:px-10 sm:py-11">
+      <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] px-6 py-9 text-white shadow-[0_24px_60px_rgba(42,125,75,0.28)] sm:px-10 sm:py-11">
         <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-[#e4b93a]/15 blur-3xl" />
         <div
@@ -201,7 +201,7 @@ export default function LombaRegistrationPage() {
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-black ${
                       l.selesai
-                        ? "bg-[#e4b93a] text-[#0b2a1b]"
+                        ? "bg-[#e4b93a] text-[#1c5039]"
                         : "bg-white/12 text-emerald-100"
                     }`}
                   >
@@ -426,7 +426,7 @@ export default function LombaRegistrationPage() {
           {/* ── KANAN: ringkasan ── */}
           <aside className="lg:sticky lg:top-6">
             <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
-              <div className="bg-[#0b2a1b] px-6 py-5 text-white">
+              <div className="bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] px-6 py-5 text-white">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-200/80">
                   Ringkasan pendaftaran
                 </p>

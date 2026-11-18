@@ -564,9 +564,18 @@ export default function LembagaPage() {
                       className="h-4 w-4 shrink-0 accent-[#2a7d4b]"
                     />
 
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700">
-                      {inisial}
-                    </span>
+                    {member.foto ? (
+                      <img
+                        src={member.foto}
+                        alt={namaTampil}
+                        loading="lazy"
+                        className="h-10 w-10 shrink-0 rounded-2xl bg-emerald-50 object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700">
+                        {inisial}
+                      </span>
+                    )}
 
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-slate-800">
