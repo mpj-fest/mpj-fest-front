@@ -13,6 +13,7 @@ import { router } from "./app/router";
 import PageLoader from "./components/shared/PageLoader";
 import AuthInitializer from "@/features/auth/components/AuthInitializer";
 import AppErrorBoundary from "@/components/shared/AppErrorBoundary";
+import { watchBuild } from "./app/buildWatcher";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,6 +57,8 @@ window.onunhandledrejection =
       event.reason
     );
   };
+
+watchBuild();
 
 ReactDOM.createRoot(
   document.getElementById("root")
