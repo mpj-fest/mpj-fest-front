@@ -69,7 +69,7 @@ export default function RegisterForm() {
 
       <div>
         <label className={labelClass}>
-          No. WhatsApp <span className="font-normal text-slate-400">(opsional)</span>
+          No. WhatsApp
         </label>
         <input
           type="tel"
@@ -96,7 +96,7 @@ export default function RegisterForm() {
       <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-5">
         <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
           <School size={16} className="text-emerald-600" />
-          Asal Pondok <span className="font-normal text-slate-400">(opsional)</span>
+          Asal Pondok
         </p>
         <p className="mt-1 text-xs text-slate-500">
           Ketik minimal 3 huruf nama pondokmu, lalu pilih dari daftar — alamat

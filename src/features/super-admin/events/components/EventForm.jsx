@@ -374,7 +374,6 @@ return ( <form
   <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
     <p className="text-sm font-semibold text-slate-700">
       Jendela Pendaftaran{" "}
-      <span className="font-normal text-slate-400">(opsional)</span>
     </p>
 
     <p className="mt-1 text-xs leading-relaxed text-slate-500">
