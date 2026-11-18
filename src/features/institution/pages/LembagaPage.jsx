@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "react-qr-code";
 import api from "@/lib/axios";
@@ -92,6 +92,11 @@ export default function LembagaPage() {
     active?.mpjapps_id,
   );
   const members = memberData?.data || [];
+
+  // Mode diagnosa (?debug=1): tampilkan bentuk data mentah yang diterima
+  // halaman ini, supaya bisa dibedakan "data kosong" vs "render salah".
+  const [searchParams] = useSearchParams();
+  const debugAktif = searchParams.get("debug") === "1";
 
   const [filter, setFilter] = useState("semua");
   const [search, setSearch] = useState("");
@@ -479,6 +484,23 @@ export default function LembagaPage() {
             {semuaTerpilih ? "Batal pilih semua" : "Pilih semua yang bisa dipilih"}
           </button>
         </div>
+
+        {debugAktif && (
+          <pre className="mt-4 max-h-72 overflow-auto rounded-2xl bg-slate-900 p-4 text-[11px] leading-relaxed text-emerald-200">
+{JSON.stringify(
+  {
+    institution: active?.mpjapps_id,
+    jumlah: members.length,
+    ditampilkan: filtered.length,
+    kunci: members[0] ? Object.keys(members[0]) : [],
+    baris1: members[0] || null,
+    error: memberData?.message || null,
+  },
+  null,
+  1,
+)}
+          </pre>
+        )}
 
         {/* Pencarian + filter status */}
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
