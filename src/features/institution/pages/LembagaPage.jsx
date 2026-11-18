@@ -126,15 +126,31 @@ export default function LembagaPage() {
     const nama = el?.querySelector("span.block.truncate");
     const gaya = nama ? getComputedStyle(nama) : null;
 
+    const rantai = [];
+    let n = nama;
+    while (n && rantai.length < 8) {
+      const c = getComputedStyle(n);
+      rantai.push({
+        tag: n.tagName,
+        cls: (n.className || "").toString().slice(0, 70),
+        lebar: Math.round(n.getBoundingClientRect().width),
+        w_css: c.width,
+        display: c.display,
+        posisi: c.position,
+        overflow: c.overflowX,
+      });
+      n = n.parentElement;
+    }
+
     setDiag(
       JSON.stringify(
         {
+          layar: window.innerWidth,
           jumlah: members.length,
-          html: (el?.outerHTML || "(baris tidak ditemukan di DOM)").slice(0, 700),
-          teks: (el?.innerText || "").slice(0, 200),
           nama_teks: nama?.textContent || null,
-          nama_warna: gaya?.color || null,
           nama_lebar: gaya?.width || null,
+          nama_font: gaya?.fontFamily || null,
+          rantai,
         },
         null,
         1,
