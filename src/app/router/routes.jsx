@@ -94,6 +94,7 @@ const BundlingRegistrationPage = lazy(() => import("@/features/bundling/pages/Bu
 const MyRefundClaimsPage = lazy(() => import("@/features/refund/pages/MyRefundClaimsPage"));
 const RefundClaimsAdminPage = lazy(() => import("@/features/refund/pages/RefundClaimsAdminPage"));
 const BundleTiersPage = lazy(() => import("@/features/super-admin/bundling/pages/BundleTiersPage"));
+const ActivityDiscountPage = lazy(() => import("@/features/super-admin/activity-discounts/pages/ActivityDiscountPage"));
 const RegionalReportPage = lazy(() => import("@/features/super-admin/reports/pages/RegionalReportPage"));
 
 export const routes = [
@@ -210,6 +211,10 @@ export const routes = [
       {
         path: "bundle-tiers",
         element: <BundleTiersPage />,
+      },
+      {
+        path: "activity-discounts",
+        element: <ActivityDiscountPage />,
       },
       {
         path: "attendance",
@@ -408,6 +413,10 @@ export const routes = [
       {
         path: "bundle-tiers",
         element: <BundleTiersPage />,
+      },
+      {
+        path: "activity-discounts",
+        element: <ActivityDiscountPage />,
       },
       {
         path: "attendance",

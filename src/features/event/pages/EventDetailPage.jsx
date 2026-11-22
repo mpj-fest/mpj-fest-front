@@ -19,6 +19,7 @@ import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrat
 import { useRegisterEvent } from "@/features/registration/hooks/useRegisterEvent";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 import { useAuthStore } from "@/app/store/authStore";
+import { useActivityQuote } from "@/features/discount/hooks/useActivityQuote";
 
 import LoadingState from "@/components/shared/LoadingState";
 
@@ -40,6 +41,8 @@ const labelPermission = (perm) => {
  *  - umum  : hanya akun Peserta Umum (hasil Daftar mandiri)
  *  - aktif : hanya anggota MPJ (akun dibuatkan Admin Pesantren)
  */
+const rupiah = (angka) => `Rp ${Number(angka || 0).toLocaleString("id-ID")}`;
+
 const bolehIkutEvent = (perm, statusAnggota) => {
   if (perm === "umum") return statusAnggota === "umum";
   if (perm === "aktif") return statusAnggota === "anggota_mpj";
@@ -72,6 +75,16 @@ export default function EventDetailPage() {
   const isRegistered = registrationsEvent.some((item) => !item.institution_id);
 
   const event = data?.data;
+
+  // Rincian harga acara/Multaqo: potongan dibaca server dari aturan panitia.
+  const acaraBerbayar =
+    event?.jenis !== "lomba" && Number(event?.htm || 0) > 0;
+
+  const { data: quoteData, isLoading: quoteLoading } = useActivityQuote(
+    id,
+    acaraBerbayar
+  );
+  const quote = quoteData?.data;
 
   const getPermissionLabel = (perm) => {
     switch (perm) {
@@ -289,6 +302,51 @@ export default function EventDetailPage() {
               ditunjuk sebagai anggota perwakilan, dan karya yang dikirim atas nama
               lembaga.
             </p>
+          )}
+
+          {acaraBerbayar && !isRegistered && (
+            <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5">
+              <p className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
+                <Ticket size={16} /> Rincian harga
+              </p>
+
+              {quoteLoading ? (
+                <p className="mt-3 text-xs text-emerald-800">
+                  Menghitung potongan…
+                </p>
+              ) : (
+                <dl className="mt-3 space-y-1.5 text-sm">
+                  <div className="flex items-center justify-between text-slate-600">
+                    <dt>HTM acara</dt>
+                    <dd>{rupiah(quote?.gross ?? event?.htm)}</dd>
+                  </div>
+
+                  {quote?.berlaku && (
+                    <div className="flex items-center justify-between font-medium text-emerald-700">
+                      <dt>{quote.rule?.nama || "Potongan peserta lomba"}</dt>
+                      <dd>− {rupiah(quote.discount)}</dd>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between border-t border-emerald-200 pt-2 text-base font-bold text-slate-900">
+                    <dt>Total dibayar</dt>
+                    <dd>{rupiah(quote?.total ?? event?.htm)}</dd>
+                  </div>
+                </dl>
+              )}
+
+              <p className="mt-3 text-[11px] leading-relaxed text-emerald-800">
+                {quote?.berlaku
+                  ? `Potongan otomatis karena Anda sudah terdaftar di ${quote.lomba_lunas} cabang lomba dengan pembayaran terverifikasi.`
+                  : quote?.alasan ||
+                    "Potongan dihitung otomatis bila Anda sudah melunasi cabang lomba. Tanpa kode promo."}
+              </p>
+
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                {quote?.catatan ||
+                  "Bila pendaftaran lomba dibatalkan setelah potongan dipakai, dana tidak ditarik kembali. Status keikutsertaan tetap dicatat panitia untuk evaluasi."}
+              </p>
+            </div>
           )}
 
           <div className="mt-8 pt-6 border-t border-slate-100">
