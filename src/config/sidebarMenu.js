@@ -115,6 +115,11 @@ export const sidebarMenu = {
       icon: BadgePercent,
     },
     {
+      title: "Potongan Acara",
+      path: "/super-admin/activity-discounts",
+      icon: Ticket,
+    },
+    {
       title: "Status Server",
       path: "/super-admin/system",
       icon: Server,
@@ -182,6 +187,11 @@ export const sidebarMenu = {
       title: "Aturan Bundling",
       path: "/admin-event/bundle-tiers",
       icon: BadgePercent,
+    },
+    {
+      title: "Potongan Acara",
+      path: "/admin-event/activity-discounts",
+      icon: Ticket,
     },
     {
       title: "Pengaturan Lomba",
