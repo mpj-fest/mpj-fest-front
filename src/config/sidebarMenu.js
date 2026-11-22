@@ -120,6 +120,11 @@ export const sidebarMenu = {
       icon: Ticket,
     },
     {
+      title: "Sesi Acara",
+      path: "/super-admin/event-sessions",
+      icon: CalendarClock,
+    },
+    {
       title: "Status Server",
       path: "/super-admin/system",
       icon: Server,
@@ -192,6 +197,11 @@ export const sidebarMenu = {
       title: "Potongan Acara",
       path: "/admin-event/activity-discounts",
       icon: Ticket,
+    },
+    {
+      title: "Sesi Acara",
+      path: "/admin-event/event-sessions",
+      icon: CalendarClock,
     },
     {
       title: "Pengaturan Lomba",

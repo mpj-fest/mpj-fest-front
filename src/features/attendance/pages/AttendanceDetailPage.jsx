@@ -42,6 +42,9 @@ export default function AttendanceDetailPage() {
 
   const event = data?.event;
   const attendances = data?.data || [];
+  const sesiAcara = data?.sessions || [];
+  const totalHadir = data?.total_hadir ?? 0;
+  const totalScan = data?.total_scan ?? attendances.length;
 
   return (
     <div className="space-y-8">
@@ -96,6 +99,91 @@ export default function AttendanceDetailPage() {
         </div>
       </div>
 
+      {/* Rekap */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Peserta unik
+          </p>
+
+          <p className="mt-2 text-3xl font-bold text-slate-900">
+            {totalHadir}
+          </p>
+
+          <p className="mt-1 text-xs text-slate-500">
+            Orang berbeda yang sudah hadir
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-slate-200 bg-white p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Total scan
+          </p>
+
+          <p className="mt-2 text-3xl font-bold text-slate-900">
+            {totalScan}
+          </p>
+
+          <p className="mt-1 text-xs text-slate-500">
+            {sesiAcara.length > 0
+              ? "Satu peserta bisa terhitung di beberapa sesi"
+              : "Absensi acara tanpa sesi"}
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-slate-200 bg-white p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Sesi
+          </p>
+
+          <p className="mt-2 text-3xl font-bold text-slate-900">
+            {sesiAcara.length}
+          </p>
+
+          <p className="mt-1 text-xs text-slate-500">
+            {sesiAcara.length > 0
+              ? "Kehadiran dicatat per sesi"
+              : "Belum dipecah per sesi"}
+          </p>
+        </div>
+      </div>
+
+      {sesiAcara.length > 0 && (
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+          <div className="border-b border-slate-100 px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Kehadiran per sesi</h2>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Jumlah peserta hadir di masing-masing sesi
+            </p>
+          </div>
+
+          <ul className="divide-y divide-slate-100">
+            {sesiAcara.map((sesi) => (
+              <li
+                key={sesi.id}
+                className="flex flex-wrap items-center justify-between gap-2 px-6 py-3"
+              >
+                <div>
+                  <p className="text-sm font-medium text-slate-900">
+                    {sesi.nama}
+                  </p>
+
+                  {sesi.keterangan && (
+                    <p className="text-xs text-slate-500">{sesi.keterangan}</p>
+                  )}
+                </div>
+
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                  <CheckCircle size={12} />
+                  {sesi.total_hadir ?? 0} hadir
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Attendance Table */}
 
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
@@ -139,6 +227,10 @@ export default function AttendanceDetailPage() {
 
                   <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Petugas Scan
+                  </th>
+
+                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Sesi
                   </th>
 
                   <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -194,6 +286,10 @@ export default function AttendanceDetailPage() {
 
                       <td className="px-6 py-4 text-slate-600">
                         {attendance?.scanner?.nama}
+                      </td>
+
+                      <td className="px-6 py-4 text-slate-600">
+                        {attendance?.session?.nama || "—"}
                       </td>
 
                       <td className="px-6 py-4 text-slate-600">
