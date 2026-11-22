@@ -170,7 +170,7 @@ export default function TimelineSettingsPage() {
       </Field>
 
       <Field
-        label="Keterangan (opsional)"
+        label="Keterangan"
         className="md:col-span-2 lg:col-span-3"
       >
         <input

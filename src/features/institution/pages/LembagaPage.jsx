@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "react-qr-code";
 import api from "@/lib/axios";
@@ -93,6 +93,12 @@ export default function LembagaPage() {
   );
   const members = memberData?.data || [];
 
+  // Mode diagnosa (?debug=1): tampilkan bentuk data mentah yang diterima
+  // halaman ini, supaya bisa dibedakan "data kosong" vs "render salah".
+  const [searchParams] = useSearchParams();
+  const debugAktif = searchParams.get("debug") === "1";
+  const [diag, setDiag] = useState("");
+
   const [filter, setFilter] = useState("semua");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState([]);
@@ -111,6 +117,31 @@ export default function LembagaPage() {
   const bulkRegister = useBulkRegister();
   const queryClient = useQueryClient();
 
+  // Ambil HTML baris pertama setelah React benar-benar menempelkannya ke DOM,
+  // supaya kelihatan apa yang sebenarnya dirender (bukan sekadar data mentah).
+  useEffect(() => {
+    if (!debugAktif) return;
+
+    const el = document.querySelector("[data-baris-anggota]");
+    const nama = el?.querySelector("span.block.truncate");
+    const gaya = nama ? getComputedStyle(nama) : null;
+
+    setDiag(
+      JSON.stringify(
+        {
+          jumlah: members.length,
+          html: (el?.outerHTML || "(baris tidak ditemukan di DOM)").slice(0, 700),
+          teks: (el?.innerText || "").slice(0, 200),
+          nama_teks: nama?.textContent || null,
+          nama_warna: gaya?.color || null,
+          nama_lebar: gaya?.width || null,
+        },
+        null,
+        1,
+      ),
+    );
+  }, [debugAktif, members]);
+
   const refreshMembers = () =>
     queryClient.invalidateQueries({ queryKey: ["institution-members"] });
 
@@ -127,7 +158,14 @@ export default function LembagaPage() {
     const q = search.trim().toLowerCase();
 
     return members.filter((m) => {
-      if (q && !(m.nama || "").toLowerCase().includes(q)) return false;
+      if (q) {
+        const teks = [m.nama, m.niam, m.jabatan, m.email, m.whatsapp]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        if (!teks.includes(q)) return false;
+      }
       if (filter === "punya") return !!m.punya_akun;
       if (filter === "belum") return !!m.niam && !m.punya_akun;
       if (filter === "tanpa_niam") return !m.niam;
@@ -473,6 +511,12 @@ export default function LembagaPage() {
           </button>
         </div>
 
+        {debugAktif && (
+          <pre className="mt-4 max-h-80 overflow-auto rounded-2xl bg-slate-900 p-4 text-[11px] leading-relaxed text-emerald-200">
+{diag || "menunggu render…"}
+          </pre>
+        )}
+
         {/* Pencarian + filter status */}
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
@@ -520,14 +564,23 @@ export default function LembagaPage() {
           />
         ) : (
           <div className="mt-5 space-y-2">
-            {filtered.map((member) => {
+            {filtered.map((member, idx) => {
               const st = statusMember(member);
               const StatusIcon = st.Icon;
               const dipilih = selected.includes(member.mpjapps_id);
+              const namaTampil =
+                (member.nama || "").trim() ||
+                (member.niam
+                  ? `Anggota NIAM ${member.niam}`
+                  : "Anggota tanpa nama");
+              const inisial =
+                namaTampil.replace(/^Anggota\s+/i, "").trim().charAt(0).toUpperCase() ||
+                "?";
 
               return (
                 <div
-                  key={member.mpjapps_id}
+                  key={member.mpjapps_id || member.niam || `anggota-${idx}`}
+                  data-baris-anggota={idx === 0 ? "1" : undefined}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
                     dipilih
                       ? "border-emerald-300 bg-emerald-50/50"
@@ -549,18 +602,28 @@ export default function LembagaPage() {
                       className="h-4 w-4 shrink-0 accent-[#2a7d4b]"
                     />
 
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700">
-                      {(member.nama || "?").trim().charAt(0).toUpperCase()}
-                    </span>
+                    {member.foto ? (
+                      <img
+                        src={member.foto}
+                        alt={namaTampil}
+                        loading="lazy"
+                        className="h-10 w-10 shrink-0 rounded-2xl bg-emerald-50 object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-sm font-black text-emerald-700">
+                        {inisial}
+                      </span>
+                    )}
 
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-slate-800">
-                        {member.nama}
+                        {namaTampil}
                       </span>
 
                       <span className="block truncate text-xs text-slate-500">
                         {member.niam ? `NIAM ${member.niam}` : "Belum ber-NIAM"}
                         {member.jabatan ? ` · ${member.jabatan}` : ""}
+                        {member.whatsapp ? ` · ${member.whatsapp}` : ""}
                       </span>
                     </span>
                   </label>

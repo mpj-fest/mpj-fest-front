@@ -90,6 +90,12 @@ const CertificatesPage = lazy(() => import("@/features/registration/pages/Certif
 const CertificatesPage2 = lazy(() => import("@/features/admin-event/pages/CertificatesPage"));
 const CertificatePage2 = lazy(() => import("@/features/admin-event/pages/CertificatePage"));
 
+const BundlingRegistrationPage = lazy(() => import("@/features/bundling/pages/BundlingRegistrationPage"));
+const MyRefundClaimsPage = lazy(() => import("@/features/refund/pages/MyRefundClaimsPage"));
+const RefundClaimsAdminPage = lazy(() => import("@/features/refund/pages/RefundClaimsAdminPage"));
+const BundleTiersPage = lazy(() => import("@/features/super-admin/bundling/pages/BundleTiersPage"));
+const RegionalReportPage = lazy(() => import("@/features/super-admin/reports/pages/RegionalReportPage"));
+
 export const routes = [
   {
     element: <PublicLayout />,
@@ -192,6 +198,18 @@ export const routes = [
       {
         path: "reports",
         element: <ReportsPage />,
+      },
+      {
+        path: "reports/regional",
+        element: <RegionalReportPage />,
+      },
+      {
+        path: "refund-claims",
+        element: <RefundClaimsAdminPage />,
+      },
+      {
+        path: "bundle-tiers",
+        element: <BundleTiersPage />,
       },
       {
         path: "attendance",
@@ -380,6 +398,18 @@ export const routes = [
         element: <ReportsPage />,
       },
       {
+        path: "reports/regional",
+        element: <RegionalReportPage />,
+      },
+      {
+        path: "refund-claims",
+        element: <RefundClaimsAdminPage />,
+      },
+      {
+        path: "bundle-tiers",
+        element: <BundleTiersPage />,
+      },
+      {
         path: "attendance",
         children: [
           {
@@ -483,6 +513,16 @@ export const routes = [
       {
         path: "daftar-lomba/:eventId",
         element: <LombaRegistrationPage />,
+      },
+
+      {
+        path: "bundling",
+        element: <BundlingRegistrationPage />,
+      },
+
+      {
+        path: "klaim-dana",
+        element: <MyRefundClaimsPage />,
       },
 
       {

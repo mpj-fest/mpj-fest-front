@@ -3,7 +3,15 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
+// Stempel build: tampil kecil di footer dashboard supaya bisa dipastikan
+// apakah browser user sudah memuat bundel terbaru atau masih yang lama.
+const BUILD_ID = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
+
 export default defineConfig({
+  define: {
+    __BUILD_ID__: JSON.stringify(BUILD_ID),
+  },
+
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
