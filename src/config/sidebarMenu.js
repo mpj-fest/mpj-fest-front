@@ -25,6 +25,9 @@ import {
   Server,
   History,
   KeyRound,
+  Globe2,
+  BadgePercent,
+  Wallet,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -97,6 +100,21 @@ export const sidebarMenu = {
       icon: BarChart3,
     },
     {
+      title: "Rekap Regional",
+      path: "/super-admin/reports/regional",
+      icon: Globe2,
+    },
+    {
+      title: "Klaim Dana",
+      path: "/super-admin/refund-claims",
+      icon: Wallet,
+    },
+    {
+      title: "Aturan Bundling",
+      path: "/super-admin/bundle-tiers",
+      icon: BadgePercent,
+    },
+    {
       title: "Status Server",
       path: "/super-admin/system",
       icon: Server,
@@ -149,6 +167,21 @@ export const sidebarMenu = {
       title: "Laporan",
       path: "/admin-event/reports",
       icon: BarChart3,
+    },
+    {
+      title: "Rekap Regional",
+      path: "/admin-event/reports/regional",
+      icon: Globe2,
+    },
+    {
+      title: "Klaim Dana",
+      path: "/admin-event/refund-claims",
+      icon: Wallet,
+    },
+    {
+      title: "Aturan Bundling",
+      path: "/admin-event/bundle-tiers",
+      icon: BadgePercent,
     },
     {
       title: "Pengaturan Lomba",
@@ -212,6 +245,17 @@ export const sidebarMenu = {
       title: "Event Saya",
       path: "/participant/my-events",
       icon: Ticket,
+    },
+    {
+      title: "Daftar Bundling",
+      path: "/participant/bundling",
+      icon: BadgePercent,
+      requiresAdminPesantren: true,
+    },
+    {
+      title: "Klaim Dana",
+      path: "/participant/klaim-dana",
+      icon: Wallet,
     },
     {
       title: "Kehadiran",
