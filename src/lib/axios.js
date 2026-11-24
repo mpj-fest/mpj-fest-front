@@ -15,7 +15,8 @@ axiosClient.interceptors.request.use(
     const token =
       localStorage.getItem("token");
 
-    if (token) {
+    // Jangan menimpa header yang sudah disetel pemanggil (mis. token voting).
+    if (token && !config.headers.Authorization) {
       config.headers.Authorization =
         `Bearer ${token}`;
     }
@@ -69,6 +70,16 @@ function permintaanTanpaToken(config) {
   );
 }
 
+/**
+ * Permintaan voting publik memakai token voter Google, bukan sesi panel.
+ * 401 di sini tidak boleh mengakhiri sesi pengurus.
+ */
+function permintaanVoting(config) {
+  const url = String(config?.url || "");
+
+  return url.includes("/voting/");
+}
+
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -79,7 +90,7 @@ axiosClient.interceptors.response.use(
       Boolean(config?.headers?.Authorization) ||
       Boolean(localStorage.getItem("token"));
 
-    if (status === 401 && punyaToken && !permintaanTanpaToken(config)) {
+    if (status === 401 && punyaToken && !permintaanTanpaToken(config) && !permintaanVoting(config)) {
       akhiriSesi();
     }
 

@@ -4,7 +4,11 @@ import { getGoogleLoginUrl } from "@/api/votingApi";
 export default function useVotingAuth() {
   const [loading] = useState(false);
 
-  const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
+  // Voting publik memakai kunci sendiri (`voting_token`) agar tidak
+  // mengganggu sesi panel utama yang memakai `token`.
+  const [loggedIn, setLoggedIn] = useState(
+    !!localStorage.getItem("voting_token")
+  );
 
   const login = async () => {
     localStorage.setItem("oauth_redirect", window.location.pathname);
@@ -17,7 +21,7 @@ export default function useVotingAuth() {
   const logout = () => {
     localStorage.setItem("oauth_redirect", window.location.pathname);
 
-    localStorage.removeItem("token");
+    localStorage.removeItem("voting_token");
     localStorage.removeItem("voting_user");
 
     setLoggedIn(false);

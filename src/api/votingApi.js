@@ -1,12 +1,29 @@
 import axiosClient from "@/lib/axios";
 
+/**
+ * Header khusus voter Google. Sesi panel (`token`) dan sesi voting
+ * (`voting_token`) sengaja dipisah supaya logout voting tidak mengeluarkan
+ * pengurus dari panel, dan sebaliknya.
+ */
+const headerVoting = () => {
+  const token = localStorage.getItem("voting_token");
+
+  return token
+    ? { headers: { Authorization: `Bearer ${token}` } }
+    : {};
+};
+
 export const getPublicVoting = async (slug) => {
-  const res = await axiosClient.get(`/voting/${slug}`);
+  const res = await axiosClient.get(`/voting/${slug}`, headerVoting());
   return res.data;
 };
 
 export const submitVote = async (slug, payload) => {
-  const res = await axiosClient.post(`/public/voting/${slug}/vote`, payload);
+  const res = await axiosClient.post(
+    `/public/voting/${slug}/vote`,
+    payload,
+    headerVoting()
+  );
 
   return res.data;
 };
@@ -16,6 +33,7 @@ export const purchaseVotes = async (slug, formData) => {
   const res = await axiosClient.post(
     `/public/voting/${slug}/purchase`,
     formData,
+    headerVoting()
   );
 
   return res.data;
