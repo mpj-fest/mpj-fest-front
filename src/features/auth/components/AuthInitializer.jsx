@@ -28,6 +28,7 @@ export default function AuthInitializer({
     isLoading,
     isSuccess,
     isError,
+    error,
   } = useCurrentUser();
 
   useEffect(() => {
@@ -35,13 +36,29 @@ export default function AuthInitializer({
       setUser(data.data);
     }
 
-    if (isError) {
+    if (!isError) {
+      return;
+    }
+
+    /*
+     * Hanya 401 yang berarti sesi benar-benar mati (token dicabut/kedaluwarsa).
+     *
+     * Dulu SEMUA kegagalan /auth/me — server 500, timeout, jaringan pesantren
+     * putus, atau 429 saat ramai — ikut memanggil logout(), sehingga pengguna
+     * terlempar ke halaman login padahal tokennya masih sah. Sekarang kegagalan
+     * sementara cukup diabaikan: pengguna tetap memakai data tersimpan dan
+     * permintaan berikutnya mencoba lagi.
+     */
+    const status = error?.response?.status;
+
+    if (status === 401) {
       logout();
     }
   }, [
     data,
     isSuccess,
     isError,
+    error,
     setUser,
     logout,
   ]);
