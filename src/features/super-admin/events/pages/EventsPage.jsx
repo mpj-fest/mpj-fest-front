@@ -15,6 +15,7 @@ import { useEvents } from "../hooks/useEvents";
 import { useDeleteEvent } from "../hooks/useDeleteEvent";
 import { useFestivals } from "../../festivals/hooks/useFestivals";
 import LoadingState from "@/components/shared/LoadingState";
+import { toast } from "sonner";
 
 export default function EventsPage() {
   const { data, isLoading } =
@@ -95,12 +96,35 @@ export default function EventsPage() {
     id
   ) => {
     if (
-      window.confirm(
-        "Hapus event?"
+      !window.confirm(
+        "Hapus event ini? Tindakan ini menyembunyikan event beserta pendaftarannya dari daftar."
       )
     ) {
-      deleteMutation.mutate(id);
+      return;
     }
+
+    deleteMutation.mutate(id, {
+      onSuccess: (res) => {
+        toast.success(
+          res?.message || "Event berhasil dihapus"
+        );
+      },
+      onError: (err) => {
+        const message =
+          err?.response?.data?.message ||
+          err?.message ||
+          "Event gagal dihapus";
+
+        const errors = err?.response?.data?.errors;
+        const detail = errors
+          ? Object.values(errors).flat().join(" ")
+          : "";
+
+        toast.error(
+          detail ? `${message} (${detail})` : message
+        );
+      },
+    });
   };
 
   if (isLoading) {

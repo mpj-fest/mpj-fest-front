@@ -5,6 +5,8 @@ useNavigate,
 
 import EventForm from "../components/EventForm";
 
+import { toast } from "sonner";
+
 import { useEvent } from "../hooks/useEvent";
 import { useUpdateEvent } from "../hooks/useUpdateEvent";
 
@@ -50,8 +52,24 @@ payload,
 },
 {
 onSuccess: () => {
+toast.success("Event berhasil diperbarui");
 navigate(
 "/super-admin/events"
+);
+},
+onError: (err) => {
+const message =
+err?.response?.data?.message ||
+err?.message ||
+"Event gagal diperbarui";
+
+const errors = err?.response?.data?.errors;
+const detail = errors
+? Object.values(errors).flat().join(" ")
+: "";
+
+toast.error(
+detail ? `${message} (${detail})` : message
 );
 },
 }
