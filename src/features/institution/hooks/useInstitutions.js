@@ -25,3 +25,12 @@ export const useInstitutionMembers = (mpjappsId, params = {}) =>
     queryFn: () => institutionApi.members(mpjappsId, params),
     enabled: !!mpjappsId,
   });
+
+/** Kontak Admin Pesantren untuk anggota biasa (halaman Minta Didaftarkan). */
+export const useInstitutionAdminContact = (mpjappsId) =>
+  useQuery({
+    queryKey: ["institution-admin-contact", mpjappsId],
+    queryFn: () => institutionApi.adminContact(mpjappsId),
+    enabled: !!mpjappsId,
+    retry: false,
+  });

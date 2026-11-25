@@ -47,7 +47,9 @@ export default function Sidebar() {
     (institutionData?.data || []).some((item) => item.is_admin_lembaga);
 
   const menus = (sidebarMenu[user?.role] || []).filter(
-    (menu) => !menu.requiresAdminPesantren || isAdminPesantren,
+    (menu) =>
+      (!menu.requiresAdminPesantren || isAdminPesantren) &&
+      (!menu.requiresAnggota || !isAdminPesantren),
   );
 
   const [collapsed, setCollapsed] = useState(

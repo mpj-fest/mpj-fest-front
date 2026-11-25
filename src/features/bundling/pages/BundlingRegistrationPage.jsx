@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+  ArrowLeft,
+  ArrowRight,
   BadgePercent,
   Building2,
   Check,
@@ -78,6 +80,8 @@ export default function BundlingRegistrationPage() {
   const [institutionId, setInstitutionId] = useState("");
   const [picRef, setPicRef] = useState("");
   const [dipilih, setDipilih] = useState([]);
+  // Dua langkah saja: (1) pilih lomba, (2) bayar.
+  const [langkah, setLangkah] = useState(1);
 
   useEffect(() => {
     if (institutionId || myInstitutions.length === 0) return;
@@ -86,6 +90,18 @@ export default function BundlingRegistrationPage() {
 
   const { data: memberData } = useInstitutionMembers(institutionId);
   const anggota = memberData?.data || [];
+
+  // Kolom perwakilan boleh kosong; isi otomatis dengan Admin Pesantren
+  // supaya tidak ada kolom menggantung tanpa penjelasan.
+  useEffect(() => {
+    if (picRef || anggota.length === 0) return;
+
+    const admin = anggota.find((m) => m.is_admin_lembaga && kunciAnggota(m));
+    const cadangan = anggota.find((m) => kunciAnggota(m));
+    const kunci = kunciAnggota(admin || cadangan || {});
+
+    if (kunci) setPicRef(kunci);
+  }, [anggota, picRef]);
 
   const lomba = useMemo(
     () => semuaEvent.filter((event) => event.jenis === "lomba"),
@@ -155,10 +171,21 @@ export default function BundlingRegistrationPage() {
   if (myInstitutions.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
-          {semuaLembaga.length > 0
-            ? "Hanya Admin Pesantren yang dapat mendaftarkan lembaganya ke lomba. Minta admin pesantren Anda untuk melakukan pendaftaran, atau hubungi panitia bila Anda seharusnya berperan sebagai admin."
-            : "Akun ini belum terhubung ke pesantren mana pun. Hubungi pengelola pesantren untuk mendaftarkan crew lewat NIAM."}
+        <div className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
+          <p>
+            {semuaLembaga.length > 0
+              ? "Pendaftaran lomba dilakukan Admin Pesantren. Hubungi pengelola pesantren Anda — pesannya sudah disiapkan di halaman Minta Didaftarkan."
+              : "Akun ini belum terhubung ke pesantren mana pun. Hubungi pengelola pesantren untuk mendaftarkan crew lewat NIAM."}
+          </p>
+
+          {semuaLembaga.length > 0 && (
+            <Link
+              to="/participant/minta-didaftarkan"
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700"
+            >
+              <ArrowRight className="h-4 w-4" /> Minta Didaftarkan
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -180,6 +207,38 @@ export default function BundlingRegistrationPage() {
         </p>
       </header>
 
+      <ol className="flex items-center gap-2 text-xs font-semibold">
+        {[
+          { nomor: 1, label: "Pilih lomba" },
+          { nomor: 2, label: "Bayar" },
+        ].map((tahap) => (
+          <li key={tahap.nomor} className="flex items-center gap-2">
+            <span
+              className={[
+                "flex h-6 w-6 items-center justify-center rounded-full",
+                langkah >= tahap.nomor
+                  ? "bg-emerald-600 text-white"
+                  : "bg-slate-100 text-slate-500",
+              ].join(" ")}
+            >
+              {tahap.nomor}
+            </span>
+            <span
+              className={
+                langkah >= tahap.nomor ? "text-slate-800" : "text-slate-400"
+              }
+            >
+              {tahap.label}
+            </span>
+            {tahap.nomor === 1 && (
+              <span className="mx-1 h-px w-6 bg-slate-200" aria-hidden="true" />
+            )}
+          </li>
+        ))}
+      </ol>
+
+      {langkah === 1 && (
+        <>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">
@@ -208,7 +267,7 @@ export default function BundlingRegistrationPage() {
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-slate-700">
-              Anggota perwakilan (PIC)
+              Anggota perwakilan (PIC) <span className="font-normal text-slate-400">— boleh dikosongkan</span>
             </span>
             <select
               value={picRef}
@@ -225,7 +284,9 @@ export default function BundlingRegistrationPage() {
                     value={kunci}
                     disabled={!kunci}
                   >
-                    {m.nama || `NIAM ${m.niam}`} · {m.niam}
+                    {m.nama || `NIAM ${m.niam}`}
+                    {m.niam ? ` · ${m.niam}` : ""}
+                    {m.is_admin_lembaga ? " · Admin Pesantren" : ""}
                     {kunci ? "" : " (NIAM kosong)"}
                   </option>
                 );
@@ -245,6 +306,12 @@ export default function BundlingRegistrationPage() {
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
           <Trophy className="h-4 w-4 text-emerald-600" /> Pilih lomba
         </h2>
+
+        <p className="flex items-start gap-2 text-xs text-slate-500">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          Satu pesantren cukup satu pendaftaran per lomba. Karya yang diunggah
+          boleh lebih dari satu, sesuai batas yang ditetapkan panitia.
+        </p>
 
         {lomba.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
@@ -290,6 +357,9 @@ export default function BundlingRegistrationPage() {
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                     <span>{rupiah(event.htm)} / entry</span>
                     {event.kategori && <span>· {event.kategori}</span>}
+                    {event.max_karya_per_lembaga
+                      ? `· maks ${event.max_karya_per_lembaga} karya`
+                      : "· karya tanpa batas"}
                     {sudah && (
                       <span className="font-medium text-emerald-700">
                         · sudah terdaftar
@@ -303,6 +373,25 @@ export default function BundlingRegistrationPage() {
         </div>
       </section>
 
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-slate-500">
+          {eventIds.length === 0
+            ? "Pilih minimal satu lomba untuk lanjut."
+            : `${eventIds.length} lomba dipilih.`}
+        </p>
+        <button
+          type="button"
+          onClick={() => setLangkah(2)}
+          disabled={eventIds.length === 0}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+        >
+          Lanjut ke pembayaran <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+        </>
+      )}
+
+      {langkah === 2 && (
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
           <Wallet className="h-4 w-4 text-emerald-600" /> Ringkasan biaya
@@ -372,9 +461,18 @@ export default function BundlingRegistrationPage() {
               {simpan.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               Daftar {eventIds.length} lomba · {rupiah(quote.total)}
             </button>
+
+            <button
+              type="button"
+              onClick={() => setLangkah(1)}
+              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-800"
+            >
+              <ArrowLeft className="h-4 w-4" /> Ubah pilihan lomba
+            </button>
           </div>
         ) : null}
       </section>
+      )}
     </div>
   );
 }

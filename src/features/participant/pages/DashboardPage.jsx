@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useAuthStore } from "@/app/store/authStore";
 
 import ParticipantStats from "../components/ParticipantStats";
@@ -5,7 +6,7 @@ import QuickAction from "../components/QuickAction";
 import RegistrationProgress from "../components/RegistrationProgress";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
-import { Sparkles, Info } from "lucide-react";
+import { Sparkles, Info, UserPlus } from "lucide-react";
 
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
 
@@ -22,7 +23,11 @@ export default function DashboardPage() {
     enabled: user?.role === "peserta",
   });
 
-  const isAdminPesantren = (institutionData?.data || []).length > 0;
+  const isAdminPesantren = (institutionData?.data || []).some(
+    (item) => item.is_admin_lembaga,
+  );
+
+  const adaLembaga = (institutionData?.data || []).length > 0;
 
   const registrations = registrationData?.data || [];
 
@@ -145,6 +150,28 @@ export default function DashboardPage() {
               di Event Saya.
             </p>
           )}
+        </div>
+      )}
+
+      {/* HALAMAN PEMBUKA ANGGOTA — jelaskan siapa yang mendaftarkan */}
+      {!isLoading && !isAdminPesantren && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 text-sm text-emerald-900 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <UserPlus size={18} className="mt-0.5 shrink-0" />
+            <p>
+              <strong>Pendaftaran dilakukan Admin Pesantren Anda.</strong>{" "}
+              {adaLembaga
+                ? "Anda tidak perlu mendaftar sendiri — kirim permintaan ke pengelola pesantren lewat tombol di samping."
+                : "Akun ini belum terhubung ke pesantren. Anda tetap bisa mengikuti event yang dibuka untuk umum."}
+            </p>
+          </div>
+
+          <Link
+            to={adaLembaga ? "/participant/minta-didaftarkan" : "/participant/events"}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+          >
+            {adaLembaga ? "Minta Didaftarkan" : "Lihat Event Umum"}
+          </Link>
         </div>
       )}
 

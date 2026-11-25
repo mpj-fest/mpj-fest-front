@@ -27,7 +27,9 @@ export default function MobileBottomNav() {
     (institutionData?.data || []).some((item) => item.is_admin_lembaga);
 
   const menus = (sidebarMenu[user?.role] || []).filter(
-    (menu) => !menu.requiresAdminPesantren || isAdminPesantren,
+    (menu) =>
+      (!menu.requiresAdminPesantren || isAdminPesantren) &&
+      (!menu.requiresAnggota || !isAdminPesantren),
   );
 
   const MAX_MAIN = 4;

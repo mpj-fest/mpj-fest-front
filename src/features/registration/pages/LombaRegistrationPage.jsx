@@ -11,6 +11,7 @@ import {
   Ticket,
   Trophy,
   UserCheck,
+  Layers,
   Users,
   Wallet,
 } from "lucide-react";
@@ -174,7 +175,12 @@ export default function LombaRegistrationPage() {
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-emerald-50/80">
               Satu lembaga mendaftar satu kali untuk lomba ini. Anggota cukup
               ditunjuk sebagai perwakilan yang mengunggah karya dan berkoordinasi
-              dengan panitia.
+              dengan panitia.{" "}
+              <strong className="text-emerald-50">
+                {event?.max_karya_per_lembaga
+                  ? `Karya yang boleh diunggah: ${event.max_karya_per_lembaga} per pesantren.`
+                  : "Jumlah karya tidak dibatasi."}
+              </strong>
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
@@ -189,6 +195,13 @@ export default function LombaRegistrationPage() {
               <span className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-semibold text-emerald-50">
                 <ShieldCheck size={13} className="text-[#e4b93a]" />
                 Akun perwakilan dibuat otomatis
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-semibold text-emerald-50">
+                <Layers size={13} className="text-[#e4b93a]" />
+                Pendaftaran 1× · karya{" "}
+                {event?.max_karya_per_lembaga
+                  ? `maks ${event.max_karya_per_lembaga}`
+                  : "bebas"}
               </span>
             </div>
           </div>
