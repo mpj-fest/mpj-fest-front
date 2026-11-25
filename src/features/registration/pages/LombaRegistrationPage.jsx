@@ -20,6 +20,7 @@ import { useEventDetail } from "@/features/event/hooks/useEventDetail";
 import { useMyInstitutions, useInstitutionMembers } from "@/features/institution/hooks/useInstitutions";
 import { useRegisterLembaga } from "@/features/registration/hooks/useRegisterLembaga";
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
+import { useAuthStore } from "@/app/store/authStore";
 import LoadingState from "@/components/shared/LoadingState";
 
 /**
@@ -48,6 +49,9 @@ export default function LombaRegistrationPage() {
 
   const { data: myData, isLoading: myLoading } = useMyInstitutions();
   const myInstitutions = myData?.data || [];
+
+  const role = useAuthStore((s) => s.user?.role);
+  const isPanitia = role === "super_admin" || role === "admin_event";
 
   // Entry lomba tercatat per LEMBAGA: tandai lembaga yang sudah terdaftar pada event ini
   // supaya dropdown tidak menawarkan (dan gagal 400 pada) lembaga yang sudah masuk.
@@ -471,7 +475,11 @@ export default function LombaRegistrationPage() {
 
                 <button
                   onClick={handleSubmit}
-                  disabled={registerLembaga.isPending || !institutionId}
+                  disabled={
+                    registerLembaga.isPending ||
+                    !institutionId ||
+                    (!isPanitia && !selected?.is_admin_lembaga)
+                  }
                   className="group mt-1 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#1f6139] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60"
                 >
                   <Sparkles size={16} />

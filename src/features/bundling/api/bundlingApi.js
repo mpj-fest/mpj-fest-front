@@ -13,11 +13,12 @@ export const bundlingApi = {
     return res.data;
   },
 
-  register: async ({ eventIds, institutionId, picUserId }) => {
+  register: async ({ eventIds, institutionId, picUserId, picMpjappsId }) => {
     const res = await api.post("/registrations/lembaga/bundle", {
       event_ids: eventIds,
       institution_id: institutionId,
       pic_user_id: picUserId || null,
+      pic_mpjapps_id: picMpjappsId || null,
     });
     return res.data;
   },

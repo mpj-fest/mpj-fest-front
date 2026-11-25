@@ -19,11 +19,31 @@ import {
   useInstitutionMembers,
 } from "@/features/institution/hooks/useInstitutions";
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
+import { useAuthStore } from "@/app/store/authStore";
 import { bundlingApi } from "../api/bundlingApi";
 import LoadingState from "@/components/shared/LoadingState";
 
 const rupiah = (nilai) =>
   Number(nilai) > 0 ? `Rp ${Number(nilai).toLocaleString("id-ID")}` : "Gratis";
+
+/**
+ * Pilihan PIC diwakili kunci "u:<id>" (anggota sudah punya akun lokal) atau
+ * "m:<mpjapps_id>" (akun dibuatkan server saat mendaftar). Tanpa kunci ini,
+ * anggota tanpa akun tidak bisa dipilih karena nilainya kosong.
+ */
+const kunciAnggota = (m) => {
+  if (m.user_id) return `u:${m.user_id}`;
+  if (m.mpjapps_id) return `m:${m.mpjapps_id}`;
+  return "";
+};
+
+const bacaKunciAnggota = (kunci) => {
+  const [jenis, nilai] = String(kunci || "").split(":");
+
+  if (jenis === "u" && nilai) return { picUserId: nilai, picMpjappsId: null };
+  if (jenis === "m" && nilai) return { picUserId: null, picMpjappsId: nilai };
+  return { picUserId: null, picMpjappsId: null };
+};
 
 /**
  * Pendaftaran bundling: satu lembaga mendaftar ke beberapa lomba sekaligus.
@@ -34,7 +54,20 @@ export default function BundlingRegistrationPage() {
   const navigate = useNavigate();
 
   const { data: myData, isLoading: myLoading } = useMyInstitutions();
-  const myInstitutions = myData?.data || [];
+  const semuaLembaga = myData?.data || [];
+
+  const role = useAuthStore((s) => s.user?.role);
+  const isPanitia = role === "super_admin" || role === "admin_event";
+
+  // Server hanya menerima pendaftaran dari Admin Pesantren lembaga tersebut.
+  // Anggota biasa tidak boleh melihat formulir ini seolah bisa mendaftar.
+  const myInstitutions = useMemo(
+    () =>
+      isPanitia
+        ? semuaLembaga
+        : semuaLembaga.filter((item) => item.is_admin_lembaga),
+    [semuaLembaga, isPanitia]
+  );
 
   const { data: eventData, isLoading: eventLoading } = useEvents("all");
   const semuaEvent = eventData?.data || [];
@@ -43,7 +76,7 @@ export default function BundlingRegistrationPage() {
   const registrations = regData?.data || [];
 
   const [institutionId, setInstitutionId] = useState("");
-  const [picUserId, setPicUserId] = useState("");
+  const [picRef, setPicRef] = useState("");
   const [dipilih, setDipilih] = useState([]);
 
   useEffect(() => {
@@ -84,8 +117,16 @@ export default function BundlingRegistrationPage() {
   const quote = quoteData?.data;
 
   const simpan = useMutation({
-    mutationFn: () =>
-      bundlingApi.register({ eventIds, institutionId, picUserId }),
+    mutationFn: () => {
+      const { picUserId, picMpjappsId } = bacaKunciAnggota(picRef);
+
+      return bundlingApi.register({
+        eventIds,
+        institutionId,
+        picUserId,
+        picMpjappsId,
+      });
+    },
     onSuccess: (res) => {
       toast.success(res?.message || "Pendaftaran bundling berhasil");
       const pertama = res?.data?.[0] || res?.data;
@@ -115,8 +156,9 @@ export default function BundlingRegistrationPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
-          Akun ini belum terhubung ke pesantren mana pun. Hubungi pengelola
-          pesantren untuk mendaftarkan crew lewat NIAM.
+          {semuaLembaga.length > 0
+            ? "Hanya Admin Pesantren yang dapat mendaftarkan lembaganya ke lomba. Minta admin pesantren Anda untuk melakukan pendaftaran, atau hubungi panitia bila Anda seharusnya berperan sebagai admin."
+            : "Akun ini belum terhubung ke pesantren mana pun. Hubungi pengelola pesantren untuk mendaftarkan crew lewat NIAM."}
         </div>
       </div>
     );
@@ -151,7 +193,7 @@ export default function BundlingRegistrationPage() {
                 onChange={(e) => {
                   setInstitutionId(e.target.value);
                   setDipilih([]);
-                  setPicUserId("");
+                  setPicRef("");
                 }}
                 className="w-full bg-transparent text-sm outline-none"
               >
@@ -169,17 +211,32 @@ export default function BundlingRegistrationPage() {
               Anggota perwakilan (PIC)
             </span>
             <select
-              value={picUserId}
-              onChange={(e) => setPicUserId(e.target.value)}
+              value={picRef}
+              onChange={(e) => setPicRef(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             >
               <option value="">— tidak dipilih —</option>
-              {anggota.map((m) => (
-                <option key={m.user_id || m.niam} value={m.user_id || ""}>
-                  {m.nama || `NIAM ${m.niam}`} · {m.niam}
-                </option>
-              ))}
+              {anggota.map((m) => {
+                const kunci = kunciAnggota(m);
+
+                return (
+                  <option
+                    key={kunci || `${m.niam}-${m.nama}`}
+                    value={kunci}
+                    disabled={!kunci}
+                  >
+                    {m.nama || `NIAM ${m.niam}`} · {m.niam}
+                    {kunci ? "" : " (NIAM kosong)"}
+                  </option>
+                );
+              })}
             </select>
+            {anggota.length > 0 && !anggota.some((m) => kunciAnggota(m)) && (
+              <span className="mt-1 block text-xs text-rose-600">
+                Data anggota belum lengkap (nama/NIAM kosong) sehingga belum
+                bisa dipilih sebagai PIC.
+              </span>
+            )}
           </label>
         </div>
       </section>

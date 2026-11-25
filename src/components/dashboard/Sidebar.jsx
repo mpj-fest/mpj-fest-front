@@ -43,7 +43,8 @@ export default function Sidebar() {
   });
 
   const isAdminPesantren =
-    user?.role === "peserta" && (institutionData?.data || []).length > 0;
+    user?.role === "peserta" &&
+    (institutionData?.data || []).some((item) => item.is_admin_lembaga);
 
   const menus = (sidebarMenu[user?.role] || []).filter(
     (menu) => !menu.requiresAdminPesantren || isAdminPesantren,
