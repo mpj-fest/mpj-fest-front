@@ -70,7 +70,10 @@ const ACTION_META = {
   hadir: { to: "/participant/my-events", label: "Lihat Tiket", icon: ScanLine },
 };
 
-export default function RegistrationProgress({ registrations = [] }) {
+export default function RegistrationProgress({
+  registrations = [],
+  isAdminPesantren = false,
+}) {
   const totalEvents = registrations.length;
 
   const rows = registrations.map((r) => ({
@@ -252,6 +255,29 @@ export default function RegistrationProgress({ registrations = [] }) {
           })}
         </div>
       </div>
+
+      {/* AKSI AWAL — jangan biarkan pengguna berhenti di "Menunggu" tanpa tombol */}
+      {totalEvents === 0 && (
+        <div className="relative mt-8 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-emerald-900">
+            {isAdminPesantren
+              ? "Belum ada event terdaftar. Mulai dari memilih lomba pesantren — satu kali daftar, satu kali bayar."
+              : "Belum ada event terdaftar. Pendaftaran dilakukan Admin Pesantren Anda — kirim permintaan lewat tombol di samping."}
+          </p>
+
+          <Link
+            to={
+              isAdminPesantren
+                ? "/participant/bundling"
+                : "/participant/minta-didaftarkan"
+            }
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+          >
+            {isAdminPesantren ? "Daftar Sekarang" : "Minta Didaftarkan"}
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+      )}
 
       {/* ── DAFTAR EVENT + AKSI ── */}
       {totalEvents > 0 && (

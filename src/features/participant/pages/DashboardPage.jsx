@@ -177,7 +177,10 @@ export default function DashboardPage() {
 
       {/* PROGRES ALUR PENDAFTARAN */}
       {!isLoading && (
-        <RegistrationProgress registrations={registrations} />
+        <RegistrationProgress
+          registrations={registrations}
+          isAdminPesantren={isAdminPesantren}
+        />
       )}
 
       {/* STATS */}
