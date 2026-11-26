@@ -18,6 +18,8 @@ import { activityDiscountApi } from "@/features/discount/api/activityDiscountApi
 
 const KOSONG = {
   festival_id: "",
+  target_event_ids: [],
+  syarat_event_ids: [],
   nama: "",
   discount_type: "percent",
   discount_value: 10,
@@ -56,6 +58,22 @@ export default function ActivityDiscountPage() {
   });
   const festivals = festivalData?.data || [];
 
+  // Daftar acara (untuk memilih acara mana yang dipotong) dan cabang lomba
+  // (untuk syarat kombinasi). Panitia yang memilih, bukan kode.
+  const { data: eventData } = useQuery({
+    queryKey: ["events-untuk-potongan"],
+    queryFn: async () => {
+      const res = await api.get("/events", { params: { per_page: 200 } });
+      const rows = res.data?.data;
+      return Array.isArray(rows) ? rows : rows?.data || [];
+    },
+    staleTime: 300_000,
+  });
+
+  const semuaEvent = eventData || [];
+  const acaraList = semuaEvent.filter((e) => e.jenis !== "lomba");
+  const lombaList = semuaEvent.filter((e) => e.jenis === "lomba");
+
   const { data, isLoading } = useQuery({
     queryKey: ["admin-activity-discounts"],
     queryFn: () => activityDiscountApi.adminList(),
@@ -72,6 +90,8 @@ export default function ActivityDiscountPage() {
 
     setForm({
       festival_id: rule.festival_id ? String(rule.festival_id) : "",
+      target_event_ids: (rule.target_event_ids || []).map(Number),
+      syarat_event_ids: (rule.syarat_event_ids || []).map(Number),
       nama: rule.nama || "",
       discount_type: rule.discount_type || "percent",
       discount_value: rule.discount_value ?? 0,
@@ -86,6 +106,12 @@ export default function ActivityDiscountPage() {
 
   const payload = () => ({
     festival_id: form.festival_id ? Number(form.festival_id) : null,
+    target_event_ids: form.target_event_ids.length
+      ? form.target_event_ids
+      : null,
+    syarat_event_ids: form.syarat_event_ids.length
+      ? form.syarat_event_ids
+      : null,
     nama: form.nama.trim(),
     discount_type: form.discount_type,
     discount_value: Number(form.discount_value),
@@ -120,6 +146,8 @@ export default function ActivityDiscountPage() {
     mutationFn: (rule) =>
       activityDiscountApi.update(rule.id, {
         festival_id: rule.festival_id,
+        target_event_ids: rule.target_event_ids || null,
+        syarat_event_ids: rule.syarat_event_ids || null,
         nama: rule.nama,
         discount_type: rule.discount_type,
         discount_value: Number(rule.discount_value),
@@ -288,6 +316,97 @@ export default function ActivityDiscountPage() {
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-400"
             />
           </label>
+
+          <div className="md:col-span-2">
+            <p className="text-xs font-medium text-slate-600">
+              Acara yang harganya dipotong
+              <span className="ml-1 font-normal text-slate-400">
+                (kosong = semua acara)
+              </span>
+            </p>
+
+            <div className="mt-2 flex flex-wrap gap-2">
+              {acaraList.length === 0 && (
+                <span className="text-xs text-slate-400">
+                  Belum ada acara pada festival ini.
+                </span>
+              )}
+
+              {acaraList.map((acara) => {
+                const aktif = form.target_event_ids.includes(acara.id);
+
+                return (
+                  <button
+                    key={acara.id}
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        target_event_ids: aktif
+                          ? form.target_event_ids.filter((id) => id !== acara.id)
+                          : [...form.target_event_ids, acara.id],
+                      })
+                    }
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${
+                      aktif
+                        ? "bg-emerald-600 text-white ring-emerald-600"
+                        : "bg-white text-slate-600 ring-slate-200 hover:ring-emerald-300"
+                    }`}
+                  >
+                    {acara.nama}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="md:col-span-2">
+            <p className="text-xs font-medium text-slate-600">
+              Syarat kombinasi cabang lomba sudah lunas
+              <span className="ml-1 font-normal text-slate-400">
+                (kosong = cukup jumlah minimal di atas)
+              </span>
+            </p>
+
+            <div className="mt-2 flex flex-wrap gap-2">
+              {lombaList.length === 0 && (
+                <span className="text-xs text-slate-400">
+                  Belum ada cabang lomba pada festival ini.
+                </span>
+              )}
+
+              {lombaList.map((lomba) => {
+                const aktif = form.syarat_event_ids.includes(lomba.id);
+
+                return (
+                  <button
+                    key={lomba.id}
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        syarat_event_ids: aktif
+                          ? form.syarat_event_ids.filter((id) => id !== lomba.id)
+                          : [...form.syarat_event_ids, lomba.id],
+                      })
+                    }
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${
+                      aktif
+                        ? "bg-sky-600 text-white ring-sky-600"
+                        : "bg-white text-slate-600 ring-slate-200 hover:ring-sky-300"
+                    }`}
+                  >
+                    {lomba.nama}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+              Potongan tidak ditumpuk: sistem memakai satu aturan terbaik yang
+              syaratnya terpenuhi.
+            </p>
+          </div>
 
           <label className="block text-xs font-medium text-slate-600 md:col-span-2">
             Catatan internal (opsional)

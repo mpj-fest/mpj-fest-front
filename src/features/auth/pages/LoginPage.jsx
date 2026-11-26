@@ -120,7 +120,7 @@ const festival =
                 <span className="font-semibold text-[#2a7d4b]">4.</span>
                 <span>
                   <strong>Anggota MPJ</strong> tidak mendaftar sendiri — akun
-                  dibuatkan Admin Pesantren lewat menu Kelola Pesantren. Belum
+                  dibuatkan Admin Pesantren lewat menu Kelola Anggota. Belum
                   punya NIP?{" "}
                   <a
                     href={import.meta.env.VITE_MPJ_APPS_URL || "https://apps.mediapondokjatim.id"}

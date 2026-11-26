@@ -12,7 +12,7 @@ import {
 
 import usePublicEvents from "@/hooks/usePublicEvents";
 import LoadingState from "@/components/shared/LoadingState";
-import { formatRupiah, formatTanggal } from "@/lib/format";
+import { formatTanggal } from "@/lib/format";
 
 export default function EventSection() {
   const { events, loading } = usePublicEvents("all");
@@ -85,6 +85,15 @@ export default function EventSection() {
                     }`}
                   />
 
+                  {event.poster_url && (
+                    <img
+                      src={event.poster_url}
+                      alt={`Poster ${event.nama}`}
+                      loading="lazy"
+                      className="mb-5 aspect-[16/9] w-full rounded-2xl object-cover"
+                    />
+                  )}
+
                   <div className="flex items-center justify-between">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
@@ -150,13 +159,13 @@ export default function EventSection() {
                   <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        {isLomba ? "Biaya per Lembaga" : "Harga Tiket"}
+                        Biaya Pendaftaran
                       </p>
 
-                      <p className="text-lg font-black text-green-700">
-                        {event.htm > 0
-                          ? formatRupiah(event.htm)
-                          : "Gratis"}
+                      {/* Nominal HTM tidak ditampilkan di landing; panitia
+                          menginformasikan biaya lewat kanal resmi. */}
+                      <p className="text-sm font-bold text-green-700">
+                        Informasi biaya via panitia
                       </p>
                     </div>
 

@@ -14,9 +14,11 @@ const handleSubmit = (
 values
 ) => {
 mutation.mutate(values, {
-onSuccess: () => {
+onSuccess: (res) => {
+// Arahkan ke halaman edit agar poster bisa langsung diunggah.
+const baru = res?.data?.id;
 navigate(
-"/super-admin/events"
+baru ? `/super-admin/events/${baru}/edit` : "/super-admin/events"
 );
 },
 });

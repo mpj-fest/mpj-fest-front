@@ -9,7 +9,8 @@ import api from "@/lib/axios";
 export const eventSessionApi = {
   daftarEventAcara: async () => {
     const { data } = await api.get("/events", {
-      params: { jenis: "non_lomba", per_page: 200 },
+      // `penugasan` membatasi daftar ke acara yang ditugaskan ke panitia ini.
+      params: { jenis: "non_lomba", per_page: 200, penugasan: 1 },
     });
 
     const rows = data?.data;

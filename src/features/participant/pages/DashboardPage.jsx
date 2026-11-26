@@ -115,7 +115,7 @@ export default function DashboardPage() {
           <p className="mt-3 max-w-2xl text-slate-600">
             Selamat datang, {user?.nama}.{" "}
             {isAdminPesantren
-              ? "Kelola anggota pesantren Anda lewat menu Kelola Pesantren, lalu pantau tiket & sertifikat anggota di sini."
+              ? "Kelola anggota pesantren Anda lewat menu Kelola Anggota, lalu pantau tiket & sertifikat anggota di sini."
               : "Tiket dan sertifikat Anda dapat dilihat di menu Tiket Saya dan Sertifikat."}
           </p>
         </div>

@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -23,13 +23,18 @@ import {
 
 export default function CertificateSetupPage() {
   const { eventId, jenis: jenisParam } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const apiUrl = import.meta.env.VITE_API_URL || "";
   const baseUrl = apiUrl.replace(/\/api\/?$/, "");
 
   // Route admin-event: /.../certificates (tanpa :jenis) → peserta.
   // Route super-admin: /.../certificates/:jenis (peserta|panitia|juri).
-  const jenis = jenisParam || "peserta";
+  // Super Admin memakai segmen rute (:jenis); Admin Event memakai ?jenis=agar
+  // template Peserta dan Panitia bisa dibuka dari satu halaman yang sama.
+  const jenis = jenisParam || searchParams.get("jenis") || "peserta";
 
   const JENIS_LABEL = {
     peserta: "Peserta",
@@ -156,10 +161,49 @@ export default function CertificateSetupPage() {
             Atur tampilan sertifikat, logo, warna, dan penandatangan acara.
           </p>
 
-          <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-sm font-bold text-amber-700 ring-1 ring-amber-200">
-            <Award size={14} />
-            Jenis: {jenisLabel}
-          </span>
+          {/* Pemisah template: Peserta dan Panitia punya desain sendiri-sendiri. */}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {[
+              { id: "peserta", label: "Template Peserta" },
+              { id: "panitia", label: "Template Panitia" },
+              ...(jenisParam ? [{ id: "juri", label: "Template Juri" }] : []),
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  if (jenisParam) {
+                    // Rute Super Admin memakai segmen tetap: ganti segmen terakhir.
+                    const dasar = location.pathname.replace(
+                      /\/(peserta|panitia|juri)$/,
+                      ""
+                    );
+                    navigate(`${dasar}/${tab.id}`);
+                    return;
+                  }
+
+                  setSearchParams(tab.id === "peserta" ? {} : { jenis: tab.id });
+                }}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                  jenis === tab.id
+                    ? "bg-emerald-600 text-white"
+                    : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {tab.label}
+                {jenis === tab.id && (
+                  <span className="ml-2 text-[11px] font-normal opacity-80">
+                    sedang diatur
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-3 text-xs text-slate-400">
+            Setiap jenis punya pengaturan sendiri untuk event ini. Simpan salah
+            satu template tanpa mengubah template lainnya.
+          </p>
         </div>
       </div>
 
@@ -493,6 +537,76 @@ export default function CertificateSetupPage() {
             focus:border-emerald-500
           "
           />
+        </div>
+
+        {/* Pratinjau desain — memakai nilai form saat ini, bukan hasil simpan. */}
+        <div>
+          <label className="mb-3 block font-semibold text-slate-900">
+            Pratinjau Sertifikat {jenis === "panitia" ? "Panitia" : jenis === "juri" ? "Juri" : "Peserta"}
+          </label>
+
+          <div
+            className="overflow-hidden rounded-2xl border-2 p-8 text-center shadow-sm"
+            style={{
+              borderColor: form.primary_color,
+              backgroundColor: form.secondary_color,
+              color: form.text_color,
+            }}
+          >
+            <p
+              className="text-xs font-bold uppercase tracking-[0.3em]"
+              style={{ color: form.primary_color }}
+            >
+              MPJ Fest
+            </p>
+
+            <h3 className="mt-2 text-2xl font-black uppercase tracking-wide">
+              Sertifikat {jenis === "panitia" ? "Panitia" : jenis === "juri" ? "Juri" : "Peserta"}
+            </h3>
+
+            <p className="mt-4 text-[11px] uppercase tracking-widest opacity-70">
+              Diberikan kepada
+            </p>
+
+            <p className="mt-1 text-lg font-bold">
+              {jenis === "panitia" ? "Nama Panitia" : jenis === "juri" ? "Nama Juri" : "Nama Peserta"}
+            </p>
+
+            <p className="mt-1 text-xs opacity-80">
+              {jenis === "peserta" ? "Asal Pesantren" : "Divisi / Tugas"}
+            </p>
+
+            {form.custom_text && (
+              <p className="mx-auto mt-4 max-w-lg text-xs leading-relaxed opacity-80">
+                {form.custom_text}
+              </p>
+            )}
+
+            <div className="mt-6 flex items-end justify-center gap-6 text-[10px]">
+              <div className="text-center">
+                {form.existing_signature || form.signature_path ? (
+                  <img
+                    src={
+                      form.signature_path
+                        ? URL.createObjectURL(form.signature_path)
+                        : `${baseUrl}${form.existing_signature}`
+                    }
+                    alt="Tanda tangan"
+                    className="mx-auto mb-1 h-10 object-contain"
+                  />
+                ) : (
+                  <div className="mb-1 h-10" />
+                )}
+                <p className="font-semibold">{form.signer_name || "Nama Penanda Tangan"}</p>
+                <p className="opacity-70">{form.signer_position || "Jabatan"}</p>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+            Pratinjau ini mengikuti warna, teks tambahan, dan penanda tangan yang
+            sedang diisi. Simpan untuk menerapkan ke sertifikat yang diterbitkan.
+          </p>
         </div>
 
         {/* Save */}

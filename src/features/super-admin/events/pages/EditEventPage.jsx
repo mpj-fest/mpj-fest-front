@@ -4,6 +4,7 @@ useNavigate,
 } from "react-router-dom";
 
 import EventForm from "../components/EventForm";
+import PosterField from "../components/PosterField";
 
 import { toast } from "sonner";
 
@@ -89,7 +90,12 @@ return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="overflow-
       </p>
     </div>
 
-    <div className="p-8">
+    <div className="space-y-6 p-8">
+      <PosterField
+        eventId={id}
+        posterUrl={data?.data?.poster_url || ""}
+      />
+
       <EventForm
         mode="edit"
         defaultValues={

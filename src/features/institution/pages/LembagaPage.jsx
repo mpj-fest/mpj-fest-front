@@ -37,7 +37,7 @@ import ListEmpty from "@/components/shared/ListEmpty";
 import { SkeletonList } from "@/components/shared/Skeleton";
 
 /**
- * Panel Admin Pesantren — "Kelola Pesantren".
+ * Panel Admin Pesantren — "Kelola Anggota".
  *
  * Alur dibuat sejelas mungkin (sebelumnya berupa 2 tab yang membingungkan):
  *  ① Buatkan akun anggota (login memakai NIAM)
@@ -408,13 +408,20 @@ export default function LembagaPage() {
           </span>
 
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Kelola Pesantren
+            Kelola Anggota
           </h1>
 
           <p className="mt-2 max-w-2xl text-slate-500">
             Semua pendaftaran anggota dilakukan dari sini — anggota tidak
             mendaftar sendiri.
           </p>
+
+          <div className="mt-4 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm leading-relaxed text-amber-900">
+            <strong>Cara masuk anggota: memakai NIAM.</strong> NIAM diambil dari
+            data MPJApps pesantren. Anggota yang belum punya NIAM tidak bisa
+            dibuatkan akun — lengkapi dulu datanya di MPJApps, lalu muat ulang
+            halaman ini.
+          </div>
 
           {/* ALUR */}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-stretch">

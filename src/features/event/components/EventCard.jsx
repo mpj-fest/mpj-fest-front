@@ -44,6 +44,16 @@ const permission = getPermissionLabel(event.permission_peserta);
         hover:shadow-xl
       "
     >
+      {/* Poster (bila panitia sudah mengunggah) */}
+      {event.poster_url && (
+        <img
+          src={event.poster_url}
+          alt={`Poster ${event.nama}`}
+          loading="lazy"
+          className="mb-5 aspect-[16/9] w-full rounded-2xl object-cover"
+        />
+      )}
+
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
 

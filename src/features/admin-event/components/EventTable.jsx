@@ -67,6 +67,15 @@ export default function EventTable({ events }) {
                 {" "}
                 <h3 className="text-lg font-semibold text-slate-900">
                   {event.nama}{" "}
+                  <span
+                    className={`ml-2 rounded-full px-2.5 py-0.5 align-middle text-[11px] font-bold ring-1 ${
+                      event.jenis === "lomba"
+                        ? "bg-amber-50 text-amber-700 ring-amber-200"
+                        : "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                    }`}
+                  >
+                    {event.jenis === "lomba" ? "Lomba" : "Non Lomba"}
+                  </span>
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">{event.kategori}</p>
               </div>
@@ -132,9 +141,10 @@ export default function EventTable({ events }) {
               "
                 >
                   <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Manage Event
+                    Pengaturan Event
                   </div>
 
+                  {event.jenis === "lomba" && (
                   <button
                     onClick={() =>
                       navigate(`/admin-event/events/${event.id}/criteria`)
@@ -161,7 +171,9 @@ export default function EventTable({ events }) {
 
                     <ChevronRight size={14} />
                   </button>
+                  )}
 
+                  {event.jenis === "lomba" && (
                   <button
                     onClick={() =>
                       navigate(`/admin-event/events/${event.id}/voting`)
@@ -188,6 +200,9 @@ export default function EventTable({ events }) {
 
                     <ChevronRight size={14} />
                   </button>
+                  )}
+
+                  {event.jenis === "lomba" && (
                   <button
                     onClick={() =>
                       navigate(`/admin-event/events/${event.id}/leaderboard`)
@@ -214,6 +229,35 @@ export default function EventTable({ events }) {
 
                     <ChevronRight size={14} />
                   </button>
+                  )}
+
+                  {event.jenis !== "lomba" && (
+                  <button
+                    onClick={() => navigate("/admin-event/event-sessions")}
+                    className="
+                  flex
+                  w-full
+                  items-center
+                  justify-between
+                  rounded-xl
+                  px-4
+                  py-3
+                  text-sm
+                  text-slate-700
+                  transition
+                  hover:bg-emerald-50
+                  hover:text-emerald-700
+                "
+                  >
+                    <div className="flex items-center gap-3">
+                      <CalendarCheck size={16} />
+                      <span>Sesi Acara</span>
+                    </div>
+
+                    <ChevronRight size={14} />
+                  </button>
+                  )}
+
                   <button
                     onClick={() =>
                       navigate(`/admin-event/events/${event.id}/certificates`)

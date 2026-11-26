@@ -8,6 +8,8 @@ CalendarDays,
 MapPin,
 Ticket,
 Sparkles,
+Copy,
+Check,
 } from "lucide-react";
 
 import { useInvoice } from "../hooks/useInvoice";
@@ -15,6 +17,7 @@ import StatusBadge from "../components/StatusBadge";
 import LoadingState from "@/components/shared/LoadingState";
 export default function InvoicePage() {
   const [downloading, setDownloading] = useState(false);
+  const [copied, setCopied] = useState(false);
   const { orderId } = useParams();
   const { data, isLoading } = useInvoice(orderId);
 
@@ -31,6 +34,26 @@ export default function InvoicePage() {
   const isLunas =
     invoice?.status_pembayaran === "settlement" ||
     invoice?.status_pembayaran === "success";
+
+  const ringkasan = invoice?.payment_summary || {};
+  const subtotal = Number(ringkasan.subtotal ?? invoice?.item?.price ?? 0);
+  const kodeUnik = Number(ringkasan.kode_unik ?? 0);
+  const totalTransfer = Number(
+    ringkasan.total_transfer ?? ringkasan.total_pay ?? subtotal,
+  );
+
+  const salinTotal = async () => {
+    if (!totalTransfer) return;
+
+    try {
+      await navigator.clipboard.writeText(String(totalTransfer));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Peramban yang memblokir clipboard: peserta masih bisa menyalin manual.
+      setCopied(false);
+    }
+  };
 
 const handleDownload = async () => {
   if (!invoice || downloading) return;
@@ -174,18 +197,45 @@ const handleDownload = async () => {
               <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
                 <div className="flex justify-between p-5 text-slate-600">
                   <span>Tiket Event</span>
-                  <span>
-                    Rp {Number(invoice.item.price).toLocaleString("id-ID")}
-                  </span>
+                  <span>Rp {subtotal.toLocaleString("id-ID")}</span>
                 </div>
 
-                <div className="flex justify-between bg-gradient-to-r from-emerald-50 to-white p-6 text-lg font-bold">
-                  <span>Total</span>
-                  <span className="text-emerald-700">
-                    Rp {Number(invoice.item.price).toLocaleString("id-ID")}
+                {kodeUnik > 0 && (
+                  <div className="flex justify-between border-t border-slate-100 p-5 text-slate-600">
+                    <span>Kode unik transfer</span>
+                    <span className="font-semibold text-slate-800">
+                      {kodeUnik}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50 to-white p-6 text-lg font-bold">
+                  <span>Total transfer</span>
+                  <span className="flex items-center gap-3 text-emerald-700">
+                    Rp {totalTransfer.toLocaleString("id-ID")}
+
+                    {totalTransfer > 0 && (
+                      <button
+                        type="button"
+                        onClick={salinTotal}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
+                      >
+                        {copied ? <Check size={13} /> : <Copy size={13} />}
+                        {copied ? "Tersalin" : "Salin total"}
+                      </button>
+                    )}
                   </span>
                 </div>
               </div>
+
+              {kodeUnik > 0 && (
+                <p className="mt-3 text-xs leading-relaxed text-slate-500">
+                  Transfer <strong>tepat sampai 3 angka terakhir</strong>. Kode
+                  unik membuat nominal Anda mudah dikenali panitia. Contoh: Rp
+                  {totalTransfer.toLocaleString("id-ID")} (bukan Rp
+                  {subtotal.toLocaleString("id-ID")}).
+                </p>
+              )}
             </div>
 
             {/* QR — hanya untuk pembayaran LUNAS & event NON-LOMBA */}

@@ -36,7 +36,27 @@ export default function MyEventsPage() {
     return <LoadingState label="Memuat event…" />;
   }
 
-  const registrations = data?.data ?? [];
+  /*
+   * Satu kartu per event. Bundling membuat satu baris registrasi per lomba,
+   * dan pendaftaran ulang bisa meninggalkan baris lama — ambil yang terbaru
+   * saja agar kartu tidak tampil ganda.
+   */
+  const registrations = (() => {
+    const terbaru = new Map();
+
+    for (const item of data?.data ?? []) {
+      const kunci = String(item.event_id ?? item.event?.id ?? item.id);
+      const lama = terbaru.get(kunci);
+      const waktuBaru = new Date(item.created_at || 0).getTime();
+      const waktuLama = new Date(lama?.created_at || 0).getTime();
+
+      if (!lama || waktuBaru >= waktuLama) {
+        terbaru.set(kunci, item);
+      }
+    }
+
+    return [...terbaru.values()];
+  })();
   return (
     <div className="space-y-8">
       {/* HEADER */}

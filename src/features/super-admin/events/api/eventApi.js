@@ -36,6 +36,22 @@ export const updateEvent = async ({
   return data;
 };
 
+export const uploadEventPoster = async ({ id, file }) => {
+  const form = new FormData();
+  form.append("poster", file);
+
+  const { data } = await api.post(`/events/${id}/poster`, form, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+  return data;
+};
+
+export const deleteEventPoster = async (id) => {
+  const { data } = await api.delete(`/events/${id}/poster`);
+  return data;
+};
+
 export const deleteEvent = async (
   id
 ) => {

@@ -29,7 +29,7 @@ const DASAR = [
     icon: MessageCircle,
     tanya: "Bagaimana cara mendaftar?",
     jawab:
-      "Pertama, pengurus pesantren melakukan Klaim Akun memakai NIP pesantren, lalu menunggu persetujuan panitia. Setelah itu di menu Kelola Pesantren: (1) buatkan akun anggota, (2) daftarkan anggota ke kegiatan yang diinginkan.",
+      "Pertama, pengurus pesantren melakukan Klaim Akun memakai NIP pesantren, lalu menunggu persetujuan panitia. Setelah itu di menu Kelola Anggota: (1) buatkan akun anggota, (2) daftarkan anggota ke kegiatan yang diinginkan.",
   },
   {
     icon: Wallet,

@@ -8,6 +8,7 @@ import EventSection from "@/features/landing/components/EventSection";
 import ParticipationSection from "@/features/landing/components/ParticipationSection";
 import StepsSection from "@/features/landing/components/StepsSection";
 import VotingTeaserSection from "@/features/landing/components/VotingTeaserSection";
+import MuseumJuaraSection from "@/features/landing/components/MuseumJuaraSection";
 import FaqSection from "@/features/landing/components/FaqSection";
 import { Helmet } from "react-helmet-async";
 
@@ -49,6 +50,7 @@ export default function LandingPage() {
       <ParticipationSection />
       <StepsSection />
       <VotingTeaserSection />
+      <MuseumJuaraSection />
       <FaqSection />
     </>
   );

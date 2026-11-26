@@ -98,6 +98,8 @@ const MyRefundClaimsPage = lazy(() => import("@/features/refund/pages/MyRefundCl
 const RefundClaimsAdminPage = lazy(() => import("@/features/refund/pages/RefundClaimsAdminPage"));
 const BundleTiersPage = lazy(() => import("@/features/super-admin/bundling/pages/BundleTiersPage"));
 const ActivityDiscountPage = lazy(() => import("@/features/super-admin/activity-discounts/pages/ActivityDiscountPage"));
+const WinnerArchivePage = lazy(() => import("@/features/super-admin/winners/pages/WinnerArchivePage"));
+const IdCardPage = lazy(() => import("@/features/super-admin/id-cards/pages/IdCardPage"));
 const EventSessionsPage = lazy(() => import("@/features/super-admin/event-sessions/pages/EventSessionsPage"));
 const RegionalReportPage = lazy(() => import("@/features/super-admin/reports/pages/RegionalReportPage"));
 
@@ -211,6 +213,14 @@ export const routes = [
       {
         path: "refund-claims",
         element: <RefundClaimsAdminPage />,
+      },
+      {
+        path: "winners",
+        element: <WinnerArchivePage />,
+      },
+      {
+        path: "id-cards",
+        element: <IdCardPage />,
       },
       {
         path: "bundle-tiers",

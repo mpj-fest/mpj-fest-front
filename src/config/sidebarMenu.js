@@ -28,6 +28,7 @@ import {
   Globe2,
   BadgePercent,
   Wallet,
+  Crown,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -120,6 +121,16 @@ export const sidebarMenu = {
       icon: Ticket,
     },
     {
+      title: "Arsip Juara",
+      path: "/super-admin/winners",
+      icon: Crown,
+    },
+    {
+      title: "ID Card",
+      path: "/super-admin/id-cards",
+      icon: CreditCard,
+    },
+    {
       title: "Sesi Acara",
       path: "/super-admin/event-sessions",
       icon: CalendarClock,
@@ -204,7 +215,7 @@ export const sidebarMenu = {
       icon: CalendarClock,
     },
     {
-      title: "Pengaturan Lomba",
+      title: "Pengaturan Event",
       path: "/admin-event/events",
       icon: Settings,
     },
@@ -289,7 +300,7 @@ export const sidebarMenu = {
       icon: CalendarCheck,
     },
     {
-      title: "Kelola Pesantren",
+      title: "Kelola Anggota",
       path: "/participant/lembaga",
       icon: Building2,
       requiresAdminPesantren: true,

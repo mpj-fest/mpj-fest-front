@@ -8,6 +8,7 @@ import { bundlingApi } from "@/features/bundling/api/bundlingApi";
 
 const KOSONG = {
   festival_id: "",
+  event_ids: [],
   min_events: 3,
   discount_percent: 10,
   label: "",
@@ -37,6 +38,28 @@ export default function BundleTiersPage() {
   });
   const tiers = data?.data || [];
 
+  // Cabang lomba yang bisa dipilih sebagai isi paket. Dibatasi festival yang
+  // sedang dipilih supaya tidak tercampur antar edisi.
+  const { data: lombaData } = useQuery({
+    queryKey: ["cabang-lomba-bundling", form.festival_id],
+    queryFn: async () => {
+      const res = await api.get("/events", {
+        params: {
+          per_page: 200,
+          jenis: "lomba",
+          ...(form.festival_id ? { festival_id: form.festival_id } : {}),
+        },
+      });
+      const rows = res.data?.data;
+      return (Array.isArray(rows) ? rows : rows?.data || []).filter(
+        (e) => e.jenis === "lomba"
+      );
+    },
+    staleTime: 300_000,
+  });
+
+  const cabangList = lombaData || [];
+
   const segarkan = () =>
     queryClient.invalidateQueries({ queryKey: ["admin-bundle-tiers"] });
 
@@ -48,6 +71,7 @@ export default function BundleTiersPage() {
         discount_percent: Number(form.discount_percent),
         label: form.label || null,
         is_active: form.is_active,
+        event_ids: form.event_ids.length ? form.event_ids : null,
       }),
     onSuccess: () => {
       toast.success("Aturan bundling ditambahkan");
@@ -148,6 +172,54 @@ export default function BundleTiersPage() {
             />
           </label>
 
+          <div className="sm:col-span-2">
+            <span className="mb-1 block text-sm font-medium text-slate-700">
+              Cabang lomba dalam paket
+              <span className="ml-1 text-xs font-normal text-slate-400">
+                (kosong = bebas cabang, cukup jumlah minimal)
+              </span>
+            </span>
+
+            <div className="flex flex-wrap gap-2">
+              {cabangList.length === 0 && (
+                <span className="text-xs text-slate-400">
+                  Pilih festival dulu untuk melihat cabang lombanya.
+                </span>
+              )}
+
+              {cabangList.map((lomba) => {
+                const aktif = form.event_ids.includes(lomba.id);
+
+                return (
+                  <button
+                    key={lomba.id}
+                    type="button"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        event_ids: aktif
+                          ? f.event_ids.filter((id) => id !== lomba.id)
+                          : [...f.event_ids, lomba.id],
+                      }))
+                    }
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${
+                      aktif
+                        ? "bg-emerald-600 text-white ring-emerald-600"
+                        : "bg-white text-slate-600 ring-slate-200 hover:ring-emerald-300"
+                    }`}
+                  >
+                    {lomba.nama}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+              Paket dengan cabang tertentu hanya berlaku bila peserta memilih
+              kombinasi cabang yang sama persis.
+            </p>
+          </div>
+
           <label className="flex items-end gap-2 text-sm">
             <input
               type="checkbox"
@@ -234,6 +306,7 @@ export default function BundleTiersPage() {
                                 discount_percent: tier.discount_percent,
                                 label: tier.label,
                                 is_active: !tier.is_active,
+                                event_ids: tier.event_ids || null,
                               },
                             })
                           }

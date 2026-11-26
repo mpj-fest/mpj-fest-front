@@ -24,6 +24,7 @@ import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrat
 import { useAuthStore } from "@/app/store/authStore";
 import { bundlingApi } from "../api/bundlingApi";
 import LoadingState from "@/components/shared/LoadingState";
+import RegistrationSuccessDialog from "@/components/shared/RegistrationSuccessDialog";
 
 const rupiah = (nilai) =>
   Number(nilai) > 0 ? `Rp ${Number(nilai).toLocaleString("id-ID")}` : "Gratis";
@@ -78,6 +79,7 @@ export default function BundlingRegistrationPage() {
   const registrations = regData?.data || [];
 
   const [institutionId, setInstitutionId] = useState("");
+  const [hasilDaftar, setHasilDaftar] = useState(null);
   const [picRef, setPicRef] = useState("");
   const [dipilih, setDipilih] = useState([]);
   // Dua langkah saja: (1) pilih lomba, (2) bayar.
@@ -144,13 +146,19 @@ export default function BundlingRegistrationPage() {
       });
     },
     onSuccess: (res) => {
-      toast.success(res?.message || "Pendaftaran bundling berhasil");
       const pertama = res?.data?.[0] || res?.data;
-      if (pertama?.id) {
-        navigate(`/participant/registrations/${pertama.id}`);
-      } else {
-        navigate("/participant/my-events");
-      }
+
+      // Dialog hasil menggantikan toast: peserta melihat status pendaftaran
+      // dan langkah berikutnya (bayar / tunggu verifikasi) tanpa ragu.
+      setHasilDaftar({
+        status: pertama?.status_pembayaran || "pending",
+        // Tombol utama langsung membuka tagihan, bukan sekadar detail.
+        detailUrl: pertama?.order_id
+          ? `/participant/payments/${pertama.order_id}`
+          : pertama?.id
+            ? `/participant/registrations/${pertama.id}`
+            : null,
+      });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message || "Gagal mendaftar bundling"),
@@ -500,6 +508,17 @@ export default function BundlingRegistrationPage() {
         ) : null}
       </section>
       )}
+
+      <RegistrationSuccessDialog
+        open={Boolean(hasilDaftar)}
+        status={hasilDaftar?.status}
+        judul={hasilDaftar?.judul}
+        detailUrl={hasilDaftar?.detailUrl}
+        onClose={() => {
+          setHasilDaftar(null);
+          navigate("/participant/my-events");
+        }}
+      />
     </div>
   );
 }

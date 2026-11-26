@@ -23,6 +23,7 @@ import { useRegisterLembaga } from "@/features/registration/hooks/useRegisterLem
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
 import { useAuthStore } from "@/app/store/authStore";
 import LoadingState from "@/components/shared/LoadingState";
+import RegistrationSuccessDialog from "@/components/shared/RegistrationSuccessDialog";
 
 /**
  * Fase C revisi major: pendaftaran LOMBA.
@@ -93,6 +94,7 @@ export default function LombaRegistrationPage() {
   const perwakilan = picOptions.find((m) => m.mpjapps_id === picUserId);
 
   const registerLembaga = useRegisterLembaga();
+  const [hasilDaftar, setHasilDaftar] = useState(null);
 
   const htm = Number(event?.htm || 0);
 
@@ -114,13 +116,15 @@ export default function LombaRegistrationPage() {
         picMpjappsId: picUserId || null,
       });
 
-      toast.success(
-        res?.message || "Pendaftaran lembaga berhasil — lanjutkan pembayaran"
-      );
-
-      if (res?.data?.id) {
-        navigate(`/participant/registrations/${res.data.id}`);
-      }
+      setHasilDaftar({
+        status: res?.data?.status_pembayaran || "pending",
+        // Tombol utama membuka tagihan langsung agar peserta tak mencari-cari.
+        detailUrl: res?.data?.order_id
+          ? `/participant/payments/${res.data.order_id}`
+          : res?.data?.id
+            ? `/participant/registrations/${res.data.id}`
+            : null,
+      });
     } catch (err) {
       toast.error(
         err.response?.data?.message || "Gagal mendaftarkan lembaga"
@@ -513,6 +517,16 @@ export default function LombaRegistrationPage() {
           </aside>
         </div>
       )}
+
+      <RegistrationSuccessDialog
+        open={Boolean(hasilDaftar)}
+        status={hasilDaftar?.status}
+        detailUrl={hasilDaftar?.detailUrl}
+        onClose={() => {
+          setHasilDaftar(null);
+          navigate("/participant/my-events");
+        }}
+      />
     </div>
   );
 }
