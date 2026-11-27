@@ -56,7 +56,12 @@ const kartuPeserta = (row) => `
   </div>
 `;
 
-const cetakKartu = (htmlKartu) => {
+const cetakKartu = (htmlKartu, desain) => {
+  const warnaAtas = desain?.primary_color || "#1f6b42";
+  const warnaTeks = desain?.text_color || "#0f172a";
+  const latar = desain?.background_url
+    ? `background-image: url('${desain.background_url}'); background-size: cover; background-position: center;`
+    : "";
   const jendela = window.open("", "_blank", "width=900,height=1000");
 
   if (!jendela) {
@@ -77,11 +82,11 @@ const cetakKartu = (htmlKartu) => {
     border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;
     height: 88mm; display: flex; flex-direction: column; page-break-inside: avoid;
   }
-  .kartu-atas { background: #1f6b42; color: #fff; padding: 6mm 5mm; }
+  .kartu-atas { background: ${warnaAtas}; color: #fff; padding: 6mm 5mm; }
   .label { margin: 0; font-size: 9pt; letter-spacing: 3px; opacity: .85; }
   .jenis { margin: 2mm 0 0; font-size: 12pt; font-weight: 800; letter-spacing: 1px; }
-  .kartu-isi { flex: 1; padding: 6mm 5mm; }
-  .nama { margin: 0 0 3mm; font-size: 15pt; font-weight: 800; color: #0f172a; }
+  .kartu-isi { flex: 1; padding: 6mm 5mm; ${latar} }
+  .nama { margin: 0 0 3mm; font-size: 15pt; font-weight: 800; color: ${warnaTeks}; }
   .detail { margin: 0 0 1.5mm; font-size: 10pt; color: #334155; }
   .kecil { margin: 3mm 0 0; font-size: 9pt; color: #64748b; }
   .kartu-bawah {
@@ -156,6 +161,22 @@ export default function IdCardPage() {
     enabled: tab === "peserta" && Boolean(eventId),
   });
 
+  const { data: desainData } = useQuery({
+    queryKey: ["id-card-design", eventId],
+    queryFn: async () => {
+      const res = await api.get("/admin/id-cards/designs", {
+        params: eventId ? { event_id: eventId } : {},
+      });
+      return res.data;
+    },
+    enabled: Boolean(eventId),
+  });
+
+  const desainAktif = useMemo(() => {
+    const daftar = desainData?.data || [];
+    return daftar.find((d) => d.jenis === tab) || null;
+  }, [desainData, tab]);
+
   const rows = useMemo(() => {
     if (tab === "panitia") return panitiaData?.data || [];
     return pesertaData?.data || [];
@@ -187,7 +208,7 @@ export default function IdCardPage() {
         ? terpilih.map(kartuPanitia).join("")
         : terpilih.map(kartuPeserta).join("");
 
-    cetakKartu(html);
+    cetakKartu(html, desainAktif);
   };
 
   const isLoading = tab === "panitia" ? loadingPanitia : loadingPeserta;
