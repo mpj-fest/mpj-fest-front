@@ -36,6 +36,7 @@ export default function InvoicePage() {
     invoice?.status_pembayaran === "success";
 
   const ringkasan = invoice?.payment_summary || {};
+  const items = invoice?.items ?? [];
   const subtotal = Number(ringkasan.subtotal ?? invoice?.item?.price ?? 0);
   const kodeUnik = Number(ringkasan.kode_unik ?? 0);
   const totalTransfer = Number(
@@ -195,10 +196,31 @@ const handleDownload = async () => {
               </h3>
 
               <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
-                <div className="flex justify-between p-5 text-slate-600">
-                  <span>Tiket Event</span>
-                  <span>Rp {subtotal.toLocaleString("id-ID")}</span>
-                </div>
+                {items.length > 1 ? (
+                  items.map((row) => (
+                    <div
+                      key={row.registration_id}
+                      className="flex justify-between gap-4 border-b border-slate-100 p-5 text-slate-600"
+                    >
+                      <span>
+                        {row.event_name}
+                        {row.kode_unik > 0 && (
+                          <span className="ml-2 text-xs text-slate-400">
+                            + kode unik {row.kode_unik}
+                          </span>
+                        )}
+                      </span>
+                      <span className="whitespace-nowrap">
+                        Rp {Number(row.price).toLocaleString("id-ID")}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="flex justify-between p-5 text-slate-600">
+                    <span>Tiket Event</span>
+                    <span>Rp {subtotal.toLocaleString("id-ID")}</span>
+                  </div>
+                )}
 
                 {kodeUnik > 0 && (
                   <div className="flex justify-between border-t border-slate-100 p-5 text-slate-600">

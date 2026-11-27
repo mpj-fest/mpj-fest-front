@@ -19,15 +19,41 @@ import {
   ScanLine,
   Medal,
   Receipt,
+  IdCard,
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { setEventStatus } from "@/features/super-admin/events/api/eventApi";
 
 export default function EventTable({ events }) {
   const navigate = useNavigate();
 
   const [openMenu, setOpenMenu] = useState(null);
+  const [busyStatus, setBusyStatus] = useState(null);
+  const queryClient = useQueryClient();
+
+  const ubahStatus = async (event) => {
+    const next = event.status === "draft" ? "published" : "draft";
+
+    setBusyStatus(event.id);
+    try {
+      await setEventStatus(event.id, next);
+      toast.success(
+        next === "published"
+          ? "Event sudah tampil di halaman peserta."
+          : "Event disimpan sebagai draft."
+      );
+      await queryClient.invalidateQueries();
+    } catch {
+      toast.error("Status event gagal diubah.");
+    } finally {
+      setBusyStatus(null);
+    }
+  };
 
   if (events.length === 0) {
     return (
@@ -76,6 +102,26 @@ export default function EventTable({ events }) {
                   >
                     {event.jenis === "lomba" ? "Lomba" : "Non Lomba"}
                   </span>
+                  <span
+                    className={`ml-2 rounded-full px-2.5 py-0.5 align-middle text-[11px] font-bold ring-1 ${
+                      event.status === "draft"
+                        ? "bg-slate-100 text-slate-600 ring-slate-200"
+                        : "bg-sky-50 text-sky-700 ring-sky-200"
+                    }`}
+                  >
+                    {event.status === "draft" ? "Draft" : "Tayang"}
+                  </span>
+                  <button
+                    onClick={() => ubahStatus(event)}
+                    disabled={busyStatus === event.id}
+                    className="ml-3 rounded-lg border border-slate-200 px-3 py-1 align-middle text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    {busyStatus === event.id
+                      ? "Menyimpan…"
+                      : event.status === "draft"
+                      ? "Tayangkan"
+                      : "Jadikan Draft"}
+                  </button>
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">{event.kategori}</p>
               </div>
@@ -279,7 +325,34 @@ export default function EventTable({ events }) {
                   >
                     <div className="flex items-center gap-3">
                       <Award size={16} />
-                      <span>Certificates</span>
+                      <span>Desain Sertifikat</span>
+                    </div>
+
+                    <ChevronRight size={14} />
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      navigate(`/admin-event/events/${event.id}/id-cards`)
+                    }
+                    className="
+                  flex
+                  w-full
+                  items-center
+                  justify-between
+                  rounded-xl
+                  px-4
+                  py-3
+                  text-sm
+                  text-slate-700
+                  transition
+                  hover:bg-emerald-50
+                  hover:text-emerald-700
+                "
+                  >
+                    <div className="flex items-center gap-3">
+                      <IdCard size={16} />
+                      <span>Desain ID Card</span>
                     </div>
 
                     <ChevronRight size={14} />

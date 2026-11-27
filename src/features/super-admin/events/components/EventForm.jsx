@@ -46,6 +46,7 @@ permission_peserta:
 "aktif",
 pendaftaran_mulai: "",
 pendaftaran_tutup: "",
+status: "draft",
 });
 
 /**
@@ -108,6 +109,8 @@ pendaftaran_tutup:
 keInputLokal(
 defaultValues.pendaftaran_tutup
 ),
+status:
+defaultValues.status || "published",
 });
 }
 }, [defaultValues]);
@@ -240,6 +243,27 @@ return ( <form
       </option>
     </select>
 
+  </div>
+
+  <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+    <label className="text-sm font-semibold text-slate-700">
+      Status Tayang
+    </label>
+
+    <p className="mt-1 text-xs text-slate-500">
+      Draft = belum muncul di halaman peserta. Publish = langsung tampil.
+      Berlaku untuk lomba maupun acara.
+    </p>
+
+    <select
+      name="status"
+      value={form.status}
+      onChange={handleChange}
+      className="mt-3 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+    >
+      <option value="draft">Draft (belum tayang)</option>
+      <option value="published">Publish (tayang)</option>
+    </select>
   </div>
 
   <div className="grid gap-5 md:grid-cols-2">

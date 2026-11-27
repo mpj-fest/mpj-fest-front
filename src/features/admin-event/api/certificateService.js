@@ -21,6 +21,19 @@ export const saveCertificateSetting = async (eventId, payload) => {
   return response.data;
 };
 
+export const uploadCertificateBackground = async (eventId, jenis, file) => {
+  const form = new FormData();
+  form.append("background", file);
+
+  const { data } = await api.post(
+    `/events/${eventId}/certificates/${jenis}/background`,
+    form,
+    { headers: { "Content-Type": "multipart/form-data" } },
+  );
+
+  return data;
+};
+
 export const issuePanitiaCertificates = async (eventId) => {
   const response = await api.post(
     `/events/${eventId}/certificates/panitia/issue`,

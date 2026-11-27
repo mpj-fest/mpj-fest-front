@@ -19,6 +19,7 @@ import {
   useCertificate,
   useSaveCertificate,
   useIssuePanitia,
+  useUploadCertificateBackground,
 } from "../hooks/useCertificate";
 
 export default function CertificateSetupPage() {
@@ -49,6 +50,38 @@ export default function CertificateSetupPage() {
   const saveMutation = useSaveCertificate();
 
   const issueMutation = useIssuePanitia();
+
+  const backgroundMutation = useUploadCertificateBackground();
+
+  const [backgroundUrl, setBackgroundUrl] = useState("");
+  const [backgroundName, setBackgroundName] = useState("");
+
+  const handleBackground = (file) => {
+    if (!file) return;
+
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error("Ukuran desain maksimal 4 MB.");
+      return;
+    }
+
+    setBackgroundUrl(URL.createObjectURL(file));
+    setBackgroundName(file.name);
+
+    backgroundMutation.mutate(
+      { eventId, jenis, file },
+      {
+        onSuccess: (res) => {
+          toast.success("Desain latar sertifikat tersimpan.");
+          if (res?.data?.background_url) setBackgroundUrl(res.data.background_url);
+        },
+        onError: (err) => {
+          toast.error(
+            err?.response?.data?.message || "Gagal mengunggah desain latar.",
+          );
+        },
+      },
+    );
+  };
 
   const handleIssue = () => {
     issueMutation.mutate(eventId, {
@@ -85,6 +118,9 @@ export default function CertificateSetupPage() {
 
   useEffect(() => {
     if (!data) return;
+
+    setBackgroundUrl(data.background_url ?? "");
+    setBackgroundName("");
 
     setForm({
       jenis: data.jenis ?? "peserta",
@@ -539,6 +575,46 @@ export default function CertificateSetupPage() {
           />
         </div>
 
+        {/* Desain latar (template gambar) — dipakai sebagai dasar sertifikat. */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="mb-4 flex items-center gap-2">
+            <ImageIcon size={18} className="text-emerald-600" />
+            <h3 className="font-semibold text-slate-900">Desain Latar Sertifikat</h3>
+          </div>
+
+          <p className="text-sm text-slate-500">
+            Unggah gambar desain jadi (JPG, PNG, atau WEBP). Gambar ini menjadi
+            dasar sertifikat; teks nama, nomor, dan penandatangan tetap otomatis.
+            Maksimal 4 MB.
+          </p>
+
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => handleBackground(e.target.files?.[0])}
+            className="mt-4 block w-full rounded-xl border border-slate-200 p-3"
+          />
+
+          {backgroundMutation.isPending && (
+            <div className="mt-3 flex items-center gap-2 text-sm text-emerald-700">
+              <Loader2 size={16} className="animate-spin" />
+              Mengunggah desain…
+            </div>
+          )}
+
+          {backgroundName && (
+            <p className="mt-2 text-xs text-slate-500">{backgroundName}</p>
+          )}
+
+          {backgroundUrl && (
+            <img
+              src={backgroundUrl}
+              alt="Desain latar sertifikat"
+              className="mt-4 max-h-64 w-full rounded-xl border border-slate-200 object-contain"
+            />
+          )}
+        </div>
+
         {/* Pratinjau desain — memakai nilai form saat ini, bukan hasil simpan. */}
         <div>
           <label className="mb-3 block font-semibold text-slate-900">
@@ -551,6 +627,9 @@ export default function CertificateSetupPage() {
               borderColor: form.primary_color,
               backgroundColor: form.secondary_color,
               color: form.text_color,
+              backgroundImage: backgroundUrl ? `url(${backgroundUrl})` : undefined,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
             }}
           >
             <p

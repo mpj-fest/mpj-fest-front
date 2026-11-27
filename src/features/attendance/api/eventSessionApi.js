@@ -8,15 +8,23 @@ import api from "@/lib/axios";
  */
 export const eventSessionApi = {
   daftarEventAcara: async () => {
-    const { data } = await api.get("/events", {
-      // `penugasan` membatasi daftar ke acara yang ditugaskan ke panitia ini.
-      params: { jenis: "non_lomba", per_page: 200, penugasan: 1 },
-    });
+    // `/panel/events` bisa dibuka Super Admin & Admin Event, dan hanya
+    // mengembalikan event yang ditugaskan ke akun tersebut.
+    const { data } = await api.get("/panel/events");
 
     const rows = data?.data;
     const items = Array.isArray(rows) ? rows : rows?.data || [];
 
-    return items.filter((event) => event.jenis !== "lomba");
+    // Lomba & acara sama-sama ditampilkan: panitia tetap butuh memilih event
+    // saat memindai tiket. Sesi hanya dipakai acara non-lomba.
+    return items;
+  },
+
+  daftarSemuaEvent: async () => {
+    const { data } = await api.get("/panel/events");
+    const rows = data?.data;
+
+    return Array.isArray(rows) ? rows : rows?.data || [];
   },
 
   daftar: async (eventId) => {

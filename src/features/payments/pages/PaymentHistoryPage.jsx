@@ -28,6 +28,7 @@ import { useAuthStore } from "@/app/store/authStore";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteRegistrationPermanent } from "@/features/super-admin/trash/api/trashApi";
 import { getRoleBasePath } from "@/utils/rolePath";
+import GabungPembayaranCard from "../components/GabungPembayaranCard";
 
 export default function PaymentHistoryPage() {
   const user = useAuthStore((state) => state.user);
@@ -170,6 +171,9 @@ export default function PaymentHistoryPage() {
           </div>
         </div>
       </div>
+
+      {/* GABUNG TAGIHAN (khusus peserta) */}
+      {!isAdminView && <GabungPembayaranCard />}
 
       {/* FILTER */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4">

@@ -12,7 +12,7 @@ import {
 
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { useCountUp } from "@/hooks/useCountUp";
-import { formatRupiah } from "@/lib/format";
+
 
 const HERO_TONES = {
   emerald: {
@@ -102,10 +102,6 @@ export default function HeroSection() {
   const totalKategori = new Set(
     events.map((e) => e.kategori || e.jenis || "Umum"),
   ).size;
-  const htmTermurah =
-    events.length > 0
-      ? Math.min(...events.map((e) => Number(e.htm || 0)))
-      : 0;
 
   return (
     <section className="relative overflow-hidden pb-16 pt-28 lg:flex lg:min-h-[calc(100svh-88px)] lg:items-center lg:pb-24">
@@ -212,7 +208,7 @@ export default function HeroSection() {
                     </div>
 
                     <span className="ml-3 shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-bold text-green-700">
-                      {e.htm > 0 ? formatRupiah(e.htm) : "Gratis"}
+                      {e.jenis === "lomba" ? "Lomba" : "Acara"}
                     </span>
                   </div>
                 ))}
@@ -244,7 +240,7 @@ export default function HeroSection() {
         </div>
 
         {/* ─── BAND STATISTIK DINAMIS ─── */}
-        <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <StatTile
             icon={CalendarDays}
             value={totalEvent}
@@ -266,15 +262,6 @@ export default function HeroSection() {
             tone="sky"
           />
 
-          <StatTile
-            icon={PartyPopper}
-            value={events.length > 0 ? htmTermurah : 0}
-            suffix={events.length > 0 ? "+" : ""}
-            label={
-              events.length > 0 ? "HTM Mulai Dari" : "Segera Hadir"
-            }
-            tone="violet"
-          />
         </div>
       </div>
     </section>

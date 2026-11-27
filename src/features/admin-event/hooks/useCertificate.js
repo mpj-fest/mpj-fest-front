@@ -4,6 +4,7 @@ import {
   getCertificateSetting,
   saveCertificateSetting,
   issuePanitiaCertificates,
+  uploadCertificateBackground,
 } from "../api/certificateService";
 
 export const useCertificate = (eventId, jenis) => {
@@ -30,6 +31,21 @@ export const useSaveCertificate = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ["certificate", variables.eventId, variables.payload.jenis],
+      });
+    },
+  });
+};
+
+export const useUploadCertificateBackground = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ eventId, jenis, file }) =>
+      uploadCertificateBackground(eventId, jenis, file),
+
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["certificate", variables.eventId, variables.jenis],
       });
     },
   });

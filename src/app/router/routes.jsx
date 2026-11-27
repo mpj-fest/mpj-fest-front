@@ -100,6 +100,7 @@ const BundleTiersPage = lazy(() => import("@/features/super-admin/bundling/pages
 const ActivityDiscountPage = lazy(() => import("@/features/super-admin/activity-discounts/pages/ActivityDiscountPage"));
 const WinnerArchivePage = lazy(() => import("@/features/super-admin/winners/pages/WinnerArchivePage"));
 const IdCardPage = lazy(() => import("@/features/super-admin/id-cards/pages/IdCardPage"));
+const IdCardDesignPage = lazy(() => import("@/features/super-admin/id-cards/pages/IdCardDesignPage"));
 const EventSessionsPage = lazy(() => import("@/features/super-admin/event-sessions/pages/EventSessionsPage"));
 const RegionalReportPage = lazy(() => import("@/features/super-admin/reports/pages/RegionalReportPage"));
 
@@ -223,6 +224,10 @@ export const routes = [
         element: <IdCardPage />,
       },
       {
+        path: "id-cards/design",
+        element: <IdCardDesignPage />,
+      },
+      {
         path: "bundle-tiers",
         element: <BundleTiersPage />,
       },
@@ -325,6 +330,11 @@ export const routes = [
             path: ":eventId/certificates/:jenis",
             element: <CertificateSetupPage />,
           },
+
+          {
+            path: ":eventId/id-cards",
+            element: <IdCardDesignPage />,
+          },
         ],
       },
       {
@@ -413,6 +423,11 @@ export const routes = [
             path: ":eventId/certificates",
 
             element: <CertificateSetupPage />,
+          },
+          {
+            path: ":eventId/id-cards",
+
+            element: <IdCardDesignPage />,
           },
         ],
       },

@@ -36,6 +36,11 @@ export const updateEvent = async ({
   return data;
 };
 
+export const setEventStatus = async (id, status) => {
+  const { data } = await api.patch(`/events/${id}/status`, { status });
+  return data;
+};
+
 export const uploadEventPoster = async ({ id, file }) => {
   const form = new FormData();
   form.append("poster", file);

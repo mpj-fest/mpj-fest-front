@@ -29,6 +29,7 @@ import {
   BadgePercent,
   Wallet,
   Crown,
+  IdCard,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -129,6 +130,11 @@ export const sidebarMenu = {
       title: "ID Card",
       path: "/super-admin/id-cards",
       icon: CreditCard,
+    },
+    {
+      title: "Desain ID Card",
+      path: "/super-admin/id-cards/design",
+      icon: IdCard,
     },
     {
       title: "Sesi Acara",
