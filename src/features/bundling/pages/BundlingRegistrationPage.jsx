@@ -390,7 +390,7 @@ export default function BundlingRegistrationPage() {
                     {event.nama}
                   </span>
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                    <span>{rupiah(event.htm)} / entry</span>
+                    <span>{rupiah(event.htm_berlaku ?? event.htm)} / entry</span>
                     {event.kategori && <span>· {event.kategori}</span>}
                     {event.max_karya_per_lembaga
                       ? `· maks ${event.max_karya_per_lembaga} karya`

@@ -59,7 +59,7 @@ export default function EventCard({
         {" "}
         Rp
         {Number(
-          event.htm
+          event.htm_berlaku ?? event.htm
         ).toLocaleString()}
       </div>
     </Link>

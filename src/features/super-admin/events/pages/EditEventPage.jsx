@@ -5,6 +5,7 @@ useNavigate,
 
 import EventForm from "../components/EventForm";
 import PosterField from "../components/PosterField";
+import EventPanitiaCard from "../components/EventPanitiaCard";
 
 import { toast } from "sonner";
 
@@ -94,6 +95,11 @@ return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="overflow-
       <PosterField
         eventId={id}
         posterUrl={data?.data?.poster_url || ""}
+      />
+
+      <EventPanitiaCard
+        eventId={id}
+        festivalId={data?.data?.festival_id}
       />
 
       <EventForm

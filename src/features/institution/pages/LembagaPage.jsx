@@ -854,8 +854,8 @@ export default function LembagaPage() {
                     {events.map((event) => (
                       <option key={event.id} value={event.id}>
                         {event.nama}
-                        {Number(event.htm) > 0
-                          ? ` · Rp ${Number(event.htm).toLocaleString("id-ID")}/anggota`
+                        {Number(event.htm_berlaku ?? event.htm) > 0
+                          ? ` · Rp ${Number(event.htm_berlaku ?? event.htm).toLocaleString("id-ID")}/anggota`
                           : " · Gratis"}
                       </option>
                     ))}

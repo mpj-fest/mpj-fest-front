@@ -38,6 +38,8 @@ kategori: "",
 jenis: "lomba",
 kuota: "",
 htm: 0,
+htm_umum: "",
+htm_anggota: "",
 waktu_mulai: "",
 waktu_selesai: "",
 lokasi: "",
@@ -86,6 +88,12 @@ defaultValues.kuota ||
 htm:
 defaultValues.htm ||
 0,
+htm_umum:
+defaultValues.htm_umum ??
+(defaultValues.htm || ""),
+htm_anggota:
+defaultValues.htm_anggota ??
+"",
 waktu_mulai:
 defaultValues.waktu_mulai ||
 "",
@@ -129,7 +137,13 @@ const handleSubmit = (
 e
 ) => {
 e.preventDefault();
-onSubmit(form);
+
+// `htm` tetap dikirim sebagai harga dasar (dipakai laporan lama dan API
+// yang belum mengenal dua tarif). Nilainya = HTM Umum.
+onSubmit({
+...form,
+htm: form.htm_umum === "" ? 0 : Number(form.htm_umum),
+});
 };
 
 const isEdit =
@@ -288,18 +302,43 @@ return ( <form
     <div>
       <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <Ticket size={16} />
-        HTM
+        HTM Umum
       </label>
 
       <input
         type="number"
-        name="htm"
-        value={form.htm}
+        name="htm_umum"
+        value={form.htm_umum}
         onChange={
           handleChange
         }
+        placeholder="Tarif untuk peserta umum"
         className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
       />
+      <p className="mt-1 text-xs text-slate-500">
+        Dipakai peserta yang tidak terhubung ke pesantren/lembaga.
+      </p>
+    </div>
+
+    <div>
+      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <Ticket size={16} />
+        HTM Anggota
+      </label>
+
+      <input
+        type="number"
+        name="htm_anggota"
+        value={form.htm_anggota}
+        onChange={
+          handleChange
+        }
+        placeholder="Kosongkan bila sama dengan HTM Umum"
+        className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+      />
+      <p className="mt-1 text-xs text-slate-500">
+        Tarif khusus peserta dari pesantren/lembaga anggota MPJ.
+      </p>
     </div>
 
   </div>

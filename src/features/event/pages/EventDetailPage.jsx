@@ -78,7 +78,7 @@ export default function EventDetailPage() {
 
   // Rincian harga acara/Multaqo: potongan dibaca server dari aturan panitia.
   const acaraBerbayar =
-    event?.jenis !== "lomba" && Number(event?.htm || 0) > 0;
+    event?.jenis !== "lomba" && Number(event?.htm_berlaku ?? event?.htm ?? 0) > 0;
 
   const { data: quoteData, isLoading: quoteLoading } = useActivityQuote(
     id,
@@ -271,7 +271,7 @@ export default function EventDetailPage() {
             <Info
               icon={<Ticket size={18} />}
               label={event?.jenis === "lomba" ? "Biaya per Entry" : "HTM"}
-              value={`Rp ${Number(event?.htm || 0).toLocaleString("id-ID")}`}
+              value={`Rp ${Number(event?.htm_berlaku ?? event?.htm ?? 0).toLocaleString("id-ID")}`}
             />
 
             {event?.jenis === "lomba" && (
@@ -318,7 +318,7 @@ export default function EventDetailPage() {
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex items-center justify-between text-slate-600">
                     <dt>HTM acara</dt>
-                    <dd>{rupiah(quote?.gross ?? event?.htm)}</dd>
+                    <dd>{rupiah(quote?.gross ?? event?.htm_berlaku ?? event?.htm)}</dd>
                   </div>
 
                   {quote?.berlaku && (
@@ -330,7 +330,7 @@ export default function EventDetailPage() {
 
                   <div className="flex items-center justify-between border-t border-emerald-200 pt-2 text-base font-bold text-slate-900">
                     <dt>Total dibayar</dt>
-                    <dd>{rupiah(quote?.total ?? event?.htm)}</dd>
+                    <dd>{rupiah(quote?.total ?? event?.htm_berlaku ?? event?.htm)}</dd>
                   </div>
                 </dl>
               )}

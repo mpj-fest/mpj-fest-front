@@ -90,7 +90,7 @@ export default function EventSection() {
                       src={event.poster_url}
                       alt={`Poster ${event.nama}`}
                       loading="lazy"
-                      className="mb-5 aspect-[16/9] w-full rounded-2xl object-cover"
+                      className="mb-5 aspect-square w-full rounded-2xl bg-slate-50 object-contain"
                     />
                   )}
 

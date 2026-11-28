@@ -50,7 +50,7 @@ const permission = getPermissionLabel(event.permission_peserta);
           src={event.poster_url}
           alt={`Poster ${event.nama}`}
           loading="lazy"
-          className="mb-5 aspect-[16/9] w-full rounded-2xl object-cover"
+          className="mb-5 aspect-square w-full rounded-2xl bg-slate-100 object-contain"
         />
       )}
 
@@ -168,7 +168,7 @@ const permission = getPermissionLabel(event.permission_peserta);
             text-slate-900
           "
         >
-          Rp {Number(event.htm).toLocaleString("id-ID")}
+          Rp {Number(event.htm_berlaku ?? event.htm).toLocaleString("id-ID")}
         </span>
 
         <span

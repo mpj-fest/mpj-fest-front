@@ -96,7 +96,7 @@ export default function LombaRegistrationPage() {
   const registerLembaga = useRegisterLembaga();
   const [hasilDaftar, setHasilDaftar] = useState(null);
 
-  const htm = Number(event?.htm || 0);
+  const htm = Number(event?.htm_berlaku ?? event?.htm ?? 0);
 
   const handleSubmit = async () => {
     if (!institutionId) {

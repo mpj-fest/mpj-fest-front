@@ -1,7 +1,9 @@
 import api from "@/lib/axios";
 
 export const getEvents = async () => {
-  const { data } = await api.get("/events");
+  // `semua=1` wajib: tanpa flag ini API hanya mengirim event berstatus
+  // published sehingga event draft seolah hilang dari daftar panel.
+  const { data } = await api.get("/events", { params: { semua: 1 } });
   return data;
 };
 

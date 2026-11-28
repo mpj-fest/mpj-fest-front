@@ -29,6 +29,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { deleteRegistrationPermanent } from "@/features/super-admin/trash/api/trashApi";
 import { getRoleBasePath } from "@/utils/rolePath";
 import GabungPembayaranCard from "../components/GabungPembayaranCard";
+import api from "@/lib/axios";
 
 export default function PaymentHistoryPage() {
   const user = useAuthStore((state) => state.user);
@@ -98,6 +99,39 @@ export default function PaymentHistoryPage() {
       toast.error(err?.response?.data?.message || "Gagal menghapus pendaftar");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  // Batalkan pendaftaran yang salah input (termasuk yang sudah lunas).
+  const [cancellingId, setCancellingId] = useState(null);
+
+  const handleCancelPayment = async (payment) => {
+    const pendaftar =
+      payment.institution?.nama || payment.user?.nama || `#${payment.id}`;
+
+    const alasan = window.prompt(
+      `Batalkan pendaftaran "${pendaftar}" di ${payment.event?.nama || "event ini"}?\n\n` +
+        "Pendaftaran akan dihapus agar peserta bisa mendaftar ulang dengan data benar. " +
+        "Tulis alasan pembatalan (wajib, minimal 5 karakter):",
+    );
+
+    if (alasan === null) return;
+    if (alasan.trim().length < 5) {
+      toast.error("Alasan terlalu pendek — minimal 5 karakter.");
+      return;
+    }
+
+    try {
+      setCancellingId(payment.id);
+      const { data } = await api.post(`/registrations/${payment.id}/cancel`, {
+        alasan: alasan.trim(),
+      });
+      toast.success(data?.message || "Pendaftaran dibatalkan.");
+      queryClient.invalidateQueries();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal membatalkan pendaftaran.");
+    } finally {
+      setCancellingId(null);
     }
   };
 
@@ -327,6 +361,17 @@ export default function PaymentHistoryPage() {
               <Receipt size={16} />
               Lihat Invoice
             </Link>
+
+            {isAdminView && (
+              <button
+                onClick={() => handleCancelPayment(payment)}
+                disabled={cancellingId === payment.id}
+                className="ml-2 inline-flex items-center gap-2 rounded-2xl border border-amber-200 px-4 py-2 font-medium text-amber-700 transition hover:bg-amber-50 disabled:opacity-50"
+              >
+                <X size={16} />
+                Batalkan Pembayaran
+              </button>
+            )}
 
             {isSuperAdmin && (
               <button
