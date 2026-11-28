@@ -7,6 +7,9 @@ import {
   Info,
   RotateCcw,
   AlertTriangle,
+  Mail,
+  Phone,
+  Building2,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -14,6 +17,7 @@ import { toast } from "sonner";
 import { getPesertaAccounts, deletePesertaAccount } from "../api/pesertaApi";
 import { SkeletonTable } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
+import DataTablePagination from "@/components/shared/DataTablePagination";
 
 const formatTanggal = (iso) =>
   iso
@@ -27,8 +31,25 @@ const formatTanggal = (iso) =>
 const labelJenis = (status) =>
   status === "anggota_mpj" ? "Anggota MPJ" : "Peserta Umum";
 
+const BadgeJenis = ({ status }) => (
+  <span
+    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+      status === "anggota_mpj"
+        ? "bg-emerald-50 text-emerald-700"
+        : "bg-slate-100 text-slate-600"
+    }`}
+  >
+    {status === "anggota_mpj" ? <UserCheck size={12} /> : <UserRound size={12} />}
+    {labelJenis(status)}
+  </span>
+);
+
 /**
  * Super Admin → Akun Peserta.
+ *
+ * Tampilan berupa data table:
+ *  - desktop: tabel dengan header tetap (sticky) + pagination berangka
+ *  - HP     : daftar kartu (tanpa scroll horizontal) + pagination
  *
  * Dipakai saat peserta salah jalur (mis. mendaftar sebagai umum padahal
  * seharusnya dibuatkan Admin Pesantren) atau saat email tertahan akun lama.
@@ -41,16 +62,18 @@ export default function PesertaAccountsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sampah, setSampah] = useState(false);
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(25);
   const [busyId, setBusyId] = useState(null);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["admin-peserta", search, statusFilter, sampah, page],
+    queryKey: ["admin-peserta", search, statusFilter, sampah, page, perPage],
     queryFn: () =>
       getPesertaAccounts({
         q: search,
         statusAnggota: statusFilter,
         terhapus: sampah,
         page,
+        perPage,
       }),
     keepPreviousData: true,
   });
@@ -58,6 +81,7 @@ export default function PesertaAccountsPage() {
   const paginator = data?.data;
   const rows = paginator?.data || [];
   const total = paginator?.total ?? 0;
+  const lastPage = paginator?.last_page || 1;
 
   const hapus = async (row) => {
     const yakin = window.confirm(
@@ -82,6 +106,20 @@ export default function PesertaAccountsPage() {
       setBusyId(null);
     }
   };
+
+  const TombolHapus = ({ row, block = false }) => (
+    <button
+      type="button"
+      onClick={() => hapus(row)}
+      disabled={busyId === row.id}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60 ${
+        block ? "w-full" : ""
+      }`}
+    >
+      <Trash2 size={14} />
+      {busyId === row.id ? "Menghapus…" : "Hapus permanen"}
+    </button>
+  );
 
   return (
     <div className="space-y-6">
@@ -161,7 +199,7 @@ export default function PesertaAccountsPage() {
         </div>
       </div>
 
-      {/* Tabel */}
+      {/* Data table */}
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
         {isLoading ? (
           <div className="p-6">
@@ -178,16 +216,17 @@ export default function PesertaAccountsPage() {
           />
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-sm">
-                <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            {/* Tabel — desktop */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Nama</th>
-                    <th className="px-4 py-3 font-semibold">Kontak</th>
-                    <th className="px-4 py-3 font-semibold">Jenis akun</th>
-                    <th className="px-4 py-3 font-semibold">Pendaftaran</th>
-                    <th className="px-4 py-3 font-semibold">Dibuat</th>
-                    <th className="px-4 py-3 text-right font-semibold">Aksi</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Kontak</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Jenis akun</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Pendaftaran</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Dibuat</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
                   </tr>
                 </thead>
 
@@ -208,20 +247,7 @@ export default function PesertaAccountsPage() {
                       </td>
 
                       <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            row.status_anggota === "anggota_mpj"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {row.status_anggota === "anggota_mpj" ? (
-                            <UserCheck size={12} />
-                          ) : (
-                            <UserRound size={12} />
-                          )}
-                          {labelJenis(row.status_anggota)}
-                        </span>
+                        <BadgeJenis status={row.status_anggota} />
                       </td>
 
                       <td className="px-4 py-3 text-slate-700">
@@ -243,15 +269,7 @@ export default function PesertaAccountsPage() {
                       </td>
 
                       <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => hapus(row)}
-                          disabled={busyId === row.id}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          <Trash2 size={14} />
-                          {busyId === row.id ? "Menghapus…" : "Hapus permanen"}
-                        </button>
+                        <TombolHapus row={row} />
                       </td>
                     </tr>
                   ))}
@@ -259,38 +277,80 @@ export default function PesertaAccountsPage() {
               </table>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
+            {/* Kartu — HP */}
+            <ul className="divide-y divide-slate-100 md:hidden">
+              {rows.map((row) => (
+                <li key={row.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-slate-800">{row.nama}</p>
+                      <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500">
+                        <Building2 size={12} className="shrink-0" />
+                        {row.pesantren || "Tanpa pesantren"}
+                        {row.nip ? ` · NIP ${row.nip}` : ""}
+                      </p>
+                    </div>
+
+                    <BadgeJenis status={row.status_anggota} />
+                  </div>
+
+                  <div className="space-y-1 text-xs text-slate-600">
+                    <p className="flex items-center gap-1.5 break-all">
+                      <Mail size={12} className="shrink-0 text-slate-400" />
+                      {row.email}
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Phone size={12} className="shrink-0 text-slate-400" />
+                      {row.whatsapp || "-"}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-lg bg-slate-100 px-2 py-1 font-medium text-slate-600">
+                      {row.registrations_count} pendaftaran
+                    </span>
+                    {row.registrations_paid_count > 0 && (
+                      <span className="rounded-lg bg-emerald-50 px-2 py-1 font-semibold text-emerald-700">
+                        {row.registrations_paid_count} lunas
+                      </span>
+                    )}
+                    <span className="rounded-lg bg-slate-100 px-2 py-1 font-medium text-slate-600">
+                      {formatTanggal(row.created_at)}
+                    </span>
+                    {row.deleted_at && (
+                      <span className="rounded-lg bg-rose-50 px-2 py-1 font-semibold text-rose-600">
+                        dihapus {formatTanggal(row.deleted_at)}
+                      </span>
+                    )}
+                  </div>
+
+                  <TombolHapus row={row} block />
+                </li>
+              ))}
+            </ul>
+
+            {/* Footer: info + pagination */}
+            <div className="border-t border-slate-100 px-4 py-3">
               <p className="flex items-center gap-1.5 text-xs text-slate-500">
                 <Info size={13} />
                 {total} akun {sampah ? "di sampah" : "aktif"}
                 {isFetching && !isLoading ? " · memuat…" : ""}
               </p>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page <= 1 || isFetching}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Sebelumnya
-                </button>
-
-                <span className="text-xs font-medium text-slate-500">
-                  Halaman {page} / {paginator?.last_page || 1}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPage((p) => Math.min(paginator?.last_page || 1, p + 1))
-                  }
-                  disabled={page >= (paginator?.last_page || 1) || isFetching}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Berikutnya
-                </button>
-              </div>
+              <DataTablePagination
+                page={page}
+                totalPages={lastPage}
+                perPage={perPage}
+                total={total}
+                onPageChange={(next) => {
+                  if (next < 1 || next > lastPage) return;
+                  setPage(next);
+                }}
+                onPerPageChange={(next) => {
+                  setPerPage(next);
+                  setPage(1);
+                }}
+              />
             </div>
           </>
         )}

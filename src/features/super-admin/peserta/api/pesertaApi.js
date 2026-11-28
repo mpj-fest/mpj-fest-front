@@ -7,13 +7,14 @@ import axiosClient from "@/lib/axios";
  * tetap MENAHAN email, jadi daftar ulang dengan email sama akan ditolak
  * ("email already been taken") sampai dihapus permanen dari sini.
  */
-export const getPesertaAccounts = async ({ q, statusAnggota, terhapus, page } = {}) => {
+export const getPesertaAccounts = async ({ q, statusAnggota, terhapus, page, perPage } = {}) => {
   const { data } = await axiosClient.get("/admin/peserta", {
     params: {
       ...(q ? { q } : {}),
       ...(statusAnggota && statusAnggota !== "all" ? { status_anggota: statusAnggota } : {}),
       ...(terhapus ? { terhapus: 1 } : {}),
       ...(page ? { page } : {}),
+      ...(perPage ? { per_page: perPage } : {}),
     },
   });
 

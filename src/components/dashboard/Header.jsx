@@ -2,7 +2,7 @@ import { useLocation, Link } from "react-router-dom";
 import { Globe } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
-import { sidebarMenu } from "@/config/sidebarMenu";
+import { sidebarMenu, flattenMenus } from "@/config/sidebarMenu";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 import UserDropdown from "./UserDropdown";
 
@@ -16,7 +16,7 @@ const roleSubtitles = {
 export default function Header() {
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
-  const menus = sidebarMenu[user?.role] || [];
+  const menus = flattenMenus(sidebarMenu[user?.role] || []);
 
   // Capability Admin Pesantren (peserta yang ditandai pengurus pesantren di MPJApps)
   const { data: institutionData } = useMyInstitutions({

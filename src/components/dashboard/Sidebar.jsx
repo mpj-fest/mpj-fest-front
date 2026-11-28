@@ -1,13 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronDown, ChevronsLeft, ChevronsRight } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
-import { sidebarMenu } from "@/config/sidebarMenu";
+import {
+  sidebarMenu,
+  filterMenus,
+  flattenMenus,
+  isGroupActive,
+  isMenuActive,
+} from "@/config/sidebarMenu";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 import { getRoleLabel } from "@/lib/utils";
 
 const STORAGE_KEY = "mpj-sidebar-collapsed";
+const GROUPS_KEY = "mpj-sidebar-groups";
 const AUTO_COLLAPSE_WIDTH = 1280; // di bawah xl → otomatis ciut
 
 const loadPref = () => {
@@ -26,11 +33,42 @@ const savePref = (v) => {
   }
 };
 
+const loadGroups = () => {
+  try {
+    const raw = localStorage.getItem(GROUPS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveGroups = (v) => {
+  try {
+    localStorage.setItem(GROUPS_KEY, JSON.stringify(v));
+  } catch {
+    /* abaikan */
+  }
+};
+
+const rowClass = (active, collapsed) =>
+  `group flex items-center rounded-2xl py-3 text-sm font-medium transition-all duration-200 ${
+    collapsed ? "justify-center" : "gap-3 px-4"
+  } ${
+    active
+      ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25"
+      : "text-slate-500 hover:bg-green-50 hover:text-green-800"
+  }`;
+
+const iconClass = (active, extra = "") =>
+  active ? extra : `shrink-0 text-slate-400 transition group-hover:text-green-600 ${extra}`;
+
 /**
  * Sidebar DESKTOP (hidden di bawah lg).
- * - Bisa di-collapse jadi rail icon (tombol di tepi kanan).
+ * - Bisa di-collapse jadi rail ikon (tombol di tepi kanan).
+ * - Menu dikelompokkan; tiap grup bisa dibuka/tutup dan statusnya diingat.
  * - AUTO collapse saat lebar layar < 1280px; preferensi manual disimpan.
- * - Brand: logo horizontal saat lebar, berubah jadi logo VERTICAL COLOR saat ciut.
+ * - Rail ciut menampilkan seluruh menu tunggal (ikon + tooltip).
  * Di HP navigasi digantikan MobileBottomNav.
  */
 export default function Sidebar() {
@@ -46,15 +84,54 @@ export default function Sidebar() {
     user?.role === "peserta" &&
     (institutionData?.data || []).some((item) => item.is_admin_lembaga);
 
-  const menus = (sidebarMenu[user?.role] || []).filter(
-    (menu) =>
-      (!menu.requiresAdminPesantren || isAdminPesantren) &&
-      (!menu.requiresAnggota || !isAdminPesantren),
+  const menus = useMemo(
+    () => filterMenus(sidebarMenu[user?.role] || [], isAdminPesantren),
+    [user?.role, isAdminPesantren],
   );
+
+  const flatMenus = useMemo(() => flattenMenus(menus), [menus]);
 
   const [collapsed, setCollapsed] = useState(
     () => (typeof window !== "undefined" && window.innerWidth < AUTO_COLLAPSE_WIDTH) || loadPref(),
   );
+
+  // Grup terbuka: ingat pilihan pengguna, tetapi grup yang memuat halaman aktif
+  // selalu dibuka supaya pengguna tidak kehilangan posisinya.
+  const [openGroups, setOpenGroups] = useState(loadGroups);
+
+  const activeGroupTitles = useMemo(
+    () => menus.filter((m) => m.items && isGroupActive(m, location.pathname)).map((m) => m.title),
+    [menus, location.pathname],
+  );
+
+  useEffect(() => {
+    if (!activeGroupTitles.length) return;
+
+    setOpenGroups((prev) => {
+      const next = { ...prev };
+      let changed = false;
+
+      activeGroupTitles.forEach((title) => {
+        if (next[title] !== true) {
+          next[title] = true;
+          changed = true;
+        }
+      });
+
+      return changed ? next : prev;
+    });
+  }, [activeGroupTitles]);
+
+  const isGroupOpen = (title) =>
+    openGroups[title] !== undefined ? openGroups[title] : activeGroupTitles.includes(title);
+
+  const toggleGroup = (title) => {
+    setOpenGroups((prev) => {
+      const next = { ...prev, [title]: !isGroupOpen(title) };
+      saveGroups(next);
+      return next;
+    });
+  };
 
   // Auto-collapse saat layar menyempit; pulihkan preferensi saat melebar
   useEffect(() => {
@@ -77,12 +154,6 @@ export default function Sidebar() {
       return next;
     });
   };
-
-  const isMenuActive = (menu) =>
-    menu.exact
-      ? location.pathname === menu.path
-      : location.pathname === menu.path ||
-        location.pathname.startsWith(`${menu.path}/`);
 
   return (
     <aside
@@ -139,42 +210,106 @@ export default function Sidebar() {
           collapsed ? "px-2.5" : "px-3"
         }`}
       >
-        {menus.map((menu) => {
-          const MenuIcon = menu.icon;
-          const active = isMenuActive(menu);
+        {collapsed
+          ? flatMenus.map((menu) => {
+              const MenuIcon = menu.icon;
+              const active = isMenuActive(menu, location.pathname);
 
-          return (
-            <Link
-              key={menu.path}
-              to={menu.path}
-              title={collapsed ? menu.title : undefined}
-              aria-current={active ? "page" : undefined}
-              className={`group flex items-center rounded-2xl py-3 text-sm font-medium transition-all duration-200 ${
-                collapsed
-                  ? "justify-center"
-                  : "gap-3 px-4"
-              } ${
-                active
-                  ? "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25"
-                  : "text-slate-500 hover:bg-green-50 hover:text-green-800"
-              }`}
-            >
-              <MenuIcon
-                size={18}
-                strokeWidth={active ? 2.5 : 2}
-                className={
-                  active
-                    ? ""
-                    : "shrink-0 text-slate-400 transition group-hover:text-green-600"
-                }
-              />
+              return (
+                <Link
+                  key={menu.path}
+                  to={menu.path}
+                  title={menu.title}
+                  aria-current={active ? "page" : undefined}
+                  className={rowClass(active, true)}
+                >
+                  <MenuIcon size={18} strokeWidth={active ? 2.5 : 2} className={iconClass(active)} />
+                </Link>
+              );
+            })
+          : menus.map((menu) => {
+              // ── Menu tunggal ──
+              if (!menu.items) {
+                const MenuIcon = menu.icon;
+                const active = isMenuActive(menu, location.pathname);
 
-              {!collapsed && (
-                <span className="truncate">{menu.title}</span>
-              )}
-            </Link>
-          );
-        })}
+                return (
+                  <Link
+                    key={menu.path}
+                    to={menu.path}
+                    aria-current={active ? "page" : undefined}
+                    className={rowClass(active, false)}
+                  >
+                    <MenuIcon size={18} strokeWidth={active ? 2.5 : 2} className={iconClass(active)} />
+                    <span className="truncate">{menu.title}</span>
+                  </Link>
+                );
+              }
+
+              // ── Grup ──
+              const GroupIcon = menu.icon;
+              const groupActive = isGroupActive(menu, location.pathname);
+              const open = isGroupOpen(menu.title);
+
+              return (
+                <div key={menu.title} className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(menu.title)}
+                    aria-expanded={open}
+                    className={`group flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                      groupActive && !open
+                        ? "text-green-800"
+                        : "text-slate-500 hover:bg-green-50 hover:text-green-800"
+                    }`}
+                  >
+                    {GroupIcon && (
+                      <GroupIcon
+                        size={18}
+                        strokeWidth={groupActive ? 2.5 : 2}
+                        className={groupActive ? "shrink-0 text-green-700" : "shrink-0 text-slate-400"}
+                      />
+                    )}
+                    <span className="flex-1 truncate text-left">{menu.title}</span>
+                    <ChevronDown
+                      size={15}
+                      className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+                        open ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {open && (
+                    <div className="mt-1 space-y-1 border-l border-green-900/10 pl-3">
+                      {menu.items.map((item) => {
+                        const ItemIcon = item.icon;
+                        const active = isMenuActive(item, location.pathname);
+
+                        return (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            aria-current={active ? "page" : undefined}
+                            className={`group flex items-center gap-3 rounded-xl py-2.5 pl-3 pr-3 text-[13px] font-medium transition ${
+                              active
+                                ? "bg-green-100/80 text-green-900"
+                                : "text-slate-500 hover:bg-green-50 hover:text-green-800"
+                            }`}
+                          >
+                            <ItemIcon
+                              size={16}
+                              strokeWidth={active ? 2.5 : 2}
+                              className={active ? "shrink-0 text-green-700" : iconClass(active, "")}
+                            />
+                            <span className="truncate">{item.title}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
       </nav>
 
       {/* USER */}

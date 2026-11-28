@@ -1,19 +1,27 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutGrid, X } from "lucide-react";
+import { ChevronDown, LayoutGrid, X } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
-import { sidebarMenu } from "@/config/sidebarMenu";
+import {
+  sidebarMenu,
+  filterMenus,
+  flattenMenus,
+  isGroupActive,
+  isMenuActive,
+} from "@/config/sidebarMenu";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 
 /**
  * Bottom navigation khusus tampilan HP (hidden di lg+).
  * - Maks 4 menu utama + tombol "Lainnya" bila menu > 4.
- * - "Lainnya" membuka bottom-sheet berisi menu lengkap.
+ * - "Lainnya" membuka bottom-sheet berisi menu LENGKAP yang sudah dikelompokkan;
+ *   tiap kelompok bisa dilipat supaya daftar tidak memanjang.
  * - Aman untuk area home-indicator iPhone (safe-area-inset-bottom).
  */
 export default function MobileBottomNav() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState({});
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
 
@@ -26,24 +34,30 @@ export default function MobileBottomNav() {
     user?.role === "peserta" &&
     (institutionData?.data || []).some((item) => item.is_admin_lembaga);
 
-  const menus = (sidebarMenu[user?.role] || []).filter(
-    (menu) =>
-      (!menu.requiresAdminPesantren || isAdminPesantren) &&
-      (!menu.requiresAnggota || !isAdminPesantren),
+  const menus = useMemo(
+    () => filterMenus(sidebarMenu[user?.role] || [], isAdminPesantren),
+    [user?.role, isAdminPesantren],
   );
 
+  const flatMenus = useMemo(() => flattenMenus(menus), [menus]);
+
   const MAX_MAIN = 4;
-  const showMore = menus.length > MAX_MAIN;
-  const mainMenus = showMore ? menus.slice(0, MAX_MAIN) : menus;
-  const extraMenus = showMore ? menus.slice(MAX_MAIN) : [];
+  const showMore = flatMenus.length > MAX_MAIN;
+  const mainMenus = showMore ? flatMenus.slice(0, MAX_MAIN) : flatMenus;
 
-  const isMenuActive = (menu) =>
-    menu.exact
-      ? location.pathname === menu.path
-      : location.pathname === menu.path ||
-        location.pathname.startsWith(`${menu.path}/`);
+  const moreActive = showMore
+    ? flatMenus.slice(MAX_MAIN).some((menu) => isMenuActive(menu, location.pathname))
+    : false;
 
-  const moreActive = extraMenus.some(isMenuActive);
+  const activeGroup = menus.find((m) => m.items && isGroupActive(m, location.pathname));
+
+  const isGroupOpen = (menu) =>
+    openGroups[menu.title] !== undefined
+      ? openGroups[menu.title]
+      : activeGroup?.title === menu.title;
+
+  const toggleGroup = (title) =>
+    setOpenGroups((prev) => ({ ...prev, [title]: !(prev[title] ?? activeGroup?.title === title) }));
 
   return (
     <>
@@ -60,7 +74,7 @@ export default function MobileBottomNav() {
         <div className="flex items-stretch justify-around px-1.5 pb-1 pt-2">
           {mainMenus.map((menu) => {
             const MenuIcon = menu.icon;
-            const active = isMenuActive(menu);
+            const active = isMenuActive(menu, location.pathname);
 
             return (
               <Link
@@ -137,9 +151,7 @@ export default function MobileBottomNav() {
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-slate-200" />
 
             <div className="flex items-center justify-between px-6 pb-3 pt-4">
-              <h3 className="text-base font-bold text-slate-800">
-                Menu Lengkap
-              </h3>
+              <h3 className="text-base font-bold text-slate-800">Menu Lengkap</h3>
 
               <button
                 type="button"
@@ -151,36 +163,100 @@ export default function MobileBottomNav() {
               </button>
             </div>
 
-            <div className="grid max-h-[58vh] grid-cols-3 gap-2 overflow-y-auto px-4 pb-3">
+            <div className="max-h-[68vh] space-y-1 overflow-y-auto px-4 pb-4">
               {menus.map((menu) => {
-                const MenuIcon = menu.icon;
-                const active = isMenuActive(menu);
+                // ── Menu tunggal ──
+                if (!menu.items) {
+                  const MenuIcon = menu.icon;
+                  const active = isMenuActive(menu, location.pathname);
 
-                return (
-                  <Link
-                    key={menu.path}
-                    to={menu.path}
-                    onClick={() => setSheetOpen(false)}
-                    className={`flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition active:scale-95 ${
-                      active
-                        ? "border-green-200 bg-green-50 text-green-700"
-                        : "border-transparent text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-11 w-11 items-center justify-center rounded-2xl transition ${
+                  return (
+                    <Link
+                      key={menu.path}
+                      to={menu.path}
+                      onClick={() => setSheetOpen(false)}
+                      className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium transition ${
                         active
-                          ? "bg-white text-green-600 shadow-sm"
-                          : "bg-slate-100 text-slate-500"
+                          ? "bg-green-50 text-green-800"
+                          : "text-slate-700 hover:bg-slate-50"
                       }`}
                     >
-                      <MenuIcon size={21} strokeWidth={active ? 2.5 : 2} />
-                    </span>
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                          active ? "bg-white text-green-600 shadow-sm" : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        <MenuIcon size={18} strokeWidth={active ? 2.5 : 2} />
+                      </span>
+                      <span className="flex-1 truncate">{menu.title}</span>
+                    </Link>
+                  );
+                }
 
-                    <span className="text-[11px] font-medium leading-tight">
-                      {menu.title}
-                    </span>
-                  </Link>
+                // ── Grup ──
+                const GroupIcon = menu.icon;
+                const groupActive = isGroupActive(menu, location.pathname);
+                const open = isGroupOpen(menu);
+
+                return (
+                  <div key={menu.title} className="rounded-2xl border border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(menu.title)}
+                      aria-expanded={open}
+                      className="flex w-full items-center gap-3 px-3 py-3 text-sm font-semibold text-slate-700"
+                    >
+                      {GroupIcon && (
+                        <span
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                            groupActive ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-500"
+                          }`}
+                        >
+                          <GroupIcon size={18} strokeWidth={groupActive ? 2.5 : 2} />
+                        </span>
+                      )}
+                      <span className="flex-1 text-left">{menu.title}</span>
+                      <ChevronDown
+                        size={16}
+                        className={`text-slate-400 transition-transform duration-200 ${
+                          open ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {open && (
+                      <div className="grid grid-cols-3 gap-2 px-2 pb-3">
+                        {menu.items.map((item) => {
+                          const MenuIcon = item.icon;
+                          const active = isMenuActive(item, location.pathname);
+
+                          return (
+                            <Link
+                              key={item.path}
+                              to={item.path}
+                              onClick={() => setSheetOpen(false)}
+                              className={`flex flex-col items-center gap-2 rounded-2xl border p-2.5 text-center transition active:scale-95 ${
+                                active
+                                  ? "border-green-200 bg-green-50 text-green-700"
+                                  : "border-transparent text-slate-600 hover:bg-slate-50"
+                              }`}
+                            >
+                              <span
+                                className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                                  active ? "bg-white text-green-600 shadow-sm" : "bg-slate-100 text-slate-500"
+                                }`}
+                              >
+                                <MenuIcon size={19} strokeWidth={active ? 2.5 : 2} />
+                              </span>
+                              <span className="text-[11px] font-medium leading-tight">
+                                {item.title}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

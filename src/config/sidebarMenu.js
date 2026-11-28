@@ -12,7 +12,6 @@ import {
   Ticket,
   FileUp,
   CalendarCheck,
-  FileText,
   Settings,
   ScanLine,
   Medal,
@@ -32,6 +31,17 @@ import {
   IdCard,
 } from "lucide-react";
 
+/**
+ * Struktur menu sidebar.
+ *
+ * Dua bentuk entri:
+ *  - Menu tunggal : { title, path, icon, exact?, requiresAnggota?, requiresAdminPesantren? }
+ *  - Grup         : { title, icon, items: [ menu tunggal, ... ] }  (tanpa `path`)
+ *
+ * Grup dirender sebagai bagian yang bisa dibuka/tutup di sidebar desktop dan di
+ * lembar "Lainnya" pada HP. `flattenMenus()` dipakai untuk navigasi bawah HP dan
+ * untuk mode rail (sidebar ciut) yang hanya menampilkan ikon.
+ */
 export const sidebarMenu = {
   super_admin: [
     {
@@ -41,135 +51,177 @@ export const sidebarMenu = {
       exact: true,
     },
     {
-      title: "Festival",
-      path: "/super-admin/festivals",
-      icon: Trophy,
-    },
-    {
-      title: "Timeline Kegiatan",
-      path: "/super-admin/timeline",
-      icon: CalendarClock,
-    },
-    {
-      title: "Event",
-      path: "/super-admin/events",
+      title: "Kegiatan",
       icon: CalendarDays,
+      items: [
+        {
+          title: "Festival",
+          path: "/super-admin/festivals",
+          icon: Trophy,
+        },
+        {
+          title: "Timeline Kegiatan",
+          path: "/super-admin/timeline",
+          icon: CalendarClock,
+        },
+        {
+          title: "Event",
+          path: "/super-admin/events",
+          icon: CalendarDays,
+        },
+        {
+          title: "Sesi Acara",
+          path: "/super-admin/event-sessions",
+          icon: CalendarClock,
+        },
+      ],
     },
     {
-      title: "Juri",
-      path: "/super-admin/judges",
+      title: "Peserta & Lomba",
       icon: Users,
+      items: [
+        {
+          title: "Peserta Lomba",
+          path: "/super-admin/contests",
+          icon: Trophy,
+        },
+        {
+          title: "Juri",
+          path: "/super-admin/judges",
+          icon: Users,
+        },
+        {
+          title: "Admin Event",
+          path: "/super-admin/admin-events",
+          icon: UserCog,
+        },
+        {
+          title: "Admin Pesantren",
+          path: "/super-admin/admin-pesantren",
+          icon: Building2,
+        },
+        {
+          title: "Akun Peserta",
+          path: "/super-admin/akun-peserta",
+          icon: UserRound,
+        },
+        {
+          title: "Daftar Hadir",
+          path: "/super-admin/attendance",
+          icon: CalendarCheck,
+        },
+      ],
     },
     {
-      title: "Admin Event",
-      path: "/super-admin/admin-events",
-      icon: UserCog,
-    },
-    {
-      title: "Admin Pesantren",
-      path: "/super-admin/admin-pesantren",
-      icon: Building2,
-    },
-    {
-      title: "Akun Peserta",
-      path: "/super-admin/akun-peserta",
-      icon: UserRound,
-    },
-    {
-      title: "Pembayaran",
-      path: "/super-admin/payments",
-      icon: Receipt,
-      exact: true,
-    },
-    {
-      title: "Pengaturan Pembayaran",
-      path: "/super-admin/payments/settings",
-      icon: Settings,
-    },
-    {
-      title: "Kontak WhatsApp",
-      path: "/super-admin/contacts",
-      icon: MessageCircle,
-    },
-    {
-      title: "Daftar Hadir",
-      path: "/super-admin/attendance",
-      icon: CalendarCheck,
-    },
-    {
-      title: "Peserta Lomba",
-      path: "/super-admin/contests",
-      icon: Trophy,
+      title: "Keuangan",
+      icon: Wallet,
+      items: [
+        {
+          title: "Pembayaran",
+          path: "/super-admin/payments",
+          icon: Receipt,
+          exact: true,
+        },
+        {
+          title: "Pengaturan Pembayaran",
+          path: "/super-admin/payments/settings",
+          icon: Settings,
+        },
+        {
+          title: "Klaim Dana",
+          path: "/super-admin/refund-claims",
+          icon: Wallet,
+        },
+        {
+          title: "Aturan Bundling",
+          path: "/super-admin/bundle-tiers",
+          icon: BadgePercent,
+        },
+        {
+          title: "Potongan Acara",
+          path: "/super-admin/activity-discounts",
+          icon: Ticket,
+        },
+      ],
     },
     {
       title: "Laporan",
-      path: "/super-admin/reports",
       icon: BarChart3,
+      items: [
+        {
+          title: "Laporan",
+          path: "/super-admin/reports",
+          icon: BarChart3,
+        },
+        {
+          title: "Rekap Regional",
+          path: "/super-admin/reports/regional",
+          icon: Globe2,
+        },
+        {
+          title: "Arsip Juara",
+          path: "/super-admin/winners",
+          icon: Crown,
+        },
+      ],
     },
     {
-      title: "Rekap Regional",
-      path: "/super-admin/reports/regional",
-      icon: Globe2,
-    },
-    {
-      title: "Klaim Dana",
-      path: "/super-admin/refund-claims",
-      icon: Wallet,
-    },
-    {
-      title: "Aturan Bundling",
-      path: "/super-admin/bundle-tiers",
-      icon: BadgePercent,
-    },
-    {
-      title: "Potongan Acara",
-      path: "/super-admin/activity-discounts",
-      icon: Ticket,
-    },
-    {
-      title: "Arsip Juara",
-      path: "/super-admin/winners",
-      icon: Crown,
-    },
-    {
-      title: "ID Card",
-      path: "/super-admin/id-cards",
-      icon: CreditCard,
-    },
-    {
-      title: "Desain ID Card",
-      path: "/super-admin/id-cards/design",
+      title: "Cetak & Kartu",
       icon: IdCard,
+      items: [
+        {
+          title: "ID Card",
+          path: "/super-admin/id-cards",
+          icon: CreditCard,
+        },
+        {
+          title: "Desain ID Card",
+          path: "/super-admin/id-cards/design",
+          icon: IdCard,
+        },
+      ],
     },
     {
-      title: "Sesi Acara",
-      path: "/super-admin/event-sessions",
-      icon: CalendarClock,
+      title: "Komunikasi",
+      icon: MessageCircle,
+      items: [
+        {
+          title: "Kontak WhatsApp",
+          path: "/super-admin/contacts",
+          icon: MessageCircle,
+        },
+      ],
     },
     {
-      title: "Status Server",
-      path: "/super-admin/system",
+      title: "Sistem",
       icon: Server,
-    },
-    {
-      title: "Permintaan Sandi",
-      path: "/super-admin/password-resets",
-      icon: KeyRound,
-    },
-    {
-      title: "Jejak Audit",
-      path: "/super-admin/audit",
-      icon: History,
+      items: [
+        {
+          title: "Status Server",
+          path: "/super-admin/system",
+          icon: Server,
+        },
+        {
+          title: "Permintaan Sandi",
+          path: "/super-admin/password-resets",
+          icon: KeyRound,
+        },
+        {
+          title: "Jejak Audit",
+          path: "/super-admin/audit",
+          icon: History,
+        },
+        {
+          title: "Sampah",
+          path: "/super-admin/trash",
+          icon: Trash2,
+        },
+      ],
     },
     {
       title: "Profil",
       path: "/super-admin/profile",
       icon: UserRound,
-    },
-    {
-      title: "Sampah",
-      path: "/super-admin/trash",
-      icon: Trash2,
     },
   ],
 
@@ -181,69 +233,99 @@ export const sidebarMenu = {
       exact: true,
     },
     {
-      title: "Scan Presensi",
-      path: "/admin-event/scan",
-      icon: ScanLine,
+      title: "Kegiatan",
+      icon: CalendarDays,
+      items: [
+        {
+          title: "Pengaturan Event",
+          path: "/admin-event/events",
+          icon: Settings,
+        },
+        {
+          title: "Sesi Acara",
+          path: "/admin-event/event-sessions",
+          icon: CalendarClock,
+        },
+        {
+          title: "Submission",
+          path: "/admin-event/submissions",
+          icon: FileUp,
+        },
+      ],
     },
     {
-      title: "Daftar Hadir",
-      path: "/admin-event/attendance",
-      icon: CalendarCheck,
+      title: "Peserta",
+      icon: Users,
+      items: [
+        {
+          title: "Peserta Lomba",
+          path: "/admin-event/contests",
+          icon: Trophy,
+        },
+        {
+          title: "Daftar Hadir",
+          path: "/admin-event/attendance",
+          icon: CalendarCheck,
+        },
+        {
+          title: "Scan Presensi",
+          path: "/admin-event/scan",
+          icon: ScanLine,
+        },
+      ],
     },
     {
-      title: "Peserta Lomba",
-      path: "/admin-event/contests",
-      icon: Trophy,
+      title: "Keuangan",
+      icon: Wallet,
+      items: [
+        {
+          title: "Pembayaran",
+          path: "/admin-event/payments",
+          icon: Receipt,
+        },
+        {
+          title: "Klaim Dana",
+          path: "/admin-event/refund-claims",
+          icon: Wallet,
+        },
+        {
+          title: "Aturan Bundling",
+          path: "/admin-event/bundle-tiers",
+          icon: BadgePercent,
+        },
+        {
+          title: "Potongan Acara",
+          path: "/admin-event/activity-discounts",
+          icon: Ticket,
+        },
+      ],
     },
     {
       title: "Laporan",
-      path: "/admin-event/reports",
       icon: BarChart3,
+      items: [
+        {
+          title: "Laporan",
+          path: "/admin-event/reports",
+          icon: BarChart3,
+        },
+        {
+          title: "Rekap Regional",
+          path: "/admin-event/reports/regional",
+          icon: Globe2,
+        },
+      ],
     },
     {
-      title: "Rekap Regional",
-      path: "/admin-event/reports/regional",
-      icon: Globe2,
-    },
-    {
-      title: "Klaim Dana",
-      path: "/admin-event/refund-claims",
-      icon: Wallet,
-    },
-    {
-      title: "Aturan Bundling",
-      path: "/admin-event/bundle-tiers",
-      icon: BadgePercent,
-    },
-    {
-      title: "Potongan Acara",
-      path: "/admin-event/activity-discounts",
-      icon: Ticket,
-    },
-    {
-      title: "Sesi Acara",
-      path: "/admin-event/event-sessions",
-      icon: CalendarClock,
-    },
-    {
-      title: "Pengaturan Event",
-      path: "/admin-event/events",
-      icon: Settings,
-    },
-    {
-      title: "Submission",
-      path: "/admin-event/submissions",
-      icon: FileUp,
-    },
-    {
-      title: "Pembayaran",
-      path: "/admin-event/payments",
-      icon: Receipt,
-    },
-    {
-      title: "Sertifikat",
-      path: "/admin-event/certificates",
+      title: "Dokumen",
       icon: Award,
+      items: [
+        {
+          title: "Sertifikat",
+          path: "/admin-event/certificates",
+          icon: Award,
+        },
+      ],
     },
     {
       title: "Profil",
@@ -279,47 +361,65 @@ export const sidebarMenu = {
       exact: true,
     },
     {
-      title: "Daftar Event",
-      path: "/participant/events",
+      title: "Kegiatan",
       icon: CalendarDays,
+      items: [
+        {
+          title: "Daftar Event",
+          path: "/participant/events",
+          icon: CalendarDays,
+        },
+        {
+          title: "Event Saya",
+          path: "/participant/my-events",
+          icon: Ticket,
+        },
+        {
+          title: "Kehadiran",
+          path: "/participant/kehadiran",
+          icon: CalendarCheck,
+        },
+      ],
     },
     {
-      title: "Event Saya",
-      path: "/participant/my-events",
-      icon: Ticket,
-    },
-    {
-      title: "Minta Didaftarkan",
-      path: "/participant/minta-didaftarkan",
+      title: "Pendaftaran",
       icon: Users,
-      requiresAnggota: true,
+      items: [
+        {
+          title: "Minta Didaftarkan",
+          path: "/participant/minta-didaftarkan",
+          icon: Users,
+          requiresAnggota: true,
+        },
+        {
+          title: "Daftar Bundling",
+          path: "/participant/bundling",
+          icon: BadgePercent,
+          requiresAdminPesantren: true,
+        },
+        {
+          title: "Kelola Anggota",
+          path: "/participant/lembaga",
+          icon: Building2,
+          requiresAdminPesantren: true,
+        },
+      ],
     },
     {
-      title: "Daftar Bundling",
-      path: "/participant/bundling",
-      icon: BadgePercent,
-      requiresAdminPesantren: true,
-    },
-    {
-      title: "Klaim Dana",
-      path: "/participant/klaim-dana",
+      title: "Keuangan",
       icon: Wallet,
-    },
-    {
-      title: "Kehadiran",
-      path: "/participant/kehadiran",
-      icon: CalendarCheck,
-    },
-    {
-      title: "Kelola Anggota",
-      path: "/participant/lembaga",
-      icon: Building2,
-      requiresAdminPesantren: true,
-    },
-    {
-      title: "Pembayaran",
-      path: "/participant/payments",
-      icon: CreditCard,
+      items: [
+        {
+          title: "Pembayaran",
+          path: "/participant/payments",
+          icon: CreditCard,
+        },
+        {
+          title: "Klaim Dana",
+          path: "/participant/klaim-dana",
+          icon: Wallet,
+        },
+      ],
     },
     {
       title: "Sertifikat",
@@ -333,3 +433,32 @@ export const sidebarMenu = {
     },
   ],
 };
+
+/** Semua menu tunggal (grup dibuka) — untuk rail ciut & navigasi bawah HP. */
+export function flattenMenus(menus = []) {
+  return menus.flatMap((menu) => (Array.isArray(menu.items) ? menu.items : [menu]));
+}
+
+/** Saring menu sesuai hak pengguna (admin pesantren / anggota MPJ). */
+export function filterMenus(menus = [], isAdminPesantren = false) {
+  const lolos = (menu) =>
+    (!menu.requiresAdminPesantren || isAdminPesantren) &&
+    (!menu.requiresAnggota || !isAdminPesantren);
+
+  return menus
+    .map((menu) =>
+      Array.isArray(menu.items) ? { ...menu, items: menu.items.filter(lolos) } : menu,
+    )
+    .filter((menu) => (Array.isArray(menu.items) ? menu.items.length > 0 : lolos(menu)));
+}
+
+/** Apakah menu tunggal sedang aktif untuk path saat ini. */
+export function isMenuActive(menu, pathname) {
+  if (menu.exact) return pathname === menu.path;
+  return pathname === menu.path || pathname.startsWith(`${menu.path}/`);
+}
+
+/** Apakah grup punya anak yang aktif. */
+export function isGroupActive(group, pathname) {
+  return (group.items || []).some((item) => isMenuActive(item, pathname));
+}
