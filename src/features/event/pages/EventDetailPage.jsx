@@ -296,11 +296,12 @@ export default function EventDetailPage() {
 
           {event?.jenis === "lomba" && (
             <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
-              <strong>Event ini adalah lomba.</strong> Peserta lomba adalah{" "}
-              <strong>lembaga/pesantren</strong> — pendaftaran dilakukan oleh{" "}
-              <strong>Admin Pesantren</strong> (pengurus pesantren). Anggota hanya
-              ditunjuk sebagai anggota perwakilan, dan karya yang dikirim atas nama
-              lembaga.
+              <strong>Event ini adalah lomba.</strong> Jalur utamanya{" "}
+              <strong>lembaga/pesantren</strong> — didaftarkan{" "}
+              <strong>Admin Pesantren</strong> (pengurus pesantren) dan karya
+              dikirim atas nama lembaga. Bila akun Anda belum terhubung ke
+              pesantren mana pun, Anda tetap bisa ikut sebagai{" "}
+              <strong>peserta umum (perorangan)</strong>.
             </p>
           )}
 
@@ -350,11 +351,15 @@ export default function EventDetailPage() {
           )}
 
           <div className="mt-8 pt-6 border-t border-slate-100">
-            {(event?.jenis === "lomba" ? semuaLembagaTerdaftar : isRegistered) ? (
+            {(event?.jenis === "lomba"
+              ? semuaLembagaTerdaftar || isRegistered
+              : isRegistered) ? (
               <div className="h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center gap-2 text-emerald-700 font-semibold">
                 <CheckCircle size={18} />
                 {event?.jenis === "lomba"
-                  ? "Lembaga Anda Sudah Terdaftar"
+                  ? semuaLembagaTerdaftar
+                    ? "Lembaga Anda Sudah Terdaftar"
+                    : "Sudah Terdaftar sebagai Peserta Umum"
                   : "Sudah Terdaftar"}
               </div>
             ) : alasanTutup ? (
@@ -385,26 +390,31 @@ export default function EventDetailPage() {
                     </p>
                   </>
                 ) : (
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
-                    <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
-                      <Lock size={16} className="text-slate-400" />
-                      Khusus Admin Pesantren
-                    </p>
+                  <>
+                    <button
+                      onClick={handleDaftar}
+                      disabled={registerEvent.isPending}
+                      className="w-full h-12 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white font-semibold transition-colors hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {registerEvent.isPending
+                        ? "Memproses…"
+                        : "Daftar sebagai Peserta Umum"}
+                    </button>
 
-                    <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
-                      Peserta lomba adalah <strong>lembaga/pesantren</strong>, jadi
-                      pendaftarannya dilakukan oleh pengurus pesantren. Akun Anda
-                      belum terhubung ke lembaga mana pun.
+                    <p className="mt-3 text-center text-xs text-slate-500">
+                      Akun Anda belum terhubung ke lembaga mana pun, jadi
+                      pendaftaran tercatat atas nama Anda sendiri (peserta umum).
+                      Karya lomba dikirim atas nama pribadi.
                     </p>
 
                     <Link
                       to="/klaim-akun"
-                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-semibold text-white transition hover:shadow-md"
+                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                     >
                       <Building2 size={16} />
-                      Klaim Akun dengan NIP
+                      Punya NIP pesantren? Klaim Akun
                     </Link>
-                  </div>
+                  </>
                 )
               ) : (
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">

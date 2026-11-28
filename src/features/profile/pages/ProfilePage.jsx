@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
+  AlertTriangle,
   BadgeCheck,
   Building2,
   KeyRound,
@@ -10,12 +12,14 @@ import {
   Phone,
   Save,
   School,
+  Trash2,
   UserRound,
   Landmark,
 } from "lucide-react";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { useUpdateProfile } from "../hooks/useUpdateProfile";
+import { deleteMyAccount } from "../api/profileApi";
 import PondokPicker from "@/components/shared/PondokPicker";
 import { getRoleLabel } from "@/lib/utils";
 
@@ -27,6 +31,8 @@ const labelClass = "mb-2 block text-sm font-medium text-slate-700";
 export default function ProfilePage() {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
   const updateMutation = useUpdateProfile();
 
   const [nama, setNama] = useState(user?.nama || "");
@@ -44,6 +50,11 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Hapus akun sendiri — peserta yang salah jalur (mis. terlanjur umum).
+  const [hapusPassword, setHapusPassword] = useState("");
+  const [hapusKonfirmasi, setHapusKonfirmasi] = useState("");
+  const [hapusBusy, setHapusBusy] = useState(false);
 
   const handleSave = async () => {
     if (!nama.trim()) {
@@ -95,6 +106,43 @@ export default function ProfilePage() {
       } else {
         toast.error(msg);
       }
+    }
+  };
+
+  const bolehHapusAkun = user?.role === "peserta";
+
+  const handleHapusAkun = async () => {
+    if (hapusKonfirmasi.trim().toUpperCase() !== "HAPUS") {
+      toast.error("Ketik HAPUS untuk mengonfirmasi.");
+      return;
+    }
+
+    const yakin = window.confirm(
+      "Hapus akun ini PERMANEN?\n\n" +
+        "Seluruh data pendaftaran tanpa pembayaran lunas ikut terhapus dan tidak bisa dikembalikan. " +
+        "Email Anda akan bebas dipakai untuk mendaftar ulang dengan jalur yang benar."
+    );
+
+    if (!yakin) return;
+
+    try {
+      setHapusBusy(true);
+
+      const res = await deleteMyAccount(hapusPassword);
+
+      toast.success(res?.message || "Akun dihapus.");
+      logout();
+      navigate("/login", { replace: true });
+    } catch (err) {
+      const msg =
+        err.response?.data?.message || "Gagal menghapus akun. Coba lagi.";
+      const first = err.response?.data?.errors
+        ? Object.values(err.response.data.errors)[0]?.[0]
+        : null;
+
+      toast.error(first || msg);
+    } finally {
+      setHapusBusy(false);
     }
   };
 
@@ -245,6 +293,66 @@ export default function ProfilePage() {
           <InfoRow icon={<Phone size={15} />} label="WhatsApp" value={whatsapp || "-"} />
         </div>
       </div>
+
+      {/* ZONA BERBAHAYA — khusus peserta */}
+      {bolehHapusAkun && (
+        <div className="rounded-3xl border border-rose-200 bg-rose-50/60 p-6 md:p-8">
+          <h2 className="flex items-center gap-2 font-black text-rose-900">
+            <AlertTriangle size={18} />
+            Hapus akun saya
+          </h2>
+
+          <p className="mt-2 text-sm leading-relaxed text-rose-800">
+            Pakai bila Anda salah jalur saat mendaftar — misalnya terlanjur
+            membuat akun <strong>Peserta Umum</strong> padahal seharusnya akun{" "}
+            <strong>Admin Pesantren</strong>. Setelah dihapus permanen, email
+            yang sama bisa dipakai mendaftar ulang dengan jalur yang benar.
+          </p>
+
+          <p className="mt-2 text-xs leading-relaxed text-rose-700">
+            Akun yang sudah punya pendaftaran <strong>lunas</strong> tidak bisa
+            dihapus sendiri. Hubungi panitia MPJ Fest bila masih perlu dihapus.
+          </p>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>Sandi akun</label>
+              <input
+                type="password"
+                value={hapusPassword}
+                onChange={(e) => setHapusPassword(e.target.value)}
+                placeholder="Masukkan sandi Anda"
+                autoComplete="current-password"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Ketik HAPUS untuk konfirmasi</label>
+              <input
+                value={hapusKonfirmasi}
+                onChange={(e) => setHapusKonfirmasi(e.target.value)}
+                placeholder="HAPUS"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleHapusAkun}
+            disabled={
+              hapusBusy ||
+              !hapusPassword ||
+              hapusKonfirmasi.trim().toUpperCase() !== "HAPUS"
+            }
+            className="mt-4 inline-flex items-center gap-2 rounded-2xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Trash2 size={16} />
+            {hapusBusy ? "Menghapus…" : "Hapus akun permanen"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

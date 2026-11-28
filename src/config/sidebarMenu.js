@@ -71,6 +71,11 @@ export const sidebarMenu = {
       icon: Building2,
     },
     {
+      title: "Akun Peserta",
+      path: "/super-admin/akun-peserta",
+      icon: UserRound,
+    },
+    {
       title: "Pembayaran",
       path: "/super-admin/payments",
       icon: Receipt,

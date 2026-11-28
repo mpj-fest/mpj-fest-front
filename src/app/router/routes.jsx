@@ -27,6 +27,7 @@ const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"
 const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAttendancePage"));
 const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
 const PesantrenAdminsPage = lazy(() => import("@/features/super-admin/pages/PesantrenAdminsPage"));
+const PesertaAccountsPage = lazy(() => import("@/features/super-admin/peserta/pages/PesertaAccountsPage"));
 const SystemStatusPage = lazy(() => import("@/features/super-admin/system-status/pages/SystemStatusPage"));
 const TrashPage = lazy(() => import("@/features/super-admin/trash/pages/TrashPage"));
 const AuditLogPage = lazy(() => import("@/features/super-admin/audit-log/pages/AuditLogPage"));
@@ -162,6 +163,10 @@ export const routes = [
       {
         path: "admin-pesantren",
         element: <PesantrenAdminsPage />,
+      },
+      {
+        path: "akun-peserta",
+        element: <PesertaAccountsPage />,
       },
       {
         path: "system",
