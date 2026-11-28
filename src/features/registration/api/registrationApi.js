@@ -2,13 +2,14 @@ import axiosClient from "@/lib/axios";
 
 export const registrationApi = {
 
-  registerEvent: async (eventId) => {
+  registerEvent: async ({ eventId, addonIds = [] } = {}) => {
 
     const response =
       await axiosClient.post(
         "/registrations",
         {
           event_id: eventId,
+          addon_ids: addonIds,
         }
       );
 

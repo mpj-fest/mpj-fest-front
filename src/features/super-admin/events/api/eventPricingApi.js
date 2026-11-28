@@ -1,0 +1,44 @@
+import api from "@/lib/axios";
+
+/**
+ * Gelombang harga & add-on per event.
+ *
+ * Nominal tidak ditanam di kode: seluruh harga diisi panitia dari panel,
+ * sehingga perubahan tarif tidak butuh rilis ulang aplikasi.
+ */
+export const eventPricingApi = {
+  list: async (eventId) => {
+    const { data } = await api.get(`/panel/events/${eventId}/pricing`);
+    return data;
+  },
+
+  simpanTier: async ({ eventId, tierId, payload }) => {
+    const { data } = tierId
+      ? await api.put(`/panel/events/${eventId}/price-tiers/${tierId}`, payload)
+      : await api.post(`/panel/events/${eventId}/price-tiers`, payload);
+
+    return data;
+  },
+
+  hapusTier: async ({ eventId, tierId }) => {
+    const { data } = await api.delete(
+      `/panel/events/${eventId}/price-tiers/${tierId}`
+    );
+    return data;
+  },
+
+  simpanAddon: async ({ eventId, addonId, payload }) => {
+    const { data } = addonId
+      ? await api.put(`/panel/events/${eventId}/addons/${addonId}`, payload)
+      : await api.post(`/panel/events/${eventId}/addons`, payload);
+
+    return data;
+  },
+
+  hapusAddon: async ({ eventId, addonId }) => {
+    const { data } = await api.delete(
+      `/panel/events/${eventId}/addons/${addonId}`
+    );
+    return data;
+  },
+};

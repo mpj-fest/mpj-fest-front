@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   MapPin,
@@ -167,9 +168,27 @@ export default function EventDetailPage() {
     return null;
   })();
 
+  const gelombang = event?.gelombang_aktif || null;
+  const daftarAddon = event?.addons || [];
+  const [addonDipilih, setAddonDipilih] = useState([]);
+
+  const toggleAddon = (addonId) =>
+    setAddonDipilih((prev) =>
+      prev.includes(addonId)
+        ? prev.filter((x) => x !== addonId)
+        : [...prev, addonId]
+    );
+
+  const totalAddon = daftarAddon
+    .filter((a) => addonDipilih.includes(a.id))
+    .reduce((sum, a) => sum + Number(a.harga || 0), 0);
+
   const handleDaftar = async () => {
     try {
-      await registerEvent.mutateAsync(Number(id));
+      await registerEvent.mutateAsync({
+        eventId: Number(id),
+        addonIds: addonDipilih,
+      });
       toast.success("Pendaftaran berhasil");
       queryClient.invalidateQueries({ queryKey: ["my-registrations"] });
     } catch (error) {
@@ -318,9 +337,50 @@ export default function EventDetailPage() {
               ) : (
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex items-center justify-between text-slate-600">
-                    <dt>HTM acara</dt>
+                    <dt>
+                      {gelombang?.nama
+                        ? `HTM ${gelombang.nama}`
+                        : "HTM acara"}
+                    </dt>
                     <dd>{rupiah(quote?.gross ?? event?.htm_berlaku ?? event?.htm)}</dd>
                   </div>
+
+                  {gelombang?.sisa !== null && gelombang?.sisa !== undefined && (
+                    <p className="text-[11px] text-emerald-700">
+                      Sisa kuota harga ini: {gelombang.sisa} pendaftar.
+                    </p>
+                  )}
+
+                  {daftarAddon.length > 0 && (
+                    <div className="mt-3 rounded-xl border border-emerald-200 bg-white/70 p-3">
+                      <p className="text-xs font-semibold text-emerald-900">
+                        Tambahan pilihan (opsional)
+                      </p>
+
+                      <div className="mt-2 space-y-1.5">
+                        {daftarAddon.map((addon) => (
+                          <label
+                            key={addon.id}
+                            className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1 py-1 text-xs text-slate-700 hover:bg-emerald-50"
+                          >
+                            <span className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={addonDipilih.includes(addon.id)}
+                                onChange={() => toggleAddon(addon.id)}
+                                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                              />
+                              {addon.nama}
+                            </span>
+
+                            <span className="font-medium text-slate-900">
+                              + {rupiah(addon.harga)}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {quote?.berlaku && (
                     <div className="flex items-center justify-between font-medium text-emerald-700">
@@ -329,9 +389,22 @@ export default function EventDetailPage() {
                     </div>
                   )}
 
+                  {totalAddon > 0 && (
+                    <div className="flex items-center justify-between border-t border-emerald-200 pt-2 text-slate-700">
+                      <dt>Tambahan dipilih</dt>
+                      <dd>+ {rupiah(totalAddon)}</dd>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between border-t border-emerald-200 pt-2 text-base font-bold text-slate-900">
                     <dt>Total dibayar</dt>
-                    <dd>{rupiah(quote?.total ?? event?.htm_berlaku ?? event?.htm)}</dd>
+                    <dd>
+                      {rupiah(
+                        Number(
+                          quote?.total ?? event?.htm_berlaku ?? event?.htm ?? 0
+                        ) + totalAddon
+                      )}
+                    </dd>
                   </div>
                 </dl>
               )}
