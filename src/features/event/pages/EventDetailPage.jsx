@@ -351,6 +351,38 @@ export default function EventDetailPage() {
                     </p>
                   )}
 
+                  {(event?.gelombang || []).length > 1 && (
+                    <div className="mt-2 rounded-xl bg-white/60 p-2">
+                      <p className="text-[11px] font-semibold text-emerald-900">
+                        Jadwal gelombang
+                      </p>
+
+                      <ul className="mt-1 space-y-0.5">
+                        {(event?.gelombang || []).map((t) => (
+                          <li
+                            key={t.id}
+                            className={`flex items-center justify-between rounded-md px-1 py-0.5 text-[11px] ${
+                              gelombang?.id === t.id
+                                ? "bg-emerald-100 font-semibold text-emerald-900"
+                                : "text-slate-600"
+                            }`}
+                          >
+                            <span>
+                              {t.nama}
+                              {t.mulai && t.selesai
+                                ? ` · ${t.mulai.slice(0, 10)} – ${t.selesai.slice(0, 10)}`
+                                : t.kuota
+                                ? ` · kuota ${t.kuota}`
+                                : ""}
+                            </span>
+
+                            <span>{rupiah(t.harga)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {daftarAddon.length > 0 && (
                     <div className="mt-3 rounded-xl border border-emerald-200 bg-white/70 p-3">
                       <p className="text-xs font-semibold text-emerald-900">
