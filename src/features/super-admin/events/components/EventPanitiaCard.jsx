@@ -1,26 +1,40 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { UserPlus, Users, Trash2, Loader2 } from "lucide-react";
+import {
+  UserPlus,
+  Users,
+  Trash2,
+  Loader2,
+  Search,
+  ShieldCheck,
+  Shield,
+} from "lucide-react";
 
 import api from "@/lib/axios";
 
 /**
  * Susunan panitia satu event.
  *
- * Sebelumnya penugasan panitia hanya bisa dilakukan dari halaman daftar
- * Admin Event, sehingga saat mengedit event tidak ada jalan untuk menambah
- * panitia. Kartu ini membaca dan mengubah penugasan langsung dari event.
+ * Tiga cara menambah panitia:
+ *  1. Email akun yang sudah ada — langsung ditugaskan (kewenangan utama).
+ *  2. Email belum terdaftar — akun baru dibuat sekaligus (nama + sandi).
+ *  3. NIAM — data anggota diambil dari MPJApps, kewenangan terbatas
+ *     (tidak boleh mengubah harga/konfigurasi event).
  */
-export default function EventPanitiaCard({ eventId, festivalId }) {
+const MODE = { email: "email", niam: "niam" };
+
+const KELAS_INPUT =
+  "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
+
+export default function EventPanitiaCard({ eventId }) {
   const queryClient = useQueryClient();
-  const [pilih, setPilih] = useState("");
-  const [bukaFormBaru, setBukaFormBaru] = useState(false);
-  const [akunBaru, setAkunBaru] = useState({
-    nama: "",
-    email: "",
-    password: "",
-  });
+  const [mode, setMode] = useState(MODE.email);
+  const [email, setEmail] = useState("");
+  const [nama, setNama] = useState("");
+  const [sandi, setSandi] = useState("");
+  const [niam, setNiam] = useState("");
+  const [anggotaNiam, setAnggotaNiam] = useState(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["event-panitia", eventId],
@@ -31,24 +45,32 @@ export default function EventPanitiaCard({ eventId, festivalId }) {
     enabled: Boolean(eventId),
   });
 
-  const segarkan = () => {
+  const segarkan = () =>
     queryClient.invalidateQueries({ queryKey: ["event-panitia", eventId] });
-  };
 
   const tambah = useMutation({
-    mutationFn: async (userId) => {
-      const { data } = await api.post(`/panel/events/${eventId}/admins`, {
-        user_id: userId,
-      });
+    mutationFn: async (muatan) => {
+      const { data } = await api.post(
+        `/panel/events/${eventId}/admins`,
+        muatan,
+      );
       return data;
     },
     onSuccess: (res) => {
       toast.success(res?.message || "Panitia ditambahkan.");
-      setPilih("");
+      setEmail("");
+      setNama("");
+      setSandi("");
+      setNiam("");
+      setAnggotaNiam(null);
       segarkan();
     },
     onError: (err) => {
-      toast.error(err?.response?.data?.message || "Gagal menambah panitia.");
+      const errors = err?.response?.data?.errors;
+      const detail = errors ? Object.values(errors).flat().join(" ") : "";
+      toast.error(
+        detail || err?.response?.data?.message || "Gagal menambah panitia.",
+      );
     },
   });
 
@@ -68,50 +90,64 @@ export default function EventPanitiaCard({ eventId, festivalId }) {
     },
   });
 
-  const buatAkun = useMutation({
-    mutationFn: async () => {
-      const { data } = await api.post("/admin-users", {
-        nama: akunBaru.nama,
-        email: akunBaru.email,
-        password: akunBaru.password,
-        password_confirmation: akunBaru.password,
-        festival_id: festivalId,
-      });
-
-      const userId = data?.data?.id;
-      if (userId) {
-        await api.post(`/panel/events/${eventId}/admins`, { user_id: userId });
-      }
-      return data;
+  const cekNiam = useMutation({
+    mutationFn: async (nomor) => {
+      const { data } = await api.get(`/check-niam/${nomor}`);
+      return data?.data ?? null;
     },
-    onSuccess: () => {
-      toast.success("Akun panitia dibuat dan ditugaskan ke event ini.");
-      setAkunBaru({ nama: "", email: "", password: "" });
-      setBukaFormBaru(false);
-      segarkan();
+    onSuccess: (hasil) => {
+      if (!hasil) {
+        setAnggotaNiam(null);
+        toast.error("NIAM tidak ditemukan.");
+        return;
+      }
+      setAnggotaNiam(hasil);
+      setNama(hasil.nama ?? "");
+      toast.success(
+        `Ditemukan: ${hasil.nama || "anggota"} — ${hasil.pesantren || "-"}`,
+      );
     },
     onError: (err) => {
-      const errors = err?.response?.data?.errors;
-      const detail = errors ? Object.values(errors).flat().join(" ") : "";
-      toast.error(
-        detail ||
-          err?.response?.data?.message ||
-          "Gagal membuat akun panitia.",
-      );
+      setAnggotaNiam(null);
+      toast.error(err?.response?.data?.message || "Gagal mengambil data NIAM.");
     },
   });
 
-  const panitia = data?.panitia ?? [];
-  const kandidat = data?.kandidat ?? [];
-
-  const kirimAkunBaru = (e) => {
+  const kirim = (e) => {
     e.preventDefault();
-    if (!festivalId) {
-      toast.error("Festival event belum terisi — simpan data event dulu.");
+
+    if (mode === MODE.niam) {
+      if (!/^\d{5,}$/.test(niam.trim())) {
+        toast.error("NIAM minimal 5 digit angka.");
+        return;
+      }
+      if (!anggotaNiam) {
+        cekNiam.mutate(niam.trim());
+        return;
+      }
+      tambah.mutate({
+        niam: niam.trim(),
+        email: email.trim(),
+        password: sandi,
+        password_confirmation: sandi,
+      });
       return;
     }
-    buatAkun.mutate();
+
+    if (!email.trim()) {
+      toast.error("Isi email panitia.");
+      return;
+    }
+
+    tambah.mutate({
+      email: email.trim(),
+      nama: nama.trim() || null,
+      password: sandi || null,
+      password_confirmation: sandi || null,
+    });
   };
+
+  const panitia = data?.panitia ?? [];
 
   return (
     <div className="rounded-3xl border border-emerald-100 bg-emerald-50/40 p-6">
@@ -141,16 +177,28 @@ export default function EventPanitiaCard({ eventId, festivalId }) {
               key={orang.id}
               className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3"
             >
-              <div>
-                <p className="text-sm font-semibold text-slate-800">
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-800">
                   {orang.nama}
+                  {orang.kewenangan === "terbatas" ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">
+                      <Shield size={11} /> Kewenangan terbatas
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                      <ShieldCheck size={11} /> Panitia utama
+                    </span>
+                  )}
                 </p>
-                <p className="text-xs text-slate-500">{orang.email}</p>
+                <p className="truncate text-xs text-slate-500">
+                  {orang.email}
+                  {orang.niam ? ` · NIAM ${orang.niam}` : ""}
+                </p>
               </div>
               <button
                 onClick={() => lepas.mutate(orang.id)}
                 disabled={lepas.isPending}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
               >
                 <Trash2 size={13} />
                 Lepas
@@ -160,92 +208,140 @@ export default function EventPanitiaCard({ eventId, festivalId }) {
         </ul>
       )}
 
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        <select
-          value={pilih}
-          onChange={(e) => setPilih(e.target.value)}
-          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm"
-        >
-          <option value="">Pilih akun panitia…</option>
-          {kandidat.map((orang) => (
-            <option key={orang.id} value={orang.id}>
-              {orang.nama} — {orang.email}
-            </option>
-          ))}
-        </select>
+      <div className="mt-5 rounded-2xl bg-white p-4">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setMode(MODE.email)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+              mode === MODE.email
+                ? "bg-emerald-600 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+          >
+            Email / akun baru
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode(MODE.niam)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+              mode === MODE.niam
+                ? "bg-emerald-600 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+          >
+            Ambil dari NIAM
+          </button>
+        </div>
 
-        <button
-          onClick={() => pilih && tambah.mutate(Number(pilih))}
-          disabled={!pilih || tambah.isPending}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {tambah.isPending ? (
-            <Loader2 size={15} className="animate-spin" />
+        <form onSubmit={kirim} className="mt-3 space-y-2">
+          {mode === MODE.email ? (
+            <>
+              <input
+                type="email"
+                required
+                placeholder="Email panitia (akun terdaftar)"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={KELAS_INPUT}
+              />
+              <p className="text-xs text-slate-500">
+                Email yang sudah punya akun langsung ditugaskan. Bila belum, isi
+                nama & sandi untuk membuat akun baru — panitia utama dengan
+                kewenangan penuh.
+              </p>
+              <input
+                type="text"
+                placeholder="Nama panitia (hanya bila akun baru)"
+                value={nama}
+                onChange={(e) => setNama(e.target.value)}
+                className={KELAS_INPUT}
+              />
+              <input
+                type="password"
+                minLength={6}
+                placeholder="Sandi awal (hanya bila akun baru, min. 6)"
+                value={sandi}
+                onChange={(e) => setSandi(e.target.value)}
+                className={KELAS_INPUT}
+              />
+            </>
           ) : (
-            <UserPlus size={15} />
+            <>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="NIAM anggota"
+                  value={niam}
+                  onChange={(e) => {
+                    setNiam(e.target.value);
+                    setAnggotaNiam(null);
+                  }}
+                  className={KELAS_INPUT}
+                />
+                <button
+                  type="button"
+                  onClick={() => niam.trim() && cekNiam.mutate(niam.trim())}
+                  disabled={cekNiam.isPending || !niam.trim()}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 px-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
+                >
+                  {cekNiam.isPending ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Search size={14} />
+                  )}
+                  Cek
+                </button>
+              </div>
+
+              {anggotaNiam && (
+                <div className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                  <p className="font-semibold">{anggotaNiam.nama}</p>
+                  <p>{anggotaNiam.pesantren || "-"}</p>
+                  <p className="mt-1 text-emerald-700">
+                    Kewenangan terbatas: presensi & verifikasi saja, tanpa ubah
+                    harga/konfigurasi event.
+                  </p>
+                </div>
+              )}
+
+              <input
+                type="email"
+                required
+                placeholder="Email untuk login panitia"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={KELAS_INPUT}
+              />
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="Sandi awal (min. 6 karakter)"
+                value={sandi}
+                onChange={(e) => setSandi(e.target.value)}
+                className={KELAS_INPUT}
+              />
+            </>
           )}
-          Tambah Panitia
-        </button>
-      </div>
 
-      {kandidat.length === 0 && (
-        <p className="mt-2 text-xs text-slate-500">
-          Belum ada akun panitia lain di festival ini. Buat akun baru di bawah.
-        </p>
-      )}
-
-      <button
-        onClick={() => setBukaFormBaru((v) => !v)}
-        className="mt-4 text-sm font-semibold text-emerald-700 underline-offset-2 hover:underline"
-      >
-        {bukaFormBaru ? "Tutup form akun baru" : "Buat akun panitia baru"}
-      </button>
-
-      {bukaFormBaru && (
-        <form onSubmit={kirimAkunBaru} className="mt-3 space-y-2">
-          <input
-            type="text"
-            required
-            placeholder="Nama panitia"
-            value={akunBaru.nama}
-            onChange={(e) =>
-              setAkunBaru((p) => ({ ...p, nama: e.target.value }))
-            }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-          />
-          <input
-            type="email"
-            required
-            placeholder="Email (dipakai untuk login)"
-            value={akunBaru.email}
-            onChange={(e) =>
-              setAkunBaru((p) => ({ ...p, email: e.target.value }))
-            }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-          />
-          <input
-            type="password"
-            required
-            minLength={6}
-            placeholder="Sandi awal (minimal 6 karakter)"
-            value={akunBaru.password}
-            onChange={(e) =>
-              setAkunBaru((p) => ({ ...p, password: e.target.value }))
-            }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-          />
           <button
             type="submit"
-            disabled={buatAkun.isPending}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+            disabled={tambah.isPending || cekNiam.isPending}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
           >
-            {buatAkun.isPending && (
+            {tambah.isPending ? (
               <Loader2 size={15} className="animate-spin" />
+            ) : (
+              <UserPlus size={15} />
             )}
-            Buat & Tugaskan
+            {mode === MODE.niam && !anggotaNiam
+              ? "Cek NIAM dulu"
+              : "Tambah Panitia"}
           </button>
         </form>
-      )}
+      </div>
     </div>
   );
 }
