@@ -222,14 +222,60 @@ export default function InvoicePDF({ invoice, orderId }) {
           </Text>
 
           <View style={styles.payment}>
-            <View style={styles.row}>
-              <Text>Tiket Event</Text>
-              <Text>{formatIDR(invoice.item?.price)}</Text>
-            </View>
+            {(invoice.items ?? []).length > 0 ? (
+              (invoice.items ?? []).map((row) => (
+                <View style={styles.row} key={row.registration_id}>
+                  <Text>
+                    {row.event_name}
+                    {row.discount > 0
+                      ? ` · potongan ${formatIDR(row.discount)}${row.discount_label ? ` (${row.discount_label})` : ""}`
+                      : ""}
+                  </Text>
+                  <Text>{formatIDR(row.price)}</Text>
+                </View>
+              ))
+            ) : (
+              <View style={styles.row}>
+                <Text>Tiket Event</Text>
+                <Text>{formatIDR(invoice.item?.price)}</Text>
+              </View>
+            )}
+
+            {Number(invoice.payment_summary?.discount ?? 0) > 0 && (
+              <View style={styles.row}>
+                <Text>Potongan acara</Text>
+                <Text>− {formatIDR(invoice.payment_summary.discount)}</Text>
+              </View>
+            )}
+
+            {Number(invoice.payment_summary?.kode_unik ?? 0) > 0 && (
+              <View style={styles.row}>
+                <Text>Kode unik transfer</Text>
+                <Text>{invoice.payment_summary.kode_unik}</Text>
+              </View>
+            )}
+
+            {(invoice.payment_accounts ?? []).length > 0 && (
+              <View style={{ marginTop: 10 }}>
+                <Text style={styles.label}>Rekening Pembayaran</Text>
+                {(invoice.payment_accounts ?? []).map((akun, i) => (
+                  <Text key={i} style={styles.value}>
+                    {akun.bank} · {akun.account_number}
+                    {akun.account_name ? ` · a.n. ${akun.account_name}` : ""}
+                  </Text>
+                ))}
+              </View>
+            )}
 
             <View style={styles.total}>
-              <Text>Total</Text>
-              <Text>{formatIDR(invoice.item?.price)}</Text>
+              <Text>Total Transfer</Text>
+              <Text>
+                {formatIDR(
+                  invoice.payment_summary?.total_transfer ??
+                    invoice.payment_summary?.total_pay ??
+                    invoice.item?.price,
+                )}
+              </Text>
             </View>
           </View>
 
