@@ -10,6 +10,8 @@ Ticket,
 Sparkles,
 Copy,
 Check,
+Landmark,
+QrCode,
 } from "lucide-react";
 
 import { useInvoice } from "../hooks/useInvoice";
@@ -18,6 +20,7 @@ import LoadingState from "@/components/shared/LoadingState";
 export default function InvoicePage() {
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedAkun, setCopiedAkun] = useState(null);
   const { orderId } = useParams();
   const { data, isLoading } = useInvoice(orderId);
 
@@ -38,10 +41,13 @@ export default function InvoicePage() {
   const ringkasan = invoice?.payment_summary || {};
   const items = invoice?.items ?? [];
   const subtotal = Number(ringkasan.subtotal ?? invoice?.item?.price ?? 0);
+  const potongan = Number(ringkasan.discount ?? 0);
   const kodeUnik = Number(ringkasan.kode_unik ?? 0);
   const totalTransfer = Number(
     ringkasan.total_transfer ?? ringkasan.total_pay ?? subtotal,
   );
+  const rekening = invoice?.payment_accounts ?? [];
+  const qrisUrl = invoice?.qris_url ?? null;
 
   const salinTotal = async () => {
     if (!totalTransfer) return;
@@ -53,6 +59,18 @@ export default function InvoicePage() {
     } catch {
       // Peramban yang memblokir clipboard: peserta masih bisa menyalin manual.
       setCopied(false);
+    }
+  };
+
+  const salinRekening = async (nomor, key) => {
+    if (!nomor) return;
+
+    try {
+      await navigator.clipboard.writeText(String(nomor));
+      setCopiedAkun(key);
+      setTimeout(() => setCopiedAkun(null), 2000);
+    } catch {
+      setCopiedAkun(null);
     }
   };
 
@@ -196,29 +214,54 @@ const handleDownload = async () => {
               </h3>
 
               <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
-                {items.length > 1 ? (
-                  items.map((row) => (
-                    <div
-                      key={row.registration_id}
-                      className="flex justify-between gap-4 border-b border-slate-100 p-5 text-slate-600"
-                    >
-                      <span>
-                        {row.event_name}
-                        {row.kode_unik > 0 && (
-                          <span className="ml-2 text-xs text-slate-400">
-                            + kode unik {row.kode_unik}
-                          </span>
-                        )}
-                      </span>
-                      <span className="whitespace-nowrap">
-                        Rp {Number(row.price).toLocaleString("id-ID")}
-                      </span>
-                    </div>
-                  ))
+                {items.length > 0 ? (
+                  items.map((row) => {
+                    const hargaAwal = Number(row.gross ?? row.price ?? 0);
+                    const diskonBaris = Number(row.discount ?? 0);
+
+                    return (
+                      <div
+                        key={row.registration_id}
+                        className="flex justify-between gap-4 border-b border-slate-100 p-5 text-slate-600"
+                      >
+                        <span>
+                          {row.event_name}
+                          {diskonBaris > 0 && (
+                            <span className="ml-2 text-xs font-medium text-emerald-700">
+                              − Rp {diskonBaris.toLocaleString("id-ID")}
+                              {row.discount_label ? ` (${row.discount_label})` : ""}
+                            </span>
+                          )}
+                          {hargaAwal > 0 && diskonBaris > 0 && (
+                            <span className="ml-1 text-xs text-slate-400 line-through">
+                              Rp {hargaAwal.toLocaleString("id-ID")}
+                            </span>
+                          )}
+                          {row.kode_unik > 0 && (
+                            <span className="ml-2 text-xs text-slate-400">
+                              + kode unik {row.kode_unik}
+                            </span>
+                          )}
+                        </span>
+                        <span className="whitespace-nowrap">
+                          Rp {Number(row.price).toLocaleString("id-ID")}
+                        </span>
+                      </div>
+                    );
+                  })
                 ) : (
                   <div className="flex justify-between p-5 text-slate-600">
                     <span>Tiket Event</span>
                     <span>Rp {subtotal.toLocaleString("id-ID")}</span>
+                  </div>
+                )}
+
+                {potongan > 0 && (
+                  <div className="flex justify-between border-t border-slate-100 p-5 text-emerald-700">
+                    <span>Potongan acara</span>
+                    <span className="font-semibold">
+                      − Rp {potongan.toLocaleString("id-ID")}
+                    </span>
                   </div>
                 )}
 
@@ -257,6 +300,77 @@ const handleDownload = async () => {
                   {totalTransfer.toLocaleString("id-ID")} (bukan Rp
                   {subtotal.toLocaleString("id-ID")}).
                 </p>
+              )}
+
+              {/* TUJUAN TRANSFER — rekening dari pengaturan pembayaran panitia */}
+              {(rekening.length > 0 || qrisUrl) && (
+                <div className="mt-8">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                    Rekening Pembayaran
+                  </h3>
+
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    {rekening.map((akun, i) => {
+                      const key = `${akun.bank}-${akun.account_number}-${i}`;
+
+                      return (
+                        <div
+                          key={key}
+                          className="rounded-2xl border border-slate-200 bg-white p-5"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Landmark className="text-emerald-600" size={18} />
+                            <div>
+                              <p className="text-xs uppercase tracking-wide text-slate-400">
+                                {akun.bank}
+                              </p>
+                              <p className="font-mono text-lg font-semibold tracking-wide text-slate-900">
+                                {akun.account_number}
+                              </p>
+                              {akun.account_name && (
+                                <p className="text-xs text-slate-500">
+                                  a.n. {akun.account_name}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => salinRekening(akun.account_number, key)}
+                            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                          >
+                            {copiedAkun === key ? <Check size={13} /> : <Copy size={13} />}
+                            {copiedAkun === key ? "Tersalin" : "Salin no. rekening"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {qrisUrl && (
+                    <div className="mt-4 flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center">
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <QrCode size={14} /> QRIS
+                      </span>
+                      <img
+                        src={qrisUrl}
+                        alt="QRIS pembayaran MPJ Fest"
+                        className="h-52 w-52 object-contain"
+                      />
+                      <p className="text-xs text-slate-500">
+                        Pindai dengan aplikasi bank/e-wallet, lalu masukkan nominal
+                        total transfer.
+                      </p>
+                    </div>
+                  )}
+
+                  {rekening.length === 0 && !qrisUrl && (
+                    <p className="mt-2 text-xs text-slate-500">
+                      Panitia belum mengunggah rekening pembayaran.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
 
