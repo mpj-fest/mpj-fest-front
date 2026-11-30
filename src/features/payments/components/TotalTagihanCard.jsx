@@ -67,7 +67,7 @@ export default function TotalTagihanCard() {
       });
 
       queryClient.invalidateQueries();
-      navigate(`${basePath}/payments/invoice/${res?.data?.order_id}`);
+      navigate(`${basePath}/payments/${res?.data?.order_id}`);
     } catch (err) {
       toast.error(
         err?.response?.data?.message || "Gagal menyiapkan tagihan gabungan.",
