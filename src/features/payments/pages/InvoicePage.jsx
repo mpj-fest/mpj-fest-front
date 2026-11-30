@@ -16,6 +16,7 @@ QrCode,
 
 import { useInvoice } from "../hooks/useInvoice";
 import StatusBadge from "../components/StatusBadge";
+import BuktiTransferCard from "../components/BuktiTransferCard";
 import LoadingState from "@/components/shared/LoadingState";
 export default function InvoicePage() {
   const [downloading, setDownloading] = useState(false);
@@ -372,6 +373,13 @@ const handleDownload = async () => {
                   )}
                 </div>
               )}
+
+              {/* BUKTI TRANSFER — satu unggahan untuk seluruh tagihan invoice */}
+              <BuktiTransferCard
+                orderId={orderId}
+                bukti={invoice?.bukti}
+                lunas={isLunas}
+              />
             </div>
 
             {/* QR — hanya untuk pembayaran LUNAS & event NON-LOMBA */}

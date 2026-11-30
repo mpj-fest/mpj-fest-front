@@ -369,7 +369,10 @@ export default function PaymentHistoryPage() {
 
                   {payment.proof_path ? (
                     <img
-                      src={`${baseUrl}/storage/${payment.proof_path}`}
+                      src={
+                        payment.proof_url ||
+                        `${baseUrl}/storage/${payment.proof_path}`
+                      }
                       alt="Bukti transfer peserta"
                       className="mt-3 max-h-52 rounded-xl border border-indigo-100 bg-white object-contain"
                     />
@@ -565,7 +568,9 @@ function AdminVotePurchases({ baseUrl }) {
 
             {item.proof_path && (
               <img
-                src={`${baseUrl}/storage/${item.proof_path}`}
+                src={
+                  item.proof_url || `${baseUrl}/storage/${item.proof_path}`
+                }
                 alt="Bukti pembayaran vote"
                 className="max-h-28 rounded-xl border border-amber-100 bg-white object-contain"
               />
