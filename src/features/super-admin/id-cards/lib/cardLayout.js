@@ -140,9 +140,11 @@ export function kartuHtml(row, jenis, desainMentah) {
     </div>
     <div class="kartu-isi" style="${latar}color:${esc(desain.text_color)}">
       ${blokFoto(row, desain)}
-      <p class="kartu-nama">${esc(row.nama)}</p>
-      ${baris.join("")}
-      ${catatan}
+      <div class="kartu-teks">
+        <p class="kartu-nama">${esc(row.nama)}</p>
+        ${baris.join("")}
+        ${catatan}
+      </div>
     </div>
     ${blokBarcode(row, desain)}
     <div class="kartu-kaki">${esc(row.festival || "Media Pondok Jatim Fest")}</div>
@@ -171,25 +173,36 @@ export function gayaKartu(desainMentah) {
   .kartu-judul { margin: 0; font-size: 7pt; letter-spacing: 1.6px; opacity: .9; }
   .kartu-jenis { margin: 1mm 0 0; font-size: 9pt; font-weight: 800; letter-spacing: .6px; }
   .kartu-isi {
-    flex: 1; padding: 3mm; display: flex; flex-direction: column;
+    flex: 1; min-height: 0; overflow: hidden; padding: 2.5mm 3mm;
+    display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center;
   }
-  .kartu-melebar .kartu-isi { align-items: flex-start; text-align: left; }
+  .kartu-teks { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  /* Kartu mendatar: foto di kiri, teks di kanan, tanpa menumpuk tinggi. */
+  .kartu-melebar .kartu-isi {
+    flex-direction: row; align-items: center; gap: 2.5mm; text-align: left;
+  }
+  .kartu-melebar .kartu-teks { align-items: flex-start; }
+  .kartu-melebar .kartu-foto { width: 16mm; height: 16mm; margin-bottom: 0; }
+  .kartu-melebar .kartu-nama { font-size: 10pt; }
+  .kartu-melebar .kartu-kepala { padding: 2mm 3mm 1.5mm; }
+  .kartu-melebar .kartu-judul { font-size: 6.5pt; }
+  .kartu-melebar .kartu-jenis { font-size: 8pt; margin-top: .6mm; }
   .kartu-foto {
-    width: 22mm; height: 22mm; margin-bottom: 2.5mm; overflow: hidden; background: #e2e8f0;
+    width: 20mm; height: 20mm; margin-bottom: 2mm; overflow: hidden; background: #e2e8f0;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .kartu-foto img { width: 100%; height: 100%; object-fit: cover; }
   .kartu-foto-bulat { border-radius: 50%; }
   .kartu-foto-persegi { border-radius: 2mm; }
   .kartu-foto-kosong { font-size: 10pt; font-weight: 800; color: #64748b; }
-  .kartu-nama { margin: 0 0 1.5mm; font-size: 11pt; font-weight: 800; line-height: 1.2; }
+  .kartu-nama { margin: 0 0 1.2mm; font-size: 10.5pt; font-weight: 800; line-height: 1.15; }
   .kartu-lembaga { margin: 0 0 1mm; font-size: 7.5pt; font-weight: 600; color: #334155; }
   .kartu-detail { margin: 0 0 .8mm; font-size: 7.5pt; color: #475569; }
   .kartu-event { margin: 1.5mm 0 0; font-size: 7pt; color: #64748b; }
   .kartu-catatan { margin: 1.5mm 0 0; font-size: 6.5pt; color: #64748b; }
   .kartu-barcode { padding: 1.5mm 3mm 1mm; background: #fff; }
-  .kartu-barcode svg { display: block; width: 100%; height: 9mm; }
+  .kartu-barcode svg { display: block; width: 100%; height: 8mm; }
   .barcode-label { margin: .5mm 0 0; font-size: 5.5pt; color: #64748b; text-align: center; }
   .kartu-kaki {
     border-top: 1px dashed #cbd5e1; padding: 1.2mm 3mm;
