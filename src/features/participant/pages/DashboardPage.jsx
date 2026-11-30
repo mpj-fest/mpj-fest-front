@@ -9,6 +9,7 @@ import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions"
 import { Sparkles, Info, UserPlus } from "lucide-react";
 
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
+import TotalTagihanCard from "@/features/payments/components/TotalTagihanCard";
 
 export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
@@ -174,6 +175,9 @@ export default function DashboardPage() {
           </Link>
         </div>
       )}
+
+      {/* TOTAL TAGIHAN — satu kali transfer untuk semua lomba */}
+      {!isLoading && <TotalTagihanCard />}
 
       {/* PROGRES ALUR PENDAFTARAN */}
       {!isLoading && (

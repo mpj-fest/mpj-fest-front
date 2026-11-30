@@ -29,7 +29,7 @@ import { useAuthStore } from "@/app/store/authStore";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteRegistrationPermanent } from "@/features/super-admin/trash/api/trashApi";
 import { getRoleBasePath } from "@/utils/rolePath";
-import GabungPembayaranCard from "../components/GabungPembayaranCard";
+import TotalTagihanCard from "../components/TotalTagihanCard";
 import api from "@/lib/axios";
 
 export default function PaymentHistoryPage() {
@@ -231,7 +231,7 @@ export default function PaymentHistoryPage() {
       </div>
 
       {/* GABUNG TAGIHAN (khusus peserta) */}
-      {!isAdminView && <GabungPembayaranCard />}
+      {!isAdminView && <TotalTagihanCard />}
 
       {/* FILTER */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
