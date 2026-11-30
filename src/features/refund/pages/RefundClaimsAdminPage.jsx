@@ -3,13 +3,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BadgeCheck,
   Ban,
+  Info,
   Loader2,
   Search,
   Upload,
   Wallet,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
+import { useAuthStore } from "@/app/store/authStore";
+import { usePaymentConfig } from "@/features/payments/hooks/useManualPayment";
 import { refundApi } from "../api/refundApi";
 
 const rupiah = (nilai) => `Rp ${Number(nilai || 0).toLocaleString("id-ID")}`;
@@ -41,6 +45,12 @@ export default function RefundClaimsAdminPage() {
 
   const klaim = data?.data || [];
   const ringkasan = data?.ringkasan || [];
+
+  const role = useAuthStore((s) => s.user?.role);
+  const { data: paymentConfig } = usePaymentConfig();
+  const refundOpen = !!paymentConfig?.refund_enabled;
+  const cashbackOpen = !!paymentConfig?.cashback_enabled;
+  const programTutup = !refundOpen && !cashbackOpen;
 
   const segarkan = () =>
     queryClient.invalidateQueries({ queryKey: ["admin-refund-claims"] });
@@ -89,6 +99,33 @@ export default function RefundClaimsAdminPage() {
           transfer manual dilakukan.
         </p>
       </header>
+
+      <div
+        className={[
+          "flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-sm",
+          programTutup
+            ? "border-amber-200 bg-amber-50 text-amber-800"
+            : "border-emerald-200 bg-emerald-50 text-emerald-800",
+        ].join(" ")}
+      >
+        <span className="flex items-start gap-2">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          {programTutup
+            ? "Program klaim dana sedang tertutup. Peserta belum bisa mengajukan klaim."
+            : `Program terbuka — refund ${refundOpen ? "aktif" : "mati"}, cashback ${
+                cashbackOpen ? "aktif" : "mati"
+              }.`}
+        </span>
+
+        {role === "super_admin" && (
+          <Link
+            to="/super-admin/payments/settings"
+            className="rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50"
+          >
+            Atur program klaim
+          </Link>
+        )}
+      </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">

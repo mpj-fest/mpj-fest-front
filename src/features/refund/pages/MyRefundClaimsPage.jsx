@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BadgeCheck,
   CircleDollarSign,
+  Info,
   Loader2,
   RefreshCcw,
   Wallet,
@@ -10,6 +11,7 @@ import {
 import { toast } from "sonner";
 
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
+import { usePaymentConfig } from "@/features/payments/hooks/useManualPayment";
 import { refundApi } from "../api/refundApi";
 
 const rupiah = (nilai) =>
@@ -39,12 +41,31 @@ export default function MyRefundClaimsPage() {
   });
   const claims = claimData?.data || [];
 
+  const { data: paymentConfig } = usePaymentConfig();
+  const refundOpen = !!paymentConfig?.refund_enabled;
+  const cashbackOpen = !!paymentConfig?.cashback_enabled;
+  const programTutup = !refundOpen && !cashbackOpen;
+
   const [form, setForm] = useState({
     registration_id: "",
     jenis: "cashback",
     alasan: "",
     bukti: null,
   });
+
+  // Sesuaikan pilihan dengan program yang dibuka panitia.
+  useEffect(() => {
+    if (!paymentConfig) return;
+    setForm((f) => {
+      if (f.jenis === "cashback" && !cashbackOpen && refundOpen) {
+        return { ...f, jenis: "refund" };
+      }
+      if (f.jenis === "refund" && !refundOpen && cashbackOpen) {
+        return { ...f, jenis: "cashback" };
+      }
+      return f;
+    });
+  }, [paymentConfig, cashbackOpen, refundOpen]);
 
   const ajukan = useMutation({
     mutationFn: () =>
@@ -64,6 +85,10 @@ export default function MyRefundClaimsPage() {
   });
 
   const kirim = () => {
+    if (programTutup) {
+      toast.error("Program klaim dana belum dibuka panitia.");
+      return;
+    }
     if (!form.registration_id) {
       toast.error("Pilih pendaftaran yang mau diklaim");
       return;
@@ -90,6 +115,16 @@ export default function MyRefundClaimsPage() {
           bukti.
         </p>
       </header>
+
+      {programTutup ? (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            <b>Program klaim dana belum dibuka panitia.</b> Formulir pengajuan
+            aktif otomatis begitu refund atau cashback dibuka.
+          </p>
+        </div>
+      ) : null}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-slate-800">Ajukan klaim</h2>
@@ -125,8 +160,15 @@ export default function MyRefundClaimsPage() {
               onChange={(e) => setForm((f) => ({ ...f, jenis: e.target.value }))}
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             >
-              <option value="cashback">Cashback bundling</option>
-              <option value="refund">Refund kelebihan bayar</option>
+              {cashbackOpen && (
+                <option value="cashback">Cashback bundling</option>
+              )}
+              {refundOpen && (
+                <option value="refund">Refund kelebihan bayar</option>
+              )}
+              {programTutup && (
+                <option value="">Program belum dibuka</option>
+              )}
             </select>
           </label>
         </div>
@@ -159,7 +201,7 @@ export default function MyRefundClaimsPage() {
         <button
           type="button"
           onClick={kirim}
-          disabled={ajukan.isPending}
+          disabled={ajukan.isPending || programTutup}
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
         >
           {ajukan.isPending ? (

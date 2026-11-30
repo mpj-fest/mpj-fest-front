@@ -11,6 +11,7 @@ import {
   Settings2,
   Sparkles,
   Trash2,
+  Wallet,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -36,11 +37,19 @@ export default function PaymentSettingsPage() {
   const [qrisFile, setQrisFile] = useState(null);
   const [removeQris, setRemoveQris] = useState(false);
   const [midtransEnabled, setMidtransEnabled] = useState(false);
+  const [refundEnabled, setRefundEnabled] = useState(false);
+  const [cashbackEnabled, setCashbackEnabled] = useState(false);
+  const [cashbackAmount, setCashbackAmount] = useState("");
 
   useEffect(() => {
     if (!config) return;
     setBanks(config.bank_accounts?.length ? config.bank_accounts : []);
     setMidtransEnabled(!!config.midtrans_enabled);
+    setRefundEnabled(!!config.refund_enabled);
+    setCashbackEnabled(!!config.cashback_enabled);
+    setCashbackAmount(
+      config.cashback_amount == null ? "" : String(config.cashback_amount),
+    );
   }, [config]);
 
   const updateBank = (i, field, value) => {
@@ -59,6 +68,11 @@ export default function PaymentSettingsPage() {
 
     const formData = new FormData();
     formData.append("midtrans_enabled", midtransEnabled ? "1" : "0");
+    formData.append("refund_enabled", refundEnabled ? "1" : "0");
+    formData.append("cashback_enabled", cashbackEnabled ? "1" : "0");
+    if (cashbackAmount !== "") {
+      formData.append("cashback_amount", String(Number(cashbackAmount) || 0));
+    }
     formData.append("remove_qris", removeQris ? "1" : "0");
     validBanks.forEach((b, i) => {
       formData.append(`bank_accounts[${i}][bank_name]`, b.bank_name);
@@ -284,6 +298,86 @@ export default function PaymentSettingsPage() {
             />
           </button>
         </label>
+
+        {/* PROGRAM KLAIM DANA */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Wallet size={18} className="text-emerald-600" />
+            <h3 className="font-semibold text-slate-900">Program Klaim Dana</h3>
+          </div>
+
+          <p className="text-sm text-slate-500">
+            Saklar ini yang membuka menu <b>Klaim Dana</b> bagi peserta. Selama
+            mati, pengajuan ditolak dengan pesan “belum dibuka panitia”.
+          </p>
+
+          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
+            <div>
+              <p className="font-semibold text-slate-800">
+                Buka pengajuan refund
+              </p>
+              <p className="text-sm text-slate-500">
+                Peserta bisa mengajukan pengembalian dana untuk pendaftaran yang
+                sudah lunas.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={refundEnabled}
+              onClick={() => setRefundEnabled((v) => !v)}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                refundEnabled ? "bg-green-500" : "bg-slate-200"
+              }`}
+            >
+              <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                  refundEnabled ? "left-6" : "left-1"
+                }`}
+              />
+            </button>
+          </label>
+
+          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
+            <div>
+              <p className="font-semibold text-slate-800">
+                Buka pengajuan cashback
+              </p>
+              <p className="text-sm text-slate-500">
+                Insentif bundling. Nominal diisi di bawah, bukan dari kode.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={cashbackEnabled}
+              onClick={() => setCashbackEnabled((v) => !v)}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                cashbackEnabled ? "bg-green-500" : "bg-slate-200"
+              }`}
+            >
+              <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                  cashbackEnabled ? "left-6" : "left-1"
+                }`}
+              />
+            </button>
+          </label>
+
+          <Field label="Nominal cashback per klaim (Rp)">
+            <input
+              value={cashbackAmount}
+              onChange={(e) =>
+                setCashbackAmount(e.target.value.replace(/[^0-9]/g, ""))
+              }
+              inputMode="numeric"
+              placeholder="150000"
+              className={inputClass}
+            />
+          </Field>
+        </div>
 
         {/* SAVE */}
         <button
