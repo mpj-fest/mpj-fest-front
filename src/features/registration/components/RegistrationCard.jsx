@@ -4,6 +4,7 @@ import {
   ChevronRight,
   MapPin,
   Building2,
+  MessageCircle,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -169,6 +170,19 @@ export default function RegistrationCard({
       </div>
 
       
+
+      {/* Tindak lanjut setelah bayar: grup WhatsApp lomba */}
+      {registration.grup_wa_url && (
+        <a
+          href={registration.grup_wa_url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        >
+          <MessageCircle size={16} />
+          Gabung Grup WhatsApp
+        </a>
+      )}
 
       {/* Footer */}
       <div

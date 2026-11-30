@@ -12,6 +12,7 @@ FileText,
 Users,
 Ticket,
 Landmark,
+MessageCircle,
 } from "lucide-react";
 
 import { useFestivals }
@@ -44,6 +45,7 @@ waktu_mulai: "",
 waktu_selesai: "",
 lokasi: "",
 deskripsi: "",
+wa_group_url: "",
 permission_peserta:
 "aktif",
 pendaftaran_mulai: "",
@@ -102,6 +104,9 @@ defaultValues.waktu_selesai ||
 "",
 lokasi:
 defaultValues.lokasi ||
+"",
+wa_group_url:
+defaultValues.wa_group_url ||
 "",
 deskripsi:
 defaultValues.deskripsi ||
@@ -404,6 +409,26 @@ return ( <form
       }
       className="mt-2 w-full rounded-xl border border-slate-200 p-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
     />
+  </div>
+
+  <div>
+    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <MessageCircle size={16} />
+      Grup WhatsApp Peserta (setelah lunas)
+    </label>
+
+    <input
+      name="wa_group_url"
+      value={form.wa_group_url}
+      onChange={handleChange}
+      placeholder="https://chat.whatsapp.com/..."
+      className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+    />
+
+    <p className="mt-2 text-xs text-slate-500">
+      Tautan ini baru muncul di akun peserta setelah pembayarannya lunas.
+      Kosongkan bila lomba belum punya grup.
+    </p>
   </div>
 
   <div>

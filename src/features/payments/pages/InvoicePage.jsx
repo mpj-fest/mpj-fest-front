@@ -12,6 +12,7 @@ Copy,
 Check,
 Landmark,
 QrCode,
+MessageCircle,
 } from "lucide-react";
 
 import { useInvoice } from "../hooks/useInvoice";
@@ -242,6 +243,18 @@ const handleDownload = async () => {
                             <span className="ml-2 text-xs text-slate-400">
                               + kode unik {row.kode_unik}
                             </span>
+                          )}
+
+                          {row.grup_wa_url && (
+                            <a
+                              href={row.grup_wa_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-2 flex w-fit items-center gap-2 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                            >
+                              <MessageCircle size={14} />
+                              Gabung Grup WhatsApp
+                            </a>
                           )}
                         </span>
                         <span className="whitespace-nowrap">
