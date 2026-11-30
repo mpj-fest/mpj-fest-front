@@ -466,5 +466,9 @@ function pesanError(err, bawaan) {
   const message = err?.response?.data?.message || err?.message || bawaan;
   const errors = err?.response?.data?.errors;
   const detail = errors ? Object.values(errors).flat().join(" ") : "";
-  return detail ? `${message} (${detail})` : message;
+  // Panel pengelola juga menerima alasan teknis singkat dari server supaya
+  // kegagalan penyimpanan bisa dilaporkan tanpa membuka log.
+  const alasan = err?.response?.data?.detail || "";
+  const gabungan = [detail, alasan].filter(Boolean).join(" ");
+  return gabungan ? `${message} (${gabungan})` : message;
 }
