@@ -139,7 +139,7 @@ export default function BundleTiersPage() {
             <span className="mb-1 block font-medium text-slate-700">Min. lomba</span>
             <input
               type="number"
-              min={2}
+              min={1}
               max={20}
               value={form.min_events}
               onChange={(e) => setForm((f) => ({ ...f, min_events: e.target.value }))}
@@ -215,8 +215,9 @@ export default function BundleTiersPage() {
             </div>
 
             <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-              Paket dengan cabang tertentu hanya berlaku bila peserta memilih
-              kombinasi cabang yang sama persis.
+              Paket dengan cabang tertentu berlaku bila semua lomba yang dipilih
+              peserta termasuk dalam daftar ini. Bila cabang dicentang, jumlah
+              minimal mengikuti jumlah cabang — satu cabang pun boleh didiskon.
             </p>
           </div>
 
@@ -265,6 +266,7 @@ export default function BundleTiersPage() {
                   <th className="px-3 py-2">Min. lomba</th>
                   <th className="px-3 py-2">Diskon</th>
                   <th className="px-3 py-2">Label</th>
+                  <th className="px-3 py-2">Cabang</th>
                   <th className="px-3 py-2">Status</th>
                   <th className="px-3 py-2 text-right">Aksi</th>
                 </tr>
@@ -280,6 +282,17 @@ export default function BundleTiersPage() {
                     </td>
                     <td className="px-3 py-2 text-slate-600">
                       {tier.label || "-"}
+                    </td>
+                    <td className="px-3 py-2 text-xs text-slate-500">
+                      {Array.isArray(tier.event_ids) && tier.event_ids.length
+                        ? tier.event_ids
+                            .map(
+                              (id) =>
+                                cabangList.find((lomba) => lomba.id === id)
+                                  ?.nama || `#${id}`,
+                            )
+                            .join(", ")
+                        : "Semua cabang"}
                     </td>
                     <td className="px-3 py-2">
                       <span

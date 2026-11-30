@@ -11,6 +11,7 @@ import {
   ImageIcon,
   Vote,
   Trash2,
+  Search,
 } from "lucide-react";
 
 import { usePaymentHistory } from "../hooks/usePaymentHistory";
@@ -39,6 +40,7 @@ export default function PaymentHistoryPage() {
 
   const [selectedFestival, setSelectedFestival] = useState(null);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
 
   const festivals = festivalData?.data || [];
@@ -171,12 +173,34 @@ export default function PaymentHistoryPage() {
 
   const perPage = 10;
 
-  const totalPages =
-    Math.ceil(payments.length / perPage) || 1;
+  // Pencarian lokal: nama peserta, nama lembaga, nama lomba, atau nomor invoice.
+  const kataKunci = q.trim().toLowerCase();
 
-  const paginatedPayments = payments.slice(
-    (page - 1) * perPage,
-    page * perPage
+  const paymentsTampil = kataKunci
+    ? payments.filter((payment) => {
+        const kolom = [
+          payment.event?.nama,
+          payment.institution?.nama,
+          payment.user?.nama,
+          payment.user?.email,
+          payment.order_id,
+          payment.id ? String(payment.id) : null,
+        ];
+
+        return kolom.some((nilai) =>
+          String(nilai ?? "").toLowerCase().includes(kataKunci)
+        );
+      })
+    : payments;
+
+  const totalPages =
+    Math.ceil(paymentsTampil.length / perPage) || 1;
+
+  const halamanAman = Math.min(page, totalPages);
+
+  const paginatedPayments = paymentsTampil.slice(
+    (halamanAman - 1) * perPage,
+    halamanAman * perPage
   );
 
   return (
@@ -237,6 +261,23 @@ export default function PaymentHistoryPage() {
             ))}
           </div>
 
+          <div className="relative">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari nama, lomba, atau no. invoice"
+              className="w-64 rounded-xl border border-slate-200 py-3 pl-9 pr-3 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+
           <select
             value={selectedFestival}
             onChange={(e) => {
@@ -267,6 +308,14 @@ export default function PaymentHistoryPage() {
           icon={Receipt}
           title="Belum ada transaksi"
           description="Riwayat pembayaran akan muncul di sini setelah peserta mendaftar dan membayar."
+        />
+      )}
+
+      {payments.length > 0 && paymentsTampil.length === 0 && (
+        <ListEmpty
+          icon={Receipt}
+          title="Tidak ada hasil"
+          description={`Tidak ada pembayaran yang cocok dengan "${q.trim()}".`}
         />
       )}
 
@@ -388,7 +437,7 @@ export default function PaymentHistoryPage() {
       ))}
 
       {/* PAGINATION */}
-      {payments.length > 0 &&
+      {paymentsTampil.length > 0 &&
         totalPages > 1 && (
           <div className="flex items-center justify-center gap-2">
             <button
@@ -397,7 +446,7 @@ export default function PaymentHistoryPage() {
                   Math.max(1, p - 1)
                 )
               }
-              disabled={page === 1}
+              disabled={halamanAman === 1}
               className="flex items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-40"
             >
               <ChevronLeft size={16} />
@@ -412,7 +461,7 @@ export default function PaymentHistoryPage() {
                 key={num}
                 onClick={() => setPage(num)}
                 className={`h-10 w-10 rounded-2xl text-sm font-medium ${
-                  page === num
+                  halamanAman === num
                     ? "bg-emerald-600 text-white"
                     : "border border-slate-200 bg-white hover:bg-slate-50"
                 }`}
@@ -430,7 +479,7 @@ export default function PaymentHistoryPage() {
                   )
                 )
               }
-              disabled={page === totalPages}
+              disabled={halamanAman === totalPages}
               className="flex items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-40"
             >
               Next
