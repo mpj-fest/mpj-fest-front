@@ -62,7 +62,8 @@ export function barcodeSvg(nilai, { height = 34, width = 1.5 } = {}) {
       displayValue: false,
       height,
       width,
-      margin: 0,
+      // Margin putih (quiet zone) wajib ada agar barcode terbaca pemindai.
+      margin: 16,
     });
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("style", "width:100%;height:10mm;");
