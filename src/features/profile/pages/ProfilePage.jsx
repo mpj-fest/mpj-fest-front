@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
   AlertTriangle,
   BadgeCheck,
+  Camera,
   Building2,
   KeyRound,
   Loader2,
@@ -20,6 +21,7 @@ import {
 import { useAuthStore } from "@/app/store/authStore";
 import { useUpdateProfile } from "../hooks/useUpdateProfile";
 import { deleteMyAccount } from "../api/profileApi";
+import api from "@/lib/axios";
 import PondokPicker from "@/components/shared/PondokPicker";
 import { getRoleLabel } from "@/lib/utils";
 
@@ -34,6 +36,57 @@ export default function ProfilePage() {
   const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
   const updateMutation = useUpdateProfile();
+
+  // Foto untuk kartu peserta: peserta unggah sendiri, panitia bisa menyusulkan.
+  const [photoUrl, setPhotoUrl] = useState(user?.photo_url || "");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const inputFoto = useRef(null);
+
+  const kirimFoto = async (file) => {
+    if (!file) return;
+
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error("Ukuran foto maksimal 4 MB.");
+      return;
+    }
+
+    try {
+      setPhotoBusy(true);
+
+      const body = new FormData();
+      body.append("photo", file);
+
+      const { data } = await api.post("/my/photo", body, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      setPhotoUrl(data.photo_url || "");
+      setUser({ ...user, photo_url: data.photo_url || null });
+      toast.success("Foto kartu tersimpan.");
+    } catch (err) {
+      const first = err.response?.data?.errors
+        ? Object.values(err.response.data.errors)[0]?.[0]
+        : null;
+
+      toast.error(first || err.response?.data?.message || "Gagal mengunggah foto.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const hapusFoto = async () => {
+    try {
+      setPhotoBusy(true);
+      await api.delete("/my/photo");
+      setPhotoUrl("");
+      setUser({ ...user, photo_url: null });
+      toast.success("Foto kartu dihapus.");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Gagal menghapus foto.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const [nama, setNama] = useState(user?.nama || "");
   const [email, setEmail] = useState(user?.email || "");
@@ -153,9 +206,36 @@ export default function ProfilePage() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
 
         <div className="relative flex flex-wrap items-center gap-5">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-3xl font-black text-white shadow-lg shadow-green-500/30">
-            {nama?.charAt(0)?.toUpperCase() || "U"}
+          <div className="relative shrink-0">
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-3xl font-black text-white shadow-lg shadow-green-500/30">
+              {photoUrl ? (
+                <img src={photoUrl} alt="Foto profil" className="h-full w-full object-cover" />
+              ) : (
+                nama?.charAt(0)?.toUpperCase() || "U"
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => inputFoto.current?.click()}
+              disabled={photoBusy}
+              title="Unggah / ganti foto"
+              className="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md ring-2 ring-white transition hover:bg-emerald-700 disabled:opacity-60"
+            >
+              {photoBusy ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+            </button>
           </div>
+
+          <input
+            ref={inputFoto}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              kirimFoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
 
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
@@ -218,6 +298,53 @@ export default function ProfilePage() {
               No. WhatsApp
             </label>
             <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="08xxxxxxxxxx" className={inputClass} />
+          </div>
+        </div>
+
+        {/* Foto Kartu */}
+        <div className="rounded-3xl border border-slate-100 bg-slate-50/60 p-5">
+          <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <Camera size={16} className="text-emerald-600" />
+            Foto Kartu Peserta
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Foto ini tampil di ID Card yang dicetak panitia. Gunakan foto wajah
+            tegak, pencahayaan cukup, maksimal 4 MB (JPG/PNG/WEBP).
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
+              {photoUrl ? (
+                <img src={photoUrl} alt="Foto kartu" className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-2xl font-black text-slate-300">
+                  {nama?.charAt(0)?.toUpperCase() || "?"}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => inputFoto.current?.click()}
+                disabled={photoBusy}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {photoBusy ? <Loader2 size={15} className="animate-spin" /> : <Camera size={15} />}
+                {photoUrl ? "Ganti foto" : "Unggah foto"}
+              </button>
+
+              {photoUrl && (
+                <button
+                  type="button"
+                  onClick={hapusFoto}
+                  disabled={photoBusy}
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                >
+                  <Trash2 size={15} /> Hapus
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

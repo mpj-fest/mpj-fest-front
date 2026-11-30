@@ -2,14 +2,46 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CreditCard, ImageIcon, Loader2, Save, Sparkles } from "lucide-react";
+import {
+  AlignCenter,
+  Barcode,
+  CreditCard,
+  ImageIcon,
+  LayoutTemplate,
+  Loader2,
+  Save,
+  Sparkles,
+} from "lucide-react";
 
 import api from "@/lib/axios";
+import { DESAIN_BAWAAN, desainLengkap, gayaKartu, kartuHtml } from "../lib/cardLayout";
 
 const JENIS = [
   { id: "peserta", label: "Kartu Peserta" },
   { id: "panitia", label: "Kartu Panitia" },
 ];
+
+const SAKELAR = [
+  { key: "show_photo", label: "Foto peserta/panitia" },
+  { key: "show_barcode", label: "Barcode kehadiran" },
+  { key: "show_niam", label: "NIAM" },
+  { key: "show_institution", label: "Asal pesantren" },
+  { key: "show_event", label: "Nama lomba" },
+  { key: "show_divisi", label: "Divisi (panitia)" },
+  { key: "show_jabatan", label: "Jabatan (panitia)" },
+];
+
+const CONTOH = {
+  nama: "Nama Peserta",
+  lembaga: "Asal Pesantren",
+  event: "Nama Lomba",
+  niam: "2601001",
+  divisi: "Acara",
+  jabatan: "Koordinator",
+  festival: "Media Pondok Jatim Fest",
+  barcode_value: "MPJ-CONTOH-001",
+  photo_url: null,
+};
 
 export default function IdCardDesignPage() {
   const queryClient = useQueryClient();
@@ -17,12 +49,7 @@ export default function IdCardDesignPage() {
 
   const [eventId, setEventId] = useState(eventIdRute || "");
   const [jenis, setJenis] = useState("peserta");
-  const [form, setForm] = useState({
-    primary_color: "#065f46",
-    secondary_color: "#ffffff",
-    text_color: "#0f172a",
-    custom_text: "",
-  });
+  const [form, setForm] = useState({ ...DESAIN_BAWAAN });
   const [preview, setPreview] = useState("");
   const [pickedFile, setPickedFile] = useState(null);
 
@@ -59,17 +86,13 @@ export default function IdCardDesignPage() {
 
   useEffect(() => {
     if (!design) {
+      setForm({ ...DESAIN_BAWAAN });
       setPreview("");
       setPickedFile(null);
       return;
     }
 
-    setForm({
-      primary_color: design.primary_color || "#065f46",
-      secondary_color: design.secondary_color || "#ffffff",
-      text_color: design.text_color || "#0f172a",
-      custom_text: design.custom_text || "",
-    });
+    setForm(desainLengkap(design));
     setPreview(design.background_url || "");
     setPickedFile(null);
   }, [design, eventId, jenis]);
@@ -82,7 +105,16 @@ export default function IdCardDesignPage() {
       body.append("primary_color", form.primary_color);
       body.append("secondary_color", form.secondary_color);
       body.append("text_color", form.text_color);
-      body.append("custom_text", form.custom_text);
+      body.append("custom_text", form.custom_text || "");
+      body.append("orientation", form.orientation);
+      body.append("card_width_mm", String(form.card_width_mm));
+      body.append("card_height_mm", String(form.card_height_mm));
+      body.append("columns", String(form.columns));
+      body.append("title_text", form.title_text || "");
+      body.append("barcode_label", form.barcode_label || "");
+      body.append("photo_shape", form.photo_shape);
+
+      SAKELAR.forEach(({ key }) => body.append(key, form[key] ? "1" : "0"));
 
       if (pickedFile) body.append("background", pickedFile);
 
@@ -95,6 +127,7 @@ export default function IdCardDesignPage() {
     onSuccess: () => {
       toast.success("Desain kartu tersimpan.");
       queryClient.invalidateQueries({ queryKey: ["id-card-designs", eventId] });
+      queryClient.invalidateQueries({ queryKey: ["id-card-design", eventId] });
       setPickedFile(null);
     },
     onError: (err) => {
@@ -114,6 +147,22 @@ export default function IdCardDesignPage() {
     setPreview(URL.createObjectURL(file));
   };
 
+  const ubah = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  // Pratinjau memakai fungsi yang sama dengan hasil cetak, jadi tampilan yang
+  // dilihat panitia identik dengan kartu yang keluar dari printer.
+  const htmlPratinjau = useMemo(
+    () =>
+      kartuHtml(
+        { ...CONTOH, nama: jenis === "panitia" ? "Nama Panitia" : "Nama Peserta" },
+        jenis,
+        { ...form, background_url: preview || undefined },
+      ),
+    [form, jenis, preview],
+  );
+
+  const ringkasMm = `${form.card_width_mm} × ${form.card_height_mm} mm`;
+
   return (
     <div className="space-y-8">
       <div className="rounded-3xl border border-slate-200 bg-white p-8">
@@ -127,12 +176,13 @@ export default function IdCardDesignPage() {
         </h1>
 
         <p className="mt-2 text-slate-500">
-          Unggah desain kartu dan atur warna. Desain dipakai saat mencetak kartu
-          peserta maupun panitia.
+          Atur bentuk kartu, ukuran, jumlah kolom, foto, barcode, dan elemen yang
+          tampil. Semua pengaturan langsung dipakai saat mencetak kartu peserta
+          maupun panitia.
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
           <div>
             <label className="mb-2 block text-sm font-semibold text-slate-700">
@@ -170,10 +220,190 @@ export default function IdCardDesignPage() {
             ))}
           </div>
 
+          <section className="space-y-4 rounded-2xl bg-slate-50 p-4">
+            <div className="flex items-center gap-2">
+              <LayoutTemplate size={18} className="text-emerald-600" />
+              <h3 className="font-semibold text-slate-900">Bentuk & ukuran</h3>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <span className="mb-1 block text-xs font-semibold text-slate-600">
+                  Orientasi kartu
+                </span>
+
+                <div className="flex gap-2">
+                  {[
+                    { id: "portrait", label: "Tegak (potret)" },
+                    { id: "landscape", label: "Mendatar" },
+                  ].map((opsi) => (
+                    <button
+                      key={opsi.id}
+                      type="button"
+                      onClick={() => ubah("orientation", opsi.id)}
+                      className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                        form.orientation === opsi.id
+                          ? "bg-emerald-600 text-white"
+                          : "bg-white text-slate-600 ring-1 ring-slate-200"
+                      }`}
+                    >
+                      {opsi.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="mb-1 block text-xs font-semibold text-slate-600">
+                  Foto
+                </span>
+
+                <div className="flex gap-2">
+                  {[
+                    { id: "circle", label: "Bulat" },
+                    { id: "square", label: "Persegi" },
+                  ].map((opsi) => (
+                    <button
+                      key={opsi.id}
+                      type="button"
+                      onClick={() => ubah("photo_shape", opsi.id)}
+                      className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                        form.photo_shape === opsi.id
+                          ? "bg-emerald-600 text-white"
+                          : "bg-white text-slate-600 ring-1 ring-slate-200"
+                      }`}
+                    >
+                      {opsi.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="text-xs font-semibold text-slate-600">
+                Lebar kartu (mm)
+                <input
+                  type="number"
+                  min={30}
+                  max={210}
+                  step={0.1}
+                  value={form.card_width_mm}
+                  onChange={(e) => ubah("card_width_mm", Number(e.target.value))}
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"
+                />
+              </label>
+
+              <label className="text-xs font-semibold text-slate-600">
+                Tinggi kartu (mm)
+                <input
+                  type="number"
+                  min={30}
+                  max={297}
+                  step={0.1}
+                  value={form.card_height_mm}
+                  onChange={(e) => ubah("card_height_mm", Number(e.target.value))}
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"
+                />
+              </label>
+
+              <label className="text-xs font-semibold text-slate-600">
+                Kartu per baris (1–4)
+                <input
+                  type="number"
+                  min={1}
+                  max={4}
+                  value={form.columns}
+                  onChange={(e) => ubah("columns", Number(e.target.value))}
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"
+                />
+              </label>
+
+              <div className="flex items-end">
+                <p className="text-xs text-slate-500">
+                  Pratinjau: {ringkasMm}. Ukuran kartu nama umum 54 × 85,6 mm
+                  (potret) atau 85,6 × 54 mm (mendatar). Kertas cetak selalu A4.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-4 rounded-2xl bg-slate-50 p-4">
+            <div className="flex items-center gap-2">
+              <AlignCenter size={18} className="text-emerald-600" />
+              <h3 className="font-semibold text-slate-900">Teks kartu</h3>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="text-xs font-semibold text-slate-600">
+                Judul atas (nama acara)
+                <input
+                  value={form.title_text || ""}
+                  onChange={(e) => ubah("title_text", e.target.value)}
+                  placeholder="MPJ FEST 2026"
+                  maxLength={60}
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"
+                />
+              </label>
+
+              <label className="text-xs font-semibold text-slate-600">
+                Keterangan barcode
+                <input
+                  value={form.barcode_label || ""}
+                  onChange={(e) => ubah("barcode_label", e.target.value)}
+                  placeholder="Scan kehadiran tiap sesi"
+                  maxLength={60}
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"
+                />
+              </label>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-slate-700">
+                Teks tambahan
+              </label>
+
+              <textarea
+                rows={2}
+                value={form.custom_text || ""}
+                onChange={(e) => ubah("custom_text", e.target.value)}
+                placeholder="Contoh: Media Pondok Jatim Fest 2026"
+                className="w-full rounded-xl border border-slate-200 px-4 py-3"
+              />
+            </div>
+          </section>
+
+          <section className="space-y-3 rounded-2xl bg-slate-50 p-4">
+            <div className="flex items-center gap-2">
+              <Barcode size={18} className="text-emerald-600" />
+              <h3 className="font-semibold text-slate-900">Elemen yang tampil</h3>
+            </div>
+
+            <div className="grid gap-2 md:grid-cols-2">
+              {SAKELAR.map(({ key, label }) => (
+                <label
+                  key={key}
+                  className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200"
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form[key])}
+                    onChange={(e) => ubah(key, e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Barcode berisi kode tiket peserta. Petugas memindai kartu ini di
+              tiap sesi pada hari acara; barcode panitia berisi NIP/email.
+            </p>
+          </section>
+
           <div>
             <div className="mb-2 flex items-center gap-2">
               <ImageIcon size={18} className="text-emerald-600" />
-              <h3 className="font-semibold text-slate-900">Gambar Desain</h3>
+              <h3 className="font-semibold text-slate-900">Gambar latar (opsional)</h3>
             </div>
 
             <input
@@ -184,7 +414,8 @@ export default function IdCardDesignPage() {
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              JPG, PNG, atau WEBP. Maksimal 4 MB. Rasio yang disarankan 85 × 54 mm.
+              JPG, PNG, atau WEBP. Maksimal 4 MB. Latar menutupi seluruh badan
+              kartu; teks & barcode tetap di atasnya.
             </p>
           </div>
 
@@ -202,29 +433,11 @@ export default function IdCardDesignPage() {
                 <input
                   type="color"
                   value={form[item.key]}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, [item.key]: e.target.value }))
-                  }
+                  onChange={(e) => ubah(item.key, e.target.value)}
                   className="h-11 w-full rounded-lg border border-slate-200"
                 />
               </div>
             ))}
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Teks Tambahan
-            </label>
-
-            <textarea
-              rows={3}
-              value={form.custom_text}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, custom_text: e.target.value }))
-              }
-              placeholder="Contoh: Media Pondok Jatim Fest 2026"
-              className="w-full rounded-xl border border-slate-200 px-4 py-3"
-            />
           </div>
 
           <button
@@ -252,34 +465,17 @@ export default function IdCardDesignPage() {
             <h3 className="font-semibold text-slate-900">Pratinjau</h3>
           </div>
 
-          <div
-            className="relative aspect-[85/54] w-full overflow-hidden rounded-2xl border shadow-sm"
-            style={{
-              backgroundColor: form.secondary_color,
-              borderColor: form.primary_color,
-              backgroundImage: preview ? `url(${preview})` : undefined,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              color: form.text_color,
-            }}
-          >
-            <div className="absolute inset-0 flex flex-col justify-between p-4">
-              <p
-                className="text-[10px] font-bold uppercase tracking-[0.2em]"
-                style={{ color: form.primary_color }}
-              >
-                {jenis === "panitia" ? "PANITIA" : "PESERTA"}
-              </p>
+          <style>{gayaKartu(form)}</style>
 
-              <div>
-                <p className="text-sm font-bold">Nama Peserta</p>
-                <p className="text-[10px] opacity-80">Asal Lembaga</p>
-                <p className="mt-2 text-[9px] opacity-70">
-                  {form.custom_text || "MPJ Fest 2026"}
-                </p>
-              </div>
-            </div>
-          </div>
+          <div
+            className="overflow-auto rounded-2xl bg-slate-100 p-4"
+            dangerouslySetInnerHTML={{ __html: htmlPratinjau }}
+          />
+
+          <p className="mt-3 text-xs text-slate-500">
+            Tampilan ini sama dengan hasil cetak. Foto contoh berupa inisial;
+            foto asli muncul otomatis bila peserta/panitia sudah mengunggah.
+          </p>
         </div>
       </div>
     </div>

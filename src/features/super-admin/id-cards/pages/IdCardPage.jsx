@@ -1,22 +1,28 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, Loader2, Printer, Search } from "lucide-react";
+import { Camera, CreditCard, Loader2, Printer, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import api from "@/lib/axios";
+import {
+  cetakKartu,
+  desainLengkap,
+  inisial,
+  kartuHtml,
+} from "../lib/cardLayout";
 
 /**
  * ID Card panitia & peserta.
  *
  * Data diambil dari sistem: penugasan `event_admins` untuk panitia dan daftar
  * registrasi lunas untuk peserta. Tidak ada input ulang data pribadi; Super
- * Admin hanya melengkapi divisi/jabatan panitia.
+ * Admin hanya melengkapi divisi/jabatan panitia dan bisa mengunggah foto bila
+ * peserta belum sempat mengirim sendiri dari halaman profil.
  *
- * Cetak memakai jendela cetak browser (pratinjau + simpan sebagai PDF), sama
- * seperti sertifikat, sehingga tidak perlu pustaka PDF tambahan.
+ * Cetak memakai jendela cetak browser (pratinjau + simpan sebagai PDF) dengan
+ * tata letak dari panel Desain ID Card: tegak/mendatar, ukuran kartu, jumlah
+ * kolom, foto, dan barcode kehadiran.
  */
-
-const KARTU_PER_HALAMAN = 8;
 
 const esc = (teks) =>
   String(teks ?? "")
@@ -25,85 +31,23 @@ const esc = (teks) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const kartuPanitia = (row) => `
-  <div class="kartu">
-    <div class="kartu-atas">
-      <p class="label">MPJ FEST</p>
-      <p class="jenis">ID CARD PANITIA</p>
-    </div>
-    <div class="kartu-isi">
-      <p class="nama">${esc(row.nama)}</p>
-      <p class="detail">${esc(row.divisi || "Panitia")}</p>
-      <p class="detail">${esc(row.jabatan || "-")}</p>
-      <p class="kecil">${esc(row.event)}</p>
-    </div>
-    <div class="kartu-bawah">${esc(row.festival || "MPJ Fest")}</div>
-  </div>
-`;
-
-const kartuPeserta = (row) => `
-  <div class="kartu">
-    <div class="kartu-atas">
-      <p class="label">MPJ FEST</p>
-      <p class="jenis">ID CARD PESERTA</p>
-    </div>
-    <div class="kartu-isi">
-      <p class="nama">${esc(row.nama)}</p>
-      <p class="detail">${esc(row.lembaga || "Peserta Umum")}</p>
-      <p class="kecil">${esc(row.event)}</p>
-    </div>
-    <div class="kartu-bawah">${esc(row.niam ? `NIAM ${row.niam}` : "Peserta MPJ Fest")}</div>
-  </div>
-`;
-
-const cetakKartu = (htmlKartu, desain) => {
-  const warnaAtas = desain?.primary_color || "#1f6b42";
-  const warnaTeks = desain?.text_color || "#0f172a";
-  const latar = desain?.background_url
-    ? `background-image: url('${desain.background_url}'); background-size: cover; background-position: center;`
-    : "";
-  const jendela = window.open("", "_blank", "width=900,height=1000");
-
-  if (!jendela) {
-    toast.error("Popup diblokir. Izinkan popup untuk mencetak ID Card.");
-    return;
+function Avatar({ row, tab }) {
+  if (row.photo_url) {
+    return (
+      <img
+        src={row.photo_url}
+        alt=""
+        className="h-10 w-10 rounded-full object-cover ring-2 ring-white"
+      />
+    );
   }
 
-  jendela.document.write(`<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8" />
-<title>ID Card MPJ Fest</title>
-<style>
-  @page { size: A4; margin: 12mm; }
-  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-  body { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; }
-  .kartu {
-    border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;
-    height: 88mm; display: flex; flex-direction: column; page-break-inside: avoid;
-  }
-  .kartu-atas { background: ${warnaAtas}; color: #fff; padding: 6mm 5mm; }
-  .label { margin: 0; font-size: 9pt; letter-spacing: 3px; opacity: .85; }
-  .jenis { margin: 2mm 0 0; font-size: 12pt; font-weight: 800; letter-spacing: 1px; }
-  .kartu-isi { flex: 1; padding: 6mm 5mm; ${latar} }
-  .nama { margin: 0 0 3mm; font-size: 15pt; font-weight: 800; color: ${warnaTeks}; }
-  .detail { margin: 0 0 1.5mm; font-size: 10pt; color: #334155; }
-  .kecil { margin: 3mm 0 0; font-size: 9pt; color: #64748b; }
-  .kartu-bawah {
-    border-top: 1px dashed #cbd5e1; padding: 3mm 5mm;
-    font-size: 8.5pt; color: #475569; text-align: right;
-  }
-</style>
-</head>
-<body>${htmlKartu}</body>
-</html>`);
-
-  jendela.document.close();
-  jendela.focus();
-  jendela.onload = () => jendela.print();
-  // Fallback bila onload tidak terpicu (dokumen sudah siap).
-  setTimeout(() => jendela.print(), 400);
-};
+  return (
+    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500">
+      {inisial(row.nama)}
+    </span>
+  );
+}
 
 export default function IdCardPage() {
   const queryClient = useQueryClient();
@@ -112,6 +56,8 @@ export default function IdCardPage() {
   const [eventId, setEventId] = useState("");
   const [cari, setCari] = useState("");
   const [dipilih, setDipilih] = useState([]);
+  const inputFoto = useRef(null);
+  const [targetFoto, setTargetFoto] = useState(null);
 
   const { data: festivalData } = useQuery({
     queryKey: ["festivals-public"],
@@ -174,7 +120,7 @@ export default function IdCardPage() {
 
   const desainAktif = useMemo(() => {
     const daftar = desainData?.data || [];
-    return daftar.find((d) => d.jenis === tab) || null;
+    return desainLengkap(daftar.find((d) => d.jenis === tab) || null);
   }, [desainData, tab]);
 
   const rows = useMemo(() => {
@@ -192,8 +138,57 @@ export default function IdCardPage() {
     onError: () => toast.error("Gagal menyimpan data panitia"),
   });
 
+  const unggahFoto = useMutation({
+    mutationFn: async ({ row, file }) => {
+      const body = new FormData();
+      body.append("photo", file);
+
+      const res = await api.post(
+        `/admin/id-cards/${tab}/${row.id}/photo`,
+        body,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      );
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Foto tersimpan. Kartu sudah memuat foto ini.");
+      queryClient.invalidateQueries({ queryKey: [`id-card-${tab}`] });
+      setTargetFoto(null);
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || "Gagal mengunggah foto.");
+      setTargetFoto(null);
+    },
+  });
+
+  const hapusFoto = useMutation({
+    mutationFn: ({ row }) => api.delete(`/admin/id-cards/${tab}/${row.id}/photo`),
+    onSuccess: () => {
+      toast.success("Foto dihapus.");
+      queryClient.invalidateQueries({ queryKey: [`id-card-${tab}`] });
+    },
+    onError: () => toast.error("Gagal menghapus foto."),
+  });
+
   const pilihSemua = (checked) =>
     setDipilih(checked ? rows.map((row) => row.id) : []);
+
+  const pilihFoto = (row) => {
+    setTargetFoto(row);
+    inputFoto.current?.click();
+  };
+
+  const kirimFoto = (file) => {
+    if (!file || !targetFoto) return;
+
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error("Ukuran foto maksimal 4 MB.");
+      return;
+    }
+
+    unggahFoto.mutate({ row: targetFoto, file });
+  };
 
   const cetak = () => {
     const terpilih = rows.filter((row) => dipilih.includes(row.id));
@@ -203,18 +198,29 @@ export default function IdCardPage() {
       return;
     }
 
-    const html =
-      tab === "panitia"
-        ? terpilih.map(kartuPanitia).join("")
-        : terpilih.map(kartuPeserta).join("");
+    const html = terpilih.map((row) => kartuHtml(row, tab, desainAktif)).join("");
 
-    cetakKartu(html, desainAktif);
+    if (!cetakKartu(html, desainAktif)) {
+      toast.error("Popup diblokir. Izinkan popup untuk mencetak ID Card.");
+    }
   };
 
   const isLoading = tab === "panitia" ? loadingPanitia : loadingPeserta;
+  const jumlahKolom = desainAktif.columns || 2;
 
   return (
     <div className="space-y-6">
+      <input
+        ref={inputFoto}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          kirimFoto(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+
       <div className="rounded-3xl border border-slate-200 bg-white p-8">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
@@ -226,8 +232,9 @@ export default function IdCardPage() {
               ID Card
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Cetak kartu panitia dan peserta. Data diambil otomatis dari
-              penugasan dan daftar registrasi — tidak perlu input ulang.
+              Kartu tegak berfoto dengan barcode kehadiran. Tata letak mengikuti
+              panel Desain ID Card, foto bisa diunggah peserta sendiri atau oleh
+              panitia di sini.
             </p>
           </div>
         </div>
@@ -336,7 +343,11 @@ export default function IdCardPage() {
           </button>
 
           <span className="text-xs text-slate-400">
-            Maksimal {KARTU_PER_HALAMAN} kartu per halaman A4.
+            {desainAktif.orientation === "portrait" ? "Tegak" : "Mendatar"} ·{" "}
+            {desainAktif.card_width_mm} × {desainAktif.card_height_mm} mm ·{" "}
+            {jumlahKolom} kartu per baris · foto{" "}
+            {desainAktif.show_photo ? "tampil" : "disembunyikan"} · barcode{" "}
+            {desainAktif.show_barcode ? "tampil" : "disembunyikan"}.
           </span>
         </div>
       </div>
@@ -369,6 +380,7 @@ export default function IdCardPage() {
                       className="h-4 w-4 rounded border-slate-300"
                     />
                   </th>
+                  <th className="px-4 py-3">Foto</th>
                   <th className="px-4 py-3">Nama</th>
                   {tab === "panitia" ? (
                     <>
@@ -380,6 +392,7 @@ export default function IdCardPage() {
                     <>
                       <th className="px-4 py-3">Asal pesantren</th>
                       <th className="px-4 py-3">Event</th>
+                      <th className="px-4 py-3">Barcode</th>
                     </>
                   )}
                 </tr>
@@ -395,11 +408,24 @@ export default function IdCardPage() {
                           setDipilih((prev) =>
                             e.target.checked
                               ? [...prev, row.id]
-                              : prev.filter((id) => id !== row.id)
+                              : prev.filter((id) => id !== row.id),
                           )
                         }
                         className="h-4 w-4 rounded border-slate-300"
                       />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="group relative w-10">
+                        <Avatar row={row} tab={tab} />
+                        <button
+                          type="button"
+                          onClick={() => pilihFoto(row)}
+                          title={row.photo_url ? "Ganti foto" : "Unggah foto"}
+                          className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow ring-2 ring-white"
+                        >
+                          <Camera size={11} />
+                        </button>
+                      </div>
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-800">
                       {row.nama}
@@ -407,6 +433,15 @@ export default function IdCardPage() {
                         <span className="ml-2 text-xs font-normal text-slate-400">
                           {row.niam}
                         </span>
+                      )}
+                      {row.photo_url && (
+                        <button
+                          type="button"
+                          onClick={() => hapusFoto.mutate({ row })}
+                          className="ml-2 inline-flex items-center gap-1 text-xs font-normal text-rose-500 hover:text-rose-600"
+                        >
+                          <Trash2 size={12} /> hapus foto
+                        </button>
                       )}
                     </td>
 
@@ -448,6 +483,11 @@ export default function IdCardPage() {
                           {row.lembaga || "-"}
                         </td>
                         <td className="px-4 py-3 text-slate-500">{row.event}</td>
+                        <td className="px-4 py-3">
+                          <code className="rounded bg-slate-100 px-2 py-1 text-[11px] text-slate-600">
+                            {esc(row.barcode_value)}
+                          </code>
+                        </td>
                       </>
                     )}
                   </tr>
