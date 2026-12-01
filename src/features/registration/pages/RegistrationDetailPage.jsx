@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -12,6 +13,8 @@ import {
   Loader2,
   QrCode,
   ShieldCheck,
+  Copy,
+  Check,
 } from "lucide-react";
 
 import { useRegistrationDetail } from "../hooks/useRegistrationDetail";
@@ -24,6 +27,7 @@ export default function RegistrationDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [tersalin, setTersalin] = useState(false);
 
   const { data, isLoading, isError } = useRegistrationDetail(id);
   const { data: paymentConfig } = usePaymentConfig();
@@ -83,6 +87,35 @@ export default function RegistrationDetailPage() {
       },
       onError: () => toast.error("Pembayaran gagal"),
     });
+  };
+
+  const tagihan = registration?.tagihan;
+  const nominalTransfer = Number(tagihan?.total ?? registration?.total_amount ?? 0);
+  const formatRupiah = (nilai) =>
+    "Rp " + new Intl.NumberFormat("id-ID").format(Number(nilai) || 0);
+
+  const handleCopyNominal = async () => {
+    const teks = String(nominalTransfer);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(teks);
+      } else {
+        const area = document.createElement("textarea");
+        area.value = teks;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+      }
+      setTersalin(true);
+      toast.success("Nominal disalin: " + formatRupiah(teks));
+      setTimeout(() => setTersalin(false), 2000);
+    } catch {
+      toast.error("Gagal menyalin. Salin manual: " + teks);
+    }
   };
 
   const handleProofUpload = (e) => {
@@ -161,6 +194,36 @@ export default function RegistrationDetailPage() {
                 </div>
 
                 <div className="space-y-5 p-6">
+                  {/* nominal transfer */}
+                  {nominalTransfer > 0 && (
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                        Jumlah yang harus ditransfer
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-3">
+                        <p className="text-2xl font-black tracking-tight text-emerald-900">
+                          {formatRupiah(nominalTransfer)}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleCopyNominal}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
+                        >
+                          {tersalin ? <Check size={14} /> : <Copy size={14} />}
+                          {tersalin ? "Tersalin" : "Salin nominal"}
+                        </button>
+                      </div>
+                      <p className="mt-2 text-xs text-emerald-800/80">
+                        {tagihan?.kode_unik > 0
+                          ? `Sudah termasuk kode unik ${formatRupiah(tagihan.kode_unik)} — transfer tepat sampai 3 angka terakhir agar mudah diverifikasi.`
+                          : "Transfer tepat sejumlah nominal di atas."}
+                        {tagihan?.jumlah > 1
+                          ? ` Nominal ini untuk ${tagihan.jumlah} kegiatan dalam satu invoice — cukup satu kali transfer.`
+                          : ""}
+                      </p>
+                    </div>
+                  )}
+
                   {/* rekening */}
                   {banks.length > 0 && (
                     <div className="grid gap-3 sm:grid-cols-2">
