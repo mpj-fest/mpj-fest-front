@@ -31,6 +31,7 @@ const tierKosong = () => ({
   selesai: "",
   urutan: "",
   aktif: true,
+  khusus_anggota: true,
   terpakai: 0,
 });
 
@@ -51,6 +52,8 @@ const payloadTier = (row) => ({
   selesai: dariInputLokal(row.selesai),
   urutan: row.urutan === "" ? null : Number(row.urutan),
   aktif: Boolean(row.aktif),
+  // Gelombang khusus anggota: peserta umum membayar tarif normal.
+  khusus_anggota: Boolean(row.khusus_anggota),
 });
 
 const payloadAddon = (row) => ({
@@ -92,6 +95,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
         selesai: keInputLokal(t.selesai),
         urutan: t.urutan ?? "",
         aktif: Boolean(t.aktif),
+        khusus_anggota: t.khusus_anggota !== false,
         terpakai: t.terpakai ?? 0,
       }))
     );
@@ -302,15 +306,30 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                        <input
-                          type="checkbox"
-                          checked={row.aktif}
-                          onChange={(e) => ubahTier(index, "aktif", e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-emerald-600"
-                        />
-                        Aktif
-                      </label>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                          <input
+                            type="checkbox"
+                            checked={row.aktif}
+                            onChange={(e) => ubahTier(index, "aktif", e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                          />
+                          Aktif
+                        </label>
+
+                        <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                          <input
+                            type="checkbox"
+                            checked={row.khusus_anggota}
+                            onChange={(e) => ubahTier(index, "khusus_anggota", e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                          />
+                          Khusus anggota
+                          <span className="text-[11px] font-normal text-slate-400">
+                            (peserta umum tetap tarif normal)
+                          </span>
+                        </label>
+                      </div>
 
                       <div className="flex items-center gap-2">
                         <button

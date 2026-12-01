@@ -200,6 +200,7 @@ export default function PublicEventDetailPage() {
                     >
                       <span>
                         {tier.nama}
+                        {tier.khusus_anggota ? " · khusus anggota" : ""}
                         {tier.mulai && tier.selesai
                           ? ` · ${formatTanggal(tier.mulai)} – ${formatTanggal(tier.selesai)}`
                           : tier.kuota
