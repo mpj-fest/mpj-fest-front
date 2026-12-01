@@ -50,9 +50,14 @@ const labelPermission = (perm) => {
  */
 const rupiah = (angka) => `Rp ${Number(angka || 0).toLocaleString("id-ID")}`;
 
-const bolehIkutEvent = (perm, statusAnggota) => {
+const bolehIkutEvent = (perm, statusAnggota, punyaLembaga = false) => {
   if (perm === "umum") return statusAnggota === "umum";
-  if (perm === "aktif") return statusAnggota === "anggota_mpj";
+  if (perm === "aktif")
+    return (
+      statusAnggota === "anggota_mpj" ||
+      statusAnggota === "admin_pesantren" ||
+      punyaLembaga
+    );
   return true;
 };
 
@@ -123,7 +128,6 @@ export default function EventDetailPage() {
   );
 
   const statusAnggota = user?.status_anggota;
-  const bolehIkut = bolehIkutEvent(event?.permission_peserta, statusAnggota);
 
   // Siapa yang boleh mendaftarkan LEMBAGA ke lomba: panitia, atau pengurus pesantren
   // (punya lembaga dengan is_admin_lembaga). Sebelumnya tombol ini tampil untuk siapa
@@ -134,6 +138,16 @@ export default function EventDetailPage() {
     user?.role === "super_admin" ||
     user?.role === "admin_event" ||
     lembagaDiKelola.some((l) => l?.is_admin_lembaga === true);
+
+  // Server sudah menghitung kelayakan (termasuk Admin Pesantren & akun
+  // berlembaga); fallback lokal hanya untuk respons lama tanpa `boleh_daftar`.
+  const bolehIkut =
+    event?.boleh_daftar ??
+    bolehIkutEvent(
+      event?.permission_peserta,
+      statusAnggota,
+      lembagaDiKelola.length > 0 || Boolean(user?.institution_id)
+    );
 
   // Satu user bisa menjadi Admin Pesantren lebih dari satu lembaga. Karena entry
   // lomba tercatat per lembaga, tombol daftar hanya boleh hilang bila SEMUA lembaga
