@@ -75,6 +75,8 @@ export function rentangTanggal(mulai, selesai) {
 
   if (!akhir || Number.isNaN(akhir.getTime())) return formatTanggal(mulai);
 
+  if (awal.toDateString() === akhir.toDateString()) return formatTanggal(mulai);
+
   if (
     awal.getMonth() === akhir.getMonth() &&
     awal.getFullYear() === akhir.getFullYear()

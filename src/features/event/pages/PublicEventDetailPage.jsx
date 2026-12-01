@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   CalendarDays,
   MapPin,
-  Users,
   Ticket,
   Trophy,
   Star,
@@ -246,12 +245,6 @@ export default function PublicEventDetailPage() {
           <aside className="md:sticky md:top-28 md:self-start">
             <div className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50/80 to-white p-6 shadow-sm">
               <HargaTiket event={event} variant="detail" />
-
-              {kuotaAktif && (
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
-                  <Users size={13} /> {kuotaAktif}
-                </p>
-              )}
 
               <Link
                 to={tujuanDaftar}
