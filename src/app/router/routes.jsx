@@ -16,6 +16,9 @@ const ClaimAccountPage = lazy(() => import("@/features/claim-account/pages/Claim
 const RegisterPage = lazy(() => import("@/features/auth/pages/RegisterPage"));
 const ParticipantDashboardPage = lazy(() => import("@/features/participant/pages/DashboardPage"));
 const EventDetailPage = lazy(() => import("@/features/event/pages/EventDetailPage"));
+const PublicEventDetailPage = lazy(() =>
+  import("@/features/event/pages/PublicEventDetailPage")
+);
 const EventsPage = lazy(() => import("@/features/event/pages/EventsPage"));
 const MyEventsPage = lazy(() => import("@/features/registration/pages/MyEventsPage"));
 const MintaDidaftarkanPage = lazy(() =>
@@ -112,6 +115,10 @@ export const routes = [
       {
         path: "/",
         element: <LandingPage />,
+      },
+      {
+        path: "/event/:slug",
+        element: <PublicEventDetailPage />,
       },
       {
         path: "/oauth/callback",

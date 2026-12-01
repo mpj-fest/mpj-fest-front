@@ -11,6 +11,14 @@ export const eventApi = {
     return response.data;
   },
 
+  // Detail terbuka tanpa login: dipakai tombol "Lihat Tiket" dan
+  // "Lihat Detail Lomba" di landing page.
+  getTerbuka: async (kunci) => {
+    const response = await axiosClient.get(`/events-terbuka/${kunci}`);
+
+    return response.data;
+  },
+
   getDetail: async (id, festivalId = "all") => {
     const response = await axiosClient.get(`/events/public/${id}`, {
       params: { festival_id: festivalId },

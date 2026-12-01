@@ -23,6 +23,12 @@ import { useAuthStore } from "@/app/store/authStore";
 import { useActivityQuote } from "@/features/discount/hooks/useActivityQuote";
 
 import LoadingState from "@/components/shared/LoadingState";
+import {
+  hargaBerlaku,
+  hargaCoret,
+  judulHarga,
+  labelHarga,
+} from "@/lib/hargaTiket";
 
 /** Label permission_peserta — samakan dengan EventCard/EventForm. */
 const labelPermission = (perm) => {
@@ -287,10 +293,24 @@ export default function EventDetailPage() {
 
             <Info icon={<MapPin size={18} />} label="Lokasi" value={event?.lokasi} />
 
+            {/* Label & nominal mengikuti harga_info dari server: sama
+                persis dengan yang tampil di kartu dan checkout. */}
             <Info
               icon={<Ticket size={18} />}
-              label={event?.jenis === "lomba" ? "Biaya per Entry" : "HTM"}
-              value={`Rp ${Number(event?.htm_berlaku ?? event?.htm ?? 0).toLocaleString("id-ID")}`}
+              label={judulHarga(event?.harga_info, event?.jenis)}
+              value={
+                <span className="flex flex-wrap items-baseline gap-2">
+                  {hargaCoret(event) && (
+                    <span className="text-xs font-medium text-slate-400 line-through">
+                      {rupiah(hargaCoret(event))}
+                    </span>
+                  )}
+                  <span>{rupiah(hargaBerlaku(event))}</span>
+                  <span className="text-xs font-medium text-slate-500">
+                    /{event?.jenis === "lomba" ? "entry" : "peserta"}
+                  </span>
+                </span>
+              }
             />
 
             {event?.jenis === "lomba" && (
@@ -337,11 +357,7 @@ export default function EventDetailPage() {
               ) : (
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex items-center justify-between text-slate-600">
-                    <dt>
-                      {gelombang?.nama
-                        ? `HTM ${gelombang.nama}`
-                        : "HTM acara"}
-                    </dt>
+                    <dt>{labelHarga(event?.harga_info, event?.jenis)}</dt>
                     <dd>{rupiah(quote?.gross ?? event?.htm_berlaku ?? event?.htm)}</dd>
                   </div>
 

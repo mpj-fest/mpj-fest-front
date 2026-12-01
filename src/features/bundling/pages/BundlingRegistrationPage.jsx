@@ -25,6 +25,7 @@ import { useAuthStore } from "@/app/store/authStore";
 import { bundlingApi } from "../api/bundlingApi";
 import LoadingState from "@/components/shared/LoadingState";
 import RegistrationSuccessDialog from "@/components/shared/RegistrationSuccessDialog";
+import { hargaBerlaku, labelHarga } from "@/lib/hargaTiket";
 
 const rupiah = (nilai) =>
   Number(nilai) > 0 ? `Rp ${Number(nilai).toLocaleString("id-ID")}` : "Gratis";
@@ -390,7 +391,8 @@ export default function BundlingRegistrationPage() {
                     {event.nama}
                   </span>
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                    <span>{rupiah(event.htm_berlaku ?? event.htm)} / entry</span>
+                    <span>{rupiah(hargaBerlaku(event))} / entry</span>
+                    <span>{labelHarga(event.harga_info, event.jenis)}</span>
                     {event.kategori && <span>· {event.kategori}</span>}
                     {event.max_karya_per_lembaga
                       ? `· maks ${event.max_karya_per_lembaga} karya`

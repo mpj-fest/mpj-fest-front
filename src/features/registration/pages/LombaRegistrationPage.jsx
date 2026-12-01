@@ -24,6 +24,11 @@ import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrat
 import { useAuthStore } from "@/app/store/authStore";
 import LoadingState from "@/components/shared/LoadingState";
 import RegistrationSuccessDialog from "@/components/shared/RegistrationSuccessDialog";
+import {
+  hargaBerlaku,
+  hargaCoret,
+  labelHarga,
+} from "@/lib/hargaTiket";
 
 /**
  * Fase C revisi major: pendaftaran LOMBA.
@@ -96,7 +101,8 @@ export default function LombaRegistrationPage() {
   const registerLembaga = useRegisterLembaga();
   const [hasilDaftar, setHasilDaftar] = useState(null);
 
-  const htm = Number(event?.htm_berlaku ?? event?.htm ?? 0);
+  // Nominal checkout mengikuti harga_info server (sama dengan kartu & detail).
+  const htm = hargaBerlaku(event);
 
   const handleSubmit = async () => {
     if (!institutionId) {
@@ -485,7 +491,19 @@ export default function LombaRegistrationPage() {
                       {rupiah(htm)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-400">
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    {labelHarga(event?.harga_info, event?.jenis)}
+                    {hargaCoret(event) ? (
+                      <>
+                        {" "}
+                        · tarif normal{" "}
+                        <span className="line-through">
+                          {rupiah(hargaCoret(event))}
+                        </span>
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
                     Biaya per entry, dibayar setelah pendaftaran tercatat.
                   </p>
                 </div>

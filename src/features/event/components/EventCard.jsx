@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Calendar, MapPin, ChevronRight, Users, Building2, UserRound } from "lucide-react";
 
+import { hargaBerlaku, hargaCoret } from "@/lib/hargaTiket";
+
 export default function EventCard({ event }) {
 
 const capitalizeWords = (text) =>
@@ -161,14 +163,16 @@ const permission = getPermissionLabel(event.permission_peserta);
           justify-between
         "
       >
-        <span
-          className="
-            text-lg
-            font-bold
-            text-slate-900
-          "
-        >
-          Rp {Number(event.htm_berlaku ?? event.htm).toLocaleString("id-ID")}
+        <span className="text-lg font-bold text-slate-900">
+          {hargaCoret(event) && (
+            <span className="mr-1 text-xs font-medium text-slate-400 line-through">
+              Rp {Number(hargaCoret(event)).toLocaleString("id-ID")}
+            </span>
+          )}
+          Rp {Number(hargaBerlaku(event)).toLocaleString("id-ID")}
+          <span className="ml-1 text-xs font-medium text-slate-500">
+            /{event.jenis === "lomba" ? "entry" : "peserta"}
+          </span>
         </span>
 
         <span
