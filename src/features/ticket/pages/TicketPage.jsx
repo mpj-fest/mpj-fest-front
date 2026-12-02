@@ -135,11 +135,18 @@ const isSettled =
           ring-slate-200
         "
       >
-        <QRCode
-          value={ticket?.qr_code_content || ""}
-          size={220}
-          className={isUsed ? "opacity-25" : ""}
-        />
+        {ticket?.qr_code_content ? (
+          <QRCode
+            value={ticket.qr_code_content}
+            size={220}
+            className={isUsed ? "opacity-25" : ""}
+          />
+        ) : (
+          <div className="flex h-[220px] w-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">
+            Kode tiket belum tersedia. Muat ulang halaman ini; bila tetap kosong,
+            hubungi panitia.
+          </div>
+        )}
 
         {isUsed && (
   <div className="absolute inset-0 flex items-center justify-center rounded-[28px] bg-white/75 backdrop-blur-sm">

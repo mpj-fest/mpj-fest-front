@@ -23,6 +23,9 @@ import { usePaymentConfig } from "@/features/payments/hooks/useManualPayment";
 import LoadingState from "@/components/shared/LoadingState";
 import MidtransLoader from "@/components/shared/MidtransLoader";
 
+// Midtrans memakai `settlement`, gateway lain `success`. Keduanya lunas.
+const LUNAS = ["settlement", "success"];
+
 export default function RegistrationDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -363,7 +366,7 @@ export default function RegistrationDetailPage() {
             )}
 
             {/* SETTLEMENT → aksi lanjutan */}
-            {status === "settlement" && event?.jenis === "lomba" && (
+            {LUNAS.includes(status) && event?.jenis === "lomba" && (
               <button
                 onClick={() =>
                   navigate(`/participant/submissions/${registration.id}`)
@@ -374,7 +377,7 @@ export default function RegistrationDetailPage() {
               </button>
             )}
 
-            {status === "settlement" && event?.jenis === "non_lomba" && (
+            {LUNAS.includes(status) && event?.jenis === "non_lomba" && (
               <button
                 onClick={() =>
                   navigate(`/participant/tickets/${registration.id}`)
