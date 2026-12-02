@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
+import { toast } from "sonner";
+import api from "@/lib/axios";
 
 import {
 Receipt,
@@ -24,7 +26,9 @@ export default function InvoicePage() {
   const [copied, setCopied] = useState(false);
   const [copiedAkun, setCopiedAkun] = useState(null);
   const { orderId } = useParams();
+  const navigate = useNavigate();
   const { data, isLoading } = useInvoice(orderId);
+  const [memisah, setMemisah] = useState(null);
 
   if (isLoading) {
     return <LoadingState label="Memuat data…" />;
@@ -50,6 +54,31 @@ export default function InvoicePage() {
   );
   const rekening = invoice?.payment_accounts ?? [];
   const qrisUrl = invoice?.qris_url ?? null;
+
+  /*
+   * Peserta kadang terlanjur menggabungkan beberapa lomba lalu hanya ingin
+   * membayar satu lomba. Tombol ini memisahkan baris itu ke invoice sendiri,
+   * lalu membuka halaman pembayarannya.
+   */
+  const pisahTagihan = async (registrationId) => {
+    setMemisah(registrationId);
+
+    try {
+      const res = await api.post(`/payments/invoice/${orderId}/pisah`, {
+        registration_id: registrationId,
+      });
+      const orderBaru = res?.data?.data?.order_id;
+
+      toast.success(res?.data?.message || "Tagihan dipisah.");
+      if (orderBaru) navigate(`/participant/payments/${orderBaru}`);
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || "Gagal memisahkan tagihan.",
+      );
+    } finally {
+      setMemisah(null);
+    }
+  };
 
   const salinTotal = async () => {
     if (!totalTransfer) return;
@@ -243,6 +272,19 @@ const handleDownload = async () => {
                             <span className="ml-2 text-xs text-slate-400">
                               + kode unik {row.kode_unik}
                             </span>
+                          )}
+
+                          {items.length > 1 && !row.lunas && !isLunas && (
+                            <button
+                              type="button"
+                              onClick={() => pisahTagihan(row.registration_id)}
+                              disabled={memisah === row.registration_id}
+                              className="mt-2 flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+                            >
+                              {memisah === row.registration_id
+                                ? "Memisahkan…"
+                                : "Bayar satu ini saja"}
+                            </button>
                           )}
 
                           {row.grup_wa_url && (
