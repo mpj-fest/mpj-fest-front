@@ -213,6 +213,36 @@ export default function RegistrationDetailPage() {
                           {tersalin ? "Tersalin" : "Salin nominal"}
                         </button>
                       </div>
+                      {Array.isArray(tagihan?.rincian) && tagihan.rincian.length > 0 && (
+                        <div className="mt-3 space-y-2 border-t border-emerald-200 pt-3">
+                          {tagihan.rincian.map((baris) => (
+                            <div key={baris.registration_id} className="text-xs text-emerald-900">
+                              <p className="flex items-start justify-between gap-3 font-semibold">
+                                <span>{baris.event_name}</span>
+                                <span className="shrink-0">{formatRupiah(baris.total)}</span>
+                              </p>
+                              <p className="mt-0.5 flex flex-wrap gap-x-2 text-emerald-800/80">
+                                <span>Harga tiket {formatRupiah(baris.harga)}</span>
+                                {baris.potongan > 0 && (
+                                  <span className="text-rose-700">
+                                    − Potongan {baris.potongan_label || "panitia"}{" "}
+                                    {formatRupiah(baris.potongan)}
+                                  </span>
+                                )}
+                                {baris.addons > 0 && (
+                                  <span>+ Tambahan {formatRupiah(baris.addons)}</span>
+                                )}
+                              </p>
+                            </div>
+                          ))}
+                          {tagihan?.kode_unik > 0 && (
+                            <p className="flex justify-between gap-3 text-xs text-emerald-900">
+                              <span>Kode unik</span>
+                              <span className="font-semibold">{formatRupiah(tagihan.kode_unik)}</span>
+                            </p>
+                          )}
+                        </div>
+                      )}
                       <p className="mt-2 text-xs text-emerald-800/80">
                         {tagihan?.kode_unik > 0
                           ? `Sudah termasuk kode unik ${formatRupiah(tagihan.kode_unik)} — transfer tepat sampai 3 angka terakhir agar mudah diverifikasi.`
