@@ -13,6 +13,14 @@ export default function VotingSetupPage() {
 
   const mutation = useSetupVoting();
 
+  const savedPath = mutation.data?.data?.public_path;
+  const savedLink = mutation.data?.data?.public_link;
+  const publicVotingUrl = savedPath
+    ? `${window.location.origin}${savedPath}`
+    : savedLink && /^https?:\/\//.test(savedLink) && !savedLink.includes("localhost")
+      ? savedLink
+      : null;
+
   const [form, setForm] = useState({
     waktu_buka: "",
     waktu_tutup: "",
@@ -246,8 +254,8 @@ export default function VotingSetupPage() {
         </div>
       </form>
 
-      {/* Public Link */}
-      {mutation.data?.data?.public_link && (
+      {/* Public Link — dibangun dari domain yang sedang dibuka agar tidak pernah localhost */}
+      {publicVotingUrl && (
         <div className="rounded-3xl border border-slate-200 bg-white p-6">
           <div className="mb-4 flex items-center gap-2 text-emerald-600 font-semibold">
             <Link size={18} />
@@ -256,12 +264,12 @@ export default function VotingSetupPage() {
 
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <a
-              href={mutation.data.data.public_link}
+              href={publicVotingUrl}
               target="_blank"
               rel="noreferrer"
               className="break-all text-blue-600 hover:underline"
             >
-              {mutation.data.data.public_link}
+              {publicVotingUrl}
             </a>
           </div>
         </div>
