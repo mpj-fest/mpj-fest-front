@@ -39,14 +39,21 @@ export const registrationApi = {
   // Non-lomba: Admin Pesantren mendaftarkan beberapa anggota sekaligus
   bulkRegister: async ({
     eventId,
+    eventIds,
     institutionId,
     memberMpjappsIds,
   }) => {
+    const ids = Array.isArray(eventIds) && eventIds.length > 0
+      ? eventIds.map(Number)
+      : eventId
+      ? [Number(eventId)]
+      : [];
+
     const response =
       await axiosClient.post(
         "/registrations/bulk",
         {
-          event_id: eventId,
+          event_ids: ids,
           institution_id: institutionId,
           member_mpjapps_ids: memberMpjappsIds,
         }

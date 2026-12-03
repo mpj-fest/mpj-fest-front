@@ -104,6 +104,8 @@ export default function LembagaPage() {
   const [selected, setSelected] = useState([]);
   const [panelDaftar, setPanelDaftar] = useState(false);
   const [eventId, setEventId] = useState("");
+  // Pendaftaran massal bisa ke beberapa kegiatan sekaligus (termasuk lomba).
+  const [eventIds, setEventIds] = useState([]);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -113,6 +115,7 @@ export default function LembagaPage() {
 
   const { data: eventData } = useEvents("all");
   const events = (eventData?.data || []).filter((e) => e.jenis !== "lomba");
+  const kegiatanDaftar = eventData?.data || [];
 
   const bulkRegister = useBulkRegister();
   const queryClient = useQueryClient();
@@ -316,14 +319,14 @@ export default function LembagaPage() {
       return;
     }
 
-    if (!eventId) {
-      toast.error("Pilih kegiatan yang akan diikuti");
+    if (eventIds.length === 0) {
+      toast.error("Pilih minimal satu kegiatan");
       return;
     }
 
     try {
       const res = await bulkRegister.mutateAsync({
-        eventId: Number(eventId),
+        eventIds: eventIds.map(Number),
         institutionId: active.mpjapps_id,
         memberMpjappsIds: selected,
       });
@@ -331,7 +334,7 @@ export default function LembagaPage() {
       setResult(res?.data ? { ...res.data, jenis: "pendaftaran" } : null);
       setSelected([]);
       setPanelDaftar(false);
-      setEventId("");
+      setEventIds([]);
       refreshMembers();
       toast.success(res?.message || "Pendaftaran berhasil");
     } catch (err) {
@@ -708,8 +711,43 @@ export default function LembagaPage() {
               {result.dibuat?.length > 0 && (
                 <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                   <CheckCircle2 size={13} />
-                  {result.dibuat.length} anggota berhasil didaftarkan
+                  {result.dibuat.length} pendaftaran berhasil dibuat
                 </p>
+              )}
+
+              {result.tagihan?.length > 0 && (
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    Tagihan per anggota
+                  </p>
+
+                  <div className="mt-2 divide-y divide-slate-200">
+                    {result.tagihan.map((t) => (
+                      <div key={t.user_id} className="flex items-start justify-between gap-3 py-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-slate-800">
+                            {t.nama}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            {t.jumlah} kegiatan
+                            {t.discount > 0
+                              ? ` · hemat Rp ${Number(t.discount).toLocaleString("id-ID")}`
+                              : ""}
+                          </p>
+                        </div>
+
+                        <p className="shrink-0 text-sm font-black text-slate-900">
+                          Rp {Number(t.total).toLocaleString("id-ID")}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                    Setiap anggota punya tagihan sendiri. Buka menu Pembayaran untuk
+                    melihat rincian dan mengunggah bukti transfer.
+                  </p>
+                </div>
               )}
 
               {result.dilewati?.length > 0 && (
@@ -844,47 +882,109 @@ export default function LembagaPage() {
               <div className="border-b border-white/15 p-5">
                 <p className="text-sm font-bold text-white">Daftarkan ke kegiatan</p>
 
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <select
-                    value={eventId}
-                    onChange={(e) => setEventId(e.target.value)}
-                    className="flex-1 rounded-xl border-0 bg-white/95 px-4 py-2.5 text-sm text-slate-800 outline-none"
-                  >
-                    <option value="">— Pilih kegiatan —</option>
-                    {events.map((event) => (
-                      <option key={event.id} value={event.id}>
-                        {event.nama}
-                        {Number(event.harga_info?.harga ?? event.htm_berlaku ?? event.htm) > 0
-                          ? ` · Rp ${Number(event.harga_info?.harga ?? event.htm_berlaku ?? event.htm).toLocaleString("id-ID")}/anggota`
-                          : " · Gratis"}
-                      </option>
-                    ))}
-                  </select>
+                <p className="mt-1 text-xs text-white/80">
+                  Bisa pilih beberapa kegiatan sekaligus. Anggota yang ikut 2 lomba
+                  atau lebih otomatis dapat potongan bundling (nominal dari panitia).
+                </p>
 
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {kegiatanDaftar.map((event) => {
+                    const dipilih = eventIds.includes(event.id);
+                    const harga = Number(
+                      event.harga_info?.harga ?? event.htm_berlaku ?? event.htm ?? 0
+                    );
+
+                    return (
+                      <button
+                        key={event.id}
+                        type="button"
+                        onClick={() =>
+                          setEventIds((prev) =>
+                            prev.includes(event.id)
+                              ? prev.filter((id) => id !== event.id)
+                              : [...prev, event.id]
+                          )
+                        }
+                        className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${
+                          dipilih
+                            ? "bg-white text-[#1c5039] shadow-lg"
+                            : "bg-white/10 text-white hover:bg-white/20"
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            dipilih
+                              ? "border-[#2a7d4b] bg-[#2a7d4b] text-white"
+                              : "border-white/50"
+                          }`}
+                        >
+                          {dipilih && <CheckCircle2 size={11} />}
+                        </span>
+
+                        <span className="min-w-0">
+                          <span className="block truncate text-xs font-bold">
+                            {event.nama}
+                          </span>
+                          <span
+                            className={`block text-[11px] ${
+                              dipilih ? "text-[#1c5039]/70" : "text-white/70"
+                            }`}
+                          >
+                            {event.jenis === "lomba" ? "Lomba" : "Kegiatan"} ·{" "}
+                            {harga > 0
+                              ? `Rp ${harga.toLocaleString("id-ID")}/anggota`
+                              : "Gratis"}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                   <button
                     onClick={handleRegister}
-                    disabled={bulkRegister.isPending}
+                    disabled={bulkRegister.isPending || eventIds.length === 0}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-black text-[#1c5039] transition hover:bg-white/90 disabled:opacity-60"
                   >
                     <Send size={15} />
-                    {bulkRegister.isPending ? "Memproses…" : "Daftarkan"}
+                    {bulkRegister.isPending
+                      ? "Memproses…"
+                      : `Daftarkan ke ${eventIds.length || 0} kegiatan`}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={cetakTiketMassal}
-                    disabled={siapkanTiket || !eventId}
-                    title="Cetak tiket semua anggota yang sudah lunas pada kegiatan ini"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
-                  >
-                    <Printer size={15} />
-                    {siapkanTiket ? "Menyiapkan…" : "Cetak tiket"}
-                  </button>
+                  <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                    <select
+                      value={eventId}
+                      onChange={(e) => setEventId(e.target.value)}
+                      className="rounded-xl border-0 bg-white/15 px-3 py-2 text-xs text-white outline-none sm:max-w-[240px]"
+                    >
+                      <option value="" className="text-slate-800">
+                        — Cetak tiket kegiatan —
+                      </option>
+                      {events.map((event) => (
+                        <option key={event.id} value={event.id} className="text-slate-800">
+                          {event.nama}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={cetakTiketMassal}
+                      disabled={siapkanTiket || !eventId}
+                      title="Cetak tiket semua anggota yang sudah lunas pada kegiatan ini"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
+                    >
+                      <Printer size={14} />
+                      {siapkanTiket ? "Menyiapkan…" : "Cetak tiket"}
+                    </button>
+                  </div>
                 </div>
 
-                {events.length === 0 && (
+                {kegiatanDaftar.length === 0 && (
                   <p className="mt-2 text-xs text-white/80">
-                    Belum ada kegiatan non-lomba yang tersedia.
+                    Belum ada kegiatan yang bisa didaftarkan.
                   </p>
                 )}
               </div>
