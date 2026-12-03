@@ -256,7 +256,20 @@ const handleDownload = async () => {
                         className="flex justify-between gap-4 border-b border-slate-100 p-5 text-slate-600"
                       >
                         <span>
-                          {row.event_name}
+                          {row.peserta_nama && (
+                            <span className="block text-sm font-semibold text-slate-800">
+                              {row.peserta_nama}
+                            </span>
+                          )}
+                          <span
+                            className={
+                              row.peserta_nama
+                                ? "block text-xs text-slate-500"
+                                : undefined
+                            }
+                          >
+                            {row.event_name}
+                          </span>
                           {diskonBaris > 0 && (
                             <span className="ml-2 text-xs font-medium text-emerald-700">
                               − Rp {diskonBaris.toLocaleString("id-ID")}

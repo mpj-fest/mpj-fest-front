@@ -226,6 +226,7 @@ export default function InvoicePDF({ invoice, orderId }) {
               (invoice.items ?? []).map((row) => (
                 <View style={styles.row} key={row.registration_id}>
                   <Text>
+                    {row.peserta_nama ? `${row.peserta_nama} — ` : ""}
                     {row.event_name}
                     {row.discount > 0
                       ? ` · potongan ${formatIDR(row.discount)}${row.discount_label ? ` (${row.discount_label})` : ""}`

@@ -122,7 +122,18 @@ export default function TotalTagihanCard() {
                 className="h-4 w-4 accent-emerald-600"
               />
               <span>
-                <span className="block text-sm font-medium text-slate-700">
+                {row.peserta_nama && (
+                  <span className="block text-sm font-semibold text-slate-800">
+                    {row.peserta_nama}
+                  </span>
+                )}
+                <span
+                  className={
+                    row.peserta_nama
+                      ? "block text-xs text-slate-500"
+                      : "block text-sm font-medium text-slate-700"
+                  }
+                >
                   {row.event_name}
                 </span>
                 {Number(row.discount || 0) > 0 && (
