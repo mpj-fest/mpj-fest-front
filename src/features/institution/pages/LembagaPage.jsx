@@ -338,6 +338,14 @@ export default function LembagaPage() {
       refreshMembers();
       toast.success(res?.message || "Pendaftaran berhasil");
     } catch (err) {
+      const detail = err.response?.data?.data;
+
+      // Sebagian anggota bisa ditolak (422) sementara yang lain lolos.
+      // Rinciannya wajib tampil, bukan hanya toast sekilas.
+      if (detail) {
+        setResult({ ...detail, jenis: "pendaftaran" });
+      }
+
       toast.error(err.response?.data?.message || "Gagal mendaftarkan anggota");
     }
   };
@@ -709,13 +717,88 @@ export default function LembagaPage() {
               )}
 
               {result.dibuat?.length > 0 && (
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                  <CheckCircle2 size={13} />
-                  {result.dibuat.length} pendaftaran berhasil dibuat
-                </p>
+                <div className="rounded-2xl bg-emerald-50 p-4 text-emerald-800">
+                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                    <CheckCircle2 size={14} />
+                    Berhasil didaftarkan
+                    <CountBadge
+                      value={
+                        result.jumlah_anggota ??
+                        new Set(result.dibuat.map((d) => d.user_id)).size
+                      }
+                      satuan="anggota"
+                      tone="putih"
+                    />
+                  </p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {[
+                      ...new Map(
+                        result.dibuat.map((d) => [d.user_id, d.nama || `#${d.user_id}`])
+                      ).values(),
+                    ].map((nama) => (
+                      <li
+                        key={nama}
+                        className="rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-semibold"
+                      >
+                        {nama}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
-              {result.tagihan?.length > 0 && (
+              {result.gagal?.length > 0 && (
+                <div className="rounded-2xl bg-rose-50 p-4 text-rose-800">
+                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                    Gagal didaftarkan
+                    <CountBadge value={result.gagal.length} satuan="anggota" tone="putih" />
+                  </p>
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {result.gagal.map((item, i) => (
+                      <li key={i}>
+                        <strong>{item.nama || item.mpjapps_id}</strong> — {item.alasan}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {result.satu_tagihan && result.tagihan?.length > 0 && (
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    1 tagihan untuk semua anggota
+                  </p>
+
+                  {result.tagihan.map((t) => (
+                    <div
+                      key={t.order_id}
+                      className="mt-2 flex items-start justify-between gap-3 border-t border-slate-200 pt-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-800">{t.nama}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {t.anggota} anggota · {t.jumlah} pendaftaran
+                          {t.discount > 0
+                            ? ` · hemat Rp ${Number(t.discount).toLocaleString("id-ID")}`
+                            : ""}
+                        </p>
+                        <p className="text-[11px] text-slate-400">Nomor tagihan {t.order_id}</p>
+                      </div>
+
+                      <p className="shrink-0 text-sm font-black text-slate-900">
+                        Rp {Number(t.total).toLocaleString("id-ID")}
+                      </p>
+                    </div>
+                  ))}
+
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                    Bayar sekali di menu Pembayaran. Setelah lunas, semua anggota
+                    pada tagihan ini ikut terverifikasi.
+                  </p>
+                </div>
+              )}
+
+              {!result.satu_tagihan && result.tagihan?.length > 0 && (
                 <div className="rounded-2xl bg-slate-50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                     Tagihan per anggota
@@ -723,7 +806,10 @@ export default function LembagaPage() {
 
                   <div className="mt-2 divide-y divide-slate-200">
                     {result.tagihan.map((t) => (
-                      <div key={t.user_id} className="flex items-start justify-between gap-3 py-2">
+                      <div
+                        key={t.order_id || t.user_id}
+                        className="flex items-start justify-between gap-3 py-2"
+                      >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-800">
                             {t.nama}
@@ -783,7 +869,8 @@ export default function LembagaPage() {
                   <ul className="mt-2 space-y-1 text-xs">
                     {result.belum_punya_akun.map((item, i) => (
                       <li key={i}>
-                        {item.nama} {item.niam ? `(NIAM ${item.niam})` : ""}
+                        {item.nama || item.mpjapps_id} {item.niam ? `(NIAM ${item.niam})` : ""}
+                        {item.alasan ? ` — ${item.alasan}` : ""}
                       </li>
                     ))}
                   </ul>
@@ -885,6 +972,11 @@ export default function LembagaPage() {
                 <p className="mt-1 text-xs text-white/80">
                   Bisa pilih beberapa kegiatan sekaligus. Anggota yang ikut 2 lomba
                   atau lebih otomatis dapat potongan bundling (nominal dari panitia).
+                </p>
+
+                <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[11px] leading-relaxed text-white/90">
+                  Kegiatan non-lomba (halaqoh, seminar, dll.) ditagih <strong>sekali</strong> untuk
+                  semua anggota terpilih. Lomba tetap satu tagihan per anggota.
                 </p>
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
