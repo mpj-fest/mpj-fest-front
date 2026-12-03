@@ -41,3 +41,22 @@ export const syncPesantren = async () => {
 
   return data;
 };
+
+/** Cari akun pemegang NIP (termasuk akun demo/terhapus yang menahannya). */
+export const cariPemegangNip = async (nip) => {
+  const { data } = await axiosClient.get("/admin-pesantren/nip", {
+    params: { nip },
+  });
+
+  return data;
+};
+
+/** Bebaskan NIP dari akun demo/lama supaya pesantren bisa klaim ulang. */
+export const bebaskanNip = async ({ userId, nip }) => {
+  const { data } = await axiosClient.post("/admin-pesantren/nip/bebaskan", {
+    user_id: userId,
+    nip,
+  });
+
+  return data;
+};

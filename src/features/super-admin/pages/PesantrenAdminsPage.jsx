@@ -25,6 +25,8 @@ import {
   releasePesantrenAdmin,
   approvePesantrenAdmin,
   syncPesantren,
+  cariPemegangNip,
+  bebaskanNip,
 } from "../api/pesantrenAdminApi";
 import { deletePesantrenAdmin, deleteInstitution } from "../trash/api/trashApi";
 import { SkeletonTable } from "@/components/shared/Skeleton";
@@ -49,6 +51,10 @@ export default function PesantrenAdminsPage() {
   const [perPage, setPerPage] = useState(25);
   const [sortField, setSortField] = useState("nama");
   const [sortDir, setSortDir] = useState("asc");
+  const [nipCari, setNipCari] = useState("");
+  const [pemegangNip, setPemegangNip] = useState(null);
+  const [mencariNip, setMencariNip] = useState(false);
+  const [bebasId, setBebasId] = useState(null);
 
   const toggleSort = (field) => {
     if (sortField === field) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -232,6 +238,48 @@ export default function PesantrenAdminsPage() {
     }
   };
 
+  const cariNip = async () => {
+    if (nipCari.trim().length < 5) {
+      toast.error("Masukkan NIP pesantren (minimal 5 angka).");
+      return;
+    }
+
+    setMencariNip(true);
+    setPemegangNip(null);
+
+    try {
+      const res = await cariPemegangNip(nipCari.trim());
+      setPemegangNip(res);
+      if ((res.data || []).length === 0) {
+        toast.success("Tidak ada akun yang menahan NIP ini. Klaim bisa langsung dilakukan.");
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal mencari NIP.");
+    } finally {
+      setMencariNip(false);
+    }
+  };
+
+  const lepasNip = async (akun) => {
+    const yakin = window.confirm(
+      `Bebaskan NIP ${pemegangNip?.nip} dari akun ${akun.nama} (${akun.email})?\n\nAkun tetap ada beserta riwayatnya, hanya NIP-nya dikosongkan.`
+    );
+    if (!yakin) return;
+
+    setBebasId(akun.user_id);
+
+    try {
+      const res = await bebaskanNip({ userId: akun.user_id, nip: pemegangNip?.nip });
+      toast.success(res.message || "NIP dibebaskan.");
+      await cariNip();
+      queryClient.invalidateQueries({ queryKey: ["pesantren-admins"] });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal membebaskan NIP.");
+    } finally {
+      setBebasId(null);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* HERO */}
@@ -254,6 +302,69 @@ export default function PesantrenAdminsPage() {
             penanda admin bila pengurus berganti.
           </p>
         </div>
+      </div>
+
+
+      {/* BEBASKAN NIP */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <KeyRound size={16} className="text-emerald-600" />
+            Bebaskan NIP
+          </div>
+          <p className="text-xs text-slate-500">
+            Dipakai bila klaim akun gagal karena NIP masih tertahan akun demo/lama.
+          </p>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <input
+            value={nipCari}
+            onChange={(e) => setNipCari(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && cariNip()}
+            placeholder="NIP pesantren, mis. 2601008"
+            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none sm:max-w-xs"
+          />
+          <button
+            type="button"
+            onClick={cariNip}
+            disabled={mencariNip}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {mencariNip ? <RefreshCw size={14} className="animate-spin" /> : <Search size={14} />}
+            Cari pemegang NIP
+          </button>
+        </div>
+
+        {pemegangNip && (pemegangNip.data || []).length > 0 && (
+          <div className="mt-4 space-y-2">
+            {pemegangNip.data.map((akun) => (
+              <div
+                key={akun.user_id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3"
+              >
+                <div className="text-sm">
+                  <div className="font-semibold text-slate-900">
+                    {akun.nama} <span className="font-normal text-slate-500">· {akun.email}</span>
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    {akun.role} / {akun.status_anggota} · dibuat {akun.dibuat}
+                    {akun.terhapus ? " · akun terhapus" : ""}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => lepasNip(akun)}
+                  disabled={bebasId === akun.user_id}
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                >
+                  <UserMinus size={14} />
+                  {bebasId === akun.user_id ? "Membebaskan…" : "Bebaskan NIP"}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* RINGKASAN */}
