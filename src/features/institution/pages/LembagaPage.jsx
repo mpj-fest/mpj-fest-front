@@ -791,6 +791,36 @@ export default function LembagaPage() {
                     </div>
                   ))}
 
+                  {result.tagihan[0]?.peserta?.length > 0 && (
+                    <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        Anggota di tagihan ini
+                      </p>
+
+                      <ul className="mt-2 divide-y divide-slate-100">
+                        {result.tagihan[0].peserta.map((p, i) => (
+                          <li
+                            key={p.user_id || i}
+                            className="flex items-start justify-between gap-3 py-1.5"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-slate-800">
+                                {i + 1}. {p.nama}
+                              </p>
+                              <p className="text-[11px] text-slate-500">
+                                {(p.kegiatan || []).join(" · ")}
+                              </p>
+                            </div>
+
+                            <p className="shrink-0 text-[11px] font-bold text-slate-700">
+                              Rp {Number(p.total).toLocaleString("id-ID")}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
                     Bayar sekali di menu Pembayaran. Setelah lunas, semua anggota
                     pada tagihan ini ikut terverifikasi.
