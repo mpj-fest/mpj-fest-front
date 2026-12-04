@@ -95,8 +95,8 @@ export default function Sidebar() {
     () => (typeof window !== "undefined" && window.innerWidth < AUTO_COLLAPSE_WIDTH) || loadPref(),
   );
 
-  // Grup terbuka: ingat pilihan pengguna, tetapi grup yang memuat halaman aktif
-  // selalu dibuka supaya pengguna tidak kehilangan posisinya.
+  // Grup terbuka bersifat akordeon: hanya SATU grup terbuka pada satu waktu.
+  // Grup yang memuat halaman aktif otomatis menjadi grup terbuka tersebut.
   const [openGroups, setOpenGroups] = useState(loadGroups);
 
   const activeGroupTitles = useMemo(
@@ -107,28 +107,42 @@ export default function Sidebar() {
   useEffect(() => {
     if (!activeGroupTitles.length) return;
 
+    // Halaman aktif menang: tutup grup lain, buka grup halaman aktif saja.
+    const [title] = activeGroupTitles;
+
     setOpenGroups((prev) => {
-      const next = { ...prev };
-      let changed = false;
+      if (prev[title] === true && !prev.__closed) return prev;
 
-      activeGroupTitles.forEach((title) => {
-        if (next[title] !== true) {
-          next[title] = true;
-          changed = true;
-        }
-      });
+      const next = { [title]: true };
 
-      return changed ? next : prev;
+      saveGroups(next);
+
+      return next;
     });
   }, [activeGroupTitles]);
 
-  const isGroupOpen = (title) =>
-    openGroups[title] !== undefined ? openGroups[title] : activeGroupTitles.includes(title);
+  const isGroupOpen = (title) => {
+    // __closed = pengguna menutup semua grup; jangan paksa buka grup halaman aktif.
+    if (openGroups.__closed) return false;
+
+    return openGroups[title] !== undefined
+      ? openGroups[title]
+      : activeGroupTitles.includes(title);
+  };
 
   const toggleGroup = (title) => {
     setOpenGroups((prev) => {
-      const next = { ...prev, [title]: !isGroupOpen(title) };
+      const sedangTerbuka = prev.__closed
+        ? false
+        : prev[title] !== undefined
+          ? prev[title]
+          : activeGroupTitles.includes(title);
+
+      // Akordeon: membuka satu grup menutup grup lain; klik grup terbuka = tutup semua.
+      const next = sedangTerbuka ? { __closed: true } : { [title]: true };
+
       saveGroups(next);
+
       return next;
     });
   };
