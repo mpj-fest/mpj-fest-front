@@ -12,6 +12,7 @@ import {
   Copy,
   Check,
   AlertTriangle,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -38,7 +39,10 @@ export default function VotingSetupPage() {
   const [copied, setCopied] = useState(false);
 
   const role = meData?.role || meData?.data?.role;
-  const isSuperAdmin = role === "super_admin";
+
+  // Reset suara boleh untuk Super Admin dan Admin Event (panitia lomba).
+  // Server tetap membatasi Admin Event hanya pada lomba yang dia kelola.
+  const isSuperAdmin = role === "super_admin" || role === "admin_event";
 
   // Tautan publik dibangun dari domain yang sedang dibuka (bukan localhost)
   // dan tetap tampil walau pengaturan belum pernah disimpan di sesi ini.
@@ -132,6 +136,30 @@ export default function VotingSetupPage() {
           <p className="mt-2 text-slate-500">
             Atur periode voting dan jumlah suara yang dapat diberikan peserta.
           </p>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {publicVotingUrl && (
+              <a
+                href={publicVotingUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+              >
+                <ExternalLink size={16} />
+                Buka Halaman Voting
+              </a>
+            )}
+
+            {isSuperAdmin && (
+              <a
+                href="#reset-suara"
+                className="inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
+              >
+                <RotateCcw size={16} />
+                Reset Suara
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
@@ -356,7 +384,7 @@ export default function VotingSetupPage() {
 
       {/* Reset suara — khusus Super Admin */}
       {isSuperAdmin && (
-        <div className="rounded-3xl border border-rose-200 bg-white p-6">
+        <div id="reset-suara" className="scroll-mt-24 rounded-3xl border border-rose-200 bg-white p-6">
           <div className="mb-1 flex items-center gap-2 font-semibold text-rose-600">
             <RotateCcw size={18} />
             Reset Suara
