@@ -248,9 +248,26 @@ export default function ReportsPage() {
                         <td className="py-3 pr-4">
                           <p className="font-medium text-slate-800">{event.event}</p>
                           <p className="text-xs text-slate-400">
-                            {rupiah(event.htm)} · kuota {event.kuota ?? "∞"}
+                            {event.harga_min === event.harga_max
+                              ? rupiah(event.harga_min ?? event.htm)
+                              : `${rupiah(event.harga_min)} – ${rupiah(event.harga_max)}`}
+                            {" · "}kuota {event.kuota ?? "∞"}
                             {event.kuota ? ` (${persen(event.peserta, event.kuota)}% terisi)` : ""}
+                            {event.diskon > 0 ? ` · potongan ${rupiah(event.diskon)}` : ""}
                           </p>
+                          {(event.gelombang || []).length > 0 && (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {event.gelombang.map((g) => (
+                                <span
+                                  key={g.label}
+                                  className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
+                                  title={`${g.jumlah} pendaftar · ${rupiah(g.harga)}`}
+                                >
+                                  {g.label} · {g.jumlah}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </td>
 
                         <td className="py-3 pr-4">

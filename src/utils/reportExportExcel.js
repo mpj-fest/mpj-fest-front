@@ -58,6 +58,9 @@ export const appendPesertaSheet = (wb, { event, peserta, sheetName, dibuatOleh }
     pic: p.pic_nama || "-",
     pic_wa: p.pic_whatsapp || "-",
     bayar: LABEL_BAYAR[p.status_pembayaran] || p.status_pembayaran || "-",
+    gelombang: p.gelombang || "-",
+    harga_gelombang: p.harga_gelombang || 0,
+    potongan: p.diskon || 0,
     tagihan: p.tagihan || 0,
     dibayar: p.nominal || 0,
     bukti: p.bukti_transfer ? "Ada" : "-",
@@ -90,6 +93,9 @@ export const appendPesertaSheet = (wb, { event, peserta, sheetName, dibuatOleh }
     { header: "PIC", key: "pic", width: 22 },
     { header: "WhatsApp PIC", key: "pic_wa", width: 16, align: "center" },
     { header: "Status Bayar", key: "bayar", width: 20, align: "center", tone: toneBayar },
+    { header: "Gelombang Harga", key: "gelombang", width: 16, align: "center" },
+    { header: "Harga Gelombang", key: "harga_gelombang", width: 15, align: "right", format: RP },
+    { header: "Potongan", key: "potongan", width: 13, align: "right", format: RP },
     { header: "Tagihan", key: "tagihan", width: 14, align: "right", format: RP },
     { header: "Dibayar", key: "dibayar", width: 14, align: "right", format: RP },
     { header: "Bukti Transfer", key: "bukti", width: 10, align: "center" },
@@ -113,7 +119,7 @@ export const appendPesertaSheet = (wb, { event, peserta, sheetName, dibuatOleh }
   return buildSheet(wb, sheetName, {
     title: `Daftar Peserta — ${event.nama}`,
     info: [
-      `Jenis: ${lomba ? "Lomba (peserta = lembaga)" : "Non-lomba (peserta = anggota)"}  ·  HTM: Rp ${Number(event.htm || 0).toLocaleString("id-ID")}  ·  Kuota: ${event.kuota ?? "tanpa batas"}`,
+      `Jenis: ${lomba ? "Lomba (peserta = lembaga)" : "Non-lomba (peserta = anggota)"}  ·  Harga: ${rentangHarga(event, peserta)}  ·  Kuota: ${event.kuota ?? "tanpa batas"}`,
       `Jadwal: ${wib(event.waktu_mulai, false)} – ${wib(event.waktu_selesai, false)}  ·  Lokasi: ${event.lokasi || "-"}`,
       `Total ${peserta.length} pendaftar  ·  ${lunas} lunas  ·  ${hadir} hadir${dibuatOleh ? `  ·  Dibuat oleh: ${dibuatOleh}` : ""}`,
       stamp(),
@@ -126,6 +132,19 @@ export const appendPesertaSheet = (wb, { event, peserta, sheetName, dibuatOleh }
 };
 
 const RP = '"Rp" #,##0';
+
+const rentangHarga = (event, peserta = []) => {
+  // Endpoint daftar peserta tidak mengirim harga_min/harga_max; turunkan dari
+  // nominal gelombang tiap baris supaya judul ekspor tetap jujur.
+  const nominal = peserta
+    .map((p) => Number(p.harga_gelombang || 0))
+    .filter((n) => n > 0);
+  const min = Number(event.harga_min || (nominal.length ? Math.min(...nominal) : 0));
+  const max = Number(event.harga_max || (nominal.length ? Math.max(...nominal) : 0));
+  if (!min && !max) return `Rp ${Number(event.htm || 0).toLocaleString("id-ID")}`;
+  if (min === max) return `Rp ${min.toLocaleString("id-ID")}`;
+  return `Rp ${min.toLocaleString("id-ID")} – Rp ${max.toLocaleString("id-ID")}`;
+};
 const hariIni = () => new Date().toISOString().slice(0, 10);
 const stamp = () => `Dicetak: ${wib(new Date())} WIB`;
 
@@ -166,7 +185,10 @@ export const exportRekapXlsx = async ({ events, total, perJenis, dibuatOleh, fes
     jenis: e.jenis === "lomba" ? "Lomba (lembaga)" : "Non-lomba (anggota)",
     jadwal: `${wib(e.waktu_mulai, false)} – ${wib(e.waktu_selesai, false)}`,
     lokasi: e.lokasi || "-",
-    htm: e.htm || 0,
+    harga: e.harga_min && e.harga_max
+      ? (e.harga_min === e.harga_max ? (e.harga_min || 0) : `Rp ${Number(e.harga_min).toLocaleString("id-ID")} – Rp ${Number(e.harga_max).toLocaleString("id-ID")}`)
+      : e.htm || 0,
+    gelombang: (e.gelombang || []).map((g) => `${g.label}: ${g.jumlah}`).join(", ") || "-",
     kuota: e.kuota ?? "Tanpa batas",
     peserta: e.peserta || 0,
     terisi: e.kuota ? persen(e.peserta, e.kuota) : "-",
@@ -196,7 +218,8 @@ export const exportRekapXlsx = async ({ events, total, perJenis, dibuatOleh, fes
       { header: "Jenis", key: "jenis", width: 20, align: "center" },
       { header: "Jadwal", key: "jadwal", width: 26, align: "center" },
       { header: "Lokasi", key: "lokasi", width: 30 },
-      { header: "HTM", key: "htm", width: 14, align: "right", format: RP },
+      { header: "Harga Gelombang", key: "harga", width: 24, align: "right" },
+      { header: "Sebaran Gelombang", key: "gelombang", width: 34 },
       { header: "Kuota", key: "kuota", width: 12, align: "center" },
       { header: "Pendaftar", key: "peserta", width: 11, align: "center" },
       { header: "Kuota Terisi", key: "terisi", width: 11, align: "center", format: "0%" },

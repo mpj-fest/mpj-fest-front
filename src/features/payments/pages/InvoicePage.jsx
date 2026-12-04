@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
 import { toast } from "sonner";
@@ -15,12 +15,73 @@ Check,
 Landmark,
 QrCode,
 MessageCircle,
+Clock,
 } from "lucide-react";
 
 import { useInvoice } from "../hooks/useInvoice";
 import StatusBadge from "../components/StatusBadge";
 import BuktiTransferCard from "../components/BuktiTransferCard";
 import LoadingState from "@/components/shared/LoadingState";
+
+const sisaWaktu = (iso) => {
+  const target = new Date(iso).getTime();
+  if (Number.isNaN(target)) return null;
+  return target - Date.now();
+};
+
+const formatSisa = (ms) => {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const jam = Math.floor(total / 3600);
+  const menit = Math.floor((total % 3600) / 60);
+  if (jam >= 24) {
+    const hari = Math.floor(jam / 24);
+    return `${hari} hari ${jam % 24} jam`;
+  }
+  return jam > 0 ? `${jam} jam ${menit} menit` : `${menit} menit`;
+};
+
+/** Hitung mundur tenggat bayar; berubah merah bila sudah lewat. */
+function BatasBayar({ iso, lunas }) {
+  const [sisa, setSisa] = useState(() => (iso ? sisaWaktu(iso) : null));
+
+  useEffect(() => {
+    if (!iso) return undefined;
+    setSisa(sisaWaktu(iso));
+    const timer = setInterval(() => setSisa(sisaWaktu(iso)), 30000);
+    return () => clearInterval(timer);
+  }, [iso]);
+
+  if (lunas || !iso || sisa === null) return null;
+
+  const lewat = sisa <= 0;
+
+  return (
+    <div
+      className={`mb-4 flex items-start gap-3 rounded-2xl border p-4 text-sm ${
+        lewat
+          ? "border-red-200 bg-red-50 text-red-700"
+          : "border-amber-200 bg-amber-50 text-amber-800"
+      }`}
+    >
+      <Clock size={18} className="mt-0.5 shrink-0" />
+      <p>
+        {lewat ? (
+          <>
+            <b>Batas waktu pembayaran sudah lewat.</b> Segera unggah bukti
+            transfer atau hubungi panitia — pendaftaran yang tidak dilunasi
+            akan dihanguskan dan kuotanya dibebaskan.
+          </>
+        ) : (
+          <>
+            <b>Selesaikan pembayaran dalam {formatSisa(sisa)}.</b> Pendaftaran
+            otomatis hangus bila lewat tenggat.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 export default function InvoicePage() {
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -240,6 +301,8 @@ const handleDownload = async () => {
 
             {/* PAYMENT */}
             <div>
+              <BatasBayar iso={invoice?.batas_bayar} lunas={isLunas} />
+
               <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
                 Detail Pembayaran
               </h3>
@@ -269,6 +332,7 @@ const handleDownload = async () => {
                             }
                           >
                             {row.event_name}
+                            {row.gelombang ? ` · ${row.gelombang}` : ""}
                           </span>
                           {diskonBaris > 0 && (
                             <span className="ml-2 text-xs font-medium text-emerald-700">
@@ -279,6 +343,11 @@ const handleDownload = async () => {
                           {hargaAwal > 0 && diskonBaris > 0 && (
                             <span className="ml-1 text-xs text-slate-400 line-through">
                               Rp {hargaAwal.toLocaleString("id-ID")}
+                            </span>
+                          )}
+                          {row.status_pembayaran === "expired" && (
+                            <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-xs font-semibold text-red-600">
+                              Hangus
                             </span>
                           )}
                           {row.kode_unik > 0 && (

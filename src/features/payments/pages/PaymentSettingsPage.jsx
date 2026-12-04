@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import api from "@/lib/axios";
 
 import {
   usePaymentConfig,
@@ -40,6 +41,8 @@ export default function PaymentSettingsPage() {
   const [refundEnabled, setRefundEnabled] = useState(false);
   const [cashbackEnabled, setCashbackEnabled] = useState(false);
   const [cashbackAmount, setCashbackAmount] = useState("");
+  const [batasBayarJam, setBatasBayarJam] = useState("24");
+  const [menerapkan, setMenerapkan] = useState(false);
 
   useEffect(() => {
     if (!config) return;
@@ -49,6 +52,9 @@ export default function PaymentSettingsPage() {
     setCashbackEnabled(!!config.cashback_enabled);
     setCashbackAmount(
       config.cashback_amount == null ? "" : String(config.cashback_amount),
+    );
+    setBatasBayarJam(
+      config.batas_bayar_jam == null ? "24" : String(config.batas_bayar_jam),
     );
   }, [config]);
 
@@ -73,6 +79,7 @@ export default function PaymentSettingsPage() {
     if (cashbackAmount !== "") {
       formData.append("cashback_amount", String(Number(cashbackAmount) || 0));
     }
+    formData.append("batas_bayar_jam", String(Number(batasBayarJam) || 0));
     formData.append("remove_qris", removeQris ? "1" : "0");
     validBanks.forEach((b, i) => {
       formData.append(`bank_accounts[${i}][bank_name]`, b.bank_name);
@@ -91,6 +98,18 @@ export default function PaymentSettingsPage() {
         toast.error(err?.response?.data?.message || "Gagal menyimpan.");
       },
     });
+  };
+
+  const terapkanKePendaftaranLama = async () => {
+    setMenerapkan(true);
+    try {
+      const { data } = await api.post("/payment-config/terapkan-batas-bayar");
+      toast.success(data?.message || "Tenggat diterapkan.");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal menerapkan tenggat.");
+    } finally {
+      setMenerapkan(false);
+    }
   };
 
   if (isLoading) {
@@ -376,6 +395,33 @@ export default function PaymentSettingsPage() {
               placeholder="150000"
               className={inputClass}
             />
+          </Field>
+
+          <Field label="Batas waktu pembayaran (jam)">
+            <input
+              value={batasBayarJam}
+              onChange={(e) =>
+                setBatasBayarJam(e.target.value.replace(/[^0-9]/g, ""))
+              }
+              inputMode="numeric"
+              placeholder="24"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Pendaftaran yang belum dibayar sampai batas ini otomatis
+              dihanguskan dan kuotanya dibebaskan.              Isi 0 untuk mematikan.
+            </p>
+            <button
+              type="button"
+              onClick={terapkanKePendaftaranLama}
+              disabled={menerapkan}
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+            >
+              {menerapkan ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : null}
+              Terapkan ke pendaftaran lama yang belum punya tenggat
+            </button>
           </Field>
         </div>
 

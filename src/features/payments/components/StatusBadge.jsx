@@ -3,6 +3,8 @@ const LABELS = {
   pending: "Menunggu Pembayaran",
   menunggu_verifikasi: "Menunggu Verifikasi",
   expire: "Kadaluarsa",
+  expired: "Hangus",
+  success: "Lunas",
   cancel: "Dibatalkan",
 };
 
@@ -11,6 +13,8 @@ const STYLES = {
   pending: "bg-amber-100 text-amber-700",
   menunggu_verifikasi: "bg-indigo-100 text-indigo-700",
   expire: "bg-red-100 text-red-600",
+  expired: "bg-red-100 text-red-600",
+  success: "bg-green-100 text-green-700",
   cancel: "bg-red-100 text-red-600",
 };
 
