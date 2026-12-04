@@ -33,19 +33,27 @@ const savePref = (v) => {
   }
 };
 
-const loadGroups = () => {
+// Akordeon: hanya satu judul grup tersimpan. Format lama (objek multi-grup)
+// dinormalkan ke satu judul supaya sidebar tidak terbuka dobel setelah update.
+const loadOpenGroup = () => {
   try {
     const raw = localStorage.getItem(GROUPS_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object" ? parsed : {};
+    if (!raw) return null;
+
+    const parsed = JSON.parse(raw);
+
+    if (typeof parsed === "string") return parsed;
+    if (!parsed || typeof parsed !== "object") return null;
+
+    return Object.keys(parsed).find((key) => key !== "__closed" && parsed[key] === true) || null;
   } catch {
-    return {};
+    return null;
   }
 };
 
-const saveGroups = (v) => {
+const saveOpenGroup = (title) => {
   try {
-    localStorage.setItem(GROUPS_KEY, JSON.stringify(v));
+    localStorage.setItem(GROUPS_KEY, JSON.stringify(title));
   } catch {
     /* abaikan */
   }
@@ -95,53 +103,34 @@ export default function Sidebar() {
     () => (typeof window !== "undefined" && window.innerWidth < AUTO_COLLAPSE_WIDTH) || loadPref(),
   );
 
-  // Grup terbuka bersifat akordeon: hanya SATU grup terbuka pada satu waktu.
-  // Grup yang memuat halaman aktif otomatis menjadi grup terbuka tersebut.
-  const [openGroups, setOpenGroups] = useState(loadGroups);
+  // Akordeon: satu judul grup terbuka (null = semua tertutup).
+  const [openGroup, setOpenGroup] = useState(loadOpenGroup);
 
   const activeGroupTitles = useMemo(
     () => menus.filter((m) => m.items && isGroupActive(m, location.pathname)).map((m) => m.title),
     [menus, location.pathname],
   );
 
+  // Pindah halaman → grup halaman aktif menjadi satu-satunya grup terbuka.
+  const activeGroupKey = activeGroupTitles.join("|");
+
   useEffect(() => {
-    if (!activeGroupTitles.length) return;
+    if (!activeGroupKey) return;
 
-    // Halaman aktif menang: tutup grup lain, buka grup halaman aktif saja.
-    const [title] = activeGroupTitles;
+    const title = activeGroupKey.split("|")[0];
 
-    setOpenGroups((prev) => {
-      if (prev[title] === true && !prev.__closed) return prev;
+    setOpenGroup(title);
+    saveOpenGroup(title);
+  }, [activeGroupKey]);
 
-      const next = { [title]: true };
-
-      saveGroups(next);
-
-      return next;
-    });
-  }, [activeGroupTitles]);
-
-  const isGroupOpen = (title) => {
-    // __closed = pengguna menutup semua grup; jangan paksa buka grup halaman aktif.
-    if (openGroups.__closed) return false;
-
-    return openGroups[title] !== undefined
-      ? openGroups[title]
-      : activeGroupTitles.includes(title);
-  };
+  const isGroupOpen = (title) => openGroup === title;
 
   const toggleGroup = (title) => {
-    setOpenGroups((prev) => {
-      const sedangTerbuka = prev.__closed
-        ? false
-        : prev[title] !== undefined
-          ? prev[title]
-          : activeGroupTitles.includes(title);
+    setOpenGroup((prev) => {
+      // Akordeon: buka satu grup menutup grup lain; klik grup terbuka = tutup semua.
+      const next = prev === title ? null : title;
 
-      // Akordeon: membuka satu grup menutup grup lain; klik grup terbuka = tutup semua.
-      const next = sedangTerbuka ? { __closed: true } : { [title]: true };
-
-      saveGroups(next);
+      saveOpenGroup(next);
 
       return next;
     });

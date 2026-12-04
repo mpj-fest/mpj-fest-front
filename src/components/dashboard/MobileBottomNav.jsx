@@ -21,7 +21,8 @@ import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions"
  */
 export default function MobileBottomNav() {
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState({});
+  // Akordeon: satu judul grup terbuka (null = semua tertutup).
+  const [openGroup, setOpenGroup] = useState(null);
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
 
@@ -51,13 +52,16 @@ export default function MobileBottomNav() {
 
   const activeGroup = menus.find((m) => m.items && isGroupActive(m, location.pathname));
 
-  const isGroupOpen = (menu) =>
-    openGroups[menu.title] !== undefined
-      ? openGroups[menu.title]
-      : activeGroup?.title === menu.title;
+  const isGroupOpen = (menu) => openGroup === menu.title;
 
   const toggleGroup = (title) =>
-    setOpenGroups((prev) => ({ ...prev, [title]: !(prev[title] ?? activeGroup?.title === title) }));
+    setOpenGroup((prev) => (prev === title ? null : title));
+
+  // Saat bottom-sheet dibuka, grup halaman aktif langsung terbuka (hanya satu).
+  const bukaSheet = () => {
+    setOpenGroup(activeGroup?.title ?? null);
+    setSheetOpen(true);
+  };
 
   return (
     <>
@@ -105,7 +109,7 @@ export default function MobileBottomNav() {
           {showMore && (
             <button
               type="button"
-              onClick={() => setSheetOpen(true)}
+              onClick={bukaSheet}
               aria-label="Menu lainnya"
               className="flex flex-1 flex-col items-center gap-1 rounded-2xl py-1 transition active:scale-95"
             >
