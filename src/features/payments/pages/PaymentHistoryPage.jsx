@@ -506,10 +506,47 @@ function AdminVotePurchases({ baseUrl }) {
 
   const items = allItems.filter((i) => i.status === "menunggu_verifikasi");
 
-  if (items.length === 0) return null;
+  // Riwayat tetap tampil setelah diverifikasi — sebelumnya baris hilang
+  // begitu disetujui sehingga admin mengira datanya lenyap.
+  const riwayat = allItems.filter((i) => i.status !== "menunggu_verifikasi");
+
+  if (allItems.length === 0) return null;
 
   const formatRp = (n) =>
     "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+  const formatWaktu = (v) =>
+    v
+      ? new Date(v).toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "-";
+
+  const badgeStatus = (status) => {
+    if (status === "settlement" || status === "success")
+      return {
+        label: "Disetujui",
+        cls: "bg-green-100 text-green-700 ring-green-200",
+      };
+    if (status === "ditolak" || status === "reject" || status === "failed")
+      return {
+        label: "Ditolak",
+        cls: "bg-red-100 text-red-600 ring-red-200",
+      };
+    if (status === "pending" || status === "menunggu_pembayaran")
+      return {
+        label: "Menunggu Dibayar",
+        cls: "bg-slate-100 text-slate-600 ring-slate-200",
+      };
+    return {
+      label: status || "-",
+      cls: "bg-slate-100 text-slate-600 ring-slate-200",
+    };
+  };
 
   const handleVerify = (id, action) => {
     const confirmMsg =
@@ -541,7 +578,10 @@ function AdminVotePurchases({ baseUrl }) {
             Pembelian Vote Berbayar
           </h2>
           <p className="text-sm text-slate-500">
-            {items.length} pembelian menunggu verifikasi bukti
+            {items.length > 0
+              ? `${items.length} pembelian menunggu verifikasi bukti`
+              : "Tidak ada pembelian yang menunggu verifikasi"}
+            {riwayat.length > 0 && ` • ${riwayat.length} sudah diverifikasi`}
           </p>
         </div>
       </div>
@@ -598,6 +638,60 @@ function AdminVotePurchases({ baseUrl }) {
           </div>
         ))}
       </div>
+
+      {riwayat.length > 0 && (
+        <details className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+          <summary className="cursor-pointer text-sm font-bold text-slate-700">
+            Riwayat verifikasi ({riwayat.length}) — klik untuk lihat
+          </summary>
+
+          <div className="mt-3 space-y-2">
+            {riwayat.map((item) => {
+              const badge = badgeStatus(item.status);
+
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-800">
+                      {item.voting?.event?.nama || "Event"}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {item.voter_nama || "-"}
+                      {item.voter_email ? ` • ${item.voter_email}` : ""}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {item.qty} vote = {formatRp(item.amount)} •{" "}
+                      {formatWaktu(item.updated_at || item.created_at)}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-black ring-1 ${badge.cls}`}
+                  >
+                    {badge.label}
+                  </span>
+
+                  {item.proof_path && (
+                    <a
+                      href={
+                        item.proof_url || `${baseUrl}/storage/${item.proof_path}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-green-300 hover:text-green-700"
+                    >
+                      Bukti
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

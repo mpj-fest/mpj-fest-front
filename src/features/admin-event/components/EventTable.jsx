@@ -140,7 +140,21 @@ export default function EventTable({ events }) {
               </div>
             </div>
             {/* Action */}
-            <div className="relative">
+            <div className="relative flex flex-wrap items-center gap-2">
+              {/* Tombol langsung: menu Manage sering terlewat, padahal
+                  pengaturan voting paling sering dibuka panitia. */}
+              {event.jenis === "lomba" && (
+                <button
+                  onClick={() =>
+                    navigate(`/admin-event/events/${event.id}/voting`)
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                >
+                  <Vote size={16} />
+                  Kelola Voting
+                </button>
+              )}
+
               <button
                 onClick={() =>
                   setOpenMenu(openMenu === event.id ? null : event.id)

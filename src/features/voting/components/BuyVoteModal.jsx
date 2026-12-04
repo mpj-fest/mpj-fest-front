@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  CreditCard,
+  Check,
+  Copy,
   ImageIcon,
   Landmark,
   Loader2,
@@ -35,10 +36,21 @@ export default function BuyVoteModal({
 
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [copied, setCopied] = useState("");
 
   useEffect(() => {
     if (open) setFile(null);
   }, [open]);
+
+  const copy = async (text, key) => {
+    try {
+      await navigator.clipboard.writeText(String(text));
+      setCopied(key);
+      setTimeout(() => setCopied(""), 1600);
+    } catch {
+      toast.error("Gagal menyalin — salin manual ya.");
+    }
+  };
 
   if (!open) return null;
 
@@ -51,6 +63,13 @@ export default function BuyVoteModal({
   const handleUpload = async (e) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
+
+    // Batas 5 MB — sama dengan aturan di server.
+    if (selected.size > 5 * 1024 * 1024) {
+      toast.error("Ukuran bukti maksimal 5 MB. Kompres dulu fotonya.");
+      e.target.value = "";
+      return;
+    }
 
     setFile(selected);
     setSubmitting(true);
@@ -104,6 +123,33 @@ export default function BuyVoteModal({
 
         {/* CARA BAYAR */}
         <div className="mt-6 space-y-4">
+          {/* Nominal + tombol salin */}
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-wide text-emerald-700">
+                Nominal Transfer (1 vote)
+              </p>
+              <p className="text-lg font-black text-slate-900">
+                {formatRp(pricePerVote)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => copy(pricePerVote, "nominal")}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-emerald-700 shadow-sm ring-1 ring-emerald-200 transition hover:bg-emerald-50"
+            >
+              {copied === "nominal" ? (
+                <>
+                  <Check size={13} /> Tersalin
+                </>
+              ) : (
+                <>
+                  <Copy size={13} /> Salin nominal
+                </>
+              )}
+            </button>
+          </div>
+
           {banks.length > 0 && (
             <div className="grid gap-2.5 sm:grid-cols-2">
               {banks.map((b, i) => (
@@ -114,7 +160,7 @@ export default function BuyVoteModal({
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-slate-100">
                     <Landmark size={18} />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">
                       {b.bank_name}
                     </p>
@@ -125,6 +171,18 @@ export default function BuyVoteModal({
                       a.n. {b.account_holder || "-"}
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => copy(b.account_number, "rek-" + i)}
+                    aria-label={`Salin nomor rekening ${b.bank_name}`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-100 transition hover:text-emerald-600"
+                  >
+                    {copied === "rek-" + i ? (
+                      <Check size={15} className="text-emerald-600" />
+                    ) : (
+                      <Copy size={15} />
+                    )}
+                  </button>
                 </div>
               ))}
             </div>
@@ -173,7 +231,7 @@ export default function BuyVoteModal({
             ) : (
               <>
                 <Send size={18} />
-                Unggah Bukti Pembayaran (1 vote = {formatRp(pricePerVote)})
+                Unggah Bukti Pembayaran — maks. 5 MB
               </>
             )}
             <input

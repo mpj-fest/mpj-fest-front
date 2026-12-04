@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -12,6 +12,7 @@ import {
   ImageOff,
   Loader2,
   Users,
+  Eye,
 } from "lucide-react";
 
 import usePublicVoting from "@/hooks/usePublicVoting";
@@ -20,6 +21,7 @@ import useVotingAuth from "@/hooks/useVotingAuth";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingState from "@/components/shared/LoadingState";
 import BuyVoteModal from "../components/BuyVoteModal";
+import KaryaDetailModal from "../components/KaryaDetailModal";
 
 const RANK_BADGE = [
   "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] text-white shadow-md shadow-amber-400/30",
@@ -64,6 +66,7 @@ export default function PublicVotingPage() {
   const [votedId, setVotedId] = useState(null);
   const [buyOpen, setBuyOpen] = useState(false);
   const [buyPrice, setBuyPrice] = useState(0);
+  const [detailId, setDetailId] = useState(null);
 
   const ITEMS_PER_PAGE = 8;
 
@@ -110,6 +113,38 @@ export default function PublicVotingPage() {
     }
   };
 
+  const event = data || {};
+
+  const {
+    event_name,
+    submissions = [],
+    voting_status,
+    harga_vote = 0,
+    me = null,
+    tampil_hasil: tampilHasil = false,
+  } = event;
+
+  // Daftar id karya yang sudah divote — dikirim server supaya status kartu
+  // tidak kembali ke "belum vote" setelah halaman dimuat ulang.
+  const votedIds = useMemo(() => {
+    const dariServer = me?.voted_submission_ids || [];
+
+    return new Set(votedId ? [...dariServer, votedId] : dariServer);
+  }, [me, votedId]);
+
+  const sortedSubmissions = useMemo(() => {
+    const list = [...submissions];
+
+    // Saat hasil belum dibuka, urutan suara TIDAK boleh jadi patokan.
+    if (!tampilHasil) return list.sort((a, b) => a.id - b.id);
+
+    return list.sort(
+      (a, b) => Number(b.votes_count || 0) - Number(a.votes_count || 0),
+    );
+  }, [submissions, tampilHasil]);
+
+  const detailKarya = sortedSubmissions.find((item) => item.id === detailId);
+
   if (loading) {
     return <LoadingState label="Memuat karya…" />;
   }
@@ -126,21 +161,7 @@ export default function PublicVotingPage() {
     );
   }
 
-  const event = data || {};
-
-  const {
-    event_name,
-    submissions = [],
-    voting_status,
-    harga_vote = 0,
-    me = null,
-  } = event;
-
   const isOpen = voting_status === "open";
-
-  const sortedSubmissions = [...submissions].sort(
-    (a, b) => Number(b.votes_count || 0) - Number(a.votes_count || 0),
-  );
 
   const totalVotes = sortedSubmissions.reduce(
     (acc, item) => acc + Number(item.votes_count || 0),
@@ -158,384 +179,423 @@ export default function PublicVotingPage() {
     Math.ceil(sortedSubmissions.length / ITEMS_PER_PAGE),
   );
 
+  const sisaKuota = me?.sisa_kuota ?? me?.free_left ?? 0;
+
   return (
     <>
       <section className="relative min-h-screen overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
-      {/* dekorasi latar */}
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-green-50 via-white to-yellow-50">
-        <div className="absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-green-200/40 blur-3xl" />
-        <div className="absolute bottom-0 -left-20 h-96 w-96 rounded-full bg-yellow-200/40 blur-3xl" />
-      </div>
+        {/* dekorasi latar */}
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-green-50 via-white to-yellow-50">
+          <div className="absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-green-200/40 blur-3xl" />
+          <div className="absolute bottom-0 -left-20 h-96 w-96 rounded-full bg-yellow-200/40 blur-3xl" />
+        </div>
 
-      <div className="mx-auto max-w-6xl">
-        {/* ─── HERO PANEL GRADIEN ─── */}
-        <div
-          className={`relative overflow-hidden rounded-[36px] px-6 py-12 text-center text-white shadow-2xl md:px-14 md:py-14 ${
-            isOpen
-              ? "bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#143927] shadow-green-600/25"
-              : "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 shadow-slate-700/25"
-          }`}
-        >
-          {/* ornamen */}
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[28px] border-white/10" />
+        <div className="mx-auto max-w-6xl">
+          {/* ─── HERO PANEL GRADIEN ─── */}
           <div
-            className={`pointer-events-none absolute -bottom-24 -left-14 h-64 w-64 rounded-full blur-2xl ${
-              isOpen ? "bg-yellow-300/20" : "bg-indigo-400/20"
+            className={`relative overflow-hidden rounded-[36px] px-6 py-12 text-center text-white shadow-2xl md:px-14 md:py-14 ${
+              isOpen
+                ? "bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#143927] shadow-green-600/25"
+                : "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 shadow-slate-700/25"
             }`}
-          />
+          >
+            {/* ornamen */}
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[28px] border-white/10" />
+            <div
+              className={`pointer-events-none absolute -bottom-24 -left-14 h-64 w-64 rounded-full blur-2xl ${
+                isOpen ? "bg-yellow-300/20" : "bg-indigo-400/20"
+              }`}
+            />
 
-          <div className="relative">
-            <div className="flex justify-center">
-              {isOpen ? (
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/25">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-300 opacity-80" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-yellow-300" />
-                  </span>
-                  Voting Sedang Berlangsung
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/20">
-                  <Lock size={14} />
-                  Voting Ditutup
-                </span>
-              )}
-            </div>
-
-            <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl md:text-5xl">
-              {event_name}
-            </h1>
-
-            <p className="mx-auto mt-4 max-w-xl text-white">
-              Pilih karya favoritmu dan dukung peserta terbaik.
-            </p>
-
-            {/* mini stats */}
-            <div className="mx-auto mt-8 flex max-w-md flex-wrap items-center justify-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
-                <Sparkles size={15} className="text-yellow-300" />
-                {sortedSubmissions.length} Karya
-              </span>
-
-              <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
-                <Trophy size={15} className="text-yellow-300" />
-                {totalVotes} Suara
-              </span>
-
-              {isLoggedIn && me && (
-                <>
-                  <span
-                    className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-bold text-white ring-1 ${
-                      me.free_left > 0
-                        ? "bg-white/15 ring-white/20"
-                        : "bg-amber-400/20 ring-amber-200/40 text-amber-100"
-                    }`}
-                  >
-                    <Vote size={15} className={me.free_left > 0 ? "text-green-300" : "text-amber-200"} />
-                    {me.free_left > 0
-                      ? `Sisa Kuota Gratis: ${me.free_left}`
-                      : harga_vote > 0
-                        ? "Kuota Gratis Habis • Berbayar"
-                        : "Kuota Voting Habis"}
-                  </span>
-
-                  {me.pending_purchases?.length > 0 && (
-                    <span className="inline-flex items-center gap-2 rounded-2xl bg-indigo-400/20 px-4 py-2 text-sm font-bold text-indigo-100 ring-1 ring-indigo-200/40">
-                      <Loader2 size={15} className="animate-spin" />
-                      Bukti {me.pending_purchases.length} pembelian sedang
-                      diverifikasi
+            <div className="relative">
+              <div className="flex justify-center">
+                {isOpen ? (
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/25">
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-300 opacity-80" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-yellow-300" />
                     </span>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div className="mt-8">
-              <Link
-                to="/v"
-                className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-5 py-2.5 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25"
-              >
-                <ArrowLeft size={16} />
-                Kembali ke Daftar Event
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── BANNER AUTH ─── */}
-        <div
-          className={`relative mt-6 overflow-hidden rounded-[28px] border p-5 shadow-sm sm:p-6 ${
-            isLoggedIn
-              ? "border-green-200 bg-gradient-to-r from-green-50 via-emerald-50/60 to-white"
-              : "border-slate-200 bg-white/85 backdrop-blur"
-          }`}
-        >
-          {isLoggedIn ? (
-            <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30">
-                  <ShieldCheck size={24} />
-                </div>
-
-                <div>
-                  <p className="font-black text-slate-900">
-                    Akun Terverifikasi
-                  </p>
-                  <p className="text-sm text-slate-500">
-                    Anda sudah login — silakan pilih karya favorit!
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-50"
-              >
-                <LogOut size={15} />
-                Logout
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/25">
-                  <Users size={22} />
-                </div>
-
-                <div>
-                  <p className="font-black text-slate-900">
-                    Login untuk Memberikan Suara
-                  </p>
-                  <p className="text-sm text-slate-500">
-                    Gunakan akun Google Anda — cepat & tanpa ribet.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={handleLogin}
-                disabled={loginLoading}
-                className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-green-300 hover:shadow-md disabled:opacity-60 sm:w-auto"
-              >
-                {loginLoading ? (
-                  <>
-                    <Loader2 size={17} className="animate-spin" />
-                    Memproses…
-                  </>
+                    Voting Sedang Berlangsung
+                  </span>
                 ) : (
-                  <>
-                    <GoogleIcon size={18} />
-                    Login dengan Google
-                  </>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/20">
+                    <Lock size={14} />
+                    Voting Ditutup
+                  </span>
                 )}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {!isOpen && (
-          <div className="mx-auto mt-6 flex max-w-2xl items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50/80 px-6 py-4 text-center text-sm font-semibold text-red-600">
-            <Lock size={16} className="shrink-0" />
-            Voting belum aktif atau sudah ditutup — kamu tetap bisa melihat
-            perolehan suara.
-          </div>
-        )}
-
-        {/* ─── DAFTAR KARYA ─── */}
-        <div className="mt-10">
-          {sortedSubmissions.length === 0 ? (
-            <div className="relative mx-auto max-w-lg overflow-hidden rounded-[32px] border border-white/70 bg-white/85 p-12 text-center shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-xl">
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e4b93a] via-[#e4b93a] to-[#c88f1e]" />
-
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-50 ring-1 ring-amber-100">
-                <ImageOff size={34} className="text-amber-500" />
               </div>
 
-              <h3 className="mt-6 text-2xl font-black text-slate-900">
-                Belum Ada Karya
-              </h3>
+              <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl md:text-5xl">
+                {event_name}
+              </h1>
 
-              <p className="mx-auto mt-3 max-w-sm leading-relaxed text-slate-500">
-                Peserta belum mengirimkan karya untuk event ini. Yuk kembali
-                lagi nanti — atau jelajahi event voting lainnya.
+              <p className="mx-auto mt-4 max-w-xl text-white">
+                Pilih karya favoritmu dan dukung peserta terbaik.
               </p>
 
-              <Link
-                to="/v"
-                className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
-              >
-                <ArrowLeft size={16} />
-                Lihat Event Lain
-              </Link>
-            </div>
-          ) : (
-            <>
-              <div className="mb-6 flex items-center justify-between px-1">
-                <h2 className="text-xl font-black text-slate-900 sm:text-2xl">
-                  Karya Peserta
-                </h2>
-                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
-                  {sortedSubmissions.length} karya
+              {/* mini stats */}
+              <div className="mx-auto mt-8 flex max-w-md flex-wrap items-center justify-center gap-3">
+                <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
+                  <Sparkles size={15} className="text-yellow-300" />
+                  {sortedSubmissions.length} Karya
                 </span>
+
+                {tampilHasil ? (
+                  <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
+                    <Trophy size={15} className="text-yellow-300" />
+                    {totalVotes} Suara
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
+                    <Eye size={15} className="text-yellow-300" />
+                    Hasil suara diumumkan saat voting ditutup
+                  </span>
+                )}
+
+                {isLoggedIn && me && (
+                  <>
+                    <span
+                      className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-bold text-white ring-1 ${
+                        sisaKuota > 0
+                          ? "bg-white/15 ring-white/20"
+                          : "bg-amber-400/20 ring-amber-200/40 text-amber-100"
+                      }`}
+                    >
+                      <Vote
+                        size={15}
+                        className={
+                          sisaKuota > 0 ? "text-green-300" : "text-amber-200"
+                        }
+                      />
+                      {sisaKuota > 0
+                        ? `Sisa Kuota: ${sisaKuota}`
+                        : harga_vote > 0
+                          ? "Kuota Gratis Habis • Berbayar"
+                          : "Kuota Voting Habis"}
+                    </span>
+
+                    {me.pending_purchases?.length > 0 && (
+                      <span className="inline-flex items-center gap-2 rounded-2xl bg-indigo-400/20 px-4 py-2 text-sm font-bold text-indigo-100 ring-1 ring-indigo-200/40">
+                        <Loader2 size={15} className="animate-spin" />
+                        Bukti {me.pending_purchases.length} pembelian sedang
+                        diverifikasi
+                      </span>
+                    )}
+                  </>
+                )}
               </div>
 
-              <div className="grid gap-6 md:grid-cols-2">
-                {paginatedSubmissions.map((item, index) => {
-                  const coverUrl = item.file_url
-                    ? `${baseUrl}${item.file_url}`
-                    : null;
-                  const rank = startIndex + index + 1;
-                  const isVoted = votedId === item.id;
-                  const nama =
-                    item.registration?.institution?.nama ||
-                    item.registration?.user?.nama ||
-                    "Peserta";
-                  const pesantren =
-                    item.registration?.institution?.nama
+              <div className="mt-8">
+                <Link
+                  to="/v"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-5 py-2.5 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25"
+                >
+                  <ArrowLeft size={16} />
+                  Kembali ke Daftar Event
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* ─── BANNER AUTH ─── */}
+          <div
+            className={`relative mt-6 overflow-hidden rounded-[28px] border p-5 shadow-sm sm:p-6 ${
+              isLoggedIn
+                ? "border-green-200 bg-gradient-to-r from-green-50 via-emerald-50/60 to-white"
+                : "border-slate-200 bg-white/85 backdrop-blur"
+            }`}
+          >
+            {isLoggedIn ? (
+              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30">
+                    <ShieldCheck size={24} />
+                  </div>
+
+                  <div>
+                    <p className="font-black text-slate-900">
+                      Akun Terverifikasi
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      Anda sudah login — silakan pilih karya favorit!
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-50"
+                >
+                  <LogOut size={15} />
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/25">
+                    <Users size={22} />
+                  </div>
+
+                  <div>
+                    <p className="font-black text-slate-900">
+                      Login untuk Memberikan Suara
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      Gunakan akun Google Anda — cepat & tanpa ribet.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleLogin}
+                  disabled={loginLoading}
+                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-green-300 hover:shadow-md disabled:opacity-60 sm:w-auto"
+                >
+                  {loginLoading ? (
+                    <>
+                      <Loader2 size={17} className="animate-spin" />
+                      Memproses…
+                    </>
+                  ) : (
+                    <>
+                      <GoogleIcon size={18} />
+                      Login dengan Google
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {!isOpen && (
+            <div className="mx-auto mt-6 flex max-w-2xl items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50/80 px-6 py-4 text-center text-sm font-semibold text-red-600">
+              <Lock size={16} className="shrink-0" />
+              Voting belum aktif atau sudah ditutup — kamu tetap bisa melihat
+              perolehan suara.
+            </div>
+          )}
+
+          {/* ─── DAFTAR KARYA ─── */}
+          <div className="mt-10">
+            {sortedSubmissions.length === 0 ? (
+              <div className="relative mx-auto max-w-lg overflow-hidden rounded-[32px] border border-white/70 bg-white/85 p-12 text-center shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-xl">
+                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e4b93a] via-[#e4b93a] to-[#c88f1e]" />
+
+                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-50 ring-1 ring-amber-100">
+                  <ImageOff size={34} className="text-amber-500" />
+                </div>
+
+                <h3 className="mt-6 text-2xl font-black text-slate-900">
+                  Belum Ada Karya
+                </h3>
+
+                <p className="mx-auto mt-3 max-w-sm leading-relaxed text-slate-500">
+                  Peserta belum mengirimkan karya untuk event ini. Yuk kembali
+                  lagi nanti — atau jelajahi event voting lainnya.
+                </p>
+
+                <Link
+                  to="/v"
+                  className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+                >
+                  <ArrowLeft size={16} />
+                  Lihat Event Lain
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="mb-6 flex items-center justify-between px-1">
+                  <h2 className="text-xl font-black text-slate-900 sm:text-2xl">
+                    Karya Peserta
+                  </h2>
+                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
+                    {sortedSubmissions.length} karya
+                  </span>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-2">
+                  {paginatedSubmissions.map((item, index) => {
+                    const coverUrl = item.file_url
+                      ? `${baseUrl}${item.file_url}`
+                      : null;
+                    const rank = startIndex + index + 1;
+                    const isVoted = votedIds.has(item.id);
+                    const nama =
+                      item.registration?.institution?.nama ||
+                      item.registration?.user?.nama ||
+                      "Peserta";
+                    const pesantren = item.registration?.institution?.nama
                       ? item.registration?.user?.nama
                         ? `Anggota: ${item.registration.user.nama}`
                         : "Lembaga"
                       : item.registration?.user?.pesantren || "";
-                  const votes = Number(item.votes_count || 0);
-                  const rankClass =
-                    RANK_BADGE[rank - 1] || RANK_BADGE[3];
+                    const votes = Number(item.votes_count || 0);
+                    const rankClass = RANK_BADGE[rank - 1] || RANK_BADGE[3];
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="group relative flex flex-col overflow-hidden rounded-[28px] border border-slate-200/70 bg-white/90 shadow-[0_10px_35px_rgba(15,23,42,0.06)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
-                    >
-                      {/* ranking badge */}
-                      <div className="absolute left-5 top-5 z-20">
-                        <span
-                          className={`inline-flex min-w-[74px] items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black ${rankClass}`}
-                        >
-                          <Trophy size={12} />
-                          #{rank}
-                        </span>
-                      </div>
-
-                      {/* votes bubble */}
-                      <div className="absolute right-5 top-5 z-20">
-                        <div className="flex items-center gap-1.5 rounded-full bg-slate-900/70 px-3.5 py-1.5 text-white shadow-lg backdrop-blur">
-                          <Vote size={13} className="text-green-300" />
-                          <span className="text-sm font-black">{votes}</span>
-                        </div>
-                      </div>
-
-                      {/* cover */}
-                      <div className="relative h-56 w-full overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
-                        {coverUrl ? (
-                          <img
-                            src={coverUrl}
-                            alt={`Karya ${nama}`}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-300">
-                            <ImageOff size={40} />
-                            <span className="text-xs font-medium">
-                              Tanpa cover
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={() => setDetailId(item.id)}
+                        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[28px] border border-slate-200/70 bg-white/90 shadow-[0_10px_35px_rgba(15,23,42,0.06)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
+                      >
+                        {/* ranking badge — hanya setelah hasil dibuka */}
+                        {tampilHasil && (
+                          <div className="absolute left-5 top-5 z-20">
+                            <span
+                              className={`inline-flex min-w-[74px] items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black ${rankClass}`}
+                            >
+                              <Trophy size={12} />#{rank}
                             </span>
                           </div>
                         )}
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/40 to-transparent" />
-                      </div>
 
-                      {/* info peserta */}
-                      <div className="flex flex-1 flex-col p-5 sm:p-6">
-                        <div className="flex items-center gap-3.5">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-lg font-black text-white shadow-md shadow-green-500/25">
-                            {nama.charAt(0).toUpperCase()}
+                        {/* votes bubble — hanya setelah hasil dibuka */}
+                        {tampilHasil && (
+                          <div className="absolute right-5 top-5 z-20">
+                            <div className="flex items-center gap-1.5 rounded-full bg-slate-900/70 px-3.5 py-1.5 text-white shadow-lg backdrop-blur">
+                              <Vote size={13} className="text-green-300" />
+                              <span className="text-sm font-black">{votes}</span>
+                            </div>
                           </div>
+                        )}
 
-                          <div className="min-w-0">
-                            <h3 className="truncate font-black text-slate-900">
-                              {nama}
-                            </h3>
-                            <p className="truncate text-sm text-slate-500">
-                              {pesantren || "-"}
-                            </p>
-                          </div>
+                        {/* cover — tinggi mengikuti bentuk berkas (potret/landscape)
+                            dan gambar tampil utuh, tidak dipotong */}
+                        <div className="relative flex min-h-[190px] w-full items-center justify-center overflow-hidden bg-slate-900/90">
+                          {coverUrl ? (
+                            <img
+                              src={coverUrl}
+                              alt={`Karya ${nama}`}
+                              loading="lazy"
+                              className="max-h-[420px] w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                            />
+                          ) : (
+                            <div className="flex h-48 w-full flex-col items-center justify-center gap-2 text-slate-400">
+                              <ImageOff size={40} />
+                              <span className="text-xs font-medium">
+                                Tanpa cover
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/50 to-transparent" />
+
+                          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-700 shadow">
+                            <Eye size={12} /> Lihat detail
+                          </span>
                         </div>
 
+                        {/* info peserta */}
+                        <div className="flex flex-1 flex-col p-5 sm:p-6">
+                          <div className="flex items-center gap-3.5">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-lg font-black text-white shadow-md shadow-green-500/25">
+                              {nama.charAt(0).toUpperCase()}
+                            </div>
+
+                            <div className="min-w-0">
+                              <h3 className="truncate font-black text-slate-900">
+                                {item.judul_karya || nama}
+                              </h3>
+                              <p className="truncate text-sm text-slate-500">
+                                {nama}
+                                {pesantren && pesantren !== "Lembaga"
+                                  ? ` • ${pesantren}`
+                                  : ""}
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleVote(item.id);
+                            }}
+                            disabled={!isLoggedIn || voteLoading || !isOpen}
+                            className={`mt-5 w-full rounded-2xl py-3.5 text-sm font-black transition-all duration-300 disabled:cursor-not-allowed ${
+                              isVoted
+                                ? "bg-green-100 text-green-700 ring-1 ring-green-300"
+                                : "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25 hover:scale-[1.01] hover:shadow-xl disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none"
+                            }`}
+                          >
+                            {isVoted ? (
+                              "✓ Sudah Di-vote"
+                            ) : voteLoading ? (
+                              "Memproses…"
+                            ) : (
+                              <>
+                                <Vote
+                                  size={15}
+                                  className="mr-1.5 inline-block"
+                                />
+                                {!isLoggedIn
+                                  ? "Login untuk Vote"
+                                  : "Vote Karya Ini"}
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                      className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
+                    >
+                      ← Prev
+                    </button>
+
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                      (num) => (
                         <button
-                          onClick={() => handleVote(item.id)}
-                          disabled={
-                            !isLoggedIn ||
-                            voteLoading ||
-                            !isOpen ||
-                            isVoted
-                          }
-                          className={`mt-5 w-full rounded-2xl py-3.5 text-sm font-black transition-all duration-300 disabled:cursor-not-allowed ${
-                            isVoted
-                              ? "bg-green-100 text-green-700 ring-1 ring-green-300"
-                              : "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25 hover:scale-[1.01] hover:shadow-xl disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none"
+                          key={num}
+                          onClick={() => setPage(num)}
+                          className={`h-11 w-11 rounded-2xl text-sm font-black transition ${
+                            page === num
+                              ? "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30"
+                              : "border border-slate-200 bg-white text-slate-600 hover:border-green-300"
                           }`}
                         >
-                          {isVoted ? (
-                            "✓ Sudah Di-vote"
-                          ) : voteLoading ? (
-                            "Memproses…"
-                          ) : (
-                            <>
-                              <Vote
-                                size={15}
-                                className="mr-1.5 inline-block"
-                              />
-                              {!isLoggedIn
-                                ? "Login untuk Vote"
-                                : "Vote Karya Ini"}
-                            </>
-                          )}
+                          {num}
                         </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                      ),
+                    )}
 
-              {/* pagination */}
-              {totalPages > 1 && (
-                <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
-                  >
-                    ← Prev
-                  </button>
-
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                    (num) => (
-                      <button
-                        key={num}
-                        onClick={() => setPage(num)}
-                        className={`h-11 w-11 rounded-2xl text-sm font-black transition ${
-                          page === num
-                            ? "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30"
-                            : "border border-slate-200 bg-white text-slate-600 hover:border-green-300"
-                        }`}
-                      >
-                        {num}
-                      </button>
-                    ),
-                  )}
-
-                  <button
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
-                  >
-                    Next →
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+                    <button
+                      onClick={() =>
+                        setPage((p) => Math.min(totalPages, p + 1))
+                      }
+                      disabled={page === totalPages}
+                      className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
+                    >
+                      Next →
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* MODAL DETAIL KARYA */}
+      <KaryaDetailModal
+        karya={detailKarya}
+        onClose={() => setDetailId(null)}
+        onVote={handleVote}
+        isLoggedIn={isLoggedIn}
+        isOpen={isOpen}
+        sudahDivote={detailKarya ? votedIds.has(detailKarya.id) : false}
+        tampilHasil={tampilHasil}
+        voteLoading={voteLoading}
+        baseUrl={baseUrl}
+      />
 
       {/* MODAL BELI VOTE TAMBAHAN */}
       <BuyVoteModal
