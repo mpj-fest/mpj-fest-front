@@ -14,6 +14,7 @@ import {
   CalendarX2,
   VideoOff,
   BarChart3,
+  Lock,
 } from "lucide-react";
 
 import usePublicEvents from "@/hooks/usePublicEvents";
@@ -66,7 +67,13 @@ export default function PublicEventPage() {
 
   const selectedEvent = activeEvents[activeIndex];
 
-  const { data: leaderboard } = useEventLeaderboard(selectedEvent?.id);
+  // Peringkat hanya boleh tampil bila panitia menyalakan "Tampilkan Hasil".
+  // Dulu papan peringkat selalu terbuka (dan tetap terbuka walau suara direset).
+  const tampilHasil = Boolean(selectedEvent?.voting?.tampil_hasil);
+
+  const { data: leaderboard } = useEventLeaderboard(
+    tampilHasil ? selectedEvent?.id : null,
+  );
 
   const podium = (leaderboard || []).slice(0, 3);
 
@@ -133,7 +140,7 @@ export default function PublicEventPage() {
             </h1>
 
             <p className="mx-auto mt-4 max-w-xl text-white">
-              Pilih event aktif dan pantau leaderboard voting secara real-time.
+              Pilih event aktif dan berikan suara untuk karya favoritmu.
             </p>
 
             {/* mini stats */}
@@ -198,7 +205,8 @@ export default function PublicEventPage() {
           </button>
         </div>
 
-        {/* ─── PODIUM JUARA ─── */}
+        {/* ─── PODIUM JUARA (hanya setelah hasil dibuka panitia) ─── */}
+        {tampilHasil ? (
         <div className="rounded-[32px] border border-white/70 bg-white/80 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-xl md:p-10">
           <div className="text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-sm font-bold text-amber-700 ring-1 ring-amber-200">
@@ -295,6 +303,18 @@ export default function PublicEventPage() {
             </div>
           )}
         </div>
+        ) : (
+          <div className="rounded-[32px] border border-slate-200 bg-white/80 p-8 text-center shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-xl">
+            <Lock size={28} className="mx-auto text-slate-400" />
+            <h2 className="mt-3 text-xl font-black text-slate-900">
+              Peringkat Belum Dibuka
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500">
+              Jumlah suara dan urutan karya disembunyikan sampai panitia
+              membuka hasil voting. Kamu tetap bisa memberi suara.
+            </p>
+          </div>
+        )}
 
         {/* ─── DAFTAR EVENT ─── */}
         <div>

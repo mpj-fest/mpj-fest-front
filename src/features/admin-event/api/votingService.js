@@ -18,6 +18,12 @@ export const getVoting = async (eventId) => {
   return data;
 };
 
+export const getVoteVoters = async (eventId) => {
+  const { data } = await api.get(`/admin-event/events/${eventId}/voters`);
+
+  return data;
+};
+
 export const getLeaderboard = async (eventId, sort = "votes") => {
   const { data } = await api.get(`/admin-event/events/${eventId}/leaderboard`, {
     params: {
