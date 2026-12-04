@@ -5,6 +5,7 @@ import { FileText, Sparkles, ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { useSubmissions } from "../hooks/useSubmissions";
+import { useEvents } from "../hooks/useEvents";
 
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
 import ListEmpty from "@/components/shared/ListEmpty";
@@ -13,6 +14,7 @@ export default function SubmissionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const festivalId = searchParams.get("festival_id");
+  const eventId = searchParams.get("event_id");
 
   const { data: festivalData } = usePublicFestivals();
 
@@ -46,7 +48,19 @@ export default function SubmissionsPage() {
     festivalId ??
     (!initialized.current ? publishedFestival?.id?.toString() : "all");
 
-  const { data } = useSubmissions(activeFestivalId);
+  // Pilihan event/lomba: hanya event dalam festival yang sedang dipilih.
+  const { data: eventData } = useEvents();
+
+  const semuaEvent = eventData?.data || [];
+
+  const eventOptions = semuaEvent.filter(
+    (event) =>
+      !activeFestivalId ||
+      activeFestivalId === "all" ||
+      String(event.festival_id) === String(activeFestivalId),
+  );
+
+  const { data } = useSubmissions(activeFestivalId, eventId);
 
   const submissions = data?.data || [];
 
@@ -118,43 +132,78 @@ export default function SubmissionsPage() {
       {/* FILTER */}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
-        <div className="flex justify-end">
-          <select
-            value={selectedFestival}
-            onChange={(e) => {
-              const value = e.target.value;
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-1 flex-col gap-3 sm:flex-row">
+            {/* Filter festival */}
+            <label className="flex-1">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Festival
+              </span>
 
-              if (value === "all") {
-                initialized.current = true;
+              <select
+                value={selectedFestival}
+                onChange={(e) => {
+                  const value = e.target.value;
 
-                setSearchParams({});
-              } else {
-                initialized.current = true;
+                  initialized.current = true;
 
-                setSearchParams({
-                  festival_id: value,
-                });
-              }
-            }}
-            className="
-              rounded-xl
-              border
-              border-slate-200
-              px-4
-              py-3
-              outline-none
+                  // Ganti festival → filter event ikut direset supaya tidak
+                  // menampilkan event dari festival lain.
+                  setSearchParams(
+                    value === "all" ? {} : { festival_id: value },
+                  );
+                }}
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-500"
+              >
+                <option value="all">Semua Festival</option>
 
-              focus:border-emerald-500
-            "
-          >
-            <option value="all">Semua Festival</option>
+                {festivals.map((festival) => (
+                  <option key={festival.id} value={String(festival.id)}>
+                    {festival.nama}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            {festivals.map((festival) => (
-              <option key={festival.id} value={String(festival.id)}>
-                {festival.nama}
-              </option>
-            ))}
-          </select>
+            {/* Filter event/lomba */}
+            <label className="flex-1">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Event / Lomba
+              </span>
+
+              <select
+                value={eventId || "all"}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const next = {};
+
+                  if (activeFestivalId && activeFestivalId !== "all") {
+                    next.festival_id = activeFestivalId;
+                  }
+
+                  if (value !== "all") next.event_id = value;
+
+                  initialized.current = true;
+
+                  setSearchParams(next);
+                }}
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-500"
+              >
+                <option value="all">Semua Event / Lomba</option>
+
+                {eventOptions.map((event) => (
+                  <option key={event.id} value={String(event.id)}>
+                    {event.nama}
+                    {event.jenis === "lomba" ? "" : " (non-lomba)"}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <span className="shrink-0 rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600">
+            {submissions.length} karya
+          </span>
         </div>
       </div>
 
@@ -206,7 +255,11 @@ export default function SubmissionsPage() {
 
                         `}
                     >
-                      {submission?.status}
+                      {submission?.status === "verified"
+                        ? "Diverifikasi"
+                        : submission?.status === "rejected"
+                          ? "Ditolak"
+                          : "Menunggu" }
                     </span>
                   </div>
 
@@ -230,11 +283,14 @@ export default function SubmissionsPage() {
                   </div>
 
                   <Link
-                    to={
-                      activeFestivalId
-                        ? `${submission.id}?festival_id=${activeFestivalId}`
-                        : `${submission.id}`
-                    }
+                    to={`${submission.id}?${new URLSearchParams({
+                      ...(activeFestivalId && activeFestivalId !== "all"
+                        ? { festival_id: activeFestivalId }
+                        : {}),
+                      ...(eventId && eventId !== "all"
+                        ? { event_id: eventId }
+                        : {}),
+                    }).toString()}`}
                     className="
                         inline-flex
                         items-center

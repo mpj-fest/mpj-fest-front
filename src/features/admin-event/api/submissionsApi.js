@@ -1,61 +1,49 @@
 import axiosClient from "@/lib/axios";
 
-export const getSubmissions = async (
-  festivalId
-) => {
-  const response =
-    await axiosClient.get(
-      "/admin/submissions",
-      {
-        params: festivalId && festivalId !== "all"
-          ? {
-              festival_id:
-                festivalId,
-            }
-          : {},
-      }
-    );
+/**
+ * Parameter filter bersama: festival dan event/lomba.
+ * Nilai "all" / kosong diabaikan supaya tidak mengirim filter kosong.
+ */
+const filterParams = (festivalId, eventId) => {
+  const params = {};
+
+  if (festivalId && festivalId !== "all") params.festival_id = festivalId;
+  if (eventId && eventId !== "all") params.event_id = eventId;
+
+  return params;
+};
+
+export const getSubmissions = async (festivalId, eventId) => {
+  const response = await axiosClient.get("/admin/submissions", {
+    params: filterParams(festivalId, eventId),
+  });
 
   return response.data;
 };
 
-export const getSubmission =
-  async (
-    id,
-    festivalId
-  ) => {
-    const response =
-      await axiosClient.get(
-        `/admin/submissions/${id}`,
-        {
-          params: festivalId && festivalId !== "all"
-            ? {
-                festival_id:
-                  festivalId,
-              }
-            : {},
-        }
-      );
+export const getSubmission = async (id, festivalId, eventId) => {
+  const response = await axiosClient.get(`/admin/submissions/${id}`, {
+    params: filterParams(festivalId, eventId),
+  });
 
-    return response.data;
-  };
+  return response.data;
+};
 
-export const verifySubmission =
-  async (id) => {
-    const response =
-      await axiosClient.put(
-        `/admin/submissions/${id}/verify`
-      );
+export const verifySubmission = async (id) => {
+  const response = await axiosClient.put(`/admin/submissions/${id}/verify`);
 
-    return response.data;
-  };
+  return response.data;
+};
 
-export const rejectSubmission =
-  async (id) => {
-    const response =
-      await axiosClient.put(
-        `/admin/submissions/${id}/reject`
-      );
+export const rejectSubmission = async (id) => {
+  const response = await axiosClient.put(`/admin/submissions/${id}/reject`);
 
-    return response.data;
-  };
+  return response.data;
+};
+
+/** Batalkan verifikasi → karya kembali ke antrean (pending). */
+export const unverifySubmission = async (id) => {
+  const response = await axiosClient.put(`/admin/submissions/${id}/unverify`);
+
+  return response.data;
+};

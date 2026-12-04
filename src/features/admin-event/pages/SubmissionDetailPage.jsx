@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useSubmission } from "../hooks/useSubmission";
 import { useVerifySubmission } from "../hooks/useVerifySubmission";
 import { useRejectSubmission } from "../hooks/useRejectSubmission";
+import { useUnverifySubmission } from "../hooks/useUnverifySubmission";
 import LoadingState from "@/components/shared/LoadingState";
 import {
   FileText,
@@ -18,6 +19,7 @@ import {
   XCircle,
   Link,
   ImageOff,
+  RotateCcw,
 } from "lucide-react";
 
 export default function SubmissionDetailPage() {
@@ -31,18 +33,25 @@ searchParams.get(
   "festival_id"
 );
 
+const eventId =
+searchParams.get(
+  "event_id"
+);
+
 const {
   data,
   isLoading,
   refetch,
 } = useSubmission(
   id,
-  festivalId
+  festivalId,
+  eventId
 );
 
   const queryClient = useQueryClient();
   const verifyMutation = useVerifySubmission();
   const rejectMutation = useRejectSubmission();
+  const unverifyMutation = useUnverifySubmission();
 
   if (isLoading) {
     return <LoadingState label="Memuat karya…" />;
@@ -79,6 +88,30 @@ const {
     } catch (error) {
       toast.error(
         error.response?.data?.message || "Gagal memverifikasi karya"
+      );
+    }
+  };
+
+  // Batalkan verifikasi: karya kembali ke antrean (pending), bukan ditolak.
+  const batalkanVerifikasi = async () => {
+    if (
+      !window.confirm(
+        "Batalkan verifikasi karya ini? Karya kembali ke antrean Menunggu dan bisa diperiksa ulang.",
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await unverifyMutation.mutateAsync(id);
+
+      toast.success("Verifikasi dibatalkan — karya kembali ke antrean");
+
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ["submissions"] });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Gagal membatalkan verifikasi",
       );
     }
   };
@@ -296,8 +329,33 @@ const {
 
               </div>
             ) : (
-              <div className="text-sm text-slate-500 pt-2">
-                Submission sudah diproses dan tidak dapat diubah
+              <div className="space-y-3 pt-2">
+                {submission?.status === "verified" && (
+                  <button
+                    onClick={batalkanVerifikasi}
+                    disabled={unverifyMutation.isPending}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-amber-300 bg-amber-50 text-amber-700 font-semibold hover:bg-amber-100 disabled:opacity-50 transition"
+                  >
+                    <RotateCcw size={16} />
+                    {unverifyMutation.isPending
+                      ? "Membatalkan…"
+                      : "Batalkan Verifikasi"}
+                  </button>
+                )}
+
+                <button
+                  onClick={reject}
+                  disabled={rejectMutation.isPending}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-red-500 text-white font-semibold hover:bg-red-600 disabled:opacity-50 transition"
+                >
+                  <XCircle size={16} />
+                  Reject
+                </button>
+
+                <p className="text-xs text-slate-400">
+                  Batalkan Verifikasi = karya kembali ke antrean Menunggu.
+                  Reject = karya dinyatakan ditolak.
+                </p>
               </div>
             )}
 

@@ -1,27 +1,12 @@
-import { useQuery }
-from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
-import {
-  getSubmission,
-}
-from "../api/submissionsApi";
+import { getSubmission } from "../api/submissionsApi";
 
-export function useSubmission(
-  id,
-  festivalId
-) {
+export function useSubmission(id, festivalId, eventId) {
   return useQuery({
-    queryKey: [
-      "submission",
-      id,
-      festivalId,
-    ],
+    queryKey: ["submission", id, festivalId, eventId],
 
-    queryFn: () =>
-      getSubmission(
-        id,
-        festivalId
-      ),
+    queryFn: () => getSubmission(id, festivalId, eventId),
 
     enabled: !!id,
   });
