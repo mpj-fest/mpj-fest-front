@@ -55,6 +55,20 @@ export const verifyVotePurchase = async (id, action) => {
   return res.data;
 };
 
+/** Admin: batalkan persetujuan pembelian vote (kuota dicabut, kembali menunggu) */
+export const cancelVotePurchase = async (id) => {
+  const res = await axiosClient.post(`/admin/vote-purchases/${id}/cancel`);
+
+  return res.data;
+};
+
+/** Admin: hapus data pembelian vote */
+export const deleteVotePurchase = async (id) => {
+  const res = await axiosClient.delete(`/admin/vote-purchases/${id}`);
+
+  return res.data;
+};
+
 export const getGoogleLoginUrl = async () => {
   const res = await axiosClient.get("/auth/google");
 

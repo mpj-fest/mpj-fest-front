@@ -35,6 +35,13 @@ export const verifySubmission = async (id) => {
   return response.data;
 };
 
+/** Hapus karya (mis. karya kembar). Suara yang sudah masuk ikut dihapus. */
+export const deleteSubmission = async (id) => {
+  const response = await axiosClient.delete(`/admin/submissions/${id}`);
+
+  return response.data;
+};
+
 export const rejectSubmission = async (id) => {
   const response = await axiosClient.put(`/admin/submissions/${id}/reject`);
 

@@ -11,6 +11,7 @@ import {
   ImageIcon,
   Vote,
   Trash2,
+  RotateCcw,
   Search,
 } from "lucide-react";
 
@@ -23,6 +24,8 @@ import { useVerifyPayment } from "../hooks/useManualPayment";
 import {
   useAdminVotePurchases,
   useVerifyVotePurchase,
+  useCancelVotePurchase,
+  useDeleteVotePurchase,
 } from "@/features/voting/hooks/useVotePurchaseAdmin";
 
 import { useAuthStore } from "@/app/store/authStore";
@@ -499,6 +502,40 @@ export default function PaymentHistoryPage() {
 function AdminVotePurchases({ baseUrl }) {
   const { data } = useAdminVotePurchases();
   const verifyMutation = useVerifyVotePurchase();
+  const cancelMutation = useCancelVotePurchase();
+  const deleteMutation = useDeleteVotePurchase();
+
+  // Batalkan persetujuan: kuota tambahan dicabut, pembelian kembali antre.
+  const handleCancel = (id) => {
+    if (
+      !window.confirm(
+        "Batalkan persetujuan pembelian vote ini? Kuota tambahan langsung dicabut dan pembelian kembali menunggu verifikasi.",
+      )
+    )
+      return;
+
+    cancelMutation.mutate(id, {
+      onSuccess: (res) => toast.success(res?.message || "Persetujuan dibatalkan."),
+      onError: (err) =>
+        toast.error(err?.response?.data?.message || "Gagal membatalkan."),
+    });
+  };
+
+  // Hapus data: dipakai untuk unggahan uji coba / salah input.
+  const handleDelete = (id, nama) => {
+    if (
+      !window.confirm(
+        `Hapus data pembelian vote ${nama ? "milik " + nama : "ini"}? Data tidak bisa dikembalikan.${" "}Bila pembelian sudah disetujui, kuotanya ikut hilang.`,
+      )
+    )
+      return;
+
+    deleteMutation.mutate(id, {
+      onSuccess: (res) => toast.success(res?.message || "Pembelian vote dihapus."),
+      onError: (err) =>
+        toast.error(err?.response?.data?.message || "Gagal menghapus."),
+    });
+  };
 
   // Respons berupa paginator { data: [...] } — tangani juga bentuk array biasa
   const raw = data?.data;
@@ -634,6 +671,16 @@ function AdminVotePurchases({ baseUrl }) {
                 <X size={15} />
                 Tolak
               </button>
+
+              <button
+                onClick={() => handleDelete(item.id, item.voter_nama)}
+                disabled={deleteMutation.isPending}
+                title="Hapus data pembelian vote"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                <Trash2 size={15} />
+                Hapus
+              </button>
             </div>
           </div>
         ))}
@@ -686,6 +733,26 @@ function AdminVotePurchases({ baseUrl }) {
                       Bukti
                     </a>
                   )}
+
+                  {(item.status === "settlement" || item.status === "success") && (
+                    <button
+                      onClick={() => handleCancel(item.id)}
+                      disabled={cancelMutation.isPending}
+                      title="Batalkan persetujuan — pembelian kembali menunggu verifikasi"
+                      className="shrink-0 rounded-lg border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-700 transition hover:bg-amber-50 disabled:opacity-50"
+                    >
+                      Batalkan
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => handleDelete(item.id, item.voter_nama)}
+                    disabled={deleteMutation.isPending}
+                    title="Hapus data pembelian vote"
+                    className="shrink-0 rounded-lg border border-red-200 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <Trash2 size={13} />
+                  </button>
                 </div>
               );
             })}

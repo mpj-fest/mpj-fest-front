@@ -1,6 +1,7 @@
 import {
   useSearchParams,
-  useParams
+  useParams,
+  useNavigate,
 }
  from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import { useSubmission } from "../hooks/useSubmission";
 import { useVerifySubmission } from "../hooks/useVerifySubmission";
 import { useRejectSubmission } from "../hooks/useRejectSubmission";
 import { useUnverifySubmission } from "../hooks/useUnverifySubmission";
+import { useDeleteSubmission } from "../hooks/useDeleteSubmission";
 import LoadingState from "@/components/shared/LoadingState";
 import {
   FileText,
@@ -20,6 +22,7 @@ import {
   Link,
   ImageOff,
   RotateCcw,
+  Trash2,
 } from "lucide-react";
 
 export default function SubmissionDetailPage() {
@@ -52,6 +55,8 @@ const {
   const verifyMutation = useVerifySubmission();
   const rejectMutation = useRejectSubmission();
   const unverifyMutation = useUnverifySubmission();
+  const deleteMutation = useDeleteSubmission();
+  const navigate = useNavigate();
 
   if (isLoading) {
     return <LoadingState label="Memuat karya…" />;
@@ -113,6 +118,36 @@ const {
       toast.error(
         error.response?.data?.message || "Gagal membatalkan verifikasi",
       );
+    }
+  };
+
+  // Hapus karya permanen: dipakai untuk karya kembar / salah unggah.
+  const hapusKarya = async () => {
+    if (
+      !window.confirm(
+        "Hapus karya ini? Data karya dan suara yang sudah masuk akan hilang permanen.",
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await deleteMutation.mutateAsync(id);
+
+      toast.success("Karya dihapus");
+
+      queryClient.invalidateQueries({ queryKey: ["submissions"] });
+
+      const query = [];
+
+      if (festivalId) query.push(`festival_id=${festivalId}`);
+      if (eventId) query.push(`event_id=${eventId}`);
+
+      navigate(
+        `/admin-event/submissions${query.length ? "?" + query.join("&") : ""}`,
+      );
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Gagal menghapus karya");
     }
   };
 
@@ -327,6 +362,15 @@ const {
                   Reject
                 </button>
 
+                <button
+                  onClick={hapusKarya}
+                  disabled={deleteMutation.isPending}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-red-200 bg-white text-red-600 font-semibold hover:bg-red-50 disabled:opacity-50 transition"
+                >
+                  <Trash2 size={16} />
+                  {deleteMutation.isPending ? "Menghapus…" : "Hapus Karya"}
+                </button>
+
               </div>
             ) : (
               <div className="space-y-3 pt-2">
@@ -352,9 +396,20 @@ const {
                   Reject
                 </button>
 
+                <button
+                  onClick={hapusKarya}
+                  disabled={deleteMutation.isPending}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-red-200 bg-white text-red-600 font-semibold hover:bg-red-50 disabled:opacity-50 transition"
+                >
+                  <Trash2 size={16} />
+                  {deleteMutation.isPending ? "Menghapus…" : "Hapus Karya"}
+                </button>
+
                 <p className="text-xs text-slate-400">
                   Batalkan Verifikasi = karya kembali ke antrean Menunggu.
                   Reject = karya dinyatakan ditolak.
+                  Hapus Karya = data karya dan suaranya dibuang permanen
+                  (dipakai untuk karya kembar).
                 </p>
               </div>
             )}
