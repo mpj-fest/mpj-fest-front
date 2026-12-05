@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
-import { Sparkles, Ticket, Check } from "lucide-react";
+import JsBarcode from "jsbarcode";
+import { Sparkles, Ticket, Check, Bus } from "lucide-react";
 
 import { useTicket } from "../hooks/useTicket";
 import LoadingState from "@/components/shared/LoadingState";
@@ -254,6 +256,103 @@ const isSettled =
     </div>
   </div>
 </div>
+      {/* TIKET TRANSPORTASI — barcode sendiri per add-on */}
+      {ticket?.addons?.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 ring-1 ring-emerald-200">
+              <Bus size={18} className="text-emerald-600" />
+            </div>
+
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Tiket Transportasi
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Barcode ini terpisah dari tiket masuk. Tunjukkan ke petugas
+                transportasi saat naik kendaraan.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {ticket.addons.map((addon) => (
+              <TransportTicket
+                key={addon.id}
+                addon={addon}
+                peserta={ticket?.nama_peserta}
+                acara={ticket?.nama_acara}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TransportTicket({ addon, peserta, acara }) {
+  const svgRef = useRef(null);
+
+  useEffect(() => {
+    if (!svgRef.current || !addon?.kode) return;
+
+    try {
+      JsBarcode(svgRef.current, String(addon.kode), {
+        format: "CODE128",
+        displayValue: true,
+        fontSize: 13,
+        height: 64,
+        margin: 6,
+        lineColor: "#0f172a",
+        background: "#ffffff",
+      });
+    } catch {
+      // Barcode gagal digambar (kode aneh) — kode teks tetap tampil di bawah.
+    }
+  }, [addon?.kode]);
+
+  const dipakai = Boolean(addon?.is_scanned);
+
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-700">
+            Tiket Transportasi
+          </p>
+          <p className="mt-1 truncate text-base font-bold text-slate-900">
+            {addon?.nama}
+          </p>
+          <p className="truncate text-xs text-slate-500">{peserta}</p>
+          <p className="truncate text-xs text-slate-500">{acara}</p>
+        </div>
+
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${
+            dipakai
+              ? "bg-slate-100 text-slate-600 ring-slate-200"
+              : "bg-emerald-50 text-emerald-700 ring-emerald-200"
+          }`}
+        >
+          {dipakai ? "Sudah dipakai" : "Aktif"}
+        </span>
+      </div>
+
+      <div className={`mt-4 rounded-xl bg-white p-2 ring-1 ring-slate-100 ${dipakai ? "opacity-40" : ""}`}>
+        <svg ref={svgRef} className="mx-auto block h-auto w-full max-w-[300px]" role="img" aria-label={`Barcode tiket transportasi ${addon?.kode}`} />
+      </div>
+
+      <p className="mt-2 break-all text-center font-mono text-[11px] text-slate-500">
+        {addon?.kode}
+      </p>
+
+      {dipakai && (
+        <p className="mt-1 text-center text-[11px] text-slate-500">
+          Sudah divalidasi petugas transportasi
+          {addon?.scanned_at ? ` · ${addon.scanned_at}` : ""}
+        </p>
+      )}
     </div>
   );
 }

@@ -42,6 +42,7 @@ const addonKosong = () => ({
   grup: "lainnya",
   urutan: "",
   aktif: true,
+  butuh_tiket: false,
 });
 
 const payloadTier = (row) => ({
@@ -62,6 +63,8 @@ const payloadAddon = (row) => ({
   grup: row.grup || "lainnya",
   urutan: row.urutan === "" ? null : Number(row.urutan),
   aktif: Boolean(row.aktif),
+  // Add-on bertanda tiket mendapat barcode transportasi sendiri.
+  butuh_tiket: Boolean(row.butuh_tiket),
 });
 
 /**
@@ -108,6 +111,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
         grup: a.grup || "lainnya",
         urutan: a.urutan ?? "",
         aktif: Boolean(a.aktif),
+        butuh_tiket: Boolean(a.butuh_tiket),
       }))
     );
   }, [data]);
@@ -437,15 +441,27 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                        <input
-                          type="checkbox"
-                          checked={row.aktif}
-                          onChange={(e) => ubahAddon(index, "aktif", e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-emerald-600"
-                        />
-                        Aktif
-                      </label>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                          <input
+                            type="checkbox"
+                            checked={row.aktif}
+                            onChange={(e) => ubahAddon(index, "aktif", e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                          />
+                          Aktif
+                        </label>
+
+                        <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(row.butuh_tiket)}
+                            onChange={(e) => ubahAddon(index, "butuh_tiket", e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                          />
+                          Terbitkan tiket transportasi
+                        </label>
+                      </div>
 
                       <div className="flex items-center gap-2">
                         <button

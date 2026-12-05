@@ -434,6 +434,11 @@ export default function EventDetailPage() {
                                 className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                               />
                               {addon.nama}
+                              {addon.butuh_tiket && (
+                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                                  dapat tiket transport
+                                </span>
+                              )}
                             </span>
 
                             <span className="font-medium text-slate-900">
