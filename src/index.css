@@ -67,6 +67,11 @@ html {
   body.bulk-bar-open .floating-contact {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 216px);
   }
+
+  /* Halaman dengan bar CTA bawah (mis. daftar lomba). */
+  body.cta-bar-open .floating-contact {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
+  }
 }
 
 /* ── Aksesibilitas: hormati preferensi "kurangi gerakan" (reduced motion) ── */

@@ -74,6 +74,13 @@ export default function LombaRegistrationPage() {
   const [institutionId, setInstitutionId] = useState("");
   const [picUserId, setPicUserId] = useState("");
 
+  // Tandai body: tombol bantuan (WA/back-to-top) digeser naik agar tidak
+  // menutupi tombol "Daftar" pada bar aksi bawah di HP.
+  useEffect(() => {
+    document.body.classList.add("cta-bar-open");
+    return () => document.body.classList.remove("cta-bar-open");
+  }, []);
+
   useEffect(() => {
     if (institutionId || myInstitutions.length === 0) return;
 
@@ -543,7 +550,7 @@ export default function LombaRegistrationPage() {
         </div>
 
         {/* Bar aksi HP: total + tombol daftar selalu terlihat tanpa scroll panjang */}
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+68px)] z-40 px-4 lg:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] z-50 px-4 lg:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-white/70 bg-white/95 p-2.5 pl-4 shadow-[0_18px_45px_rgba(15,23,42,0.18)] backdrop-blur">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-medium text-slate-500">Total bayar</p>
@@ -558,7 +565,7 @@ export default function LombaRegistrationPage() {
                 !institutionId ||
                 (!isPanitia && !selected?.is_admin_lembaga)
               }
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#1f6139] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 disabled:opacity-60"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#1f6139] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 disabled:opacity-60"
             >
               {registerLembaga.isPending ? "Memproses…" : "Daftar"}
               <ChevronRight size={15} />
@@ -566,7 +573,7 @@ export default function LombaRegistrationPage() {
           </div>
         </div>
         {/* ruang cadangan agar konten terbawah tidak tertutup bar */}
-        <div className="h-28 lg:hidden" aria-hidden="true" />
+        <div className="h-40 lg:hidden" aria-hidden="true" />
         </>
       )}
 
