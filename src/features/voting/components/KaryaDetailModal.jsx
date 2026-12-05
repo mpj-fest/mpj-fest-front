@@ -103,14 +103,16 @@ export default function KaryaDetailModal({
             </p>
           )}
 
-          {karya.link_drive && (
+          {/* Tautan karya dipasang manual oleh panitia; berkas unggahan
+              peserta tidak ditampilkan di halaman voting. */}
+          {karya.link_vote && (
             <a
-              href={karya.link_drive}
+              href={karya.link_vote}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-green-300 hover:text-green-700"
             >
-              <ExternalLink size={15} /> Buka berkas karya
+              <ExternalLink size={15} /> Buka karya
             </a>
           )}
 

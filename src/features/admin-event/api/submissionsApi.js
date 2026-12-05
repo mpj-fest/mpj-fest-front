@@ -48,6 +48,19 @@ export const rejectSubmission = async (id) => {
   return response.data;
 };
 
+/**
+ * Tautan karya yang dipakai di halaman voting. Dipasang manual oleh panitia,
+ * bukan tautan berkas yang diunggah peserta. Kirim string kosong untuk
+ * mengosongkan.
+ */
+export const simpanLinkVote = async (id, linkVote) => {
+  const response = await axiosClient.put(`/admin/submissions/${id}/link-vote`, {
+    link_vote: linkVote || "",
+  });
+
+  return response.data;
+};
+
 /** Batalkan verifikasi → karya kembali ke antrean (pending). */
 export const unverifySubmission = async (id) => {
   const response = await axiosClient.put(`/admin/submissions/${id}/unverify`);

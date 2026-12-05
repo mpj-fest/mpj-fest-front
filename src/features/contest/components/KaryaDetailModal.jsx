@@ -1,4 +1,8 @@
+import { useState } from "react";
+import { simpanLinkVote } from "@/features/admin-event/api/submissionsApi";
 import {
+  Loader2,
+  Link2,
   X,
   ExternalLink,
   FileText,
@@ -166,6 +170,14 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
             </div>
           )}
 
+          {/* Tautan khusus halaman voting — dipasang manual oleh panitia. */}
+          {participant.submission_id && (
+            <LinkVoteEditor
+              submissionId={participant.submission_id}
+              awal={participant.karya_link_vote}
+            />
+          )}
+
           {/* Data Peserta & Lembaga */}
           <div className="space-y-2 border-t border-slate-100 pt-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -213,6 +225,77 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
             Tutup
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Pengaturan tautan karya untuk halaman voting. Terpisah dari berkas
+ * unggahan peserta: panitia menentukan sendiri alamat yang dibuka pemilih.
+ */
+function LinkVoteEditor({ submissionId, awal }) {
+  const [url, setUrl] = useState(awal || "");
+  const [simpan, setSimpan] = useState(false);
+  const [pesan, setPesan] = useState(null);
+
+  const kirim = async () => {
+    setSimpan(true);
+    setPesan(null);
+
+    try {
+      const hasil = await simpanLinkVote(submissionId, url.trim());
+
+      setPesan({ ok: true, teks: hasil?.message || "Tautan vote disimpan." });
+    } catch (err) {
+      setPesan({
+        ok: false,
+        teks:
+          err?.response?.data?.message ||
+          "Tautan gagal disimpan. Coba lagi.",
+      });
+    } finally {
+      setSimpan(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+        <Link2 size={14} /> Link Karya di Halaman Voting
+      </h3>
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3">
+        <p className="text-xs text-slate-500">
+          Tautan ini yang dibuka pemilih saat voting. Kosongkan bila karya
+          belum siap ditampilkan.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://drive.google.com/…"
+            className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:border-emerald-400 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={kirim}
+            disabled={simpan}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+          >
+            {simpan ? <Loader2 size={14} className="animate-spin" /> : null}
+            {simpan ? "Menyimpan…" : "Simpan"}
+          </button>
+        </div>
+        {pesan && (
+          <p
+            className={`text-xs font-medium ${
+              pesan.ok ? "text-emerald-600" : "text-rose-600"
+            }`}
+          >
+            {pesan.teks}
+          </p>
+        )}
       </div>
     </div>
   );

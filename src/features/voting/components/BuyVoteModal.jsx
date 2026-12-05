@@ -81,6 +81,21 @@ export default function BuyVoteModal({
 
   const total = Number(pricePerVote || 0) * Number(qty || 1);
 
+  // Respons cek-status bisa tidak membawa data QR; jangan sampai nilai kosong
+  // menimpa QR yang sudah tampil (QR sempat hilang beberapa detik).
+  const gabungQris = (hasil) =>
+    setQris((prev) => {
+      if (!prev) return prev;
+
+      const next = { ...prev };
+
+      Object.entries(hasil || {}).forEach(([k, v]) => {
+        if (v !== null && v !== undefined && v !== "") next[k] = v;
+      });
+
+      return next;
+    });
+
   /**
    * Setelah pembayaran lunas, kredit vote langsung dipakai ke karya yang
    * sedang dibuka — voter tidak perlu klik vote satu per satu.
@@ -135,7 +150,7 @@ export default function BuyVoteModal({
           const cek = await cekVoteQris(slug, data.purchase_id);
           const hasil = cek?.data ?? {};
 
-          setQris((prev) => ({ ...prev, ...hasil }));
+          gabungQris(hasil);
 
           if (hasil.status === "settlement") {
             toast.success("Pembayaran diterima.");
@@ -164,7 +179,7 @@ export default function BuyVoteModal({
       const res = await cekVoteQris(slug, qris.purchase_id);
       const data = res?.data ?? {};
 
-      setQris((prev) => ({ ...prev, ...data }));
+      gabungQris(data);
 
       if (data.status === "settlement") {
         toast.success("Pembayaran diterima.");
