@@ -10,6 +10,18 @@ export const getContests = async (festivalId) => {
   return data;
 };
 
+/** Verifikasi karya peserta (super admin / panitia lomba). */
+export const verifyKarya = async (submissionId) => {
+  const { data } = await api.put(`/admin/submissions/${submissionId}/verify`);
+  return data;
+};
+
+/** Batalkan verifikasi karya — kembali ke antrean (pending), bukan ditolak. */
+export const unverifyKarya = async (submissionId) => {
+  const { data } = await api.put(`/admin/submissions/${submissionId}/unverify`);
+  return data;
+};
+
 /** GET /contests/{eventId}/participants — daftar peserta + karya satu lomba. */
 export const getContestParticipants = async (eventId, festivalId, filters = {}) => {
   const params = { ...filters };

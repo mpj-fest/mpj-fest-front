@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { useContestParticipants } from "../hooks/useContestParticipants";
+import { useUnverifyKarya, useVerifyKarya } from "../hooks/useKaryaStatus";
 import KaryaDetailModal from "../components/KaryaDetailModal";
 import DataTablePagination from "@/components/shared/DataTablePagination";
 import { Skeleton, SkeletonTable } from "@/components/shared/Skeleton";
@@ -70,6 +71,40 @@ export default function ContestDetailPage() {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(25);
   const [selected, setSelected] = useState(null);
+  const [sedangProses, setSedangProses] = useState(null);
+  const [pesan, setPesan] = useState(null);
+
+  const verifyMutation = useVerifyKarya();
+  const unverifyMutation = useUnverifyKarya();
+
+  // Panitia kadang perlu membatalkan verifikasi (mis. karya uji coba saat
+  // simulasi voting) tanpa harus membuka halaman lain. Aksi ini tersedia
+  // langsung di tabel supaya tidak perlu mencari menu terpisah.
+  const ubahStatus = async (row, ke) => {
+    if (!row.submission_id) return;
+    const tanya =
+      ke === "verified"
+        ? `Verifikasi karya "${row.karya_judul}" milik ${row.peserta}?`
+        : `Batalkan verifikasi karya "${row.karya_judul}" milik ${row.peserta}? Karya kembali ke antrean Menunggu.`;
+    if (!window.confirm(tanya)) return;
+
+    setSedangProses(`${row.submission_id}-${ke}`);
+    setPesan(null);
+    try {
+      const fn = ke === "verified" ? verifyMutation.mutateAsync : unverifyMutation.mutateAsync;
+      const hasil = await fn(row.submission_id);
+      setPesan({ tipe: "ok", teks: hasil?.message || "Status karya diperbarui." });
+    } catch (err) {
+      setPesan({
+        tipe: "gagal",
+        teks:
+          err?.response?.data?.message ||
+          "Status karya gagal diubah. Coba lagi atau hubungi Admin Pusat.",
+      });
+    } finally {
+      setSedangProses(null);
+    }
+  };
 
   const event = data?.event;
   const rows = useMemo(() => data?.data || [], [data]);
@@ -210,6 +245,19 @@ export default function ContestDetailPage() {
           </div>
         ) : (
           <>
+            {pesan && (
+              <div
+                className={`mt-4 flex items-start gap-2 rounded-xl px-4 py-3 text-sm ${
+                  pesan.tipe === "ok"
+                    ? "bg-emerald-50 text-emerald-800"
+                    : "bg-rose-50 text-rose-700"
+                }`}
+              >
+                <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+                <span>{pesan.teks}</span>
+              </div>
+            )}
+
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[1100px] text-sm">
                 <thead>
@@ -269,14 +317,42 @@ export default function ContestDetailPage() {
                             <span className="text-xs text-slate-400">-</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            onClick={() => setSelected(r)}
-                            disabled={!r.karya_judul}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-transparent"
-                          >
-                            <Eye size={14} /> Lihat Karya
-                          </button>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-col items-end gap-1.5">
+                            <button
+                              onClick={() => setSelected(r)}
+                              disabled={!r.karya_judul}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-transparent"
+                            >
+                              <Eye size={14} /> Lihat Karya
+                            </button>
+
+                            {r.karya_status === "verified" && (
+                              <button
+                                onClick={() => ubahStatus(r, "pending")}
+                                disabled={sedangProses === `${r.submission_id}-pending`}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                              >
+                                <Clock size={14} />
+                                {sedangProses === `${r.submission_id}-pending`
+                                  ? "Memproses…"
+                                  : "Batalkan Verifikasi"}
+                              </button>
+                            )}
+
+                            {(r.karya_status === "pending" || r.karya_status === "rejected") && (
+                              <button
+                                onClick={() => ubahStatus(r, "verified")}
+                                disabled={sedangProses === `${r.submission_id}-verified`}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                              >
+                                <CheckCircle2 size={14} />
+                                {sedangProses === `${r.submission_id}-verified`
+                                  ? "Memproses…"
+                                  : "Verifikasi"}
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
