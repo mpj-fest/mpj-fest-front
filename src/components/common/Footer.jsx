@@ -57,38 +57,38 @@ export default function Footer() {
               Navigasi
             </h4>
 
-            <div className="mt-5 flex flex-col gap-3">
+            <div className="mt-3 flex flex-col gap-0.5">
               <SectionLink
                 id="festival"
-                className="text-slate-500 hover:text-green-600"
+                className="inline-flex min-h-11 items-center text-slate-500 hover:text-green-600"
               >
                 Festival
               </SectionLink>
 
               <SectionLink
                 id="event"
-                className="text-slate-500 hover:text-green-600"
+                className="inline-flex min-h-11 items-center text-slate-500 hover:text-green-600"
               >
                 Event
               </SectionLink>
 
               <Link
                 to="/login"
-                className="text-slate-500 hover:text-green-600"
+                className="inline-flex min-h-11 items-center text-slate-500 hover:text-green-600"
               >
                 Login
               </Link>
 
               <Link
                 to="/register"
-                className="text-slate-500 hover:text-green-600"
+                className="inline-flex min-h-11 items-center text-slate-500 hover:text-green-600"
               >
                 Daftar
               </Link>
 
               <Link
                 to="/klaim-akun"
-                className="text-slate-500 hover:text-green-600"
+                className="inline-flex min-h-11 items-center text-slate-500 hover:text-green-600"
               >
                 Klaim Akun
               </Link>

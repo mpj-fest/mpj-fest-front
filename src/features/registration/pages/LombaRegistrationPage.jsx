@@ -267,6 +267,7 @@ export default function LombaRegistrationPage() {
           </div>
         </div>
       ) : (
+        <>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           {/* ── KIRI: pilihan ── */}
           <div className="space-y-5">
@@ -480,7 +481,13 @@ export default function LombaRegistrationPage() {
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-slate-500">Perwakilan</span>
                   <span className="max-w-[60%] text-right font-semibold text-slate-800">
-                    {perwakilan ? namaAnggota(perwakilan) : "Tanpa perwakilan"}
+                    {perwakilan ? (
+                      namaAnggota(perwakilan)
+                    ) : (
+                      <span className="font-medium text-slate-500">
+                        Dikelola lembaga
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -503,7 +510,7 @@ export default function LombaRegistrationPage() {
                       </>
                     ) : null}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
+                  <p className="mt-0.5 text-[11px] text-slate-500">
                     Biaya per entry, dibayar setelah pendaftaran tercatat.
                   </p>
                 </div>
@@ -534,6 +541,33 @@ export default function LombaRegistrationPage() {
             </div>
           </aside>
         </div>
+
+        {/* Bar aksi HP: total + tombol daftar selalu terlihat tanpa scroll panjang */}
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+68px)] z-40 px-4 lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-white/70 bg-white/95 p-2.5 pl-4 shadow-[0_18px_45px_rgba(15,23,42,0.18)] backdrop-blur">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-slate-500">Total bayar</p>
+              <p className="truncate text-base font-black text-slate-900">
+                {rupiah(htm)}
+              </p>
+            </div>
+            <button
+              onClick={handleSubmit}
+              disabled={
+                registerLembaga.isPending ||
+                !institutionId ||
+                (!isPanitia && !selected?.is_admin_lembaga)
+              }
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#1f6139] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 disabled:opacity-60"
+            >
+              {registerLembaga.isPending ? "Memproses…" : "Daftar"}
+              <ChevronRight size={15} />
+            </button>
+          </div>
+        </div>
+        {/* ruang cadangan agar konten terbawah tidak tertutup bar */}
+        <div className="h-28 lg:hidden" aria-hidden="true" />
+        </>
       )}
 
       <RegistrationSuccessDialog

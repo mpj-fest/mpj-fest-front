@@ -351,7 +351,7 @@ export default function PublicEventPage() {
                       <h3 className="truncate font-black text-slate-900 group-hover:text-green-700">
                         {e.nama}
                       </h3>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-black text-green-700">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-black text-green-700">
                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
                         LIVE
                       </span>

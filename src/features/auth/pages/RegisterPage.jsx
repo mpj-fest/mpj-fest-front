@@ -105,7 +105,7 @@ export default function RegisterPage() {
           Sudah punya akun?{" "}
           <Link
             to="/login"
-            className="font-semibold text-[#2a7d4b] underline"
+            className="inline-flex min-h-11 items-center font-semibold text-[#2a7d4b] underline"
           >
             Masuk di sini
           </Link>

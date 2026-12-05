@@ -193,7 +193,7 @@ export default function MintaDidaftarkanPage() {
                       <MessageCircle size={14} /> Chat WhatsApp
                     </a>
                   ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                       Nomor WA belum tercatat
                     </span>
                   )}

@@ -103,7 +103,7 @@ export default function StepsSection() {
 
           <p className="mt-4 text-sm text-slate-400">
             Sudah punya akun?{" "}
-            <Link to="/login" className="font-bold text-green-600 hover:underline">
+            <Link to="/login" className="inline-flex min-h-11 items-center px-1 font-bold text-green-600 hover:underline">
               Masuk di sini
             </Link>
           </p>

@@ -336,7 +336,7 @@ export default function Sidebar() {
                 {user?.nama}
               </p>
 
-              <span className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-green-700 ring-1 ring-green-600/15">
+              <span className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-green-700 ring-1 ring-green-600/15">
                 {getRoleLabel(user)}
               </span>
             </div>

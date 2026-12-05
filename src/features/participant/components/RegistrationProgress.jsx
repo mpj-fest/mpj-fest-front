@@ -201,7 +201,7 @@ export default function RegistrationProgress({
                 </div>
 
                 <p
-                  className={`mt-4 text-[10px] font-black uppercase tracking-[0.18em] ${
+                  className={`mt-4 text-[11px] font-black uppercase tracking-[0.18em] ${
                     done ? "text-green-600" : "text-slate-400"
                   }`}
                 >
@@ -223,13 +223,13 @@ export default function RegistrationProgress({
                 {/* chip status / ringkasan */}
                 <div className="mt-2">
                   {index === 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-black text-green-700 ring-1 ring-green-200">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-black text-green-700 ring-1 ring-green-200">
                       <Check size={11} />
                       Selesai
                     </span>
                   ) : summary ? (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black ring-1 ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${
                         STEP_CHIP_OK[index]
                           ? "bg-green-50 text-green-700 ring-green-200"
                           : done
@@ -245,7 +245,7 @@ export default function RegistrationProgress({
                       {summary}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-400">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-400">
                       Menunggu
                     </span>
                   )}
@@ -328,7 +328,7 @@ export default function RegistrationProgress({
                           : ""}
                       </p>
                     ) : (
-                      <p className="flex items-center gap-1 truncate text-xs text-slate-400">
+                      <p className="flex items-center gap-1 truncate text-xs text-slate-500">
                         <MapPin size={11} className="shrink-0" />
                         {reg.event?.lokasi || "Jawa Timur"}
                       </p>
@@ -337,7 +337,7 @@ export default function RegistrationProgress({
 
                   <div className="flex shrink-0 flex-col items-end gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black ring-1 ${STATUS_STYLE[status.key]}`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${STATUS_STYLE[status.key]}`}
                     >
                       {status.done && <Check size={11} />}
                       {status.label}
@@ -360,7 +360,7 @@ export default function RegistrationProgress({
           </div>
 
           {inProses.length > 0 && (
-            <p className="flex items-center gap-2 px-1 pt-1 text-xs text-slate-400">
+            <p className="flex items-center gap-2 px-1 pt-1 text-xs text-slate-500">
               <Ticket size={13} />
               {inProses.length} event sedang diproses panitia — pantau terus
               halaman ini ya.

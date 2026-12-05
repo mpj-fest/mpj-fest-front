@@ -106,7 +106,7 @@ export default function RegistrationCountdown() {
                       <p className="text-2xl font-black leading-none tabular-nums text-white sm:text-3xl">
                         {dua(k.nilai)}
                       </p>
-                      <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">
+                      <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">
                         {k.label}
                       </p>
                     </div>

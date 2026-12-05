@@ -258,7 +258,7 @@ export default function BuyVoteModal({
         <div className="mt-6 space-y-4">
           {/* Jumlah vote */}
           <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-            <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">
+            <p className="text-[11px] font-black uppercase tracking-wide text-slate-400">
               Jumlah vote
             </p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
@@ -292,7 +292,7 @@ export default function BuyVoteModal({
           {/* Nominal + tombol salin */}
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-wide text-emerald-700">
+              <p className="text-[11px] font-black uppercase tracking-wide text-emerald-700">
                 Total pembayaran ({qty} vote)
               </p>
               <p className="text-lg font-black text-slate-900">
@@ -393,7 +393,7 @@ export default function BuyVoteModal({
                     <Landmark size={18} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">
+                    <p className="text-[11px] font-black uppercase tracking-wide text-slate-400">
                       {b.bank_name}
                     </p>
                     <p className="truncate text-sm font-black text-slate-900">

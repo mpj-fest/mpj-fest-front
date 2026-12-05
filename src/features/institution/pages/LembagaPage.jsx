@@ -790,7 +790,7 @@ export default function LembagaPage() {
                             ? ` · hemat Rp ${Number(t.discount).toLocaleString("id-ID")}`
                             : ""}
                         </p>
-                        <p className="text-[11px] text-slate-400">Nomor tagihan {t.order_id}</p>
+                        <p className="text-[11px] text-slate-500">Nomor tagihan {t.order_id}</p>
                       </div>
 
                       <p className="shrink-0 text-sm font-black text-slate-900">
@@ -1198,10 +1198,10 @@ export default function LembagaPage() {
                   <QRCode value={t.qr_code_content || String(t.ticket_id)} size={110} />
                 </div>
 
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[11px] text-slate-500">
                   {t.order_id || `#${t.ticket_id}`}
                 </p>
-                <p className="text-[10px] font-semibold">
+                <p className="text-[11px] font-semibold">
                   {t.is_scanned ? "SUDAH HADIR" : "Belum hadir"}
                 </p>
               </div>
