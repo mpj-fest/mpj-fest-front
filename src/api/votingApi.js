@@ -39,6 +39,31 @@ export const purchaseVotes = async (slug, formData) => {
   return res.data;
 };
 
+/**
+ * Bayar vote berbayar lewat QRIS (Paymenku). Status lunas otomatis dari
+ * webhook — tidak perlu unggah bukti.
+ */
+export const payVoteQris = async (slug, qty = 1) => {
+  const res = await axiosClient.post(
+    `/public/voting/${slug}/paymenku`,
+    { qty },
+    headerVoting()
+  );
+
+  return res.data;
+};
+
+/** Cek status pembayaran QRIS vote langsung ke Paymenku. */
+export const cekVoteQris = async (slug, purchaseId) => {
+  const res = await axiosClient.post(
+    `/public/voting/${slug}/paymenku/cek`,
+    { purchase_id: purchaseId },
+    headerVoting()
+  );
+
+  return res.data;
+};
+
 /** Admin: daftar pembelian vote tambahan */
 export const getAdminVotePurchases = async (params = {}) => {
   const res = await axiosClient.get("/admin/vote-purchases", { params });

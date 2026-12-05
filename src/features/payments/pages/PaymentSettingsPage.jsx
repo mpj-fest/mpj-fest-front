@@ -166,7 +166,7 @@ export default function PaymentSettingsPage() {
           <div className="flex items-center gap-2">
             <QrCode size={18} className="text-emerald-700" />
             <h3 className="font-semibold text-emerald-900">
-              Pembayaran Online (QRIS)
+              Pembayaran Online (QRIS) — Vote Berbayar
             </h3>
           </div>
           <span
@@ -187,17 +187,17 @@ export default function PaymentSettingsPage() {
             {
               value: "mati",
               judul: "Mati",
-              ket: "Peserta hanya transfer manual lalu unggah bukti.",
+              ket: "Vote hanya bisa dibeli lewat transfer manual + bukti.",
             },
             {
               value: "uji",
               judul: "Uji coba",
-              ket: "Tombol QRIS hanya muncul untuk akun Super Admin.",
+              ket: "Tombol QRIS di halaman voting hanya muncul untuk Super Admin.",
             },
             {
               value: "publik",
               judul: "Publik",
-              ket: "Semua peserta boleh bayar QRIS.",
+              ket: "Semua pemilih boleh beli vote lewat QRIS.",
             },
           ].map((opsi) => (
             <button

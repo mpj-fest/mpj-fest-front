@@ -90,8 +90,6 @@ export default function InvoicePage() {
   const navigate = useNavigate();
   const { data, isLoading } = useInvoice(orderId);
   const [memisah, setMemisah] = useState(null);
-  const [qris, setQris] = useState(null);
-  const [memuatQris, setMemuatQris] = useState(false);
 
   if (isLoading) {
     return <LoadingState label="Memuat data…" />;
@@ -117,37 +115,6 @@ export default function InvoicePage() {
   );
   const rekening = invoice?.payment_accounts ?? [];
   const qrisUrl = invoice?.qris_url ?? null;
-  const bayarOnlineAktif = Boolean(invoice?.paymenku?.aktif);
-
-  /*
-   * Bayar online QRIS: server membuat transaksi Paymenku untuk seluruh isi
-   * invoice. Tautan/QR dibuka di tab baru; status lunas tetap menunggu
-   * konfirmasi webhook, bukan halaman kembali.
-   */
-  const bayarQris = async () => {
-    setMemuatQris(true);
-
-    try {
-      const res = await api.post(`/payments/paymenku/${orderId}`);
-      const data = res?.data?.data ?? {};
-
-      if (data.sudah_lunas) {
-        toast.success("Pembayaran sudah diterima. Muat ulang halaman ini.");
-        return;
-      }
-
-      setQris(data);
-      if (data.pay_url) {
-        window.open(data.pay_url, "_blank", "noopener,noreferrer");
-      }
-    } catch (err) {
-      toast.error(
-        err?.response?.data?.message || "Gagal membuat pembayaran QRIS.",
-      );
-    } finally {
-      setMemuatQris(false);
-    }
-  };
 
   /*
    * Peserta kadang terlanjur menggabungkan beberapa lomba lalu hanya ingin
@@ -471,65 +438,6 @@ const handleDownload = async () => {
                   {totalTransfer.toLocaleString("id-ID")} (bukan Rp
                   {subtotal.toLocaleString("id-ID")}).
                 </p>
-              )}
-
-              {/* BAYAR ONLINE — QRIS Paymenku; status lunas dari webhook */}
-              {bayarOnlineAktif && !isLunas && (
-                <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
-                        Bayar Online (QRIS)
-                        {invoice?.paymenku?.mode === "uji" && (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
-                            Mode uji
-                          </span>
-                        )}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-emerald-800">
-                        Pindai QR dari aplikasi bank atau e-wallet apa pun.
-                        Biaya layanan ditanggung pembayar dan tampil di halaman
-                        pembayaran.
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={bayarQris}
-                      disabled={memuatQris}
-                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-                    >
-                      <QrCode size={16} />
-                      {memuatQris ? "Menyiapkan…" : "Bayar dengan QRIS"}
-                    </button>
-                  </div>
-
-                  {qris?.qr_url && (
-                    <div className="mt-4 flex flex-col items-center gap-2 rounded-xl bg-white p-4 text-center">
-                      <img
-                        src={qris.qr_url}
-                        alt="QRIS pembayaran online"
-                        className="h-52 w-52 object-contain"
-                      />
-                      {qris.expiration_date && (
-                        <p className="text-xs text-slate-500">
-                          Berlaku sampai{" "}
-                          {new Date(qris.expiration_date).toLocaleString("id-ID")}
-                        </p>
-                      )}
-                      {qris.pay_url && (
-                        <a
-                          href={qris.pay_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-semibold text-emerald-700 underline"
-                        >
-                          Buka halaman pembayaran
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
               )}
 
               {/* TUJUAN TRANSFER — rekening dari pengaturan pembayaran panitia */}

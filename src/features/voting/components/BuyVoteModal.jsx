@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 
-import { purchaseVotes } from "@/api/votingApi";
+import { cekVoteQris, payVoteQris, purchaseVotes } from "@/api/votingApi";
 import { usePaymentConfig } from "@/features/payments/hooks/useManualPayment";
 
 /**
@@ -37,9 +37,14 @@ export default function BuyVoteModal({
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState("");
+  const [qris, setQris] = useState(null);
+  const [memuatQris, setMemuatQris] = useState(false);
 
   useEffect(() => {
-    if (open) setFile(null);
+    if (open) {
+      setFile(null);
+      setQris(null);
+    }
   }, [open]);
 
   const copy = async (text, key) => {
@@ -55,10 +60,57 @@ export default function BuyVoteModal({
   if (!open) return null;
 
   const banks = paymentConfig?.bank_accounts || [];
+  // Kanal QRIS online khusus VOTE berbayar; aktif hanya bila panitia
+  // membukanya di Pengaturan Pembayaran (mode uji/publik).
+  const bisaQrisOnline = Boolean(paymentConfig?.paymenku_aktif);
   const qrisUrl = paymentConfig?.qris_url || null;
 
   const formatRp = (n) =>
     "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+  const bayarOnline = async () => {
+    setMemuatQris(true);
+
+    try {
+      const res = await payVoteQris(slug, 1);
+      const data = res?.data ?? {};
+
+      setQris(data);
+
+      if (data.pay_url) {
+        window.open(data.pay_url, "_blank", "noopener,noreferrer");
+      }
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || "Gagal membuat pembayaran QRIS.",
+      );
+    } finally {
+      setMemuatQris(false);
+    }
+  };
+
+  const cekStatus = async () => {
+    if (!qris?.purchase_id) return;
+
+    setMemuatQris(true);
+
+    try {
+      const res = await cekVoteQris(slug, qris.purchase_id);
+      const data = res?.data ?? {};
+
+      setQris((prev) => ({ ...prev, ...data }));
+
+      if (data.status === "settlement") {
+        toast.success("Pembayaran diterima — vote sudah aktif. Tutup lalu muat ulang halaman.");
+      } else {
+        toast.info("Pembayaran belum masuk. Tunggu sebentar lalu cek lagi.");
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal mengecek status.");
+    } finally {
+      setMemuatQris(false);
+    }
+  };
 
   const handleUpload = async (e) => {
     const selected = e.target.files?.[0];
@@ -149,6 +201,68 @@ export default function BuyVoteModal({
               )}
             </button>
           </div>
+
+          {bisaQrisOnline && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
+                  <QrCode size={18} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-black text-slate-900">
+                    Bayar online (QRIS)
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                    Paling cepat — vote aktif otomatis setelah pembayaran
+                    diterima. Tanpa unggah bukti.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={bayarOnline}
+                disabled={memuatQris}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {memuatQris ? "Menyiapkan…" : "Bayar Online (QRIS)"}
+              </button>
+
+              {qris?.qr_url && (
+                <div className="mt-3 flex flex-col items-center gap-1.5 rounded-xl bg-white p-3 text-center">
+                  <img
+                    src={qris.qr_url}
+                    alt="QRIS pembayaran vote"
+                    className="h-48 w-48 object-contain"
+                  />
+                  {qris.expiration_date && (
+                    <p className="text-[11px] text-slate-500">
+                      Berlaku sampai{" "}
+                      {new Date(qris.expiration_date).toLocaleString("id-ID")}
+                    </p>
+                  )}
+                  {qris.pay_url && (
+                    <a
+                      href={qris.pay_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-bold text-emerald-700 underline"
+                    >
+                      Buka halaman pembayaran
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={cekStatus}
+                    disabled={memuatQris}
+                    className="mt-1 rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-200 disabled:opacity-60"
+                  >
+                    Sudah bayar? Cek status
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {banks.length > 0 && (
             <div className="grid gap-2.5 sm:grid-cols-2">
