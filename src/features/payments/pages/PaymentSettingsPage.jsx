@@ -160,6 +160,82 @@ export default function PaymentSettingsPage() {
         </p>
       </div>
 
+      {/* PEMBAYARAN ONLINE (QRIS) — saklar publikasi */}
+      <div className="rounded-3xl border-2 border-emerald-200 bg-emerald-50/50 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <QrCode size={18} className="text-emerald-700" />
+            <h3 className="font-semibold text-emerald-900">
+              Pembayaran Online (QRIS)
+            </h3>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              config?.paymenku_siap
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-slate-200 text-slate-600"
+            }`}
+          >
+            {config?.paymenku_siap
+              ? "Kunci pembayaran terpasang"
+              : "Kunci pembayaran belum terpasang"}
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {[
+            {
+              value: "mati",
+              judul: "Mati",
+              ket: "Peserta hanya transfer manual lalu unggah bukti.",
+            },
+            {
+              value: "uji",
+              judul: "Uji coba",
+              ket: "Tombol QRIS hanya muncul untuk akun Super Admin.",
+            },
+            {
+              value: "publik",
+              judul: "Publik",
+              ket: "Semua peserta boleh bayar QRIS.",
+            },
+          ].map((opsi) => (
+            <button
+              key={opsi.value}
+              type="button"
+              onClick={() => setPaymenkuMode(opsi.value)}
+              className={`rounded-2xl border-2 p-4 text-left transition ${
+                paymenkuMode === opsi.value
+                  ? "border-emerald-500 bg-white shadow-sm"
+                  : "border-transparent bg-white/60 hover:border-emerald-300"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`h-3 w-3 rounded-full ${
+                    paymenkuMode === opsi.value
+                      ? "bg-emerald-500"
+                      : "bg-slate-300"
+                  }`}
+                />
+                <span className="text-sm font-bold text-slate-800">
+                  {opsi.judul}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                {opsi.ket}
+              </p>
+            </button>
+          ))}
+        </div>
+
+        <p className="mt-3 text-xs text-slate-600">
+          Pilihan ini tersimpan bersama tombol Simpan di bawah. Selama bukan
+          &quot;Publik&quot;, halaman tagihan peserta tetap menampilkan rekening
+          dan unggah bukti transfer.
+        </p>
+      </div>
+
       {/* FORM */}
       <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
         {/* QRIS */}
@@ -398,24 +474,6 @@ export default function PaymentSettingsPage() {
               placeholder="150000"
               className={inputClass}
             />
-          </Field>
-
-          <Field label="Pembayaran QRIS online (Paymenku)">
-            <select
-              value={paymenkuMode}
-              onChange={(e) => setPaymenkuMode(e.target.value)}
-              className={inputClass}
-            >
-              <option value="mati">Mati — peserta hanya transfer manual</option>
-              <option value="uji">Uji coba — tombol hanya untuk Super Admin</option>
-              <option value="publik">Publik — semua peserta bisa bayar QRIS</option>
-            </select>
-            <p className="mt-1 text-xs text-slate-500">
-              Selama pilihan bukan &quot;Publik&quot;, halaman invoice tetap
-              menampilkan rekening dan unggah bukti transfer. Mode &quot;Uji
-              coba&quot; dipakai panitia untuk mencoba satu pembayaran nyata
-              sebelum dibuka ke peserta.
-            </p>
           </Field>
 
           <Field label="Batas waktu pembayaran (jam)">
