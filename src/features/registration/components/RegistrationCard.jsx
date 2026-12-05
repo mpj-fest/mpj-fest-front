@@ -120,7 +120,14 @@ export default function RegistrationCard({
         <p className="mt-2 inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
           <Building2 size={13} />
           Peserta: {registration.institution.nama}
-          {registration.pic?.nama ? ` · Anggota: ${registration.pic.nama}` : ""}
+          {(() => {
+            const wakil =
+              registration.pic?.nama ||
+              registration.peserta_nama ||
+              registration.user?.nama;
+
+            return wakil ? ` · Anggota: ${wakil}` : "";
+          })()}
         </p>
       ) : (
         <p className="mt-2 text-xs text-slate-500">Peserta: anggota individu</p>

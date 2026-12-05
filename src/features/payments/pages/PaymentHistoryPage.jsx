@@ -13,6 +13,8 @@ import {
   Trash2,
   RotateCcw,
   Search,
+  UserCog,
+  Loader2,
 } from "lucide-react";
 
 import { usePaymentHistory } from "../hooks/usePaymentHistory";
@@ -34,6 +36,7 @@ import { deleteRegistrationPermanent } from "@/features/super-admin/trash/api/tr
 import { getRoleBasePath } from "@/utils/rolePath";
 import TotalTagihanCard from "../components/TotalTagihanCard";
 import api from "@/lib/axios";
+import { institutionApi } from "@/features/institution/api/institutionApi";
 
 export default function PaymentHistoryPage() {
   const user = useAuthStore((state) => state.user);
@@ -84,6 +87,53 @@ export default function PaymentHistoryPage() {
   const queryClient = useQueryClient();
   const [deletingId, setDeletingId] = useState(null);
   const isSuperAdmin = user?.role === "super_admin";
+
+  // Ganti perwakilan (PIC) pendaftaran lembaga — dipakai saat nama di kartu
+  // pendaftaran bukan nama anggota yang sebenarnya didaftarkan.
+  const [wakil, setWakil] = useState(null);
+
+  const bukaWakil = async (payment) => {
+    const mpjappsId = payment.institution?.mpjapps_id;
+
+    if (!mpjappsId) {
+      toast.error("Lembaga ini belum punya kode MPJApps, perwakilan tidak bisa dipilih.");
+      return;
+    }
+
+    setWakil({ payment, loading: true, members: [], value: "", saving: false });
+
+    try {
+      const res = await institutionApi.members(mpjappsId);
+      setWakil((prev) =>
+        prev ? { ...prev, loading: false, members: res?.data || [] } : prev
+      );
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal memuat anggota lembaga.");
+      setWakil(null);
+    }
+  };
+
+  const simpanWakil = async () => {
+    if (!wakil?.value) {
+      toast.error("Pilih anggota terlebih dahulu.");
+      return;
+    }
+
+    setWakil((prev) => ({ ...prev, saving: true }));
+
+    try {
+      const { data } = await api.put(
+        `/admin/registrations/${wakil.payment.id}/wakil`,
+        { pic_mpjapps_id: wakil.value }
+      );
+      toast.success(data?.message || "Perwakilan diperbarui.");
+      setWakil(null);
+      queryClient.invalidateQueries();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Gagal mengganti perwakilan.");
+      setWakil((prev) => (prev ? { ...prev, saving: false } : prev));
+    }
+  };
 
   const handleDeleteRegistration = async (payment) => {
     const pendaftar =
@@ -353,6 +403,18 @@ export default function PaymentHistoryPage() {
                   {payment.user?.whatsapp ? ` • ${payment.user.whatsapp}` : ""}
                 </p>
               )}
+
+              {isAdminView &&
+                payment.institution?.nama &&
+                payment.event?.jenis === "lomba" && (
+                  <button
+                    type="button"
+                    onClick={() => bukaWakil(payment)}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+                  >
+                    <UserCog size={13} /> Ganti perwakilan
+                  </button>
+                )}
             </div>
 
             <StatusBadge
@@ -493,6 +555,60 @@ export default function PaymentHistoryPage() {
             </button>
           </div>
         )}
+
+      {wakil && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900">Ganti perwakilan</h3>
+            <p className="mt-1 text-xs text-slate-500">
+              {wakil.payment.institution?.nama} · {wakil.payment.event?.nama}
+            </p>
+
+            {wakil.loading ? (
+              <div className="flex items-center gap-2 py-6 text-sm text-slate-500">
+                <Loader2 size={16} className="animate-spin" /> Memuat anggota…
+              </div>
+            ) : (
+              <select
+                value={wakil.value}
+                onChange={(e) =>
+                  setWakil((prev) => ({ ...prev, value: e.target.value }))
+                }
+                className="mt-4 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              >
+                <option value="">— pilih anggota —</option>
+                {wakil.members
+                  .filter((m) => m.mpjapps_id)
+                  .map((m) => (
+                    <option key={m.mpjapps_id} value={m.mpjapps_id}>
+                      {m.nama || m.niam}
+                      {m.niam ? ` · ${m.niam}` : ""}
+                    </option>
+                  ))}
+              </select>
+            )}
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setWakil(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={simpanWakil}
+                disabled={wakil.loading || wakil.saving || !wakil.value}
+                className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-50"
+              >
+                {wakil.saving && <Loader2 size={14} className="animate-spin" />}
+                Simpan
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -759,7 +875,7 @@ function AdminVotePurchases({ baseUrl }) {
           </div>
         </details>
       )}
+
     </div>
   );
 }
-

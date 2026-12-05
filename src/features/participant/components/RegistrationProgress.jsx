@@ -323,7 +323,9 @@ export default function RegistrationProgress({
                       <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-amber-700">
                         <Building2 size={11} className="shrink-0" />
                         {reg.institution.nama}
-                        {reg.pic?.nama ? ` · Anggota: ${reg.pic.nama}` : ""}
+                        {reg.pic?.nama || reg.peserta_nama || reg.user?.nama
+                          ? ` · Anggota: ${reg.pic?.nama || reg.peserta_nama || reg.user?.nama}`
+                          : ""}
                       </p>
                     ) : (
                       <p className="flex items-center gap-1 truncate text-xs text-slate-400">

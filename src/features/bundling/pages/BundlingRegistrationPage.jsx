@@ -94,18 +94,6 @@ export default function BundlingRegistrationPage() {
   const { data: memberData } = useInstitutionMembers(institutionId);
   const anggota = memberData?.data || [];
 
-  // Kolom perwakilan boleh kosong; isi otomatis dengan Admin Pesantren
-  // supaya tidak ada kolom menggantung tanpa penjelasan.
-  useEffect(() => {
-    if (picRef || anggota.length === 0) return;
-
-    const admin = anggota.find((m) => m.is_admin_lembaga && kunciAnggota(m));
-    const cadangan = anggota.find((m) => kunciAnggota(m));
-    const kunci = kunciAnggota(admin || cadangan || {});
-
-    if (kunci) setPicRef(kunci);
-  }, [anggota, picRef]);
-
   const lomba = useMemo(
     () => semuaEvent.filter((event) => event.jenis === "lomba"),
     [semuaEvent]
@@ -276,7 +264,7 @@ export default function BundlingRegistrationPage() {
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-slate-700">
-              Anggota perwakilan (PIC) <span className="font-normal text-slate-400">— boleh dikosongkan</span>
+              Anggota perwakilan (PIC) <span className="font-normal text-slate-400">— kosongkan bila Anda sendiri</span>
             </span>
             <select
               value={picRef}
