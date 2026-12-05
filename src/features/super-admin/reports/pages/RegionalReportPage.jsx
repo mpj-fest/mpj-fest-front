@@ -98,8 +98,8 @@ export default function RegionalReportPage() {
           <Loader2 className="h-4 w-4 animate-spin" /> Memuat rekap…
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full min-w-[560px] text-sm">
             {tab === "regional" ? (
               <>
                 <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
