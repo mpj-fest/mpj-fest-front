@@ -18,7 +18,7 @@ import CountBadge from "@/components/shared/CountBadge";
 import ListEmpty from "@/components/shared/ListEmpty";
 import { SkeletonList } from "@/components/shared/Skeleton";
 import { inputClass } from "@/lib/formStyles";
-import { formatTanggal } from "@/lib/format";
+import { formatTanggal, tanggalLokalYmd } from "@/lib/format";
 
 const KOSONG = {
   judul: "",
@@ -29,7 +29,7 @@ const KOSONG = {
 };
 
 /** API mengirim tanggal ISO ("2026-09-25T00:00:00.000000Z"); input date butuh "YYYY-MM-DD". */
-const keTanggalInput = (nilai) => (nilai ? String(nilai).slice(0, 10) : "");
+const keTanggalInput = (nilai) => tanggalLokalYmd(nilai);
 
 /** "1 Okt 2026 — 30 Nov 2026", atau hanya satu tanggal bila selesai kosong. */
 const rentang = (mulai, selesai) => {

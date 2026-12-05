@@ -3,17 +3,21 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, Sparkles } from "lucide-react";
 
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
-import { formatRangeTanggal } from "@/lib/format";
+import { formatRangeTanggal, tanggalLokalYmd } from "@/lib/format";
 
-/** "2026-11-30T00:00:00.000000Z" → awal/akhir HARI lokal (hindari geser zona waktu). */
+/**
+ * "2026-12-05T17:00:00.000000Z" (= 6 Des 00.00 WIB) → awal/akhir HARI lokal.
+ * Tanggal diambil dari zona waktu perangkat dulu, bukan slice string ISO,
+ * supaya hitungan mundur tidak berhenti sehari lebih awal.
+ */
 const awalHari = (nilai) => {
-  const ymd = String(nilai ?? "").slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(ymd) ? new Date(`${ymd}T00:00:00`) : null;
+  const ymd = tanggalLokalYmd(nilai);
+  return ymd ? new Date(`${ymd}T00:00:00`) : null;
 };
 
 const akhirHari = (nilai) => {
-  const ymd = String(nilai ?? "").slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(ymd) ? new Date(`${ymd}T23:59:59`) : null;
+  const ymd = tanggalLokalYmd(nilai);
+  return ymd ? new Date(`${ymd}T23:59:59`) : null;
 };
 
 const dua = (n) => String(Math.max(0, n)).padStart(2, "0");

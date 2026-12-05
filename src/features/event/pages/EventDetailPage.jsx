@@ -13,6 +13,7 @@ import {
   Lock,
 } from "lucide-react";
 import { toast } from "sonner";
+import { tanggalLokalYmd } from "@/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useEventDetail } from "../hooks/useEventDetail";
@@ -400,7 +401,7 @@ export default function EventDetailPage() {
                             <span>
                               {t.nama}
                               {t.mulai && t.selesai
-                                ? ` · ${t.mulai.slice(0, 10)} – ${t.selesai.slice(0, 10)}`
+                                ? ` · ${tanggalLokalYmd(t.mulai)} – ${tanggalLokalYmd(t.selesai)}`
                                 : t.kuota
                                 ? ` · kuota ${t.kuota}`
                                 : ""}
