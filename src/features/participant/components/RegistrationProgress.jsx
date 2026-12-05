@@ -4,10 +4,10 @@ import {
   CalendarDays,
   Check,
   CircleCheck,
+  Clock,
   CircleDashed,
   CreditCard,
   FileUp,
-  Loader2,
   MapPin,
   PartyPopper,
   Route,
@@ -74,12 +74,41 @@ export default function RegistrationProgress({
   registrations = [],
   isAdminPesantren = false,
 }) {
-  const totalEvents = registrations.length;
+  // Satu kartu per EVENT, bukan per baris pendaftaran: kegiatan non-lomba
+  // membuat satu baris per anggota dengan `order_id` yang sama, sehingga
+  // dashboard menampilkan event yang sama berulang-ulang (terbaca sebagai
+  // pendaftaran ganda padahal anggotanya berbeda).
+  const rows = (() => {
+    const peta = new Map();
 
-  const rows = registrations.map((r) => ({
-    reg: r,
-    status: statusRegistrasi(r),
-  }));
+    registrations.forEach((r) => {
+      const isLomba = (r.event?.jenis || "").toLowerCase() === "lomba";
+      const kunci = isLomba
+        ? `reg:${r.id}`
+        : `ev:${r.event_id ?? r.event?.id ?? r.id}:${r.order_id || r.id}`;
+      const ada = peta.get(kunci);
+
+      if (!ada) {
+        peta.set(kunci, { reg: r, jumlah: 1 });
+        return;
+      }
+
+      ada.jumlah += 1;
+      // wakil kartu: baris yang sudah punya sertifikat / sudah lunas lebih dulu
+      const skor = (x) =>
+        (x.nomor_sertifikat != null ? 2 : 0) +
+        (x.status_pembayaran === "settlement" ? 1 : 0);
+      if (skor(r) > skor(ada.reg)) ada.reg = r;
+    });
+
+    return [...peta.values()].map(({ reg, jumlah }) => ({
+      reg,
+      jumlah,
+      status: statusRegistrasi(reg),
+    }));
+  })();
+
+  const totalEvents = rows.length;
 
   const paidCount = rows.filter((x) => x.reg.status_pembayaran === "settlement")
     .length;
@@ -287,14 +316,14 @@ export default function RegistrationProgress({
           </h3>
 
           <div className="grid gap-3 lg:grid-cols-2">
-            {rows.map(({ reg, status }) => {
+            {rows.map(({ reg, status, jumlah }) => {
               const meta = ACTION_META[status.key];
               const ActionIcon = meta?.icon;
 
               return (
                 <div
                   key={reg.id}
-                  className="flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white p-4 transition hover:border-green-200"
+                  className="flex flex-wrap items-start gap-3 rounded-2xl border border-slate-200/70 bg-white p-4 transition hover:border-green-200 sm:flex-nowrap sm:items-center sm:gap-4"
                 >
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
@@ -308,7 +337,7 @@ export default function RegistrationProgress({
                     {status.done ? (
                       <CircleCheck size={22} />
                     ) : status.key === "proses" ? (
-                      <Loader2 size={20} className="animate-spin" />
+                      <Clock size={20} />
                     ) : (
                       <CalendarDays size={20} />
                     )}
@@ -335,12 +364,13 @@ export default function RegistrationProgress({
                     )}
                   </div>
 
-                  <div className="flex shrink-0 flex-col items-end gap-2">
+                  <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:shrink-0 sm:items-end">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${STATUS_STYLE[status.key]}`}
                     >
                       {status.done && <Check size={11} />}
                       {status.label}
+                      {jumlah > 1 ? ` · ${jumlah} anggota` : ""}
                     </span>
 
                     {meta && (
@@ -459,7 +489,7 @@ export default function RegistrationProgress({
       ) : (
         <div className="relative mt-8 flex items-center gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-6">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-200 text-slate-500">
-            <Loader2 size={22} className="animate-spin" />
+            <Clock size={22} />
           </div>
           <div>
             <p className="font-black text-slate-800">
