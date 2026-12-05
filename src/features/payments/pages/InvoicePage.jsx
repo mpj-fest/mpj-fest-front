@@ -478,8 +478,13 @@ const handleDownload = async () => {
                 <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold text-emerald-900">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
                         Bayar Online (QRIS)
+                        {invoice?.paymenku?.mode === "uji" && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                            Mode uji
+                          </span>
+                        )}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-emerald-800">
                         Pindai QR dari aplikasi bank atau e-wallet apa pun.

@@ -42,6 +42,7 @@ export default function PaymentSettingsPage() {
   const [cashbackEnabled, setCashbackEnabled] = useState(false);
   const [cashbackAmount, setCashbackAmount] = useState("");
   const [batasBayarJam, setBatasBayarJam] = useState("24");
+  const [paymenkuMode, setPaymenkuMode] = useState("mati");
   const [menerapkan, setMenerapkan] = useState(false);
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export default function PaymentSettingsPage() {
     setBatasBayarJam(
       config.batas_bayar_jam == null ? "24" : String(config.batas_bayar_jam),
     );
+    setPaymenkuMode(config.paymenku_mode || "mati");
   }, [config]);
 
   const updateBank = (i, field, value) => {
@@ -80,6 +82,7 @@ export default function PaymentSettingsPage() {
       formData.append("cashback_amount", String(Number(cashbackAmount) || 0));
     }
     formData.append("batas_bayar_jam", String(Number(batasBayarJam) || 0));
+    formData.append("paymenku_mode", paymenkuMode);
     formData.append("remove_qris", removeQris ? "1" : "0");
     validBanks.forEach((b, i) => {
       formData.append(`bank_accounts[${i}][bank_name]`, b.bank_name);
@@ -395,6 +398,24 @@ export default function PaymentSettingsPage() {
               placeholder="150000"
               className={inputClass}
             />
+          </Field>
+
+          <Field label="Pembayaran QRIS online (Paymenku)">
+            <select
+              value={paymenkuMode}
+              onChange={(e) => setPaymenkuMode(e.target.value)}
+              className={inputClass}
+            >
+              <option value="mati">Mati — peserta hanya transfer manual</option>
+              <option value="uji">Uji coba — tombol hanya untuk Super Admin</option>
+              <option value="publik">Publik — semua peserta bisa bayar QRIS</option>
+            </select>
+            <p className="mt-1 text-xs text-slate-500">
+              Selama pilihan bukan &quot;Publik&quot;, halaman invoice tetap
+              menampilkan rekening dan unggah bukti transfer. Mode &quot;Uji
+              coba&quot; dipakai panitia untuk mencoba satu pembayaran nyata
+              sebelum dibuka ke peserta.
+            </p>
           </Field>
 
           <Field label="Batas waktu pembayaran (jam)">
