@@ -66,7 +66,7 @@ export default function FloatingContact() {
   };
 
   return (
-    <div className="fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6">
+    <div className="floating-contact fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6">
       {/* Back-to-top — di bawah icon WA */}
       {showTop && (
         <button

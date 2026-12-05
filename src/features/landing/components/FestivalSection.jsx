@@ -48,9 +48,10 @@ export default function FestivalSection() {
       </div>
 
       <div className="container relative mx-auto px-6">
+        {/* min-w-0 pada anak grid: cegah kolom melebar > layar di HP. */}
         <div className="grid items-center gap-14 lg:grid-cols-2">
           {/* ─── KIRI: teks festival ─── */}
-          <div>
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
               <Sparkles size={15} />
               Tentang Festival
@@ -103,7 +104,7 @@ export default function FestivalSection() {
           </div>
 
           {/* ─── KANAN: panel visual ─── */}
-          <div className="relative">
+          <div className="relative min-w-0">
             <div className="absolute -left-8 -top-8 h-40 w-40 rounded-[32px] bg-gradient-to-br from-[#2a7d4b]/40 to-emerald-300/30 blur-2xl" />
 
             <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#143927] p-8 shadow-[0_30px_80px_rgba(16,185,129,0.35)] sm:p-10">

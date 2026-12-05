@@ -113,6 +113,14 @@ export default function LembagaPage() {
   const [massal, setMassal] = useState(null);
   const [siapkanTiket, setSiapkanTiket] = useState(false);
 
+  // Tandai body saat bar aksi massal tampil, supaya tombol bantuan (WA /
+  // back-to-top) digeser naik dan tidak menutupi tombol bar di HP.
+  useEffect(() => {
+    const aktif = selected.length > 0;
+    document.body.classList.toggle("bulk-bar-open", aktif);
+    return () => document.body.classList.remove("bulk-bar-open");
+  }, [selected.length]);
+
   const { data: eventData } = useEvents("all");
   const events = (eventData?.data || []).filter((e) => e.jenis !== "lomba");
   const kegiatanDaftar = eventData?.data || [];
@@ -992,7 +1000,9 @@ export default function LembagaPage() {
 
       {/* ── BULK ACTION BAR ── */}
       {selected.length > 0 && (
-        <div className="sticky bottom-4 z-30">
+        <>
+        {/* Di HP bar ini menempel di atas bottom-nav; di desktop tetap sticky. */}
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-40 px-4 lg:sticky lg:bottom-4 lg:z-30 lg:px-0">
           <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-[#2a7d4b] to-[#1c5039] text-white shadow-[0_20px_50px_rgba(42,125,75,0.4)]">
             {/* Panel pilih kegiatan */}
             {panelDaftar && (
@@ -1146,7 +1156,8 @@ export default function LembagaPage() {
                     setPanelDaftar(false);
                   }}
                   title="Batalkan pilihan"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/80 transition hover:bg-white/15"
+                  aria-label="Batalkan pilihan anggota"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white/80 transition hover:bg-white/15"
                 >
                   <X size={16} />
                 </button>
@@ -1154,6 +1165,9 @@ export default function LembagaPage() {
             </div>
           </div>
         </div>
+        {/* Ruang cadangan supaya kartu terbawah tidak tertutup bar mengambang. */}
+        <div className="h-48 lg:hidden" aria-hidden="true" />
+        </>
       )}
 
       {/* ── BLOK CETAK TIKET MASSAL (hanya tampil saat dicetak) ── */}

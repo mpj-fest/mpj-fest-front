@@ -61,6 +61,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Bar aksi massal (mis. Kelola Anggota) mengambang di atas bottom-nav HP;
+   tombol bantuan digeser naik agar tidak menutupi tombol bar. */
+@media (max-width: 1023px) {
+  body.bulk-bar-open .floating-contact {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 216px);
+  }
+}
+
 /* ── Aksesibilitas: hormati preferensi "kurangi gerakan" (reduced motion) ── */
 /* Animasi/transisi dinonaktifkan agar lebih nyaman & hemat resource. */
 @media (prefers-reduced-motion: reduce) {

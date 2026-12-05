@@ -113,9 +113,11 @@ export default function HeroSection() {
       </div>
 
       <div className="container relative mx-auto px-6">
+        {/* min-w-0 pada anak grid: tanpa ini isi kolom bisa melebar melebihi
+            layar dan terpotong (overflow-hidden section) di HP. */}
         <div className="grid items-center gap-14 lg:grid-cols-2">
           {/* ─── KIRI: teks ─── */}
-          <div>
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
               <Sparkles size={15} />
               {festival?.nama || "Festival Media Pondok Jawa Timur"}
@@ -157,7 +159,7 @@ export default function HeroSection() {
           </div>
 
           {/* ─── KANAN: kartu festival ─── */}
-          <div className="relative mx-auto w-full max-w-lg">
+          <div className="relative mx-auto w-full max-w-lg min-w-0">
             <div className="absolute -right-6 -top-6 h-32 w-32 rounded-[32px] bg-gradient-to-br from-[#e4b93a]/60 to-amber-200/40 blur-2xl" />
             <div className="absolute -bottom-8 -left-8 h-40 w-40 rounded-full bg-gradient-to-br from-green-300/50 to-emerald-200/40 blur-2xl" />
 
