@@ -13,7 +13,12 @@ import {
   X,
 } from "lucide-react";
 
-import { cekVoteQris, payVoteQris, purchaseVotes } from "@/api/votingApi";
+import {
+  cekVoteQris,
+  payVoteQris,
+  purchaseVotes,
+  submitVote,
+} from "@/api/votingApi";
 import { usePaymentConfig } from "@/features/payments/hooks/useManualPayment";
 
 /**
@@ -27,6 +32,8 @@ export default function BuyVoteModal({
   slug,
   eventName = "",
   pricePerVote = 0,
+  submissionId = null,
+  onVoted,
 }) {
   // Fetch konfigurasi bayar HANYA saat modal terbuka — di halaman publik
   // (/v/:slug) query ini TIDAK boleh jalan saat modal tertutup: endpoint
@@ -39,11 +46,15 @@ export default function BuyVoteModal({
   const [copied, setCopied] = useState("");
   const [qris, setQris] = useState(null);
   const [memuatQris, setMemuatQris] = useState(false);
+  const [qty, setQty] = useState(1);
+  const [melunasi, setMelunasi] = useState(false);
 
   useEffect(() => {
     if (open) {
       setFile(null);
       setQris(null);
+      setQty(1);
+      setMelunasi(false);
     }
   }, [open]);
 
@@ -68,17 +79,72 @@ export default function BuyVoteModal({
   const formatRp = (n) =>
     "Rp " + Number(n || 0).toLocaleString("id-ID");
 
+  const total = Number(pricePerVote || 0) * Number(qty || 1);
+
+  /**
+   * Setelah pembayaran lunas, kredit vote langsung dipakai ke karya yang
+   * sedang dibuka — voter tidak perlu klik vote satu per satu.
+   */
+  const pakaiVote = async () => {
+    if (!submissionId) return;
+
+    setMelunasi(true);
+
+    try {
+      for (let i = 0; i < qty; i += 1) {
+        await submitVote(slug, {
+          submission_id: submissionId,
+          fingerprint: navigator.userAgent,
+        });
+      }
+
+      toast.success(`${qty} vote masuk ke karya ini.`);
+      onVoted?.();
+      onClose?.();
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          "Pembayaran lunas, tapi vote gagal dipakai. Coba klik vote lagi.",
+      );
+      onVoted?.();
+    } finally {
+      setMelunasi(false);
+    }
+  };
+
   const bayarOnline = async () => {
     setMemuatQris(true);
 
     try {
-      const res = await payVoteQris(slug, 1);
+      const res = await payVoteQris(slug, qty);
       const data = res?.data ?? {};
 
       setQris(data);
+      setMemuatQris(false);
 
       if (data.pay_url) {
         window.open(data.pay_url, "_blank", "noopener,noreferrer");
+      }
+
+      // Pantau status sendiri: begitu webhook Paymenku menyatakan lunas,
+      // kredit vote langsung dipakai ke karya yang sedang dibuka.
+      for (let i = 0; i < 20 && data.purchase_id; i += 1) {
+        await new Promise((r) => setTimeout(r, 8000));
+
+        try {
+          const cek = await cekVoteQris(slug, data.purchase_id);
+          const hasil = cek?.data ?? {};
+
+          setQris((prev) => ({ ...prev, ...hasil }));
+
+          if (hasil.status === "settlement") {
+            toast.success("Pembayaran diterima.");
+            await pakaiVote();
+            return;
+          }
+        } catch {
+          // diamkan — coba lagi pada putaran berikutnya
+        }
       }
     } catch (err) {
       toast.error(
@@ -101,7 +167,8 @@ export default function BuyVoteModal({
       setQris((prev) => ({ ...prev, ...data }));
 
       if (data.status === "settlement") {
-        toast.success("Pembayaran diterima — vote sudah aktif. Tutup lalu muat ulang halaman.");
+        toast.success("Pembayaran diterima.");
+        await pakaiVote();
       } else {
         toast.info("Pembayaran belum masuk. Tunggu sebentar lalu cek lagi.");
       }
@@ -129,7 +196,7 @@ export default function BuyVoteModal({
     try {
       const formData = new FormData();
       formData.append("proof", selected);
-      formData.append("qty", "1");
+      formData.append("qty", String(qty));
 
       const res = await purchaseVotes(slug, formData);
 
@@ -157,12 +224,11 @@ export default function BuyVoteModal({
               Vote Berbayar
             </span>
             <h3 className="mt-3 text-xl font-black text-slate-900">
-              Jatah Gratis Habis
+              {submissionId ? "Tambah Vote untuk Karya Ini" : "Jatah Gratis Habis"}
             </h3>
             <p className="mt-1 text-sm text-slate-500">
-              {eventName} — vote berikutnya berbayar{" "}
-              <b className="text-slate-800">{formatRp(pricePerVote)}</b> /
-              vote.
+              {eventName} — setiap vote tambahan{" "}
+              <b className="text-slate-800">{formatRp(pricePerVote)}</b>.
             </p>
           </div>
           <button
@@ -175,19 +241,52 @@ export default function BuyVoteModal({
 
         {/* CARA BAYAR */}
         <div className="mt-6 space-y-4">
+          {/* Jumlah vote */}
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+            <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">
+              Jumlah vote
+            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setQty((n) => Math.max(1, n - 1))}
+                  disabled={qty <= 1 || Boolean(qris)}
+                  className="h-9 w-9 rounded-xl bg-slate-100 text-lg font-black text-slate-600 transition hover:bg-slate-200 disabled:opacity-40"
+                >
+                  −
+                </button>
+                <span className="w-10 text-center text-lg font-black text-slate-900">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQty((n) => Math.min(10, n + 1))}
+                  disabled={qty >= 10 || Boolean(qris)}
+                  className="h-9 w-9 rounded-xl bg-slate-100 text-lg font-black text-slate-600 transition hover:bg-slate-200 disabled:opacity-40"
+                >
+                  +
+                </button>
+              </div>
+              <p className="text-sm text-slate-500">
+                {qty} × {formatRp(pricePerVote)}
+              </p>
+            </div>
+          </div>
+
           {/* Nominal + tombol salin */}
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
             <div>
               <p className="text-[10px] font-black uppercase tracking-wide text-emerald-700">
-                Nominal Transfer (1 vote)
+                Total pembayaran ({qty} vote)
               </p>
               <p className="text-lg font-black text-slate-900">
-                {formatRp(pricePerVote)}
+                {formatRp(total)}
               </p>
             </div>
             <button
               type="button"
-              onClick={() => copy(pricePerVote, "nominal")}
+              onClick={() => copy(total, "nominal")}
               className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-emerald-700 shadow-sm ring-1 ring-emerald-200 transition hover:bg-emerald-50"
             >
               {copied === "nominal" ? (
@@ -225,7 +324,11 @@ export default function BuyVoteModal({
                 disabled={memuatQris}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-60"
               >
-                {memuatQris ? "Menyiapkan…" : "Bayar Online (QRIS)"}
+                {melunasi
+                  ? "Memasukkan vote…"
+                  : memuatQris
+                    ? "Menyiapkan…"
+                    : "Bayar Online (QRIS)"}
               </button>
 
               {qris?.qr_url && (
@@ -254,7 +357,7 @@ export default function BuyVoteModal({
                   <button
                     type="button"
                     onClick={cekStatus}
-                    disabled={memuatQris}
+                    disabled={memuatQris || melunasi}
                     className="mt-1 rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-200 disabled:opacity-60"
                   >
                     Sudah bayar? Cek status

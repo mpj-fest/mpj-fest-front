@@ -66,6 +66,7 @@ export default function PublicVotingPage() {
   const [votedId, setVotedId] = useState(null);
   const [buyOpen, setBuyOpen] = useState(false);
   const [buyPrice, setBuyPrice] = useState(0);
+  const [buyTarget, setBuyTarget] = useState(null);
   const [detailId, setDetailId] = useState(null);
 
   const ITEMS_PER_PAGE = 8;
@@ -92,7 +93,24 @@ export default function PublicVotingPage() {
     toast.success("Logout berhasil");
   };
 
+  /**
+   * Buka top-up vote untuk satu karya. Kredit yang dibeli otomatis dipakai
+   * ke karya tersebut setelah pembayaran QRIS lunas.
+   */
+  const bukaTopUp = (submissionId, harga) => {
+    setBuyTarget(submissionId);
+    setBuyPrice(Number(harga || data?.harga_vote || 0));
+    setBuyOpen(true);
+  };
+
   const handleVote = async (submissionId) => {
+    // Sudah pernah divote (gratis) → langsung tawarkan top-up, bukan kirim
+    // vote yang pasti ditolak server.
+    if (votedIds.has(submissionId)) {
+      bukaTopUp(submissionId);
+      return;
+    }
+
     try {
       await vote(submissionId);
 
@@ -102,10 +120,11 @@ export default function PublicVotingPage() {
 
       refetch();
     } catch (err) {
-      // Kuota gratis & tambahan habis → buka modal vote berbayar
-      if (err?.response?.data?.code === "VOTE_LIMIT_PAID") {
-        setBuyPrice(err.response.data.harga_vote || 0);
-        setBuyOpen(true);
+      const kode = err?.response?.data?.code;
+
+      // Kuota habis atau karya ini sudah kena jatah gratis → top-up.
+      if (kode === "VOTE_LIMIT_PAID" || kode === "SUDAH_VOTE_GRATIS") {
+        bukaTopUp(submissionId, err.response.data.harga_vote);
         return;
       }
 
@@ -126,11 +145,11 @@ export default function PublicVotingPage() {
 
   // Daftar id karya yang sudah divote — dikirim server supaya status kartu
   // tidak kembali ke "belum vote" setelah halaman dimuat ulang.
-  const votedIds = useMemo(() => {
-    const dariServer = me?.voted_submission_ids || [];
+  const dariServer = me?.voted_submission_ids || [];
 
-    return new Set(votedId ? [...dariServer, votedId] : dariServer);
-  }, [me, votedId]);
+  const votedIds = new Set(
+    votedId ? [...dariServer, votedId] : dariServer,
+  );
 
   const sortedSubmissions = useMemo(() => {
     const list = [...submissions];
@@ -519,7 +538,13 @@ export default function PublicVotingPage() {
                             }`}
                           >
                             {isVoted ? (
-                              "✓ Sudah Di-vote"
+                              <>
+                                <Vote
+                                  size={15}
+                                  className="mr-1.5 inline-block"
+                                />
+                                Tambah Vote
+                              </>
                             ) : voteLoading ? (
                               "Memproses…"
                             ) : (
@@ -604,6 +629,11 @@ export default function PublicVotingPage() {
         slug={slug}
         eventName={event_name}
         pricePerVote={buyPrice}
+        submissionId={buyTarget}
+        onVoted={() => {
+          setBuyOpen(false);
+          refetch();
+        }}
       />
     </>
   );
