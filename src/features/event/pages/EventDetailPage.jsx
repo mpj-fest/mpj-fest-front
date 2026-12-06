@@ -85,7 +85,14 @@ export default function EventDetailPage() {
     (item) => String(item.event_id) === String(id)
   );
 
-  const isRegistered = registrationsEvent.some((item) => !item.institution_id);
+  // Hanya pendaftaran MILIK akun ini yang dihitung. Admin Pesantren juga
+  // menerima baris anggota lembaganya; memakai `!institution_id` membuat admin
+  // melihat "Sudah Terdaftar" padahal yang terdaftar adalah anggotanya.
+  const isRegistered = registrationsEvent.some(
+    (item) =>
+      String(item.user_id) === String(user?.id) ||
+      String(item.pic_user_id) === String(user?.id)
+  );
 
   const event = data?.data;
 
