@@ -104,6 +104,35 @@ export default function EventDetailPage() {
 
   const event = data?.data;
 
+  /*
+   * Admin Pesantren: pendaftaran anggota lembaganya bukan milik akun ini,
+   * tetapi tetap perlu terlihat — termasuk kalau tagihannya hangus — supaya
+   * admin tidak mengira belum terdaftar lalu mendaftar ulang.
+   */
+  const grupLembaga = (() => {
+    const peta = new Map();
+
+    registrationsEvent
+      .filter((item) => item.institution_id)
+      .forEach((item) => {
+        const kunci = item.order_id || `reg-${item.id}`;
+        const isi = peta.get(kunci) || { order_id: kunci, jumlah: 0, status: [] };
+
+        isi.jumlah += 1;
+        isi.status.push(item.status_pembayaran);
+        peta.set(kunci, isi);
+      });
+
+    return [...peta.values()].map((grup) => ({
+      ...grup,
+      lunas: grup.status.every((s) => ["settlement", "success"].includes(s)),
+      hangus:
+        !grup.status.every((s) => ["settlement", "success"].includes(s)) &&
+        grup.status.some((s) => ["expired", "expire"].includes(s)),
+      menunggu: grup.status.some((s) => s === "menunggu_verifikasi"),
+    }));
+  })();
+
   // Rincian harga acara/Multaqo: potongan dibaca server dari aturan panitia.
   const acaraBerbayar =
     event?.jenis !== "lomba" && Number(event?.htm_berlaku ?? event?.htm ?? 0) > 0;
@@ -619,6 +648,50 @@ export default function EventDetailPage() {
                 {quote?.catatan ||
                   "Bila pendaftaran lomba dibatalkan setelah potongan dipakai, dana tidak ditarik kembali. Status keikutsertaan tetap dicatat panitia untuk evaluasi."}
               </p>
+            </div>
+          )}
+
+          {event?.jenis !== "lomba" && grupLembaga.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-sm font-semibold text-slate-800">
+                Pendaftaran anggota lembaga Anda
+              </p>
+
+              <div className="mt-2 space-y-2">
+                {grupLembaga.map((grup) => (
+                  <div
+                    key={grup.order_id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-mono text-xs text-slate-700">
+                        {grup.order_id}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {grup.jumlah} anggota ·{" "}
+                        {grup.lunas
+                          ? "Lunas"
+                          : grup.menunggu
+                            ? "Menunggu verifikasi"
+                            : grup.hangus
+                              ? "Hangus — belum dibayar"
+                              : "Menunggu pembayaran"}
+                      </p>
+                    </div>
+
+                    <Link
+                      to={`/participant/payments/${grup.order_id}`}
+                      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold ${
+                        grup.hangus
+                          ? "bg-rose-600 text-white hover:bg-rose-700"
+                          : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      {grup.hangus ? "Aktifkan & bayar" : "Lihat tagihan"}
+                    </Link>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
