@@ -15,6 +15,7 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 const ClaimAccountPage = lazy(() => import("@/features/claim-account/pages/ClaimAccountPage"));
 const RegisterPage = lazy(() => import("@/features/auth/pages/RegisterPage"));
 const ParticipantDashboardPage = lazy(() => import("@/features/participant/pages/DashboardPage"));
+const TransportPage = lazy(() => import("@/features/participant/pages/TransportPage"));
 const EventDetailPage = lazy(() => import("@/features/event/pages/EventDetailPage"));
 const PublicEventDetailPage = lazy(() =>
   import("@/features/event/pages/PublicEventDetailPage")
@@ -53,6 +54,7 @@ const EventsPage2 = lazy(() => import("@/features/super-admin/events/pages/Event
 const CertificateMenuPage = lazy(() => import("@/features/super-admin/certificates/pages/CertificateMenuPage"));
 const CreateEventPage = lazy(() => import("@/features/super-admin/events/pages/CreateEventPage"));
 const EditEventPage = lazy(() => import("@/features/super-admin/events/pages/EditEventPage"));
+const TransportManifestPage = lazy(() => import("@/features/super-admin/events/pages/TransportManifestPage"));
 
 const TicketPage = lazy(() => import("@/features/ticket/pages/TicketPage"));
 const ScanTicketPage = lazy(() => import("@/features/admin-event/pages/ScanTicketPage"));
@@ -334,6 +336,11 @@ export const routes = [
           },
 
           {
+            path: ":eventId/transport/:addonId/:slotId",
+            element: <TransportManifestPage />,
+          },
+
+          {
             path: ":eventId/certificates",
             element: <CertificateMenuPage />,
           },
@@ -570,6 +577,11 @@ export const routes = [
       {
         path: "kehadiran",
         element: <MyAttendancePage />,
+      },
+
+      {
+        path: "transport",
+        element: <TransportPage />,
       },
 
       {

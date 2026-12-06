@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Plus, Save, Trash2, Users } from "lucide-react";
+import { CalendarClock, Plus, Printer, Save, Trash2, Users } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import { eventPricingApi } from "../api/eventPricingApi";
@@ -43,6 +44,7 @@ const addonKosong = () => ({
   urutan: "",
   aktif: true,
   butuh_tiket: false,
+  arah_transport: "",
 });
 
 const payloadTier = (row) => ({
@@ -64,7 +66,9 @@ const payloadAddon = (row) => ({
   urutan: row.urutan === "" ? null : Number(row.urutan),
   aktif: Boolean(row.aktif),
   // Add-on bertanda tiket mendapat barcode transportasi sendiri.
-  butuh_tiket: Boolean(row.butuh_tiket),
+  // Arah (jemput/pulang/pp) menentukan jumlah QR: PP mendapat dua QR.
+  butuh_tiket: Boolean(row.butuh_tiket) || Boolean(row.arah_transport),
+  arah_transport: row.arah_transport || null,
 });
 
 /**
@@ -112,6 +116,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
         urutan: a.urutan ?? "",
         aktif: Boolean(a.aktif),
         butuh_tiket: Boolean(a.butuh_tiket),
+        arah_transport: a.arah_transport || "",
       }))
     );
   }, [data]);
@@ -461,6 +466,22 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                           />
                           Terbitkan tiket transportasi
                         </label>
+
+                        <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                          Arah
+                          <select
+                            value={row.arah_transport || ""}
+                            onChange={(e) =>
+                              ubahAddon(index, "arah_transport", e.target.value)
+                            }
+                            className="h-9 rounded-lg border border-slate-200 px-2 text-xs"
+                          >
+                            <option value="">— add-on biasa —</option>
+                            <option value="jemput">Jemput (1 QR)</option>
+                            <option value="pulang">Pulang (1 QR)</option>
+                            <option value="pp">Pulang Pergi / PP (2 QR)</option>
+                          </select>
+                        </label>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -486,12 +507,305 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                         </button>
                       </div>
                     </div>
+
+                    {row.id && row.arah_transport && (
+                      <SlotEditor eventId={eventId} addon={row} />
+                    )}
                   </div>
                 ))}
               </div>
             )}
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+
+const slotKosong = (arah) => ({
+  id: null,
+  arah,
+  tanggal: "",
+  jam: "06:00",
+  titik_jemput: "",
+  gelombang: "",
+  kuota: "",
+  aktif: true,
+  catatan: "",
+});
+
+const payloadSlot = (row) => ({
+  arah: row.arah,
+  tanggal: row.tanggal,
+  jam: row.jam,
+  titik_jemput: row.titik_jemput,
+  gelombang: row.gelombang || null,
+  kuota: row.kuota === "" ? null : Number(row.kuota),
+  aktif: Boolean(row.aktif),
+  catatan: row.catatan || null,
+});
+
+/**
+ * Jadwal transportasi per add-on.
+ *
+ * Satu slot = tanggal + jam WIB + titik jemput + gelombang + kuota kursi.
+ * Peserta hanya bisa memilih slot yang masih punya kursi; kapasitas untuk
+ * peserta lunas disisihkan lebih dulu di server.
+ */
+function SlotEditor({ eventId, addon }) {
+  const queryClient = useQueryClient();
+  const [baris, setBaris] = useState([]);
+  const [arahBaru, setArahBaru] = useState(
+    addon.arah_transport === "pp" ? "jemput" : addon.arah_transport || "jemput"
+  );
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["event-slots", String(eventId), String(addon.id)],
+    queryFn: () => eventPricingApi.slots({ eventId, addonId: addon.id }),
+    enabled: Boolean(eventId && addon.id),
+  });
+
+  useEffect(() => {
+    const daftar = data?.data || [];
+    setBaris(
+      daftar.map((s) => ({
+        id: s.id,
+        arah: s.arah,
+        tanggal: s.tanggal || "",
+        jam: s.jam || "",
+        titik_jemput: s.titik_jemput || "",
+        gelombang: s.gelombang || "",
+        kuota: s.kuota ?? "",
+        aktif: Boolean(s.aktif),
+        catatan: s.catatan || "",
+        terisi: s.terisi ?? 0,
+        sisa: s.sisa,
+      }))
+    );
+  }, [data]);
+
+  const segarkan = () =>
+    queryClient.invalidateQueries({
+      queryKey: ["event-slots", String(eventId), String(addon.id)],
+    });
+
+  const simpan = useMutation({
+    mutationFn: (row) =>
+      eventPricingApi.simpanSlot({
+        eventId,
+        addonId: addon.id,
+        slotId: row.id,
+        payload: payloadSlot(row),
+      }),
+    onSuccess: () => {
+      toast.success("Jadwal tersimpan");
+      segarkan();
+    },
+    onError: (err) => toast.error(pesanError(err, "Jadwal gagal disimpan")),
+  });
+
+  const hapus = useMutation({
+    mutationFn: (slotId) =>
+      eventPricingApi.hapusSlot({ eventId, addonId: addon.id, slotId }),
+    onSuccess: (res) => {
+      toast.success(res?.message || "Jadwal dihapus");
+      segarkan();
+    },
+    onError: (err) => toast.error(pesanError(err, "Jadwal gagal dihapus")),
+  });
+
+  const ubah = (index, kolom, nilai) =>
+    setBaris((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, [kolom]: nilai } : row))
+    );
+
+  const arahTersedia = addon.arah_transport === "pp" ? ["jemput", "pulang"] : [addon.arah_transport];
+
+  return (
+    <div className="mt-4 rounded-2xl bg-slate-50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs font-semibold text-slate-700">
+            Jadwal transportasi
+          </p>
+          <p className="text-[11px] text-slate-500">
+            Jam disimpan sebagai jam dinding WIB. Kursi dikunci saat peserta
+            memilih jadwal.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {addon.arah_transport === "pp" && (
+            <select
+              value={arahBaru}
+              onChange={(e) => setArahBaru(e.target.value)}
+              className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            >
+              <option value="jemput">Jemput</option>
+              <option value="pulang">Pulang</option>
+            </select>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setBaris((prev) => [...prev, slotKosong(arahBaru)])}
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+          >
+            <Plus size={14} /> Tambah jadwal
+          </button>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <p className="mt-3 text-xs text-slate-500">Memuat jadwal…</p>
+      ) : baris.length === 0 ? (
+        <p className="mt-3 text-xs text-slate-500">
+          Belum ada jadwal. Tanpa jadwal, add-on ini tidak bisa dibeli peserta.
+        </p>
+      ) : (
+        <div className="mt-3 space-y-3">
+          {baris.map((row, index) => (
+            <div
+              key={row.id ?? `slot-baru-${index}`}
+              className="rounded-xl border border-slate-200 bg-white p-3"
+            >
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="text-[11px] font-medium text-slate-600">
+                  Arah
+                  <select
+                    value={row.arah}
+                    onChange={(e) => ubah(index, "arah", e.target.value)}
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  >
+                    {arahTersedia.map((arah) => (
+                      <option key={arah} value={arah}>
+                        {arah === "pulang" ? "Pulang" : "Jemput"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="text-[11px] font-medium text-slate-600">
+                  Tanggal
+                  <input
+                    type="date"
+                    value={row.tanggal || ""}
+                    onChange={(e) => ubah(index, "tanggal", e.target.value)}
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  />
+                </label>
+
+                <label className="text-[11px] font-medium text-slate-600">
+                  Jam (WIB)
+                  <input
+                    type="time"
+                    value={row.jam || ""}
+                    onChange={(e) => ubah(index, "jam", e.target.value)}
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  />
+                </label>
+
+                <label className="text-[11px] font-medium text-slate-600">
+                  Gelombang
+                  <input
+                    value={row.gelombang || ""}
+                    onChange={(e) => ubah(index, "gelombang", e.target.value)}
+                    placeholder="Gelombang 1"
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  />
+                </label>
+
+                <label className="text-[11px] font-medium text-slate-600 sm:col-span-2">
+                  Titik jemput
+                  <input
+                    value={row.titik_jemput || ""}
+                    onChange={(e) => ubah(index, "titik_jemput", e.target.value)}
+                    placeholder="Terminal Blitar / Pondok"
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  />
+                </label>
+
+                <label className="text-[11px] font-medium text-slate-600">
+                  Kuota kursi
+                  <input
+                    type="number"
+                    min="0"
+                    value={row.kuota ?? ""}
+                    onChange={(e) => ubah(index, "kuota", e.target.value)}
+                    placeholder="kosong = tanpa batas"
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  />
+                </label>
+
+                <label className="text-[11px] font-medium text-slate-600">
+                  Catatan
+                  <input
+                    value={row.catatan || ""}
+                    onChange={(e) => ubah(index, "catatan", e.target.value)}
+                    placeholder="Bus 1"
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  />
+                </label>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(row.aktif)}
+                      onChange={(e) => ubah(index, "aktif", e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                    />
+                    Aktif
+                  </label>
+
+                  {row.id && (
+                    <span>
+                      terisi {row.terisi ?? 0}
+                      {row.sisa === null || row.sisa === undefined
+                        ? " · tanpa batas"
+                        : ` · sisa ${row.sisa}`}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => simpan.mutate(row)}
+                    disabled={simpan.isPending}
+                    className="inline-flex h-9 items-center gap-2 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    <Save size={14} /> Simpan
+                  </button>
+
+                  {row.id && (
+                    <Link
+                      to={`/super-admin/events/${eventId}/transport/${addon.id}/${row.id}`}
+                      className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <Printer size={14} /> Manifest
+                    </Link>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      row.id
+                        ? hapus.mutate(row.id)
+                        : setBaris((prev) => prev.filter((_, i) => i !== index))
+                    }
+                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    <Trash2 size={14} /> Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

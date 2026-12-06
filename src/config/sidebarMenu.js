@@ -29,6 +29,7 @@ import {
   Wallet,
   Crown,
   IdCard,
+  Bus,
 } from "lucide-react";
 
 /**
@@ -378,6 +379,11 @@ export const sidebarMenu = {
           title: "Kehadiran",
           path: "/participant/kehadiran",
           icon: CalendarCheck,
+        },
+        {
+          title: "Jadwal Transportasi",
+          path: "/participant/transport",
+          icon: Bus,
         },
       ],
     },

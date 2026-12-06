@@ -193,12 +193,41 @@ export default function EventDetailPage() {
   const daftarAddon = event?.addons || [];
   const [addonDipilih, setAddonDipilih] = useState([]);
 
-  const toggleAddon = (addonId) =>
+  // Jadwal transportasi dipilih saat mendaftar: satu slot per arah
+  // (PP = jemput + pulang). Slot & kuotanya berasal dari panel panitia.
+  const [slotDipilih, setSlotDipilih] = useState({});
+
+  const toggleAddon = (addonId) => {
     setAddonDipilih((prev) =>
       prev.includes(addonId)
         ? prev.filter((x) => x !== addonId)
         : [...prev, addonId]
     );
+
+    setSlotDipilih((prev) => {
+      const salinan = { ...prev };
+
+      if (addonDipilih.includes(addonId)) {
+        delete salinan[addonId];
+      }
+
+      return salinan;
+    });
+  };
+
+  const pilihSlot = (addonId, arah, slotId) =>
+    setSlotDipilih((prev) => ({
+      ...prev,
+      [addonId]: { ...(prev[addonId] || {}), [arah]: slotId },
+    }));
+
+  const slotKurang = daftarAddon
+    .filter((a) => addonDipilih.includes(a.id) && a.butuh_jadwal)
+    .filter((a) => {
+      const arahList = a.arah_list || [];
+      const dipilih = slotDipilih[a.id] || {};
+      return arahList.some((arah) => !dipilih[arah]);
+    });
 
   const totalAddon = daftarAddon
     .filter((a) => addonDipilih.includes(a.id))
@@ -206,9 +235,17 @@ export default function EventDetailPage() {
 
   const handleDaftar = async () => {
     try {
+      if (slotKurang.length > 0) {
+        toast.error(
+          `Pilih jadwal ${slotKurang[0].nama} dulu (tanggal, jam, titik jemput).`
+        );
+        return;
+      }
+
       await registerEvent.mutateAsync({
         eventId: Number(id),
         addonIds: addonDipilih,
+        transportSlots: slotDipilih,
       });
       toast.success("Pendaftaran berhasil");
       queryClient.invalidateQueries({ queryKey: ["my-registrations"] });
@@ -421,31 +458,110 @@ export default function EventDetailPage() {
                       </p>
 
                       <div className="mt-2 space-y-1.5">
-                        {daftarAddon.map((addon) => (
-                          <label
-                            key={addon.id}
-                            className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1 py-1 text-xs text-slate-700 hover:bg-emerald-50"
-                          >
-                            <span className="flex items-center gap-2">
-                              <input
-                                type="checkbox"
-                                checked={addonDipilih.includes(addon.id)}
-                                onChange={() => toggleAddon(addon.id)}
-                                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                              />
-                              {addon.nama}
-                              {addon.butuh_tiket && (
-                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                                  dapat tiket transport
-                                </span>
-                              )}
-                            </span>
+                        {daftarAddon.map((addon) => {
+                          const arahList = addon.arah_list || [];
+                          const dipilih = slotDipilih[addon.id] || {};
+                          const habis = addon.tersedia === false;
 
-                            <span className="font-medium text-slate-900">
-                              + {rupiah(addon.harga)}
-                            </span>
-                          </label>
-                        ))}
+                          return (
+                            <div key={addon.id}>
+                              <label
+                                className={`flex items-center justify-between gap-3 rounded-lg px-1 py-2 text-xs text-slate-700 ${
+                                  habis
+                                    ? "cursor-not-allowed opacity-60"
+                                    : "cursor-pointer hover:bg-emerald-50"
+                                }`}
+                              >
+                                <span className="flex min-w-0 flex-wrap items-center gap-2">
+                                  <input
+                                    type="checkbox"
+                                    disabled={habis}
+                                    checked={addonDipilih.includes(addon.id)}
+                                    onChange={() => toggleAddon(addon.id)}
+                                    className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                  />
+                                  <span className="font-medium text-slate-800">
+                                    {addon.nama}
+                                  </span>
+                                  {addon.butuh_tiket && (
+                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                                      dapat tiket transport
+                                    </span>
+                                  )}
+                                  {habis && (
+                                    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200">
+                                      kursi habis
+                                    </span>
+                                  )}
+                                </span>
+
+                                <span className="shrink-0 font-medium text-slate-900">
+                                  + {rupiah(addon.harga)}
+                                </span>
+                              </label>
+
+                              {addonDipilih.includes(addon.id) &&
+                                arahList.length > 0 && (
+                                  <div className="mb-2 ml-6 space-y-2 rounded-xl bg-emerald-50/70 p-3">
+                                    <p className="text-[11px] font-semibold text-emerald-900">
+                                      Pilih jadwal (jam WIB)
+                                    </p>
+
+                                    {arahList.map((arah) => {
+                                      const opsi =
+                                        (addon.jadwal && addon.jadwal[arah]) ||
+                                        [];
+
+                                      return (
+                                        <label
+                                          key={arah}
+                                          className="block text-[11px] font-medium text-slate-600"
+                                        >
+                                          {arah === "pulang"
+                                            ? "Pulang"
+                                            : "Jemput"}
+
+                                          <select
+                                            value={dipilih[arah] || ""}
+                                            onChange={(e) =>
+                                              pilihSlot(
+                                                addon.id,
+                                                arah,
+                                                Number(e.target.value)
+                                              )
+                                            }
+                                            className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                                          >
+                                            <option value="">
+                                              — pilih jadwal {arah} —
+                                            </option>
+
+                                            {opsi.map((slot) => (
+                                              <option
+                                                key={slot.id}
+                                                value={slot.id}
+                                                disabled={slot.sisa === 0}
+                                              >
+                                                {slot.tanggal_label} ·{" "}
+                                                {slot.jam} WIB ·{" "}
+                                                {slot.titik_jemput}
+                                                {slot.gelombang
+                                                  ? ` · ${slot.gelombang}`
+                                                  : ""}
+                                                {slot.sisa === null
+                                                  ? ""
+                                                  : ` · sisa ${slot.sisa}`}
+                                              </option>
+                                            ))}
+                                          </select>
+                                        </label>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}

@@ -2,7 +2,7 @@ import axiosClient from "@/lib/axios";
 
 export const registrationApi = {
 
-  registerEvent: async ({ eventId, addonIds = [] } = {}) => {
+  registerEvent: async ({ eventId, addonIds = [], transportSlots = {} } = {}) => {
 
     const response =
       await axiosClient.post(
@@ -10,6 +10,8 @@ export const registrationApi = {
         {
           event_id: eventId,
           addon_ids: addonIds,
+          // Jadwal transportasi: { [addon_id]: { jemput: slot_id, pulang: slot_id } }
+          transport_slots: transportSlots,
         }
       );
 

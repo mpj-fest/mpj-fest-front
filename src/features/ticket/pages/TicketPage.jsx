@@ -256,8 +256,8 @@ const isSettled =
     </div>
   </div>
 </div>
-      {/* TIKET TRANSPORTASI — barcode sendiri per add-on */}
-      {ticket?.addons?.length > 0 && (
+      {/* TIKET TRANSPORTASI — satu QR per arah (PP = dua QR) */}
+      {ticket?.transport?.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 ring-1 ring-emerald-200">
@@ -276,10 +276,10 @@ const isSettled =
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {ticket.addons.map((addon) => (
+            {ticket.transport.map((tiket) => (
               <TransportTicket
-                key={addon.id}
-                addon={addon}
+                key={tiket.id}
+                addon={tiket}
                 peserta={ticket?.nama_peserta}
                 acara={ticket?.nama_acara}
               />
@@ -290,6 +290,27 @@ const isSettled =
     </div>
   );
 }
+
+/**
+ * Tiket transportasi satu arah.
+ *
+ * Kode `TRP-<registrasi>-<addon>-J|P` dibaca petugas di titik jemput;
+ * status "Sudah Naik" diambil dari `naik_at`, bukan dari tiket masuk.
+ */
+/** Tanggal slot (YYYY-MM-DD) -> "25 Des 2026". */
+const tanggalPendek = (iso) => {
+  if (!iso) return "";
+
+  const bulan = [
+    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+  ];
+  const [tahun, bulanKe, hari] = String(iso).slice(0, 10).split("-");
+
+  if (!tahun || !bulanKe || !hari) return iso;
+
+  return `${Number(hari)} ${bulan[Number(bulanKe) - 1]} ${tahun}`;
+};
 
 function TransportTicket({ addon, peserta, acara }) {
   const svgRef = useRef(null);
@@ -312,7 +333,11 @@ function TransportTicket({ addon, peserta, acara }) {
     }
   }, [addon?.kode]);
 
-  const dipakai = Boolean(addon?.is_scanned);
+  const dipakai = Boolean(addon?.sudah_naik);
+  const slot = addon?.slot;
+  const jadwal = slot
+    ? `${tanggalPendek(slot.tanggal)} · ${slot.jam} WIB · ${slot.titik_jemput}`
+    : null;
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -322,10 +347,22 @@ function TransportTicket({ addon, peserta, acara }) {
             Tiket Transportasi
           </p>
           <p className="mt-1 truncate text-base font-bold text-slate-900">
-            {addon?.nama}
+            {addon?.addon} · {addon?.arah_label}
           </p>
           <p className="truncate text-xs text-slate-500">{peserta}</p>
           <p className="truncate text-xs text-slate-500">{acara}</p>
+          {jadwal ? (
+            <p className="mt-1 text-xs font-medium text-emerald-700">
+              {jadwal}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs font-medium text-amber-700">
+              Jadwal belum dipilih — pilih di Portal Peserta.
+            </p>
+          )}
+          {slot?.gelombang ? (
+            <p className="text-[11px] text-slate-500">{slot.gelombang}</p>
+          ) : null}
         </div>
 
         <span
@@ -349,8 +386,8 @@ function TransportTicket({ addon, peserta, acara }) {
 
       {dipakai && (
         <p className="mt-1 text-center text-[11px] text-slate-500">
-          Sudah divalidasi petugas transportasi
-          {addon?.scanned_at ? ` · ${addon.scanned_at}` : ""}
+          Sudah Naik
+          {addon?.naik_at ? ` · ${addon.naik_at}` : ""}
         </p>
       )}
     </div>

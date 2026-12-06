@@ -35,6 +35,45 @@ export const eventPricingApi = {
     return data;
   },
 
+  slots: async ({ eventId, addonId }) => {
+    const { data } = await api.get(
+      `/panel/events/${eventId}/addons/${addonId}/slots`
+    );
+    return data;
+  },
+
+  simpanSlot: async ({ eventId, addonId, slotId, payload }) => {
+    const { data } = slotId
+      ? await api.put(
+          `/panel/events/${eventId}/addons/${addonId}/slots/${slotId}`,
+          payload
+        )
+      : await api.post(`/panel/events/${eventId}/addons/${addonId}/slots`, payload);
+
+    return data;
+  },
+
+  hapusSlot: async ({ eventId, addonId, slotId }) => {
+    const { data } = await api.delete(
+      `/panel/events/${eventId}/addons/${addonId}/slots/${slotId}`
+    );
+    return data;
+  },
+
+  manifest: async ({ eventId, addonId, slotId }) => {
+    const { data } = await api.get(
+      `/panel/events/${eventId}/addons/${addonId}/slots/${slotId}/manifest`
+    );
+    return data;
+  },
+
+  daftarJemput: async (eventId) => {
+    const { data } = await api.get(
+      `/panel/events/${eventId}/transport-participants`
+    );
+    return data;
+  },
+
   hapusAddon: async ({ eventId, addonId }) => {
     const { data } = await api.delete(
       `/panel/events/${eventId}/addons/${addonId}`
