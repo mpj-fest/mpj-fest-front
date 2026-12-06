@@ -9,6 +9,7 @@ import {
   Search,
   ShieldCheck,
   Shield,
+  ScanLine,
 } from "lucide-react";
 
 import api from "@/lib/axios";
@@ -19,8 +20,9 @@ import api from "@/lib/axios";
  * Tiga cara menambah panitia:
  *  1. Email akun yang sudah ada — langsung ditugaskan (kewenangan utama).
  *  2. Email belum terdaftar — akun baru dibuat sekaligus (nama + sandi).
- *  3. NIAM — data anggota diambil dari MPJApps, kewenangan terbatas
- *     (tidak boleh mengubah harga/konfigurasi event).
+ *  3. NIAM — data anggota diambil dari MPJApps, hanya untuk ID Card & panitia
+ *     lapangan. TIDAK memberi akses Admin Event; Admin Utama bisa memberi
+ *     akses Scan secara terpisah di daftar ini.
  */
 const MODE = { email: "email", niam: "niam" };
 
@@ -87,6 +89,23 @@ export default function EventPanitiaCard({ eventId }) {
     },
     onError: (err) => {
       toast.error(err?.response?.data?.message || "Gagal melepas panitia.");
+    },
+  });
+
+  const aksesScan = useMutation({
+    mutationFn: async ({ userId, akses }) => {
+      const { data } = await api.patch(
+        `/panel/events/${eventId}/admins/${userId}/akses-scan`,
+        { akses_scan: akses },
+      );
+      return data;
+    },
+    onSuccess: (res) => {
+      toast.success(res?.message || "Akses scan diperbarui.");
+      segarkan();
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || "Gagal mengubah akses scan.");
     },
   });
 
@@ -158,8 +177,8 @@ export default function EventPanitiaCard({ eventId }) {
         <div>
           <h2 className="text-lg font-bold text-slate-900">Panitia Event</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Panitia dapat memindai presensi, memverifikasi pembayaran, dan
-            menilai karya pada event ini.
+            Panitia utama mengelola event. Panitia lapangan (dari NIAM) hanya
+            dipakai untuk ID Card — beri akses Scan bila perlu memindai tiket.
           </p>
         </div>
       </div>
@@ -195,6 +214,28 @@ export default function EventPanitiaCard({ eventId }) {
                   {orang.niam ? ` · NIAM ${orang.niam}` : ""}
                 </p>
               </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {orang.kewenangan !== "utama" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      aksesScan.mutate({
+                        userId: orang.id,
+                        akses: !orang.akses_scan,
+                      })
+                    }
+                    disabled={aksesScan.isPending}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                      orang.akses_scan
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <ScanLine size={13} />
+                    {orang.akses_scan ? "Scan aktif" : "Beri akses Scan"}
+                  </button>
+                )}
+
               <button
                 onClick={() => lepas.mutate(orang.id)}
                 disabled={lepas.isPending}
@@ -203,6 +244,7 @@ export default function EventPanitiaCard({ eventId }) {
                 <Trash2 size={13} />
                 Lepas
               </button>
+              </div>
             </li>
           ))}
         </ul>

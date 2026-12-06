@@ -11,4 +11,14 @@ export const ticketApi = {
 
     return response.data;
   },
+
+  /** Lengkapi jenis kelamin untuk pendaftaran yang sudah ada (tanpa daftar ulang). */
+  simpanJenisKelamin: async (registrationId, jenisKelamin) => {
+    const response = await axiosClient.put(
+      `/registrations/${registrationId}/jenis-kelamin`,
+      { jenis_kelamin: jenisKelamin }
+    );
+
+    return response.data;
+  },
 };

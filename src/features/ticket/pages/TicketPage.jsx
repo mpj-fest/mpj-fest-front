@@ -2,14 +2,31 @@ import { useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
 import JsBarcode from "jsbarcode";
-import { Sparkles, Ticket, Check, Bus } from "lucide-react";
+import { Sparkles, Ticket, Check, Bus, Users, MessageCircle } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
+import { ticketApi } from "../api/ticketApi";
 import { useTicket } from "../hooks/useTicket";
 import LoadingState from "@/components/shared/LoadingState";
 
 export default function TicketPage() {
   const { registrationId } = useParams();
   const { data, isLoading, error } = useTicket(registrationId);
+  const queryClient = useQueryClient();
+
+  const simpanGender = useMutation({
+    mutationFn: (jenisKelamin) =>
+      ticketApi.simpanJenisKelamin(registrationId, jenisKelamin),
+    onSuccess: () => {
+      toast.success("Jenis kelamin tersimpan.");
+      queryClient.invalidateQueries({ queryKey: ["ticket", registrationId] });
+    },
+    onError: (err) =>
+      toast.error(
+        err?.response?.data?.message || "Gagal menyimpan. Coba lagi."
+      ),
+  });
 
   const ticket = data?.data;
 
@@ -95,6 +112,46 @@ const isSettled =
           </div>
         </div>
       </div>
+
+      {/* LENGKAPI JENIS KELAMIN + GRUP WA */}
+      {!ticket?.jenis_kelamin ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+            <Users size={16} /> Lengkapi jenis kelamin
+          </p>
+          <p className="mt-1 text-sm text-amber-800">
+            Dibutuhkan untuk mengarahkan Anda ke grup WhatsApp putra atau putri.
+            Tidak perlu daftar atau bayar ulang.
+          </p>
+
+          <div className="mt-3 flex gap-2">
+            {["putra", "putri"].map((jk) => (
+              <button
+                key={jk}
+                type="button"
+                onClick={() => simpanGender.mutate(jk)}
+                disabled={simpanGender.isPending}
+                className="h-11 flex-1 rounded-xl bg-white text-sm font-semibold capitalize text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100 disabled:opacity-60"
+              >
+                {jk}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : ticket?.grup_wa_url ? (
+        <a
+          href={ticket.grup_wa_url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+        >
+          <span className="flex items-center gap-2">
+            <MessageCircle size={16} /> Gabung grup WhatsApp{" "}
+            {ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}
+          </span>
+          <span className="text-xs font-medium text-emerald-700">Buka →</span>
+        </a>
+      ) : null}
 
       {/* TICKET LANDSCAPE */}
 {/* PREMIUM TICKET */}

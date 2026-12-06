@@ -87,6 +87,11 @@ export const sidebarMenu = {
           icon: Trophy,
         },
         {
+          title: "Peserta Non-Lomba",
+          path: "/super-admin/peserta-nonlomba",
+          icon: Bus,
+        },
+        {
           title: "Juri",
           path: "/super-admin/judges",
           icon: Users,
@@ -264,6 +269,11 @@ export const sidebarMenu = {
           icon: Trophy,
         },
         {
+          title: "Peserta Non-Lomba",
+          path: "/admin-event/peserta-nonlomba",
+          icon: Bus,
+        },
+        {
           title: "Daftar Hadir",
           path: "/admin-event/attendance",
           icon: CalendarCheck,
@@ -384,6 +394,11 @@ export const sidebarMenu = {
           title: "Jadwal Transportasi",
           path: "/participant/transport",
           icon: Bus,
+        },
+        {
+          title: "Scan Tiket",
+          path: "/participant/scan-tiket",
+          icon: ScanLine,
         },
       ],
     },

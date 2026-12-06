@@ -13,6 +13,7 @@ Users,
 Ticket,
 Landmark,
 MessageCircle,
+BadgePercent,
 } from "lucide-react";
 
 import { useFestivals }
@@ -41,6 +42,7 @@ kuota: "",
 htm: 0,
 htm_umum: "",
 htm_anggota: "",
+htm_panitia: "",
 waktu_mulai: "",
 waktu_selesai: "",
 lokasi: "",
@@ -96,6 +98,9 @@ defaultValues.htm_umum ??
 htm_anggota:
 defaultValues.htm_anggota ??
 "",
+htm_panitia:
+defaultValues.htm_panitia ??
+"",
 waktu_mulai:
 defaultValues.waktu_mulai ||
 "",
@@ -107,6 +112,12 @@ defaultValues.lokasi ||
 "",
 wa_group_url:
 defaultValues.wa_group_url ||
+"",
+wa_group_url_putra:
+defaultValues.wa_group_url_putra ||
+"",
+wa_group_url_putri:
+defaultValues.wa_group_url_putri ||
 "",
 deskripsi:
 defaultValues.deskripsi ||
@@ -346,6 +357,28 @@ return ( <form
       </p>
     </div>
 
+    <div>
+      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <BadgePercent size={16} />
+        Tarif Panitia
+      </label>
+
+      <input
+        type="number"
+        name="htm_panitia"
+        value={form.htm_panitia}
+        onChange={
+          handleChange
+        }
+        placeholder="Kosongkan bila panitia membayar tarif biasa"
+        className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+      />
+      <p className="mt-1 text-xs text-slate-500">
+        Dipakai otomatis untuk akun yang ditugaskan sebagai panitia event ini.
+        Tarif ini final — tidak ditambah potongan acara.
+      </p>
+    </div>
+
   </div>
 
   <div className="grid gap-5 md:grid-cols-2">
@@ -428,6 +461,35 @@ return ( <form
     <p className="mt-2 text-xs text-slate-500">
       Tautan ini baru muncul di akun peserta setelah pembayarannya lunas.
       Kosongkan bila lomba belum punya grup.
+    </p>
+
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <label className="text-xs font-semibold text-slate-600">
+        Grup Putra (opsional)
+        <input
+          name="wa_group_url_putra"
+          value={form.wa_group_url_putra}
+          onChange={handleChange}
+          placeholder="https://chat.whatsapp.com/..."
+          className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+        />
+      </label>
+
+      <label className="text-xs font-semibold text-slate-600">
+        Grup Putri (opsional)
+        <input
+          name="wa_group_url_putri"
+          value={form.wa_group_url_putri}
+          onChange={handleChange}
+          placeholder="https://chat.whatsapp.com/..."
+          className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+        />
+      </label>
+    </div>
+
+    <p className="mt-2 text-xs text-slate-500">
+      Bila diisi, peserta lunas diarahkan ke grup sesuai jenis kelaminnya.
+      Grup tunggal di atas tetap dipakai untuk peserta yang datanya belum lengkap.
     </p>
   </div>
 

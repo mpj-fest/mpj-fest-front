@@ -15,6 +15,7 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 const ClaimAccountPage = lazy(() => import("@/features/claim-account/pages/ClaimAccountPage"));
 const RegisterPage = lazy(() => import("@/features/auth/pages/RegisterPage"));
 const ParticipantDashboardPage = lazy(() => import("@/features/participant/pages/DashboardPage"));
+const PesertaNonLombaPage = lazy(() => import("@/features/super-admin/peserta/pages/PesertaNonLombaPage"));
 const TransportPage = lazy(() => import("@/features/participant/pages/TransportPage"));
 const EventDetailPage = lazy(() => import("@/features/event/pages/EventDetailPage"));
 const PublicEventDetailPage = lazy(() =>
@@ -275,6 +276,10 @@ export const routes = [
         ],
       },
       {
+        path: "peserta-nonlomba",
+        element: <PesertaNonLombaPage />,
+      },
+      {
         path: "festivals",
         children: [
           {
@@ -496,6 +501,10 @@ export const routes = [
         ],
       },
       {
+        path: "peserta-nonlomba",
+        element: <PesertaNonLombaPage />,
+      },
+      {
         path: "payments",
         element: <PaymentHistoryPage />,
       },
@@ -582,6 +591,11 @@ export const routes = [
       {
         path: "transport",
         element: <TransportPage />,
+      },
+
+      {
+        path: "scan-tiket",
+        element: <ScanTicketPage />,
       },
 
       {
