@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 import {
@@ -16,6 +17,7 @@ Landmark,
 QrCode,
 MessageCircle,
 Clock,
+RotateCcw,
 } from "lucide-react";
 
 import { useInvoice } from "../hooks/useInvoice";
@@ -90,6 +92,8 @@ export default function InvoicePage() {
   const navigate = useNavigate();
   const { data, isLoading } = useInvoice(orderId);
   const [memisah, setMemisah] = useState(null);
+  const [mengaktifkan, setMengaktifkan] = useState(false);
+  const queryClient = useQueryClient();
 
   if (isLoading) {
     return <LoadingState label="Memuat data…" />;
@@ -121,6 +125,32 @@ export default function InvoicePage() {
    * membayar satu lomba. Tombol ini memisahkan baris itu ke invoice sendiri,
    * lalu membuka halaman pembayarannya.
    */
+  // Tagihan yang lewat tenggat menjadi "Hangus". Peserta tetap boleh bayar:
+  // aktifkan lagi tanpa daftar ulang, nominal tetap snapshot checkout.
+  const adaHangus =
+    !isLunas &&
+    items.some((row) =>
+      ["expired", "expire"].includes(row.status_pembayaran)
+    );
+
+  const aktifkanTagihan = async () => {
+    setMengaktifkan(true);
+
+    try {
+      const res = await api.post(`/payments/invoice/${orderId}/aktifkan`);
+
+      toast.success(res?.data?.message || "Tagihan aktif lagi.");
+      queryClient.invalidateQueries({ queryKey: ["invoice", orderId] });
+      queryClient.invalidateQueries({ queryKey: ["payments"] });
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || "Gagal mengaktifkan tagihan."
+      );
+    } finally {
+      setMengaktifkan(false);
+    }
+  };
+
   const pisahTagihan = async (registrationId) => {
     setMemisah(registrationId);
 
@@ -248,6 +278,28 @@ const handleDownload = async () => {
           </div>
 
           <div className="p-8 space-y-10">
+
+            {adaHangus && (
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 print:hidden">
+                <p className="text-sm font-bold text-rose-800">
+                  Tagihan ini sudah hangus karena melewati batas bayar
+                </p>
+                <p className="mt-1 text-sm text-rose-700">
+                  Anda belum melakukan transfer? Tidak perlu daftar ulang —
+                  aktifkan tagihan ini lalu bayar dengan nominal yang sama.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={aktifkanTagihan}
+                  disabled={mengaktifkan}
+                  className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                >
+                  <RotateCcw size={16} />
+                  {mengaktifkan ? "Mengaktifkan…" : "Aktifkan & bayar sekarang"}
+                </button>
+              </div>
+            )}
 
             {/* EVENT INFO */}
             <div>

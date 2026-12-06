@@ -88,10 +88,18 @@ export default function EventDetailPage() {
   // Hanya pendaftaran MILIK akun ini yang dihitung. Admin Pesantren juga
   // menerima baris anggota lembaganya; memakai `!institution_id` membuat admin
   // melihat "Sudah Terdaftar" padahal yang terdaftar adalah anggotanya.
-  const isRegistered = registrationsEvent.some(
+  const milikSendiri = registrationsEvent.filter(
     (item) =>
       String(item.user_id) === String(user?.id) ||
       String(item.pic_user_id) === String(user?.id)
+  );
+
+  const isRegistered = milikSendiri.length > 0;
+
+  // Tagihan yang lewat tenggat tetap bisa dibayar: tampilkan jalan keluarnya,
+  // jangan hanya badge "Sudah Terdaftar" yang membuat peserta buntu.
+  const tagihanHangus = milikSendiri.find((item) =>
+    ["expired", "expire"].includes(item.status_pembayaran)
   );
 
   const event = data?.data;
@@ -617,7 +625,7 @@ export default function EventDetailPage() {
           <div className="mt-8 pt-6 border-t border-slate-100">
             {(event?.jenis === "lomba"
               ? semuaLembagaTerdaftar || isRegistered
-              : isRegistered) ? (
+              : isRegistered) && !tagihanHangus ? (
               <div className="h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center gap-2 text-emerald-700 font-semibold">
                 <CheckCircle size={18} />
                 {event?.jenis === "lomba"
@@ -626,6 +634,13 @@ export default function EventDetailPage() {
                     : "Sudah Terdaftar sebagai Peserta Umum"
                   : "Sudah Terdaftar"}
               </div>
+            ) : tagihanHangus && event?.jenis !== "lomba" ? (
+              <Link
+                to={`/participant/payments/${tagihanHangus.order_id}`}
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-rose-600 font-semibold text-white hover:bg-rose-700"
+              >
+                Tagihan hangus — aktifkan &amp; bayar
+              </Link>
             ) : alasanTutup ? (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
                 <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">

@@ -246,12 +246,55 @@ export default function PaymentHistoryPage() {
       })
     : payments;
 
+  /*
+   * Satu invoice bisa menaungi beberapa anggota (Halaqah massal): semua baris
+   * berbagi `order_id`. Tanpa pengelompokan, peserta melihat 3 kartu identik
+   * untuk satu tagihan dan mengira terdaftar 3 kali.
+   */
+  const urutStatus = ["settlement", "success", "menunggu_verifikasi", "pending", "expired", "expire"];
+
+  const kelompok = [];
+  const petaKelompok = new Map();
+
+  paymentsTampil.forEach((payment) => {
+    const kunci = payment.order_id || `id-${payment.id}`;
+
+    if (!petaKelompok.has(kunci)) {
+      const baru = {
+        ...payment,
+        key: kunci,
+        jumlah: 0,
+        semua_status: [],
+      };
+
+      petaKelompok.set(kunci, baru);
+      kelompok.push(baru);
+    }
+
+    const grup = petaKelompok.get(kunci);
+
+    grup.jumlah += 1;
+    grup.semua_status.push(payment.status_pembayaran);
+
+    // Status kartu = status paling maju; lunas hanya bila semua baris lunas.
+    const adaLunas = grup.semua_status.every((s) => ["settlement", "success"].includes(s));
+    const adaVerifikasi = grup.semua_status.includes("menunggu_verifikasi");
+
+    grup.status_pembayaran = adaLunas
+      ? "settlement"
+      : adaVerifikasi
+        ? "menunggu_verifikasi"
+        : grup.semua_status.some((s) => ["expired", "expire"].includes(s))
+          ? "expired"
+          : grup.semua_status.find((s) => urutStatus.includes(s)) || payment.status_pembayaran;
+  });
+
   const totalPages =
-    Math.ceil(paymentsTampil.length / perPage) || 1;
+    Math.ceil(kelompok.length / perPage) || 1;
 
   const halamanAman = Math.min(page, totalPages);
 
-  const paginatedPayments = paymentsTampil.slice(
+  const paginatedPayments = kelompok.slice(
     (halamanAman - 1) * perPage,
     halamanAman * perPage
   );
@@ -380,7 +423,7 @@ export default function PaymentHistoryPage() {
       {/* LIST */}
       {paginatedPayments.map((payment) => (
         <div
-          key={payment.id}
+          key={payment.key || payment.id}
           className="group rounded-3xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-1"
         >
           <div className="flex items-start justify-between gap-4">
@@ -391,6 +434,7 @@ export default function PaymentHistoryPage() {
 
               <p className="mt-1 text-sm text-slate-500">
                 {payment.order_id}
+                {payment.jumlah > 1 ? ` · ${payment.jumlah} anggota` : ""}
               </p>
 
               {isAdminView && (payment.institution?.nama || payment.user?.nama) && (
