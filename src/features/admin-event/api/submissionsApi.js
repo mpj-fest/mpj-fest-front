@@ -61,6 +61,15 @@ export const simpanLinkVote = async (id, linkVote) => {
   return response.data;
 };
 
+/** Ganti sampul karya (gambar) tanpa mengubah judul/tautan. */
+export const uploadSubmissionCover = async (id, formData) => {
+  const response = await axiosClient.post(`/submissions/${id}/cover`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+  return response.data;
+};
+
 /** Batalkan verifikasi → karya kembali ke antrean (pending). */
 export const unverifySubmission = async (id) => {
   const response = await axiosClient.put(`/admin/submissions/${id}/unverify`);

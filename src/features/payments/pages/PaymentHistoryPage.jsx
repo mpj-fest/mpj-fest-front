@@ -466,14 +466,17 @@ export default function PaymentHistoryPage() {
             />
           </div>
 
-          {/* ── VERIFIKASI MANUAL (admin) ── */}
-          {isAdminView &&
-            payment.status_pembayaran === "menunggu_verifikasi" && (
+          {/* ── BUKTI PEMBAYARAN (admin) ── */}
+          {isAdminView && payment.proof_path && (
               <div className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 text-sm font-bold text-indigo-700">
                     <ImageIcon size={15} />
-                    Bukti Pembayaran — menunggu verifikasi
+                    {payment.status_pembayaran === "menunggu_verifikasi"
+                      ? "Bukti Pembayaran — menunggu verifikasi"
+                      : ["settlement", "success"].includes(payment.status_pembayaran)
+                        ? "Bukti Pembayaran — sudah disetujui"
+                        : "Bukti Pembayaran"}
                   </p>
 
                   {payment.proof_path ? (
@@ -492,6 +495,7 @@ export default function PaymentHistoryPage() {
                   )}
                 </div>
 
+                {payment.status_pembayaran === "menunggu_verifikasi" && (
                 <div className="flex shrink-0 gap-2">
                   <button
                     onClick={() => handleVerify(payment.id, "accept")}
@@ -511,8 +515,9 @@ export default function PaymentHistoryPage() {
                     Tolak
                   </button>
                 </div>
+                )}
               </div>
-            )}
+          )}
 
           <div className="mt-6 border-t border-slate-100 pt-4">
             <Link

@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import {
   useSearchParams,
   useParams,
@@ -11,6 +12,7 @@ import { useVerifySubmission } from "../hooks/useVerifySubmission";
 import { useRejectSubmission } from "../hooks/useRejectSubmission";
 import { useUnverifySubmission } from "../hooks/useUnverifySubmission";
 import { useDeleteSubmission } from "../hooks/useDeleteSubmission";
+import { uploadSubmissionCover } from "../api/submissionsApi";
 import LoadingState from "@/components/shared/LoadingState";
 import {
   FileText,
@@ -23,6 +25,7 @@ import {
   ImageOff,
   RotateCcw,
   Trash2,
+  ImagePlus,
 } from "lucide-react";
 
 export default function SubmissionDetailPage() {
@@ -56,6 +59,33 @@ const {
   const rejectMutation = useRejectSubmission();
   const unverifyMutation = useUnverifySubmission();
   const deleteMutation = useDeleteSubmission();
+  const [menggantiSampul, setMenggantiSampul] = useState(false);
+  const inputSampul = useRef(null);
+
+  // Ganti sampul tanpa menyentuh judul/deskripsi/tautan karya.
+  const gantiSampul = async (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setMenggantiSampul(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file_karya", file);
+
+      await uploadSubmissionCover(id, formData);
+      toast.success("Sampul karya diperbarui.");
+      refetch();
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || "Gagal mengganti sampul karya."
+      );
+    } finally {
+      setMenggantiSampul(false);
+      if (inputSampul.current) inputSampul.current.value = "";
+    }
+  };
   const navigate = useNavigate();
 
   if (isLoading) {
@@ -287,9 +317,29 @@ const {
           {/* FILE VIEWER (UPGRADED FEEL) */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6  space-y-5">
 
-            <h2 className="text-sm font-semibold text-slate-900">
-              Preview Sampul
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Preview Sampul
+              </h2>
+
+              <button
+                type="button"
+                onClick={() => inputSampul.current?.click()}
+                disabled={menggantiSampul}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                <ImagePlus size={14} />
+                {menggantiSampul ? "Mengunggah…" : "Ganti sampul"}
+              </button>
+
+              <input
+                ref={inputSampul}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={gantiSampul}
+                className="hidden"
+              />
+            </div>
 
             {baseFileUrl ? (
               isImage ? (
