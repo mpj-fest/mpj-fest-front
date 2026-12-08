@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, CalendarDays, MapPin, Ticket, Trophy, Users, Vote } from "lucide-react";
 import usePublicEvents from "@/hooks/usePublicEvents";
 import HargaTiket from "@/components/shared/HargaTiket";
+import LoadingDots from "@/components/shared/LoadingDots";
 import { formatTanggal } from "@/lib/format";
 import { rentangTanggal, satuanPeserta } from "@/lib/hargaTiket";
 
@@ -53,21 +54,38 @@ function EventGroup({ id, title, description, events, icon: Icon, contest }) {
   );
 }
 
-export default function EventSection() {
-  const { events, loading, error, refetch } = usePublicEvents("all");
-  if (loading) return (
+function CatalogLoader() {
+  return (
     <div role="status" className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
-      <p className="text-sm font-semibold text-green-800">Memuat lomba dan kegiatan…</p>
-      <div aria-hidden="true" className="mt-4 grid gap-3 lg:grid-cols-2">
+      <div className="flex items-center gap-3 rounded-xl border border-green-900/10 bg-green-100 px-4 py-3">
+        <LoadingDots />
+        <p className="text-sm font-semibold text-green-800">Memuat lomba dan kegiatan…</p>
+      </div>
+      <div aria-hidden="true" className="mt-6 grid gap-3">
         {[0, 1].map((item) => (
-          <div key={item} className="flex items-start gap-4 rounded-2xl border border-green-900/10 bg-white p-4 motion-safe:animate-pulse">
-            <div className="size-16 shrink-0 rounded-xl bg-green-100 sm:size-24" />
-            <div className="min-w-0 flex-1 space-y-3 pt-2"><div className="h-4 w-3/4 rounded bg-green-100" /><div className="h-3 w-1/2 rounded bg-green-100" /></div>
+          <div key={item} data-catalog-placeholder className="rounded-2xl border border-green-900/10 bg-white p-4 motion-safe:animate-pulse sm:p-5">
+            <div className="flex items-center gap-4">
+              <div className="size-16 shrink-0 rounded-xl bg-green-100 sm:size-24" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="h-2.5 w-20 max-w-full rounded bg-secondary-soft" />
+                <div className="h-4 w-4/5 max-w-96 rounded bg-green-200" />
+                <div className="h-3 w-1/2 max-w-52 rounded bg-green-100" />
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-4 border-t border-green-900/10 pt-3">
+              <div className="h-3 w-24 rounded bg-green-100" />
+              <div className="h-10 w-24 rounded-lg bg-green-100" />
+            </div>
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+export default function EventSection() {
+  const { events, loading, error, refetch } = usePublicEvents("all");
+  if (loading) return <CatalogLoader />;
   if (error) return <div className="mx-auto max-w-6xl px-4 py-10 text-center" role="status"><p className="font-bold text-green-900">Daftar belum bisa dimuat.</p><button type="button" onClick={refetch} className="mt-3 min-h-11 rounded-lg bg-green-800 px-4 text-sm font-bold text-white">Coba lagi</button></div>;
   const published = Array.isArray(events) ? events : [];
   return (

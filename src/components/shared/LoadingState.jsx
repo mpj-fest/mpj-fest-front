@@ -1,30 +1,11 @@
-import { Loader2 } from "lucide-react";
+import LoadingDots from "./LoadingDots";
 
-/**
- * Tampilan loading STANDAR untuk seluruh halaman — spinner emerald konsisten
- * + label. Dipakai sebelum data muncul (replacement pola loading lama yang
- * berbeda-beda antar halaman).
- */
-export default function LoadingState({
-  label = "Memuat data…",
-  className = "",
-  compact = false,
-}) {
+export default function LoadingState({ label = "Memuat data…", className = "", compact = false }) {
   return (
-    <div
-      className={`flex w-full items-center justify-center ${
-        compact ? "py-12" : "min-h-[50vh] py-16"
-      } ${className}`}
-    >
-      <div className="space-y-4 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 ring-1 ring-emerald-100">
-          <Loader2
-            size={24}
-            className="animate-spin text-emerald-600"
-          />
-        </div>
-
-        <p className="text-sm font-medium text-slate-500">{label}</p>
+    <div className={`grid w-full place-items-center ${compact ? "py-12" : "min-h-[50vh] py-16"} ${className}`}>
+      <div role="status" className="mx-4 flex max-w-full flex-wrap items-center justify-center gap-3 rounded-2xl border border-green-900/10 bg-green-50 px-4 py-3 text-center">
+        <LoadingDots />
+        <p className="text-sm font-semibold text-green-800">{label}</p>
       </div>
     </div>
   );

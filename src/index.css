@@ -76,10 +76,8 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    repeating-radial-gradient(circle at 88% 8%, transparent 0 35px, rgb(255 255 255 / .11) 36px 37px, transparent 38px 56px),
-    radial-gradient(ellipse at 85% 15%, rgb(255 255 255 / .1), transparent 62%);
-  mask-image: linear-gradient(105deg, transparent 25%, #000 92%);
+  background: url('/mpj-hero-motif.svg') no-repeat right center / auto 100%;
+  mask-image: radial-gradient(ellipse 52% 50% at 82% 50%, #000 28%, transparent 100%);
 }
 
 html {
