@@ -21,13 +21,15 @@ export default function PublicLayout() {
     return <Outlet />;
   }
 
+  const isHome = location.pathname === "/";
+
   return (
-    <>
+    <div className={isHome ? "flow-root bg-[#143927] bg-[radial-gradient(ellipse_at_95%_0%,#2a7d4b,transparent_62%),linear-gradient(115deg,#143927,#256a4a)]" : undefined}>
       <Navbar />
       <main id="konten-utama" tabIndex={-1} className="min-h-[45vh] scroll-mt-20 wrap-anywhere">
         <Outlet />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -10,7 +10,7 @@ export default function HeroSection() {
   const lokasi = festival?.lokasi;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#143927] bg-[radial-gradient(ellipse_at_95%_0%,#2a7d4b,transparent_62%),linear-gradient(115deg,#143927,#256a4a)] text-white">
+    <section className="relative isolate overflow-hidden text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-[.09] [background-image:repeating-linear-gradient(135deg,transparent_0_21px,white_22px,transparent_23px_45px)] [mask-image:linear-gradient(90deg,transparent_25%,#000)]" />
       <div className="mx-auto grid max-w-7xl items-center gap-9 px-4 py-11 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:gap-16 lg:py-20">
         <div className="min-w-0">
