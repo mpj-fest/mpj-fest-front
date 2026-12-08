@@ -1,148 +1,29 @@
-import LoginForm from "../components/LoginForm";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import {
-  useActiveFestival,
-} from "@/features/festival/hooks/useActiveFestival";
-import { Sparkles } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
+import LoginForm from "../components/LoginForm";
 
 export default function LoginPage() {
-    const { data } =
-  useActiveFestival();
-
-const festival =
-  data?.data;
   return (
-<>
-      <Helmet>
-        <title>Login | MPJ Fest</title>
-      </Helmet>
-
-    <section
-  className="
-    relative
-    pt-10
-    pb-12
-    lg:min-h-[calc(100svh-88px)]
-    lg:flex
-    lg:items-center
-    overflow-hidden
-  "
->
-      {/* Background Blur */}
-      <div className="absolute inset-0">
-        <div className="absolute left-0 top-0 h-96 w-96 rounded-full bg-green-200/40 blur-3xl" />
-        <div className="absolute right-0 bottom-0 h-96 w-96 rounded-full bg-yellow-200/40 blur-3xl" />
-      </div>
-
-      <div className="container relative mx-auto px-6">
-        <div className="grid items-center gap-16 lg:grid-cols-2">
-          {/* LEFT */}
-          <div>
-<span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
-      <Sparkles size={15} />
-      {festival?.nama}
-     </span>
-
-            <h1
-              className="
-                mt-6
-                text-6xl
-                font-black
-                leading-tight
-                tracking-tight
-                lg:text-7xl
-              "
-            >
-              Portal Peserta
-              <span className="block text-green-600">
-                & Manajemen Festival
-              </span>
-            </h1>
-
-            <p
-              className="
-                mt-8
-                max-w-xl
-                text-lg
-                text-slate-600
-              "
-            >
-              Akses sistem pendaftaran peserta,
-              penilaian lomba, administrasi event,
-              dan monitoring festival secara real-time.
-            </p>
-
-            {/* Panduan singkat untuk pengguna awam */}
-            <div className="mt-8 max-w-xl space-y-3 rounded-3xl border border-slate-200 bg-white/80 p-5 text-sm text-slate-600">
-              <p className="font-semibold text-slate-800">
-                Cara masuk
-              </p>
-
-              <p className="flex gap-2">
-                <span className="font-semibold text-[#2a7d4b]">1.</span>
-                <span>
-                  <strong>Admin Pesantren</strong> (pengurus pesantren): login
-                  memakai <strong>NIP</strong> (Nomor Induk Pesantren) atau email,
-                  sandi yang Anda buat saat klaim akun.
-                </span>
-              </p>
-
-              <p className="flex gap-2">
-                <span className="font-semibold text-[#2a7d4b]">2.</span>
-                <span>
-                  <strong>Anggota</strong>: login memakai <strong>NIAM</strong>{" "}
-                  (Nomor Induk Anggota Media) dengan sandi awal dari Admin Pesantren (bisa minta setel ulang
-                  kapan saja).
-                </span>
-              </p>
-
-              <p className="flex gap-2">
-                <span className="font-semibold text-[#2a7d4b]">3.</span>
-                <span>
-                  <strong>Peserta umum</strong> (bukan anggota MPJ): belum punya
-                  akun?{" "}
-                  <Link
-                    to="/register"
-                    className="font-semibold text-[#2a7d4b] underline"
-                  >
-                    Daftar di sini
-                  </Link>{" "}
-                  — cukup nama, email, dan sandi. Akun ini hanya bisa mengikuti{" "}
-                  <strong>event tertentu</strong>, yaitu event bertanda{" "}
-                  <strong>“Terbuka Untuk Semua”</strong> atau{" "}
-                  <strong>“Peserta Umum”</strong>; event{" "}
-                  <strong>“Khusus Anggota Aktif”</strong> tidak bisa diikuti.
-                </span>
-              </p>
-
-              <p className="flex gap-2">
-                <span className="font-semibold text-[#2a7d4b]">4.</span>
-                <span>
-                  <strong>Anggota MPJ</strong> tidak mendaftar sendiri — akun
-                  dibuatkan Admin Pesantren lewat menu Kelola Anggota. Belum
-                  punya NIP?{" "}
-                  <a
-                    href={import.meta.env.VITE_MPJ_APPS_URL || "https://apps.mediapondokjatim.id"}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-[#2a7d4b] underline"
-                  >
-                    urus di MPJApps
-                  </a>
-                  .
-                </span>
-              </p>
-            </div>
-          </div>
-
-          {/* RIGHT */}
-          <div className="flex justify-center lg:justify-center">
-            <LoginForm />
-          </div>
+    <section className="mx-auto max-w-6xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16">
+      <Helmet><title>Masuk | MPJ Fest</title></Helmet>
+      <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white hover:underline"><ArrowLeft size={16} /> Beranda</Link>
+      <div className="mt-3 grid items-start gap-5 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div className="min-w-0 text-white lg:pt-10">
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-fest-gold-light">Portal MPJ Fest</p>
+          <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">Masuk ke akun</h1>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/85 sm:text-base">Daftar kegiatan, cek pembayaran, dan buka tiket Anda.</p>
         </div>
+        <LoginForm />
+        <details className="group min-w-0 rounded-2xl border border-white/20 bg-white/10 px-4 text-sm text-white lg:col-start-1 lg:row-start-2 lg:-mt-8">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold [&::-webkit-details-marker]:hidden">Bantuan masuk <ChevronDown size={16} className="shrink-0 group-open:rotate-180" /></summary>
+          <ul className="space-y-2 pb-4 leading-relaxed text-white/90">
+            <li><strong>Admin Pesantren:</strong> pakai NIP atau email dan sandi saat klaim akun. Belum punya NIP? <a href={import.meta.env.VITE_MPJ_APPS_URL || "https://apps.mediapondokjatim.id"} target="_blank" rel="noreferrer" className="underline underline-offset-2">Buka MPJ Apps</a>.</li>
+            <li><strong>Anggota MPJ:</strong> pakai NIAM dan sandi dari Admin Pesantren. Jika lupa sandi, minta bantuan Admin Pesantren.</li>
+            <li><strong>Peserta umum:</strong> pakai email. Akun umum hanya bisa ikut kegiatan yang terbuka untuk umum.</li>
+          </ul>
+        </details>
       </div>
     </section>
-     </>
   );
 }

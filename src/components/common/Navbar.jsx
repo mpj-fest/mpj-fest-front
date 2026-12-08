@@ -4,10 +4,10 @@ import { Menu, X } from "lucide-react";
 import { publicMenu } from "@/config/publicMenu";
 
 const action = "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-[14px] px-3 text-sm font-semibold transition-colors";
-const daftar = `${action} bg-[#2a7d4b] text-white shadow-sm shadow-green-900/15 hover:bg-[#256a4a]`;
-const masuk = `${action} border border-green-900/15 bg-white/75 text-[#143927] hover:bg-white`;
-const desktopLink = ({ isActive }) => `flex min-h-11 items-center whitespace-nowrap rounded-xl px-2.5 text-sm font-semibold transition-colors ${isActive ? "bg-[#eaf6f0] text-[#256a4a]" : "text-slate-700 hover:bg-white/75 hover:text-[#256a4a]"}`;
-const mobileLink = ({ isActive }) => `flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors ${isActive ? "bg-[#eaf6f0] text-[#256a4a]" : "text-slate-700 hover:bg-white"}`;
+const daftar = `${action} bg-primary text-white shadow-sm shadow-green-900/15 hover:bg-green-600`;
+const masuk = `${action} border border-green-900/15 bg-white/75 text-green-900 hover:bg-white`;
+const desktopLink = ({ isActive }) => `flex min-h-11 items-center whitespace-nowrap rounded-xl px-2.5 text-sm font-semibold transition-colors ${isActive ? "bg-green-100 text-green-600" : "text-slate-700 hover:bg-white/75 hover:text-green-600"}`;
+const mobileLink = ({ isActive }) => `flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors ${isActive ? "bg-green-100 text-green-600" : "text-slate-700 hover:bg-white"}`;
 
 function MenuLinks({ mobile = false, onSelect }) {
   return publicMenu.map(({ to, label }) => (
@@ -52,12 +52,12 @@ export default function Navbar() {
             <Link to="/register" className={daftar}>Daftar</Link>
             <Link to="/klaim-akun" className={masuk}>Klaim Akun</Link>
           </div>
-          <button ref={toggleRef} type="button" aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open} aria-controls="menu-publik" onClick={() => setOpenedAt(open ? null : key)} className="grid size-11 place-items-center rounded-[14px] border border-green-900/15 bg-[#eaf6f0] text-[#256a4a] lg:hidden">
+          <button ref={toggleRef} type="button" aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open} aria-controls="menu-publik" onClick={() => setOpenedAt(open ? null : key)} className="grid size-11 place-items-center rounded-[14px] border border-green-900/15 bg-green-100 text-green-600 lg:hidden">
             {open ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </div>
-      <nav id="menu-publik" aria-label="Navigasi ponsel" hidden={!open} className="absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[24px] border border-green-900/10 bg-[#fbfdfb] p-2 shadow-[0_12px_38px_rgba(20,57,39,.18)] lg:hidden">
+      <nav id="menu-publik" aria-label="Navigasi ponsel" hidden={!open} className="absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[24px] border border-green-900/10 bg-green-50 p-2 shadow-[0_12px_38px_rgba(20,57,39,.18)] lg:hidden">
         <MenuLinks mobile onSelect={close} />
         <div className="mt-1 flex flex-wrap gap-2 border-t border-green-900/10 p-2 pb-0">
           <Link to="/register" onClick={close} className={daftar}>Daftar Akun</Link>

@@ -22,12 +22,12 @@ export default function LandingPage() {
         <meta name="description" content="Festival Media Pondok Jawa Timur. Temukan lomba, kegiatan, jadwal, panduan peserta, dan voting karya santri." />
       </Helmet>
       <HeroSection />
-      <section aria-label="Pintasan festival" className="border-b border-green-900/10 bg-[#f5f8f3]">
+      <section aria-label="Pintasan festival" className="border-b border-green-900/10 bg-fest-canvas">
         <div className="mx-auto grid max-w-7xl gap-2 px-4 py-4 sm:grid-cols-3 sm:gap-3 sm:px-6 sm:py-5">
           {links.map(({ to, label, description, icon: Icon }) => (
             <Link key={to} to={to} className="group flex min-h-14 items-center gap-3 rounded-xl border border-green-900/10 bg-white px-3 py-2 hover:border-green-700/40 sm:px-4">
               <Icon size={19} className="shrink-0 text-green-700" aria-hidden="true" />
-              <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[#143927]">{label}</span><span className="block text-xs text-slate-600">{description}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-green-900">{label}</span><span className="block text-xs text-slate-600">{description}</span></span>
               <ArrowUpRight size={15} className="shrink-0 text-green-700" aria-hidden="true" />
             </Link>
           ))}

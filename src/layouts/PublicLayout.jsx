@@ -21,12 +21,13 @@ export default function PublicLayout() {
     return <Outlet />;
   }
 
-  const isHome = location.pathname === "/";
+  const page = location.pathname.replace(/\/+$/, "") || "/";
+  const useMasthead = ["/", "/festival", "/kegiatan", "/jadwal", "/panduan", "/arsip-juara", "/login"].includes(page);
 
   return (
-    <div className={isHome ? "flow-root bg-[#143927] bg-[radial-gradient(ellipse_at_95%_0%,#2a7d4b,transparent_62%),linear-gradient(115deg,#143927,#256a4a)]" : undefined}>
+    <div className="mpj-public-shell flow-root">
       <Navbar />
-      <main id="konten-utama" tabIndex={-1} className="min-h-[45vh] scroll-mt-20 wrap-anywhere">
+      <main id="konten-utama" tabIndex={-1} className={`min-h-[45vh] scroll-mt-20 wrap-anywhere ${useMasthead ? "" : "bg-fest-canvas"}`}>
         <Outlet />
       </main>
       <Footer />

@@ -93,7 +93,7 @@ export default function EventSection() {
                     key={event.id}
                     className="relative overflow-hidden rounded-[32px] border border-emerald-100 bg-gradient-to-br from-emerald-50/80 via-white to-white p-6 shadow-[0_16px_50px_rgba(15,23,42,0.08)] sm:p-8"
                   >
-                    <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#2a7d4b] via-[#e4b93a] to-[#2a7d4b]" />
+                    <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary via-[#e4b93a] to-[#2a7d4b]" />
 
                     <div className="grid gap-6 md:grid-cols-[220px_1fr] md:items-start lg:grid-cols-[280px_1fr]">
                       {event.poster_url ? (
@@ -166,7 +166,7 @@ export default function EventSection() {
 
                             <Link
                               to={`/event/${event.slug}`}
-                              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.03]"
+                              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-green-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.03]"
                             >
                               <Ticket size={16} />
                               Lihat Tiket
@@ -304,7 +304,7 @@ export default function EventSection() {
           <div className="mt-12 text-center">
             <Link
               to="/klaim-akun"
-              className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
+              className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-green-600 px-8 py-4 font-semibold text-white shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-[1.02]"
             >
               Klaim Akun Admin Pesantren
               <ArrowRight

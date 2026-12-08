@@ -168,7 +168,7 @@ export default function FaqSection() {
 
           <Link
             to="/klaim-akun"
-            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:-translate-y-0.5"
+            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-green-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:-translate-y-0.5"
           >
             Mulai dari Klaim Akun
           </Link>

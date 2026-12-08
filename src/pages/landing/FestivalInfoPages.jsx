@@ -12,14 +12,14 @@ function InfoPage({ title, description, children }) {
   return (
     <>
       <Helmet><title>{title} | MPJ Fest</title><meta name="description" content={description} /></Helmet>
-      <div className="bg-[#143927] text-white">
+      <div className="text-white">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
-          <p className="text-xs font-bold tracking-[.22em] text-[#f4d579]">MPJ FEST</p>
+          <p className="text-xs font-bold tracking-[.22em] text-fest-gold-light">MPJ FEST</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">{title}</h1>
           <p className="mt-2 max-w-xl text-sm text-white/85 sm:text-base">{description}</p>
         </div>
       </div>
-      {children}
+      <div className="bg-fest-canvas">{children}</div>
     </>
   );
 }

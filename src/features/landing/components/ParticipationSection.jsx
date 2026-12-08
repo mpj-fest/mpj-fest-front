@@ -125,7 +125,7 @@ export default function ParticipationSection() {
 
             <Link
               to="/login"
-              className="group mt-7 inline-flex w-fit items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-3 text-sm font-bold text-white transition hover:scale-[1.02]"
+              className="group mt-7 inline-flex w-fit items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-green-600 px-5 py-3 text-sm font-bold text-white transition hover:scale-[1.02]"
             >
               Klaim Akun / Masuk Admin Pesantren
               <ArrowRight

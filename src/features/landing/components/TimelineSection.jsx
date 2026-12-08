@@ -24,7 +24,7 @@ export default function TimelineSection() {
       {/* dekorasi */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute right-10 top-10 h-72 w-72 rounded-full bg-emerald-100/50 blur-3xl" />
-        <div className="absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-yellow-100/50 blur-3xl" />
+        <div className="absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-green-100/50 blur-3xl" />
       </div>
 
       <div className="container relative mx-auto px-6">
@@ -52,7 +52,7 @@ export default function TimelineSection() {
               <li key={item.id ?? index} className="relative">
                 <div className="flex items-start gap-4 rounded-[24px] border border-slate-200/70 bg-white/85 p-5 shadow-[0_8px_30px_rgba(15,23,42,0.05)] backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_44px_rgba(15,23,42,0.10)] sm:p-6">
                   {/* nomor bulat */}
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-base font-black text-white shadow-md shadow-green-500/25">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-green-600 text-base font-black text-white shadow-md shadow-green-500/25">
                     {index + 1}
                   </span>
 

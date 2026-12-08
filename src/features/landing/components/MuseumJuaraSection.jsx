@@ -37,7 +37,7 @@ export default function MuseumJuaraSection() {
   if (edisiList.length === 0) return null;
 
   return (
-    <section id="museum-juara" className="bg-slate-50 py-20">
+    <section id="museum-juara" className="bg-fest-canvas py-20">
       <div className="mx-auto max-w-6xl px-4">
         <div className="text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-amber-700">

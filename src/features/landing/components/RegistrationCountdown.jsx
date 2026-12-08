@@ -66,7 +66,7 @@ export default function RegistrationCountdown() {
   return (
     <section className="relative py-10">
       <div className="container mx-auto px-6">
-        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] p-4 text-white shadow-[0_24px_60px_rgba(42,125,75,0.28)] sm:p-10">
+        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-primary via-green-600 to-green-900 p-4 text-white shadow-[0_24px_60px_rgba(42,125,75,0.28)] sm:p-10">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#e4b93a]/20 blur-3xl" />
 
@@ -117,7 +117,7 @@ export default function RegistrationCountdown() {
               {!sudahTutup ? (
                 <Link
                   to="/kegiatan"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-black text-[#1c5039] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-black text-green-900 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
                 >
                   Lihat Lomba &amp; Daftar
                   <ArrowRight size={16} />

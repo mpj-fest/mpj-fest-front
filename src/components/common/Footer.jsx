@@ -3,7 +3,7 @@ import { publicMenu } from "@/config/publicMenu";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-green-900/10 bg-[#f5f8f3] text-slate-700">
+    <footer className="border-t border-green-900/10 bg-fest-canvas text-slate-700">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="grid gap-5 lg:grid-cols-[1fr_2fr]">
           <div>
