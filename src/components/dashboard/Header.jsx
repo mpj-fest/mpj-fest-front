@@ -48,7 +48,7 @@ export default function Header() {
         boxShadow: "0 4px 20px rgba(15,23,42,.04)",
       }}
     >
-      <div className="flex h-full items-center justify-between px-4 sm:px-6">
+      <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-6">
         {/* Left - Judul dinamis */}
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] shadow-sm shadow-green-500/40" />
@@ -69,10 +69,11 @@ export default function Header() {
           {/* Tombol ke halaman depan (landing page publik) */}
           <Link
             to="/"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white/70 px-3 text-xs font-semibold text-slate-600 transition hover:border-green-300 hover:text-green-700"
+            aria-label="Ke halaman depan"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white/70 px-3 text-xs font-semibold text-slate-600 transition hover:border-green-300 hover:text-green-700"
           >
             <Globe size={15} />
-            <span className="hidden sm:inline">Landing Page</span>
+            <span className="hidden sm:inline">Halaman Depan</span>
           </Link>
 
           <div

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, LayoutGrid, X } from "lucide-react";
 
@@ -20,6 +20,7 @@ import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions"
  * - Aman untuk area home-indicator iPhone (safe-area-inset-bottom).
  */
 export default function MobileBottomNav() {
+  const sheetRef = useRef(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   // Akordeon: satu judul grup terbuka (null = semua tertutup).
   const [openGroup, setOpenGroup] = useState(null);
@@ -57,9 +58,19 @@ export default function MobileBottomNav() {
   const toggleGroup = (title) =>
     setOpenGroup((prev) => (prev === title ? null : title));
 
+  const tutupSheet = () => sheetRef.current?.close();
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const tutupDiDesktop = (e) => { if (e.matches) sheetRef.current?.close(); };
+    desktop.addEventListener("change", tutupDiDesktop);
+    return () => desktop.removeEventListener("change", tutupDiDesktop);
+  }, []);
+
   // Saat bottom-sheet dibuka, grup halaman aktif langsung terbuka (hanya satu).
   const bukaSheet = () => {
     setOpenGroup(activeGroup?.title ?? null);
+    sheetRef.current?.showModal();
     setSheetOpen(true);
   };
 
@@ -85,10 +96,10 @@ export default function MobileBottomNav() {
                 key={menu.path}
                 to={menu.path}
                 aria-current={active ? "page" : undefined}
-                className="flex flex-1 flex-col items-center gap-1 rounded-2xl py-1 transition active:scale-95"
+                className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl py-1 transition active:scale-95"
               >
                 <span
-                  className={`flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200 ${
+                  className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-200 ${
                     active ? "bg-green-100 text-green-700" : "text-slate-400"
                   }`}
                 >
@@ -96,7 +107,7 @@ export default function MobileBottomNav() {
                 </span>
 
                 <span
-                  className={`max-w-full truncate px-1 text-[9.5px] font-semibold leading-none ${
+                  className={`px-0.5 text-center text-[11px] font-semibold leading-tight ${
                     active ? "text-green-700" : "text-slate-500"
                   }`}
                 >
@@ -111,10 +122,12 @@ export default function MobileBottomNav() {
               type="button"
               onClick={bukaSheet}
               aria-label="Menu lainnya"
-              className="flex flex-1 flex-col items-center gap-1 rounded-2xl py-1 transition active:scale-95"
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl py-1 transition active:scale-95"
             >
               <span
-                className={`flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200 ${
+                className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-200 ${
                   moreActive ? "bg-green-100 text-green-700" : "text-slate-400"
                 }`}
               >
@@ -122,7 +135,7 @@ export default function MobileBottomNav() {
               </span>
 
               <span
-                className={`text-[9.5px] font-semibold leading-none ${
+                className={`text-[11px] font-semibold leading-tight ${
                   moreActive ? "text-green-700" : "text-slate-500"
                 }`}
               >
@@ -134,40 +147,30 @@ export default function MobileBottomNav() {
       </nav>
 
       {/* ───── SHEET "LAINNYA" ───── */}
-      {sheetOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu lainnya"
-        >
-          {/* Backdrop */}
-          <div
-            className="animate-fade-in absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"
-            onClick={() => setSheetOpen(false)}
-          />
-
-          {/* Panel */}
-          <div
-            className="animate-sheet-up absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white shadow-2xl"
-            style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom))" }}
-          >
+      <dialog
+        ref={sheetRef}
+        aria-labelledby="mobile-menu-title"
+        onClose={() => setSheetOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) tutupSheet(); }}
+        className="mobile-menu-sheet animate-sheet-up fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none rounded-t-[28px] bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop:bg-slate-900/45 open:flex open:flex-col lg:hidden"
+      >
+          <div className="flex min-h-0 flex-col">
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-slate-200" />
 
             <div className="flex items-center justify-between px-6 pb-3 pt-4">
-              <h3 className="text-base font-bold text-slate-800">Menu Lengkap</h3>
+              <h3 id="mobile-menu-title" className="text-base font-bold text-slate-800">Menu Lengkap</h3>
 
               <button
                 type="button"
-                onClick={() => setSheetOpen(false)}
+                onClick={tutupSheet}
                 aria-label="Tutup menu"
-                className="rounded-full bg-slate-100 p-2 text-slate-500 transition hover:bg-slate-200"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <div className="max-h-[68vh] space-y-1 overflow-y-auto px-4 pb-4">
+            <div className="min-h-0 space-y-1 overflow-y-auto overscroll-contain px-4 pb-4">
               {menus.map((menu) => {
                 // ── Menu tunggal ──
                 if (!menu.items) {
@@ -178,7 +181,7 @@ export default function MobileBottomNav() {
                     <Link
                       key={menu.path}
                       to={menu.path}
-                      onClick={() => setSheetOpen(false)}
+                      onClick={tutupSheet}
                       className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium transition ${
                         active
                           ? "bg-green-50 text-green-800"
@@ -229,7 +232,7 @@ export default function MobileBottomNav() {
                     </button>
 
                     {open && (
-                      <div className="grid grid-cols-3 gap-2 px-2 pb-3">
+                      <div className="grid grid-cols-2 gap-2 px-2 pb-3 sm:grid-cols-3">
                         {menu.items.map((item) => {
                           const MenuIcon = item.icon;
                           const active = isMenuActive(item, location.pathname);
@@ -238,7 +241,7 @@ export default function MobileBottomNav() {
                             <Link
                               key={item.path}
                               to={item.path}
-                              onClick={() => setSheetOpen(false)}
+                              onClick={tutupSheet}
                               className={`flex flex-col items-center gap-2 rounded-2xl border p-2.5 text-center transition active:scale-95 ${
                                 active
                                   ? "border-green-200 bg-green-50 text-green-700"
@@ -252,7 +255,7 @@ export default function MobileBottomNav() {
                               >
                                 <MenuIcon size={19} strokeWidth={active ? 2.5 : 2} />
                               </span>
-                              <span className="text-[11px] font-medium leading-tight">
+                              <span className="wrap-anywhere text-xs font-medium leading-tight">
                                 {item.title}
                               </span>
                             </Link>
@@ -265,8 +268,7 @@ export default function MobileBottomNav() {
               })}
             </div>
           </div>
-        </div>
-      )}
+      </dialog>
     </>
   );
 }

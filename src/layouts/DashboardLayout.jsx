@@ -21,7 +21,7 @@ export default function DashboardLayout() {
         <Header />
 
         {/* pb-32 memberi ruang bottom-nav HP; lg kembali normal */}
-        <main className="p-4 pb-32 pt-4 sm:p-6 lg:px-8 lg:pb-8 lg:pt-6">
+        <main className="dashboard-content min-w-0 p-4 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
           <Outlet />
         </main>
 

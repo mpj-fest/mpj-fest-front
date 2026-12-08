@@ -66,7 +66,7 @@ export default function FloatingContact() {
   };
 
   return (
-    <div className="floating-contact fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6">
+    <div className="floating-contact fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2.5 sm:right-6 lg:bottom-6">
       {/* Back-to-top — di bawah icon WA */}
       {showTop && (
         <button
@@ -85,7 +85,7 @@ export default function FloatingContact() {
           <>
             <div className="absolute -top-1.5 right-5 h-3 w-3 rotate-45 border-l border-t border-slate-100 bg-white" />
 
-            <div className="absolute bottom-full right-0 mb-3 w-72 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/15">
+            <div className="absolute bottom-full right-0 mb-3 flex max-h-[min(24rem,45dvh)] w-72 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/15">
               <div className="flex items-center justify-between bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-4">
                 <div>
                   <p className="text-sm font-black text-white">Butuh Bantuan?</p>
@@ -95,13 +95,14 @@ export default function FloatingContact() {
                 </div>
                 <button
                   onClick={() => setOpen(false)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                  aria-label="Tutup bantuan"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
                 >
                   <X size={14} />
                 </button>
               </div>
 
-              <div className="p-2">
+              <div className="min-h-0 overflow-y-auto overscroll-contain p-2">
                 {list.map((c, i) => (
                   <a
                     key={i}
@@ -138,6 +139,7 @@ export default function FloatingContact() {
           onClick={() => setOpen((v) => !v)}
           title="Hubungi Admin"
           aria-label="Hubungi Admin via WhatsApp"
+          aria-expanded={open}
           className={`flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl transition-all duration-300 hover:scale-105 ${
             open
               ? "bg-slate-800"

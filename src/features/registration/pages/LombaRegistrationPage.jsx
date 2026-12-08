@@ -275,7 +275,7 @@ export default function LombaRegistrationPage() {
         </div>
       ) : (
         <>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           {/* ── KIRI: pilihan ── */}
           <div className="space-y-5">
             {/* 1. Lembaga */}
@@ -328,7 +328,7 @@ export default function LombaRegistrationPage() {
                       </span>
 
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-slate-900">
+                        <span className="block wrap-anywhere text-sm font-bold text-slate-900">
                           {item.nama}
                         </span>
                         <span className="block truncate text-xs text-slate-500">
@@ -550,11 +550,11 @@ export default function LombaRegistrationPage() {
         </div>
 
         {/* Bar aksi HP: total + tombol daftar selalu terlihat tanpa scroll panjang */}
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] z-50 px-4 lg:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] z-40 px-4 lg:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-white/70 bg-white/95 p-2.5 pl-4 shadow-[0_18px_45px_rgba(15,23,42,0.18)] backdrop-blur">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-medium text-slate-500">Total bayar</p>
-              <p className="truncate text-base font-black text-slate-900">
+              <p className="wrap-anywhere text-base font-black text-slate-900">
                 {rupiah(htm)}
               </p>
             </div>

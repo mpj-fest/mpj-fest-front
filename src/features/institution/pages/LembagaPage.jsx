@@ -630,7 +630,7 @@ export default function LembagaPage() {
                   }`}
                 >
                   <label
-                    className={`flex min-w-0 flex-1 items-center gap-3 ${
+                    className={`flex min-w-0 basis-full items-center gap-3 sm:flex-1 ${
                       member.niam
                         ? "cursor-pointer"
                         : "cursor-not-allowed opacity-70"
@@ -1002,11 +1002,11 @@ export default function LembagaPage() {
       {selected.length > 0 && (
         <>
         {/* Di HP bar ini menempel di atas bottom-nav; di desktop tetap sticky. */}
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-40 px-4 lg:sticky lg:bottom-4 lg:z-30 lg:px-0">
-          <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-[#2a7d4b] to-[#1c5039] text-white shadow-[0_20px_50px_rgba(42,125,75,0.4)]">
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] z-40 px-4 max-lg:mb-0! lg:sticky lg:bottom-4 lg:z-30 lg:px-0">
+          <div className="mx-auto flex max-h-[calc(100dvh-5.75rem-env(safe-area-inset-bottom))] max-w-4xl flex-col overflow-hidden rounded-3xl border border-emerald-500/20 lg:max-h-[75dvh] bg-gradient-to-br from-[#2a7d4b] to-[#1c5039] text-white shadow-[0_20px_50px_rgba(42,125,75,0.4)]">
             {/* Panel pilih kegiatan */}
             {panelDaftar && (
-              <div className="border-b border-white/15 p-5">
+              <div className="min-h-0 overflow-y-auto overscroll-contain border-b border-white/15 p-4 sm:p-5" role="region" aria-label="Pilih kegiatan untuk anggota" tabIndex={0}>
                 <p className="text-sm font-bold text-white">Daftarkan ke kegiatan</p>
 
                 <p className="mt-1 text-xs text-white/80">
@@ -1019,7 +1019,7 @@ export default function LembagaPage() {
                   semua anggota terpilih. Lomba tetap satu tagihan per anggota.
                 </p>
 
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {kegiatanDaftar.map((event) => {
                     const dipilih = eventIds.includes(event.id);
                     const harga = Number(
@@ -1054,7 +1054,7 @@ export default function LembagaPage() {
                         </span>
 
                         <span className="min-w-0">
-                          <span className="block truncate text-xs font-bold">
+                          <span className="block wrap-anywhere text-xs font-bold">
                             {event.nama}
                           </span>
                           <span
@@ -1122,7 +1122,7 @@ export default function LembagaPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 p-3 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-sm font-black">
                   {selected.length}
@@ -1136,7 +1136,7 @@ export default function LembagaPage() {
                 <button
                   onClick={handleProvision}
                   disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#1c5039] transition hover:bg-white/90 disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-black text-[#1c5039] transition hover:bg-white/90 disabled:opacity-60"
                 >
                   <UserPlus size={15} />
                   {busy ? "Memproses…" : "Buatkan Akun"}
@@ -1144,10 +1144,11 @@ export default function LembagaPage() {
 
                 <button
                   onClick={() => setPanelDaftar((v) => !v)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/30"
+                  aria-expanded={panelDaftar}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/20 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-white/30"
                 >
                   <Send size={15} />
-                  Daftarkan ke Kegiatan
+                  {panelDaftar ? "Tutup pilihan" : "Pilih kegiatan"}
                 </button>
 
                 <button

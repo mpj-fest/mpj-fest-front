@@ -247,22 +247,22 @@ const handleDownload = async () => {
 };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 py-10 px-4">
-      <div className="mx-auto max-w-4xl space-y-10">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 py-4 sm:px-4 sm:py-8">
+      <div className="mx-auto max-w-4xl space-y-5 sm:space-y-8">
 
         {/* HEADER */}
-        <div className="relative overflow-hidden rounded-3xl border-slate-200 bg-white/70 backdrop-blur-xl p-8 border">
+        <div className="relative overflow-hidden rounded-3xl border-slate-200 bg-white/70 backdrop-blur-xl p-4 sm:p-8 border">
           <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full  blur-3xl opacity-30" />
 
           <div className="flex items-start justify-between relative">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                 <Sparkles size={12} />
-                Invoice Page
+                Pembayaran
               </span>
 
-              <h1 className="text-lg font-semibold tracking-widest">
-                Invoice Pembayaran
+              <h1 className="text-lg font-semibold">
+                Tagihan Pembayaran
               </h1>
 
               <p className="mt-2 text-slate-500">
@@ -271,9 +271,9 @@ const handleDownload = async () => {
               <button
   onClick={handleDownload}
   disabled={downloading}
-  className="rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
+  className="mt-3 min-h-11 rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
 >
-  {downloading ? "Memproses PDF..." : "Download Invoice"}
+  {downloading ? "Memproses PDF..." : "Unduh tagihan"}
 </button>
             </div>
           </div>
@@ -285,9 +285,9 @@ const handleDownload = async () => {
 
           {/* TOP BAR */}
           <div className="bg-gradient-to-r from-[#2a7d4b] via-[#2a7d4b] to-[#2a7d4bcc] p-6 text-white">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-semibold tracking-widest">INVOICE</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold">INVOICE</h2>
                 <p className="text-white !text-white">{invoice.invoice_number}</p>
               </div>
 
@@ -297,7 +297,7 @@ const handleDownload = async () => {
             </div>
           </div>
 
-          <div className="p-8 space-y-10">
+          <div className="space-y-6 p-4 sm:space-y-10 sm:p-8">
 
             {invoice?.bisa_qris && (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 print:hidden">

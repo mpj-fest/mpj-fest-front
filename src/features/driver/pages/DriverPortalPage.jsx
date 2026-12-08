@@ -155,14 +155,14 @@ export default function DriverPortalPage() {
           <button
             type="button"
             onClick={keluar}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/15 px-3 text-xs font-semibold hover:bg-white/25"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-white/15 px-3 text-xs font-semibold hover:bg-white/25"
           >
             <LogOut size={14} /> Keluar
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-4 p-4 pb-24">
+      <main className="mx-auto max-w-3xl space-y-4 p-4 pb-10 wrap-anywhere">
         {isLoading ? (
           <p className="text-sm text-slate-500">Memuat jadwal tugas…</p>
         ) : slots.length === 0 ? (
@@ -174,7 +174,7 @@ export default function DriverPortalPage() {
           <>
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
               <label className="text-xs font-semibold text-slate-600">
-                Sesi / Jadwal tugas
+                Pilih jadwal tugas
                 <select
                   value={slotId}
                   onChange={(e) => {
@@ -183,7 +183,7 @@ export default function DriverPortalPage() {
                   }}
                   className="mt-1 h-12 w-full rounded-xl border border-slate-200 px-3 text-sm"
                 >
-                  <option value="">— pilih sesi —</option>
+                  <option value="">Pilih jadwal</option>
                   {slots.map((slot) => (
                     <option key={slot.id} value={slot.id}>
                       {slot.arah === "pulang" ? "Pulang" : "Jemput"} ·{" "}
@@ -203,7 +203,7 @@ export default function DriverPortalPage() {
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold">
                     <Users size={11} /> {slotTerpilih.terpakai ?? slotTerpilih.terisi}/
                     {slotTerpilih.kuota ?? "∞"} kursi
-                    {slotTerpilih.pending ? ` · ${slotTerpilih.pending} pending` : ""}
+                    {slotTerpilih.pending ? ` · ${slotTerpilih.pending} menunggu pembayaran` : ""}
                   </span>
 
                   {slotTerpilih.titik_alamat && (
@@ -237,7 +237,7 @@ export default function DriverPortalPage() {
                     <button
                       type="button"
                       onClick={() => setKamera((k) => !k)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Camera size={14} /> {kamera ? "Tutup kamera" : "Kamera"}
                     </button>
@@ -261,7 +261,8 @@ export default function DriverPortalPage() {
                           kirim(kode);
                         }
                       }}
-                      placeholder="TRP-…-J / TRP-…-P"
+                      aria-label="Kode tiket transportasi"
+                      placeholder="Kode tiket (TRP-…)"
                       autoComplete="off"
                       className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 font-mono text-sm"
                     />
@@ -271,7 +272,7 @@ export default function DriverPortalPage() {
                       disabled={scan.isPending}
                       className="inline-flex h-12 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                     >
-                      <ScanLine size={16} /> Check-in
+                      <ScanLine size={16} /> Catat naik
                     </button>
                   </div>
 
@@ -298,7 +299,7 @@ export default function DriverPortalPage() {
                         <button
                           type="button"
                           onClick={() => kirim(hasil.kode || kode, true)}
-                          className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white hover:bg-amber-700"
+                          className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white hover:bg-amber-700"
                         >
                           Tetap catat (override jadwal)
                         </button>
@@ -326,7 +327,7 @@ export default function DriverPortalPage() {
                           queryKey: ["driver-manifest", slotId],
                         })
                       }
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <RefreshCw size={13} className={memuatManifest ? "animate-spin" : ""} />
                       Muat ulang
@@ -403,7 +404,7 @@ export default function DriverPortalPage() {
                                 type="button"
                                 onClick={() => kirim(orang.kode)}
                                 disabled={scan.isPending}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
                               >
                                 <ScanLine size={13} /> Check-in manual
                               </button>
