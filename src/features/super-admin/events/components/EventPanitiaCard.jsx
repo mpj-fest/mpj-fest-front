@@ -37,6 +37,7 @@ export default function EventPanitiaCard({ eventId }) {
   const [sandi, setSandi] = useState("");
   const [niam, setNiam] = useState("");
   const [anggotaNiam, setAnggotaNiam] = useState(null);
+  const [divisi, setDivisi] = useState("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["event-panitia", eventId],
@@ -65,6 +66,7 @@ export default function EventPanitiaCard({ eventId }) {
       setSandi("");
       setNiam("");
       setAnggotaNiam(null);
+      setDivisi("");
       segarkan();
     },
     onError: (err) => {
@@ -144,11 +146,11 @@ export default function EventPanitiaCard({ eventId }) {
         cekNiam.mutate(niam.trim());
         return;
       }
+      // Jalur NIAM memakai akun MPJ Fest yang sudah dibuat Admin Pesantren.
+      // Tidak perlu email/sandi baru.
       tambah.mutate({
         niam: niam.trim(),
-        email: email.trim(),
-        password: sandi,
-        password_confirmation: sandi,
+        divisi: divisi.trim() || null,
       });
       return;
     }
@@ -213,6 +215,11 @@ export default function EventPanitiaCard({ eventId }) {
                   {orang.email}
                   {orang.niam ? ` · NIAM ${orang.niam}` : ""}
                 </p>
+                {orang.divisi ? (
+                  <p className="text-[11px] font-medium text-emerald-700">
+                    {orang.divisi}
+                  </p>
+                ) : null}
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 {orang.kewenangan !== "utama" && (
@@ -342,29 +349,23 @@ export default function EventPanitiaCard({ eventId }) {
                   <p className="font-semibold">{anggotaNiam.nama}</p>
                   <p>{anggotaNiam.pesantren || "-"}</p>
                   <p className="mt-1 text-emerald-700">
-                    Kewenangan terbatas: presensi & verifikasi saja, tanpa ubah
-                    harga/konfigurasi event.
+                    Memakai akun MPJ Fest yang sudah dibuat Admin Pesantren —
+                    tidak perlu email/sandi baru. Panitia tinggal mendaftar
+                    Halaqah lewat akun itu untuk mendapat tarif panitia.
                   </p>
                 </div>
               )}
 
-              <input
-                type="email"
-                required
-                placeholder="Email untuk login panitia"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={KELAS_INPUT}
-              />
-              <input
-                type="password"
-                required
-                minLength={6}
-                placeholder="Sandi awal (min. 6 karakter)"
-                value={sandi}
-                onChange={(e) => setSandi(e.target.value)}
-                className={KELAS_INPUT}
-              />
+              <label className="block text-[11px] font-semibold text-slate-600">
+                Tugas panitia — divisi sesuai SK
+                <input
+                  type="text"
+                  placeholder="mis. Divisi Acara / Divisi Konsumsi / Humas"
+                  value={divisi}
+                  onChange={(e) => setDivisi(e.target.value)}
+                  className={`mt-1 ${KELAS_INPUT}`}
+                />
+              </label>
             </>
           )}
 

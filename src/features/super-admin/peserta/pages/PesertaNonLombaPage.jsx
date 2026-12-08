@@ -134,6 +134,16 @@ export default function PesertaNonLombaPage() {
     return [...nama].sort();
   }, [data]);
 
+  const { data: panitiaData } = useQuery({
+    queryKey: ["panitia-registrations", terpilih],
+    queryFn: async () =>
+      (await api.get(`/panel/events/${terpilih}/panitia-registrations`)).data,
+    enabled: Boolean(terpilih),
+  });
+
+  const panitiaEvent = panitiaData?.data || [];
+  const panitiaBelum = panitiaEvent.filter((p) => !p.terdaftar);
+
   const baris = useMemo(() => {
     const rows = data?.data || [];
     const kata = cari.trim().toLowerCase();
@@ -522,6 +532,34 @@ export default function PesertaNonLombaPage() {
           <Download size={13} /> Export CSV (Excel)
         </button>
       </div>
+
+      {panitiaEvent.length > 0 && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-emerald-900">
+              Panitia ditugaskan: {panitiaEvent.length} orang ·{" "}
+              {panitiaEvent.length - panitiaBelum.length} sudah daftar
+            </p>
+
+            {panitiaBelum.length > 0 && (
+              <span className="rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-800">
+                {panitiaBelum.length} belum mendaftar Halaqah
+              </span>
+            )}
+          </div>
+
+          {panitiaBelum.length > 0 && (
+            <p className="mt-2 text-xs text-emerald-800">
+              Belum daftar:{" "}
+              {panitiaBelum
+                .map((p) => `${p.nama}${p.divisi ? ` (${p.divisi})` : ""}`)
+                .join(", ")}
+              . Minta mereka masuk lewat akun MPJ Fest masing-masing → Daftar
+              Event → Halaqah, agar tarif panitia dipakai.
+            </p>
+          )}
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-sm text-slate-500">Memuat data peserta…</p>
