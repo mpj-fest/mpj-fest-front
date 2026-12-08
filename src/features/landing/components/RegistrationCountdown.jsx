@@ -66,7 +66,7 @@ export default function RegistrationCountdown() {
   return (
     <section className="relative py-10">
       <div className="container mx-auto px-6">
-        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] p-8 text-white shadow-[0_24px_60px_rgba(42,125,75,0.28)] sm:p-10">
+        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] p-4 text-white shadow-[0_24px_60px_rgba(42,125,75,0.28)] sm:p-10">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#e4b93a]/20 blur-3xl" />
 
@@ -97,16 +97,16 @@ export default function RegistrationCountdown() {
 
             <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
               {!sudahTutup ? (
-                <div className="flex gap-2.5 sm:gap-3">
+                <div className="grid w-full max-w-xs grid-cols-4 gap-1.5 sm:gap-2">
                   {kotak.map((k) => (
                     <div
                       key={k.label}
-                      className="w-[68px] rounded-2xl bg-white/15 px-2 py-3 text-center backdrop-blur sm:w-[76px]"
+                      className="min-w-0 rounded-xl bg-white/15 px-1 py-3 text-center backdrop-blur"
                     >
                       <p className="text-2xl font-black leading-none tabular-nums text-white sm:text-3xl">
                         {dua(k.nilai)}
                       </p>
-                      <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">
+                      <p className="mt-1.5 text-[11px] font-bold uppercase tracking-normal text-white/85">
                         {k.label}
                       </p>
                     </div>
@@ -116,7 +116,7 @@ export default function RegistrationCountdown() {
 
               {!sudahTutup ? (
                 <Link
-                  to="/v"
+                  to="/kegiatan"
                   className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-black text-[#1c5039] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
                 >
                   Lihat Lomba &amp; Daftar

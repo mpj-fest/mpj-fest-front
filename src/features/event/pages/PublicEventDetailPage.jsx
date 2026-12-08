@@ -55,7 +55,7 @@ export default function PublicEventDetailPage() {
           Tautan mungkin sudah berubah. Silakan pilih event lain di beranda.
         </p>
         <Link
-          to="/#event"
+          to="/kegiatan"
           className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#2a7d4b] px-5 py-3 text-sm font-bold text-white"
         >
           <ArrowLeft size={16} /> Kembali ke daftar event
@@ -83,7 +83,7 @@ export default function PublicEventDetailPage() {
     <div className="bg-white pt-24 pb-24">
       <div className="container mx-auto max-w-5xl px-6">
         <Link
-          to="/#event"
+          to="/kegiatan"
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-green-700"
         >
           <ArrowLeft size={16} /> Semua acara &amp; lomba

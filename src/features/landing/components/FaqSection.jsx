@@ -81,7 +81,7 @@ export default function FaqSection() {
   const [terbuka, setTerbuka] = useState(0);
 
   return (
-    <section className="relative py-24">
+    <section id="faq" className="relative py-12 sm:py-16">
       <div className="container mx-auto px-6">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">

@@ -5,6 +5,11 @@ const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
 // Landing page di-EAGER-load (bukan lazy): halaman publik utama → FCP/LCP
 // lebih cepat (tanpa round-trip chunk tambahan saat pertama kali dibuka).
 import LandingPage from "@/pages/landing/LandingPage";
+const FestivalPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.FestivalPage })));
+const KegiatanPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.KegiatanPage })));
+const JadwalPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.JadwalPage })));
+const PanduanPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.PanduanPage })));
+const ArsipJuaraPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.ArsipJuaraPage })));
 const NotFoundPage = lazy(() => import("@/pages/errors/NotFoundPage"));
 import PublicLayout from "@/layouts/PublicLayout";
 import GuestRoute from "@/components/common/GuestRoute";
@@ -120,6 +125,14 @@ export const routes = [
         path: "/",
         element: <LandingPage />,
       },
+      {
+        path: "/festival",
+        element: <FestivalPage />,
+      },
+      { path: "/kegiatan", element: <KegiatanPage /> },
+      { path: "/jadwal", element: <JadwalPage /> },
+      { path: "/panduan", element: <PanduanPage /> },
+      { path: "/arsip-juara", element: <ArsipJuaraPage /> },
       {
         path: "/event/:slug",
         element: <PublicEventDetailPage />,

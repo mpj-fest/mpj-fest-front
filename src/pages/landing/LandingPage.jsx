@@ -1,57 +1,38 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import HeroSection from "@/features/landing/components/HeroSection";
-import RegistrationCountdown from "@/features/landing/components/RegistrationCountdown";
-import FestivalSection from "@/features/landing/components/FestivalSection";
-import TimelineSection from "@/features/landing/components/TimelineSection";
-import EventSection from "@/features/landing/components/EventSection";
-import ParticipationSection from "@/features/landing/components/ParticipationSection";
-import StepsSection from "@/features/landing/components/StepsSection";
-import VotingTeaserSection from "@/features/landing/components/VotingTeaserSection";
-import MuseumJuaraSection from "@/features/landing/components/MuseumJuaraSection";
-import FaqSection from "@/features/landing/components/FaqSection";
+import { ArrowUpRight, CalendarDays, CircleHelp, Vote } from "lucide-react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import HeroSection from "@/features/landing/components/HeroSection";
+import { legacyHomeSections } from "@/config/publicMenu";
+
+const links = [
+  { to: "/jadwal", label: "Jadwal Festival", description: "Catat tanggal penting", icon: CalendarDays },
+  { to: "/panduan", label: "Panduan Peserta", description: "Cara daftar dan ikut kegiatan", icon: CircleHelp },
+  { to: "/v", label: "Voting Karya", description: "Lihat jadwal dan karya favorit", icon: Vote },
+];
 
 export default function LandingPage() {
-  const location = useLocation();
-
-  // Scroll ke section saat URL membawa hash (mis. dibuka dari /login lewat
-  // menu navbar "Festival" → navigasi ke "/#festival"). Tanpa ini, section
-  // tidak pernah tergulir karena konten dirender setelah navigasi SPA.
-  useEffect(() => {
-    if (!location.hash) return;
-
-    const id = location.hash.slice(1);
-    const timer = setTimeout(() => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }, 80);
-
-    return () => clearTimeout(timer);
-  }, [location.pathname, location.hash]);
+  const { hash } = useLocation();
+  const section = hash.slice(1);
+  if (Object.hasOwn(legacyHomeSections, section)) return <Navigate replace to={legacyHomeSections[section]} />;
 
   return (
     <>
       <Helmet>
         <title>MPJ Fest | Festival Media Pondok Jawa Timur</title>
-        <meta
-          name="description"
-          content="MPJ Fest — aplikasi pendaftaran & pengelolaan Festival Media Pondok Jawa Timur, ajang tahunan komunitas MPJ (media pondok pesantren se-Jawa Timur): lomba jurnalistik, fotografi, videografi, desain grafis, dan media digital."
-        />
+        <meta name="description" content="Festival Media Pondok Jawa Timur. Temukan lomba, kegiatan, jadwal, panduan peserta, dan voting karya santri." />
       </Helmet>
-
       <HeroSection />
-      <RegistrationCountdown />
-      <FestivalSection />
-      <TimelineSection />
-      <EventSection />
-      <ParticipationSection />
-      <StepsSection />
-      <VotingTeaserSection />
-      <MuseumJuaraSection />
-      <FaqSection />
+      <section aria-label="Pintasan festival" className="border-b border-green-900/10 bg-[#f5f8f3]">
+        <div className="mx-auto grid max-w-7xl gap-2 px-4 py-4 sm:grid-cols-3 sm:gap-3 sm:px-6 sm:py-5">
+          {links.map(({ to, label, description, icon: Icon }) => (
+            <Link key={to} to={to} className="group flex min-h-14 items-center gap-3 rounded-xl border border-green-900/10 bg-white px-3 py-2 hover:border-green-700/40 sm:px-4">
+              <Icon size={19} className="shrink-0 text-green-700" aria-hidden="true" />
+              <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[#143927]">{label}</span><span className="block text-xs text-slate-600">{description}</span></span>
+              <ArrowUpRight size={15} className="shrink-0 text-green-700" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

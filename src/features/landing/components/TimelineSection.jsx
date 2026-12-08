@@ -8,14 +8,19 @@ import { formatRangeTanggal } from "@/lib/format";
  * (diatur panitia; tampil ke publik di halaman beranda).
  */
 export default function TimelineSection() {
-  const { data } = useActiveFestival();
+  const { data, isPending, isError, refetch } = useActiveFestival();
   const festival = data?.data;
   const timeline = festival?.timelines || [];
 
-  if (timeline.length === 0) return null;
+  if (!timeline.length) return (
+    <div className="mx-auto max-w-7xl px-4 py-12 text-slate-600 sm:px-6" role="status">
+      {isPending ? "Memuat jadwal…" : isError ? "Jadwal belum bisa dimuat." : "Jadwal belum diumumkan."}
+      {isError && <button type="button" onClick={() => refetch()} className="ml-2 min-h-11 font-semibold text-green-800 underline">Coba lagi</button>}
+    </div>
+  );
 
   return (
-    <section id="timeline" className="relative overflow-hidden py-24 scroll-mt-24">
+    <section id="timeline" className="relative overflow-hidden py-12 sm:py-16 scroll-mt-24">
       {/* dekorasi */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute right-10 top-10 h-72 w-72 rounded-full bg-emerald-100/50 blur-3xl" />
@@ -27,11 +32,11 @@ export default function TimelineSection() {
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
             <Sparkles size={15} />
-            Timeline Kegiatan
+            Rangkaian Kegiatan
           </span>
 
           <h2 className="mt-5 text-4xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-            Rangkaian MPJ Fest 2026
+            {festival?.nama || "MPJ Fest"}
           </h2>
 
           <p className="mt-4 text-lg text-slate-600">
