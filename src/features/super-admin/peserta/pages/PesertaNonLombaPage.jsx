@@ -9,6 +9,8 @@ import {
   Image as ImageIcon,
   RotateCcw,
   Search,
+  QrCode,
+  ScanLine,
   Trophy,
   Undo2,
   XCircle,
@@ -44,6 +46,9 @@ export default function PesertaNonLombaPage() {
 
   const [eventId, setEventId] = useState("");
   const [cari, setCari] = useState("");
+  const [filterKategori, setFilterKategori] = useState("semua");
+  const [filterAddon, setFilterAddon] = useState("semua");
+  const [filterStatus, setFilterStatus] = useState("semua");
   const queryClient = useQueryClient();
 
   const { data: eventData } = useQuery({
@@ -117,18 +122,61 @@ export default function PesertaNonLombaPage() {
       toast.error(err?.response?.data?.message || "Gagal mengaktifkan tagihan."),
   });
 
+  // Pilihan filter add-on diambil dari data yang benar-benar ada.
+  const opsiAddon = useMemo(() => {
+    const nama = new Set();
+
+    (data?.data || []).forEach((r) =>
+      (r.addons || []).forEach((a) => a.nama && nama.add(a.nama))
+    );
+
+    return [...nama].sort();
+  }, [data]);
+
   const baris = useMemo(() => {
     const rows = data?.data || [];
     const kata = cari.trim().toLowerCase();
 
-    if (!kata) return rows;
+    return rows.filter((r) => {
+      if (kata) {
+        const cocok = [r.peserta, r.lembaga, r.niam, r.order_id, r.email]
+          .filter(Boolean)
+          .some((nilai) => String(nilai).toLowerCase().includes(kata));
 
-    return rows.filter((r) =>
-      [r.peserta, r.lembaga, r.niam, r.order_id, r.email]
-        .filter(Boolean)
-        .some((nilai) => String(nilai).toLowerCase().includes(kata))
-    );
-  }, [data, cari]);
+        if (!cocok) return false;
+      }
+
+      if (filterKategori !== "semua" && (r.tarif_kategori || "umum") !== filterKategori) {
+        return false;
+      }
+
+      if (filterStatus !== "semua") {
+        const lunas = ["settlement", "success"].includes(r.status_pembayaran);
+
+        if (filterStatus === "lunas" && !lunas) return false;
+        if (filterStatus === "hangus" && !hangus(r)) return false;
+        if (
+          !["lunas", "hangus"].includes(filterStatus) &&
+          r.status_pembayaran !== filterStatus
+        ) {
+          return false;
+        }
+      }
+
+      if (filterAddon !== "semua") {
+        const daftar = (r.addons || []).map((a) => a.nama);
+        const adaTransport = (r.transport || []).length > 0;
+
+        if (filterAddon === "transport" && !adaTransport) return false;
+        if (filterAddon === "tanpa" && daftar.length > 0) return false;
+        if (!["transport", "tanpa"].includes(filterAddon) && !daftar.includes(filterAddon)) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [data, cari, filterKategori, filterAddon, filterStatus]);
 
   const jumlahPanitia = baris.filter((r) => r.tarif_kategori === "panitia").length;
   const perluTinjauan = baris.filter((r) => r.perlu_tinjauan).length;
@@ -229,6 +277,13 @@ export default function PesertaNonLombaPage() {
       )}
 
       <Link
+        to={`/participant/tickets/${r.registration_id}`}
+        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+      >
+        <QrCode size={12} /> Tiket
+      </Link>
+
+      <Link
         to={`${basis}/payments/${r.order_id}`}
         className="inline-flex h-8 items-center rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
       >
@@ -261,7 +316,32 @@ export default function PesertaNonLombaPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="flex flex-wrap gap-2">
+        <Link
+          to="/admin-event/scan"
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+        >
+          <ScanLine size={15} /> Scan tiket / transport
+        </Link>
+
+        <Link
+          to="/admin-event/attendance"
+          className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Daftar hadir & crosscheck
+        </Link>
+
+        {terpilih && (
+          <Link
+            to={`${basis}/events/${terpilih}/edit`}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Bus size={15} /> Manifest & cetak jemput
+          </Link>
+        )}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <label className="text-xs font-semibold text-slate-600">
           Kegiatan
           <select
@@ -291,6 +371,53 @@ export default function PesertaNonLombaPage() {
               className="h-11 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-sm"
             />
           </div>
+        </label>
+
+        <label className="text-xs font-semibold text-slate-600">
+          Kategori
+          <select
+            value={filterKategori}
+            onChange={(e) => setFilterKategori(e.target.value)}
+            className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+          >
+            <option value="semua">Semua kategori</option>
+            <option value="umum">Umum</option>
+            <option value="anggota">Anggota</option>
+            <option value="panitia">Panitia</option>
+          </select>
+        </label>
+
+        <label className="text-xs font-semibold text-slate-600">
+          Add-on
+          <select
+            value={filterAddon}
+            onChange={(e) => setFilterAddon(e.target.value)}
+            className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+          >
+            <option value="semua">Semua add-on</option>
+            <option value="transport">Ambil transportasi</option>
+            <option value="tanpa">Tanpa add-on</option>
+            {opsiAddon.map((nama) => (
+              <option key={nama} value={nama}>
+                {nama}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="text-xs font-semibold text-slate-600">
+          Status
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+          >
+            <option value="semua">Semua status</option>
+            <option value="pending">Menunggu pembayaran</option>
+            <option value="menunggu_verifikasi">Menunggu verifikasi</option>
+            <option value="lunas">Lunas</option>
+            <option value="hangus">Hangus</option>
+          </select>
         </label>
       </div>
 
