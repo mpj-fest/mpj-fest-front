@@ -1,7 +1,18 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Bus, Search, Trophy } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  AlertTriangle,
+  Bus,
+  CheckCircle2,
+  Image as ImageIcon,
+  RotateCcw,
+  Search,
+  Trophy,
+  Undo2,
+  XCircle,
+} from "lucide-react";
 
 import api from "@/lib/axios";
 import { getEvents } from "../../events/api/eventApi";
@@ -13,12 +24,18 @@ const labelKategori = {
   umum: "Umum",
 };
 
+const arahLabel = (arah) => (arah === "pulang" ? "Pulang" : "Jemput");
+
+const lunas = (r) => ["settlement", "success"].includes(r.status_pembayaran);
+const hangus = (r) => ["expired", "expire"].includes(r.status_pembayaran);
+
 /**
  * Peserta Non-Lomba (mis. Halaqah).
  *
  * Kategori mengikuti EVENT yang didaftarkan, bukan akun: peserta yang ikut
  * lomba sekaligus Halaqah tetap muncul di tab lomba dan di sini sesuai
- * pendaftarannya. Status pembayaran ditampilkan apa adanya.
+ * pendaftarannya. Add-on transportasi ikut tampil supaya panitia mudah
+ * memeriksa jemput/pulang dan jadwalnya, plus aksi verifikasi pembayaran.
  */
 export default function PesertaNonLombaPage() {
   const { pathname } = useLocation();
@@ -27,6 +44,7 @@ export default function PesertaNonLombaPage() {
 
   const [eventId, setEventId] = useState("");
   const [cari, setCari] = useState("");
+  const queryClient = useQueryClient();
 
   const { data: eventData } = useQuery({
     queryKey: ["events-nonlomba"],
@@ -49,6 +67,56 @@ export default function PesertaNonLombaPage() {
     enabled: Boolean(terpilih),
   });
 
+  const segarkan = () => {
+    queryClient.invalidateQueries({ queryKey: ["peserta-nonlomba"] });
+    queryClient.invalidateQueries({ queryKey: ["payments"] });
+  };
+
+  const verifikasi = useMutation({
+    mutationFn: async ({ id, action }) => {
+      const { data } = await api.post(`/registrations/${id}/verify-payment`, {
+        action,
+      });
+      return data;
+    },
+    onSuccess: (res) => {
+      toast.success(res?.message || "Pembayaran diperbarui.");
+      segarkan();
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.message || "Gagal memverifikasi."),
+  });
+
+  const batalVerifikasi = useMutation({
+    mutationFn: async (id) => {
+      const { data } = await api.post(
+        `/registrations/${id}/batalkan-verifikasi`
+      );
+      return data;
+    },
+    onSuccess: (res) => {
+      toast.success(res?.message || "Verifikasi dibatalkan.");
+      segarkan();
+    },
+    onError: (err) =>
+      toast.error(
+        err?.response?.data?.message || "Gagal membatalkan verifikasi."
+      ),
+  });
+
+  const aktifkan = useMutation({
+    mutationFn: async (orderId) => {
+      const { data } = await api.post(`/payments/invoice/${orderId}/aktifkan`);
+      return data;
+    },
+    onSuccess: (res) => {
+      toast.success(res?.message || "Tagihan diaktifkan.");
+      segarkan();
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.message || "Gagal mengaktifkan tagihan."),
+  });
+
   const baris = useMemo(() => {
     const rows = data?.data || [];
     const kata = cari.trim().toLowerCase();
@@ -64,6 +132,110 @@ export default function PesertaNonLombaPage() {
 
   const jumlahPanitia = baris.filter((r) => r.tarif_kategori === "panitia").length;
   const perluTinjauan = baris.filter((r) => r.perlu_tinjauan).length;
+  const jumlahTransport = baris.filter((r) => (r.transport || []).length > 0).length;
+
+  /** Ringkasan add-on + tiket transport satu baris. */
+  const selAddon = (r) => (
+    <div className="space-y-1">
+      {(r.addons || []).length === 0 ? (
+        <p className="text-xs text-slate-400">Tanpa add-on</p>
+      ) : (
+        <p className="text-xs text-slate-700">
+          {(r.addons || []).map((a) => a.nama).join(" · ")}
+        </p>
+      )}
+
+      {(r.transport || []).map((t, index) => (
+        <p
+          key={`${t.kode}-${index}`}
+          className="flex flex-wrap items-center gap-1 text-[11px] text-slate-600"
+        >
+          <Bus size={12} className="text-emerald-600" />
+          <span className="font-semibold">{arahLabel(t.arah)}</span>
+          <span>
+            {t.jam || "-"} WIB
+            {t.titik_jemput ? ` · ${t.titik_jemput}` : ""}
+            {t.gelombang ? ` · ${t.gelombang}` : ""}
+          </span>
+          {t.sudah_naik && (
+            <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
+              Sudah Naik
+            </span>
+          )}
+        </p>
+      ))}
+    </div>
+  );
+
+  /** Tombol aksi sesuai status pembayaran. */
+  const selAksi = (r) => (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {r.proof_url && (
+        <a
+          href={r.proof_url}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          <ImageIcon size={12} /> Bukti
+        </a>
+      )}
+
+      {r.status_pembayaran === "menunggu_verifikasi" && (
+        <>
+          <button
+            type="button"
+            onClick={() =>
+              verifikasi.mutate({ id: r.registration_id, action: "accept" })
+            }
+            disabled={verifikasi.isPending}
+            className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          >
+            <CheckCircle2 size={12} /> Setujui
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              verifikasi.mutate({ id: r.registration_id, action: "reject" })
+            }
+            disabled={verifikasi.isPending}
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 px-2 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+          >
+            <XCircle size={12} /> Tolak
+          </button>
+        </>
+      )}
+
+      {lunas(r) && (
+        <button
+          type="button"
+          onClick={() => batalVerifikasi.mutate(r.registration_id)}
+          disabled={batalVerifikasi.isPending}
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-amber-200 px-2 text-[11px] font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-60"
+        >
+          <Undo2 size={12} /> Batalkan verifikasi
+        </button>
+      )}
+
+      {hangus(r) && (
+        <button
+          type="button"
+          onClick={() => aktifkan.mutate(r.order_id)}
+          disabled={aktifkan.isPending}
+          className="inline-flex h-8 items-center gap-1 rounded-lg bg-rose-600 px-2 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+        >
+          <RotateCcw size={12} /> Aktifkan
+        </button>
+      )}
+
+      <Link
+        to={`${basis}/payments/${r.order_id}`}
+        className="inline-flex h-8 items-center rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+      >
+        Tagihan
+      </Link>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -71,7 +243,8 @@ export default function PesertaNonLombaPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Peserta</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Data pendaftaran kegiatan non-lomba beserta status pembayarannya.
+            Pendaftaran kegiatan non-lomba, add-on transportasi, dan aksi
+            verifikasi pembayaran.
           </p>
         </div>
 
@@ -128,6 +301,9 @@ export default function PesertaNonLombaPage() {
         <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700 ring-1 ring-emerald-200">
           {jumlahPanitia} tarif panitia
         </span>
+        <span className="rounded-full bg-sky-50 px-3 py-1 font-semibold text-sky-700 ring-1 ring-sky-200">
+          {jumlahTransport} ambil transportasi
+        </span>
         {perluTinjauan > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 font-semibold text-amber-800 ring-1 ring-amber-200">
             <AlertTriangle size={12} /> {perluTinjauan} panitia bayar tarif umum — tinjau bendahara
@@ -144,19 +320,24 @@ export default function PesertaNonLombaPage() {
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white md:block">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-[920px] text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Peserta</th>
                   <th className="px-4 py-3">Lembaga</th>
                   <th className="px-4 py-3">Kategori</th>
+                  <th className="px-4 py-3">Add-on / Transport</th>
                   <th className="px-4 py-3">Tagihan</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {baris.map((r) => (
-                  <tr key={r.registration_id} className="border-t border-slate-100">
+                  <tr
+                    key={r.registration_id}
+                    className="border-t border-slate-100 align-top"
+                  >
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-900">{r.peserta}</p>
                       <p className="text-xs text-slate-500">
@@ -174,12 +355,14 @@ export default function PesertaNonLombaPage() {
                         </span>
                       )}
                     </td>
+                    <td className="px-4 py-3">{selAddon(r)}</td>
                     <td className="px-4 py-3 text-slate-700">
                       Rp {Number(r.tagihan || 0).toLocaleString("id-ID")}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={r.status_pembayaran} />
                     </td>
+                    <td className="px-4 py-3">{selAksi(r)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -211,6 +394,9 @@ export default function PesertaNonLombaPage() {
                     </span>
                   )}
                 </div>
+
+                <div className="mt-3">{selAddon(r)}</div>
+                <div className="mt-3 border-t border-slate-100 pt-3">{selAksi(r)}</div>
               </div>
             ))}
           </div>
