@@ -12,7 +12,7 @@ import PondokPicker from "@/components/shared/PondokPicker";
 import { useAuthStore } from "@/app/store/authStore";
 
 const inputClass =
-  "h-14 w-full rounded-2xl border border-slate-200 bg-white/90 px-4 shadow-sm transition-all duration-300 focus:border-green-500 focus:ring-4 focus:ring-green-500/10 outline-none";
+  "min-h-12 w-full rounded-2xl border border-green-900/15 bg-white/90 px-4 shadow-sm transition-all duration-300 focus:border-green-500 focus:ring-4 focus:ring-green-500/10 outline-none";
 
 const labelClass = "mb-2 block text-sm font-medium text-slate-700";
 
@@ -54,49 +54,47 @@ export default function RegisterForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} aria-labelledby="register-heading" className="space-y-4">
       <div>
-        <label className={labelClass}>Nama Lengkap</label>
-        <input {...register("nama")} placeholder="Masukkan nama lengkap" className={inputClass} />
-        {errors.nama && <p className="mt-2 text-sm text-red-500">{errors.nama.message}</p>}
+        <label htmlFor="register-nama" className={labelClass}>Nama Lengkap</label>
+        <input id="register-nama" autoComplete="name" aria-invalid={!!errors.nama} aria-describedby={errors.nama ? "register-nama-error" : undefined} {...register("nama")} placeholder="Masukkan nama lengkap" className={inputClass} />
+        {errors.nama && <p id="register-nama-error" role="alert" className="mt-2 text-sm text-red-700">{errors.nama.message}</p>}
       </div>
 
       <div>
-        <label className={labelClass}>Email</label>
-        <input type="email" {...register("email")} placeholder="nama@email.com" className={inputClass} />
-        {errors.email && <p className="mt-2 text-sm text-red-500">{errors.email.message}</p>}
+        <label htmlFor="register-email" className={labelClass}>Email</label>
+        <input id="register-email" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "register-email-error" : undefined} type="email" {...register("email")} placeholder="nama@email.com" className={inputClass} />
+        {errors.email && <p id="register-email-error" role="alert" className="mt-2 text-sm text-red-700">{errors.email.message}</p>}
       </div>
 
       <div>
-        <label className={labelClass}>
-          No. WhatsApp
-        </label>
-        <input
+        <label htmlFor="register-whatsapp" className={labelClass}>WhatsApp (opsional)</label>
+        <input id="register-whatsapp" autoComplete="tel"
           type="tel"
           value={whatsapp}
           onChange={(e) => setWhatsapp(e.target.value)}
-          placeholder="08xxxxxxxxxx — untuk info pembayaran & acara"
+          placeholder="08xxxxxxxxxx"
           className={inputClass}
         />
       </div>
 
       <div>
-        <label className={labelClass}>Password</label>
-        <input type="password" {...register("password")} placeholder="Minimal 8 karakter" className={inputClass} />
-        {errors.password && <p className="mt-2 text-sm text-red-500">{errors.password.message}</p>}
+        <label htmlFor="register-password" className={labelClass}>Sandi</label>
+        <input id="register-password" autoComplete="new-password" aria-invalid={!!errors.password} aria-describedby={errors.password ? "register-password-error" : undefined} type="password" {...register("password")} placeholder="Minimal 8 karakter" className={inputClass} />
+        {errors.password && <p id="register-password-error" role="alert" className="mt-2 text-sm text-red-700">{errors.password.message}</p>}
       </div>
 
       <div>
-        <label className={labelClass}>Konfirmasi Password</label>
-        <input type="password" {...register("confirmPassword")} placeholder="Ulangi password" className={inputClass} />
-        {errors.confirmPassword && <p className="mt-2 text-sm text-red-500">{errors.confirmPassword.message}</p>}
+        <label htmlFor="register-confirmPassword" className={labelClass}>Ulangi Sandi</label>
+        <input id="register-confirmPassword" autoComplete="new-password" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? "register-confirmPassword-error" : undefined} type="password" {...register("confirmPassword")} placeholder="Ulangi password" className={inputClass} />
+        {errors.confirmPassword && <p id="register-confirmPassword-error" role="alert" className="mt-2 text-sm text-red-700">{errors.confirmPassword.message}</p>}
       </div>
 
       {/* Asal Pondok (opsional, tanpa NIAM) */}
-      <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-5">
+      <div className="rounded-2xl border border-green-900/15 bg-slate-50/60 p-5">
         <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
           <School size={16} className="text-emerald-600" />
-          Asal Pondok
+          Asal Pondok (opsional)
         </p>
         <p className="mt-1 text-xs text-slate-500">
           Ketik minimal 3 huruf nama pondokmu, lalu pilih dari daftar — alamat
@@ -109,7 +107,7 @@ export default function RegisterForm() {
       <button
         type="submit"
         disabled={registerMutation.isPending}
-        className="h-14 w-full rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] font-semibold text-white shadow-[0_15px_35px_rgba(42,125,75,.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_rgba(42,125,75,.35)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-12 w-full rounded-2xl bg-green-800 hover:bg-green-700 font-semibold text-white shadow-[0_15px_35px_rgba(42,125,75,.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_rgba(42,125,75,.35)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {registerMutation.isPending ? (
           <span className="flex items-center justify-center gap-3">

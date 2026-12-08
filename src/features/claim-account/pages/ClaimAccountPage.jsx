@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { ArrowLeft, ExternalLink, ShieldAlert, SearchX } from "lucide-react";
+import { ExternalLink, ShieldAlert, SearchX } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 
+import AccountEntryLayout from "@/features/auth/components/AccountEntryLayout";
 import NipSearchForm from "../components/NipSearchForm";
 import PesantrenCard from "../components/PesantrenCard";
 import PesantrenClaimForm from "../components/PesantrenClaimForm";
@@ -55,31 +56,20 @@ export default function ClaimAccountPage() {
   };
 
   return (
-    <section className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-50 via-white to-yellow-50 px-4 py-10">
-      <div className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-lg">
-        <h1 className="text-center text-3xl font-bold">Klaim Akun</h1>
-
-        <p className="mx-auto mt-2 max-w-md text-center text-sm text-slate-500">
-          Khusus <strong>Admin Pesantren</strong> (pengurus pesantren),
-          memakai <strong>NIP</strong>. Anggota tidak perlu klaim akun — akunnya
-          dibuatkan otomatis oleh Admin Pesantren.
-        </p>
-
-        <div className="mt-5 mb-6 flex justify-center">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-green-600"
-          >
-            <ArrowLeft size={16} />
-            Kembali ke Beranda
-          </Link>
-        </div>
-
+    <AccountEntryLayout title="Klaim Akun Pesantren" badge="Admin Pesantren" intro="Cari pesantren dengan Nomor Induk Pesantren (NIP), lalu isi data pengurus untuk mengajukan akun admin." help={
+      <>
+        <h2 className="font-bold text-green-900">Belum punya NIP?</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-700">Urus data pesantren di MPJ Apps untuk mendapatkan NIP. NIAM berbeda: itu nomor anggota yang dipakai untuk masuk.</p>
+        <a href={import.meta.env.VITE_MPJ_APPS_URL || "https://apps.mediapondokjatim.id"} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-green-800 underline underline-offset-4">Buka MPJ Apps <ExternalLink size={14} aria-hidden="true" /></a>
+        <p className="mt-3 border-t border-green-900/10 pt-3 text-sm text-slate-700">Anggota tidak perlu klaim. Akun dibuatkan Admin Pesantren.</p>
+        <Link to="/login" className="inline-flex min-h-11 items-center text-sm font-bold text-green-800 underline underline-offset-4">Masuk ke akun yang sudah ada</Link>
+      </>
+    }>
         <NipSearchForm onSearch={handleSearch} loading={checkNip.isPending} />
 
         {/* NIP tidak ditemukan */}
         {notFound && (
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+          <div role="alert" className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
             <SearchX size={26} className="mx-auto text-slate-400" />
 
             <p className="mt-3 font-semibold text-slate-800">
@@ -95,14 +85,14 @@ export default function ClaimAccountPage() {
         )}
 
         {pesanError && (
-          <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {pesanError}
           </div>
         )}
 
         {/* Pesantren sudah punya admin */}
         {pesantren?.sudah_punya_admin && (
-          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
+          <div role="alert" className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
             <ShieldAlert size={26} className="mx-auto text-amber-600" />
 
             <p className="mt-3 font-semibold text-amber-900">
@@ -127,7 +117,7 @@ export default function ClaimAccountPage() {
             {pesantren.is_active ? (
               <PesantrenClaimForm pesantren={pesantren} />
             ) : (
-              <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+              <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
                 Pesantren ini berstatus <strong>non-aktif</strong> di MPJApps,
                 sehingga belum bisa dipakai untuk mendaftarkan peserta. Hubungi
                 panitia MPJ.
@@ -136,28 +126,6 @@ export default function ClaimAccountPage() {
           </>
         )}
 
-        {/* Backlink ke MPJApps untuk mendapatkan NIP */}
-        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p className="font-semibold">Belum punya NIP?</p>
-
-          <p className="mt-1 leading-relaxed text-emerald-800">
-            NIP (Nomor Induk Pesantren) diterbitkan di <strong>MPJApps</strong>.
-            Daftarkan/urus data pesantren Anda di sana, lalu klaim akun di sini.
-          </p>
-
-          <a
-            href={
-              import.meta.env.VITE_MPJ_APPS_URL || "https://apps.mediapondokjatim.id"
-            }
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
-          >
-            <ExternalLink size={14} />
-            Buka MPJApps
-          </a>
-        </div>
-      </div>
-    </section>
+    </AccountEntryLayout>
   );
 }

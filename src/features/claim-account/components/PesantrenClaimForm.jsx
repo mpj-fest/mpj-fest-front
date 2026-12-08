@@ -92,15 +92,15 @@ export default function PesantrenClaimForm({ pesantren }) {
   };
 
   const field =
-    "h-12 w-full rounded-2xl border border-slate-200 pl-11 pr-4 outline-none transition focus:border-emerald-500";
+    "h-12 w-full rounded-2xl border border-green-900/15 pl-11 pr-4 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
   return (
-    <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
+    <div className="mt-6 rounded-2xl border border-green-900/15 bg-white p-4 sm:p-6">
       <div className="flex items-center gap-2">
-        <ShieldCheck size={18} className="text-[#2a7d4b]" />
-        <h3 className="text-lg font-bold text-slate-900">
+        <ShieldCheck size={18} className="text-green-700" />
+        <h2 id="claim-details" className="text-lg font-bold text-green-900">
           Data Admin Pesantren
-        </h3>
+        </h2>
       </div>
 
       <p className="mt-1 text-sm text-slate-500">
@@ -109,18 +109,16 @@ export default function PesantrenClaimForm({ pesantren }) {
         memakai <strong>email</strong> atau <strong>NIP {pesantren.nip}</strong>.
       </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+      <form aria-labelledby="claim-details" onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
-            Nama Lengkap Pengurus
-          </label>
+          <label htmlFor="claim-nama" className="mb-2 block text-sm font-medium text-slate-700">Nama Lengkap Pengurus</label>
 
           <div className="relative">
             <User
               size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"
             />
-            <input
+            <input id="claim-nama" autoComplete="name" aria-invalid={!!errors.nama} aria-describedby={errors.nama ? "claim-nama-error" : undefined}
               placeholder="Nama pengurus pesantren"
               className={field}
               {...register("nama")}
@@ -128,21 +126,19 @@ export default function PesantrenClaimForm({ pesantren }) {
           </div>
 
           {errors.nama && (
-            <p className="mt-1.5 text-sm text-red-500">{errors.nama.message}</p>
+            <p id="claim-nama-error" role="alert" className="mt-1.5 text-sm text-red-700">{errors.nama.message}</p>
           )}
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
-            Email
-          </label>
+          <label htmlFor="claim-email" className="mb-2 block text-sm font-medium text-slate-700">Email</label>
 
           <div className="relative">
             <Mail
               size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"
             />
-            <input
+            <input id="claim-email" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "claim-email-error" : undefined}
               type="email"
               placeholder="nama@email.com"
               className={field}
@@ -151,21 +147,19 @@ export default function PesantrenClaimForm({ pesantren }) {
           </div>
 
           {errors.email && (
-            <p className="mt-1.5 text-sm text-red-500">{errors.email.message}</p>
+            <p id="claim-email-error" role="alert" className="mt-1.5 text-sm text-red-700">{errors.email.message}</p>
           )}
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
-            WhatsApp
-          </label>
+          <label htmlFor="claim-whatsapp" className="mb-2 block text-sm font-medium text-slate-700">WhatsApp</label>
 
           <div className="relative">
             <Phone
               size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"
             />
-            <input
+            <input id="claim-whatsapp" autoComplete="tel" aria-invalid={!!errors.whatsapp} aria-describedby={errors.whatsapp ? "claim-whatsapp-error" : undefined}
               inputMode="tel"
               placeholder="08xxxxxxxxxx"
               className={field}
@@ -174,7 +168,7 @@ export default function PesantrenClaimForm({ pesantren }) {
           </div>
 
           {errors.whatsapp && (
-            <p className="mt-1.5 text-sm text-red-500">
+            <p id="claim-whatsapp-error" role="alert" className="mt-1.5 text-sm text-red-700">
               {errors.whatsapp.message}
             </p>
           )}
@@ -182,16 +176,14 @@ export default function PesantrenClaimForm({ pesantren }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Sandi
-            </label>
+            <label htmlFor="claim-password" className="mb-2 block text-sm font-medium text-slate-700">Sandi</label>
 
             <div className="relative">
               <Lock
                 size={16}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"
               />
-              <input
+              <input id="claim-password" autoComplete="new-password" aria-invalid={!!errors.password} aria-describedby={errors.password ? "claim-password-error" : undefined}
                 type="password"
                 placeholder="Minimal 8 karakter"
                 className={field}
@@ -200,23 +192,21 @@ export default function PesantrenClaimForm({ pesantren }) {
             </div>
 
             {errors.password && (
-              <p className="mt-1.5 text-sm text-red-500">
+              <p id="claim-password-error" role="alert" className="mt-1.5 text-sm text-red-700">
                 {errors.password.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Ulangi Sandi
-            </label>
+            <label htmlFor="claim-password_confirmation" className="mb-2 block text-sm font-medium text-slate-700">Ulangi Sandi</label>
 
             <div className="relative">
               <Lock
                 size={16}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"
               />
-              <input
+              <input id="claim-password_confirmation" autoComplete="new-password" aria-invalid={!!errors.password_confirmation} aria-describedby={errors.password_confirmation ? "claim-password_confirmation-error" : undefined}
                 type="password"
                 placeholder="Ulangi sandi"
                 className={field}
@@ -225,7 +215,7 @@ export default function PesantrenClaimForm({ pesantren }) {
             </div>
 
             {errors.password_confirmation && (
-              <p className="mt-1.5 text-sm text-red-500">
+              <p id="claim-password_confirmation-error" role="alert" className="mt-1.5 text-sm text-red-700">
                 {errors.password_confirmation.message}
               </p>
             )}
@@ -235,12 +225,12 @@ export default function PesantrenClaimForm({ pesantren }) {
         <button
           type="submit"
           disabled={claim.isPending}
-          className="h-12 w-full rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] font-semibold text-white transition hover:shadow-md disabled:opacity-60"
+          className="h-12 w-full rounded-2xl bg-green-800 hover:bg-green-700 font-semibold text-white transition hover:shadow-md disabled:opacity-60"
         >
           {claim.isPending ? "Membuat akun…" : "Buat Akun Admin Pesantren"}
         </button>
 
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-600">
           Dengan klaim ini, akun Anda menjadi satu-satunya pengelola peserta
           pesantren tersebut. Bila sandi hilang atau pengurus berganti, hubungi
           panitia MPJ.
