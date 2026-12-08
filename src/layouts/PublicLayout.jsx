@@ -2,6 +2,7 @@ import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { useEffect } from "react";
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
+import BackToTop from "@/components/common/BackToTop";
 
 export default function PublicLayout() {
   const location = useLocation();
@@ -31,6 +32,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
+      <BackToTop />
     </div>
   );
 }

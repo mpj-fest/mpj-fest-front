@@ -65,6 +65,23 @@
   background-image: linear-gradient(to bottom right, var(--color-primary), var(--color-green-600), var(--color-green-900));
 }
 
+.mpj-hero-ornament {
+  position: relative;
+  isolation: isolate;
+}
+
+.mpj-hero-ornament::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-radial-gradient(circle at 88% 8%, transparent 0 35px, rgb(255 255 255 / .11) 36px 37px, transparent 38px 56px),
+    radial-gradient(ellipse at 85% 15%, rgb(255 255 255 / .1), transparent 62%);
+  mask-image: linear-gradient(105deg, transparent 25%, #000 92%);
+}
+
 html {
   font-family: "Geist Variable", sans-serif;
   scroll-behavior: smooth;
