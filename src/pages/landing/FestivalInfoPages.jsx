@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import HeroWave from "@/components/common/HeroWave";
 import EventSection from "@/features/landing/components/EventSection";
 import TimelineSection from "@/features/landing/components/TimelineSection";
 import RegistrationCountdown from "@/features/landing/components/RegistrationCountdown";
@@ -18,7 +19,8 @@ function InfoPage({ title, description, children }) {
           <p className="mt-2 max-w-xl text-sm text-white/85 sm:text-base">{description}</p>
         </div>
       </div>
-      <div className="bg-fest-canvas">{children}</div>
+      <HeroWave />
+      <div className="flex-1 bg-fest-canvas">{children}</div>
     </>
   );
 }

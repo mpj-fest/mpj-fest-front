@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, CalendarDays, MapPin, Ticket, Trophy, Users, Vote } from "lucide-react";
 import usePublicEvents from "@/hooks/usePublicEvents";
-import LoadingState from "@/components/shared/LoadingState";
 import HargaTiket from "@/components/shared/HargaTiket";
 import { formatTanggal } from "@/lib/format";
 import { rentangTanggal, satuanPeserta } from "@/lib/hargaTiket";
@@ -56,7 +55,19 @@ function EventGroup({ id, title, description, events, icon: Icon, contest }) {
 
 export default function EventSection() {
   const { events, loading, error, refetch } = usePublicEvents("all");
-  if (loading) return <LoadingState compact label="Memuat lomba dan kegiatan…" />;
+  if (loading) return (
+    <div role="status" className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+      <p className="text-sm font-semibold text-green-800">Memuat lomba dan kegiatan…</p>
+      <div aria-hidden="true" className="mt-4 grid gap-3 lg:grid-cols-2">
+        {[0, 1].map((item) => (
+          <div key={item} className="flex items-start gap-4 rounded-2xl border border-green-900/10 bg-white p-4 motion-safe:animate-pulse">
+            <div className="size-16 shrink-0 rounded-xl bg-green-100 sm:size-24" />
+            <div className="min-w-0 flex-1 space-y-3 pt-2"><div className="h-4 w-3/4 rounded bg-green-100" /><div className="h-3 w-1/2 rounded bg-green-100" /></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
   if (error) return <div className="mx-auto max-w-6xl px-4 py-10 text-center" role="status"><p className="font-bold text-green-900">Daftar belum bisa dimuat.</p><button type="button" onClick={refetch} className="mt-3 min-h-11 rounded-lg bg-green-800 px-4 text-sm font-bold text-white">Coba lagi</button></div>;
   const published = Array.isArray(events) ? events : [];
   return (

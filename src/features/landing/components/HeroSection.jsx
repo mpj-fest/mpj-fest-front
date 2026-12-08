@@ -12,8 +12,7 @@ export default function HeroSection() {
   const lokasi = festival?.lokasi;
 
   return (
-    <section className="relative isolate overflow-hidden text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-[.09] [background-image:repeating-linear-gradient(135deg,transparent_0_21px,white_22px,transparent_23px_45px)] [mask-image:linear-gradient(90deg,transparent_25%,#000)]" />
+    <section className="text-white">
       <div className="mx-auto grid max-w-7xl items-center gap-9 px-4 py-11 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:gap-16 lg:py-20">
         <div className="min-w-0">
           <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[.22em] text-fest-gold-light sm:text-xs"><span className="h-px w-6 shrink-0 bg-secondary" /> Media Pondok Jawa Timur</p>

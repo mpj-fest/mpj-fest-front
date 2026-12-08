@@ -1,6 +1,7 @@
 import { ArrowUpRight, CalendarDays, CircleHelp, Vote } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import HeroWave from "@/components/common/HeroWave";
 import HeroSection from "@/features/landing/components/HeroSection";
 import { legacyHomeSections } from "@/config/publicMenu";
 
@@ -22,7 +23,8 @@ export default function LandingPage() {
         <meta name="description" content="Festival Media Pondok Jawa Timur. Temukan lomba, kegiatan, jadwal, panduan peserta, dan voting karya santri." />
       </Helmet>
       <HeroSection />
-      <section aria-label="Pintasan festival" className="border-b border-green-900/10 bg-fest-canvas">
+      <HeroWave />
+      <section aria-label="Pintasan festival" className="flex-1 bg-fest-canvas">
         <div className="mx-auto grid max-w-7xl gap-2 px-4 py-4 sm:grid-cols-3 sm:gap-3 sm:px-6 sm:py-5">
           {links.map(({ to, label, description, icon: Icon }) => (
             <Link key={to} to={to} className="group flex min-h-14 items-center gap-3 rounded-xl border border-green-900/10 bg-white px-3 py-2 hover:border-green-700/40 sm:px-4">

@@ -25,9 +25,9 @@ export default function PublicLayout() {
   const useMasthead = ["/", "/kegiatan", "/jadwal", "/panduan", "/arsip-juara", "/login"].includes(page);
 
   return (
-    <div className="mpj-public-shell flow-root">
+    <div className="mpj-public-shell flex min-h-dvh flex-col">
       <Navbar />
-      <main id="konten-utama" tabIndex={-1} className={`min-h-[45vh] scroll-mt-20 wrap-anywhere ${useMasthead ? "" : "bg-fest-canvas"}`}>
+      <main id="konten-utama" tabIndex={-1} className={`flex min-w-0 flex-1 flex-col scroll-mt-20 wrap-anywhere ${useMasthead ? "" : "bg-fest-canvas"}`}>
         <Outlet />
       </main>
       <Footer />
