@@ -581,6 +581,7 @@ function SlotEditor({ eventId, addon }) {
         aktif: Boolean(s.aktif),
         catatan: s.catatan || "",
         terisi: s.terisi ?? 0,
+        pending: s.pending ?? 0,
         sisa: s.sisa,
       }))
     );
@@ -764,7 +765,8 @@ function SlotEditor({ eventId, addon }) {
 
                   {row.id && (
                     <span>
-                      terisi {row.terisi ?? 0}
+                      lunas {row.terisi ?? 0}
+                      {row.pending ? ` · pending ${row.pending}` : ""}
                       {row.sisa === null || row.sisa === undefined
                         ? " · tanpa batas"
                         : ` · sisa ${row.sisa}`}
