@@ -55,31 +55,32 @@ export default function DriverPortalPage() {
   const manifest = manifestData?.data;
 
   const scan = useMutation({
-    mutationFn: async (qr) => {
+    mutationFn: async ({ qr, override = false }) => {
       const { data } = await api.post("/tickets/scan", {
         qr_code: qr,
         slot_id: Number(slotId),
+        override,
       });
       return data;
     },
-    onSuccess: (res) => {
-      setHasil({ ok: true, pesan: res?.message, data: res?.data });
+    onSuccess: (res, vars) => {
+      setHasil({ ok: true, pesan: res?.message, data: res?.data, kode: vars?.qr });
       toast.success(res?.message || "Check-in berhasil.");
       setKode("");
       queryClient.invalidateQueries({ queryKey: ["driver-manifest", slotId] });
     },
-    onError: (err) => {
+    onError: (err, vars) => {
       const pesan =
         err?.response?.data?.message || "QR tidak dikenali. Coba lagi.";
-      setHasil({ ok: false, pesan, data: err?.response?.data?.data });
+      setHasil({ ok: false, pesan, data: err?.response?.data?.data, kode: vars?.qr });
       toast.error(pesan);
     },
   });
 
-  const kirim = (nilai) => {
+  const kirim = (nilai, override = false) => {
     const qr = String(nilai || "").trim();
     if (!qr || !slotId) return;
-    scan.mutate(qr);
+    scan.mutate({ qr, override });
   };
 
   // Kamera: pakai html5-qrcode hanya saat tombol kamera ditekan.
@@ -252,6 +253,16 @@ export default function DriverPortalPage() {
                           {hasil.data.nama_peserta}
                           {hasil.data.slot ? ` · ${hasil.data.slot}` : ""}
                         </p>
+                      )}
+
+                      {!hasil.ok && hasil.data?.bisa_override && (
+                        <button
+                          type="button"
+                          onClick={() => kirim(hasil.kode || kode, true)}
+                          className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white hover:bg-amber-700"
+                        >
+                          Tetap catat (override jadwal)
+                        </button>
                       )}
                     </div>
                   )}

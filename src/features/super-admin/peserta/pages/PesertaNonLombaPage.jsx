@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Bus,
   CheckCircle2,
+  Download,
   Image as ImageIcon,
   RotateCcw,
   Search,
@@ -292,6 +293,81 @@ export default function PesertaNonLombaPage() {
     </div>
   );
 
+  /** Ekspor rekap (baris per tiket transport) ke CSV — bisa dibuka di Excel. */
+  const eksporCsv = () => {
+    const kepala = [
+      "Nama peserta",
+      "NIAM",
+      "Lembaga",
+      "Kategori tarif",
+      "Status pembayaran",
+      "Tagihan",
+      "Add-on",
+      "Arah",
+      "Tanggal",
+      "Jam (WIB)",
+      "Titik jemput",
+      "Gelombang",
+      "Kode tiket",
+      "Sudah naik",
+      "Waktu scan",
+      "Dipindai oleh",
+      "Nomor tagihan",
+    ];
+
+    const isi = [];
+
+    baris.forEach((r) => {
+      const dasar = [
+        r.peserta,
+        r.niam,
+        r.lembaga,
+        labelKategori[r.tarif_kategori] || "Umum",
+        r.status_pembayaran,
+        r.tagihan,
+        (r.addons || []).map((a) => a.nama).join(" / "),
+      ];
+
+      if ((r.transport || []).length === 0) {
+        isi.push([...dasar, ...Array(9).fill(""), r.order_id]);
+        return;
+      }
+
+      (r.transport || []).forEach((t) => {
+        isi.push([
+          ...dasar,
+          arahLabel(t.arah),
+          t.tanggal || "",
+          t.jam || "",
+          t.titik_jemput || "",
+          t.gelombang || "",
+          t.kode || "",
+          t.sudah_naik ? "Sudah Naik" : "Belum",
+          t.naik_at ? new Date(t.naik_at).toLocaleString("id-ID") : "",
+          t.naik_oleh || "",
+          r.order_id,
+        ]);
+      });
+    });
+
+    const csv = [kepala, ...isi]
+      .map((row) =>
+        row.map((sel) => `"${String(sel ?? "").replace(/"/g, '""')}"`).join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const tautan = document.createElement("a");
+
+    tautan.href = url;
+    tautan.download = `peserta-transport-${terpilih || "semua"}.csv`;
+    tautan.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -436,6 +512,15 @@ export default function PesertaNonLombaPage() {
             <AlertTriangle size={12} /> {perluTinjauan} panitia bayar tarif umum — tinjau bendahara
           </span>
         )}
+
+        <button
+          type="button"
+          onClick={eksporCsv}
+          disabled={baris.length === 0}
+          className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+        >
+          <Download size={13} /> Export CSV (Excel)
+        </button>
       </div>
 
       {isLoading ? (
