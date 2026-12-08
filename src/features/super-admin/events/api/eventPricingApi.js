@@ -35,6 +35,34 @@ export const eventPricingApi = {
     return data;
   },
 
+  /** Saklar buka/tutup seluruh layanan transportasi event. */
+  setTransportBuka: async ({ eventId, buka }) => {
+    const { data } = await api.patch(`/panel/events/${eventId}/transport-status`, {
+      buka,
+    });
+    return data;
+  },
+
+  /** Master titik penjemputan (nama, alamat, Google Maps, tarif per titik). */
+  points: async (eventId) => {
+    const { data } = await api.get(`/panel/events/${eventId}/transport-points`);
+    return data;
+  },
+
+  simpanPoint: async ({ eventId, pointId, payload }) => {
+    const { data } = pointId
+      ? await api.put(`/panel/events/${eventId}/transport-points/${pointId}`, payload)
+      : await api.post(`/panel/events/${eventId}/transport-points`, payload);
+    return data;
+  },
+
+  hapusPoint: async ({ eventId, pointId }) => {
+    const { data } = await api.delete(
+      `/panel/events/${eventId}/transport-points/${pointId}`
+    );
+    return data;
+  },
+
   slots: async ({ eventId, addonId }) => {
     const { data } = await api.get(
       `/panel/events/${eventId}/addons/${addonId}/slots`

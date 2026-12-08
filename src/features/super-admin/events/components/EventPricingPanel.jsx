@@ -1,12 +1,24 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Plus, Printer, Save, Trash2, Users } from "lucide-react";
+import {
+  Bus,
+  CalendarClock,
+  MapPin,
+  Plus,
+  Printer,
+  Save,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import { eventPricingApi } from "../api/eventPricingApi";
 
 const rupiah = (angka) => `Rp ${Number(angka || 0).toLocaleString("id-ID")}`;
+
+const KELAS_INPUT =
+  "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
 
 /** ISO dari API -> nilai <input type="datetime-local"> (YYYY-MM-DDTHH:mm). */
 const keInputLokal = (iso) => {
@@ -81,6 +93,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
   const queryClient = useQueryClient();
   const [tiers, setTiers] = useState([]);
   const [addons, setAddons] = useState([]);
+  const [transportBuka, setTransportBuka] = useState(true);
 
   const { data, isLoading } = useQuery({
     queryKey: ["event-pricing", String(eventId)],
@@ -88,9 +101,21 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
     enabled: Boolean(eventId),
   });
 
+  const ubahTransport = useMutation({
+    mutationFn: (buka) => eventPricingApi.setTransportBuka({ eventId, buka }),
+    onSuccess: (res) => {
+      toast.success(res?.message || "Status layanan transport diperbarui.");
+      queryClient.invalidateQueries({ queryKey: ["event-pricing", String(eventId)] });
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.message || "Gagal mengubah status layanan."),
+  });
+
   useEffect(() => {
     const gelombang = data?.data?.gelombang || [];
     const daftarAddon = data?.data?.addons || [];
+
+    setTransportBuka(data?.data?.transport_buka !== false);
 
     setTiers(
       gelombang.map((t) => ({
@@ -199,6 +224,33 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
           </p>
         </div>
       </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+            <Bus size={15} /> Layanan Transportasi
+          </p>
+          <p className="text-xs text-slate-500">
+            Tutup layanan untuk menyembunyikan add-on transport dari peserta
+            tanpa menghapus jadwal.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => ubahTransport.mutate(!transportBuka)}
+          disabled={ubahTransport.isPending}
+          className={`inline-flex h-10 shrink-0 items-center rounded-xl px-4 text-xs font-semibold ${
+            transportBuka
+              ? "bg-emerald-600 text-white hover:bg-emerald-700"
+              : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+          } disabled:opacity-60`}
+        >
+          {transportBuka ? "Dibuka — tutup" : "Ditutup — buka"}
+        </button>
+      </div>
+
+      <TitikTransport eventId={eventId} />
 
       {isLoading ? (
         <p className="mt-6 text-sm text-slate-500">Memuat pengaturan harga…</p>
@@ -528,6 +580,7 @@ const slotKosong = (arah) => ({
   arah,
   tanggal: "",
   jam: "06:00",
+  transport_point_id: "",
   titik_jemput: "",
   gelombang: "",
   // Kursi per gelombang (kebijakan panitia: 21 kursi tiap angkutan).
@@ -540,6 +593,7 @@ const payloadSlot = (row) => ({
   arah: row.arah,
   tanggal: row.tanggal,
   jam: row.jam,
+  transport_point_id: row.transport_point_id || null,
   titik_jemput: row.titik_jemput,
   gelombang: row.gelombang || null,
   kuota: row.kuota === "" ? null : Number(row.kuota),
@@ -554,6 +608,163 @@ const payloadSlot = (row) => ({
  * Peserta hanya bisa memilih slot yang masih punya kursi; kapasitas untuk
  * peserta lunas disisihkan lebih dulu di server.
  */
+
+/**
+ * Master Titik Penjemputan.
+ *
+ * Titik dipakai jadwal (gelombang) transport: sopir & peserta melihat alamat
+ * serta tautan Google Maps. Kolom tarif per titik disimpan untuk tarif
+ * berbeda antar titik.
+ */
+function TitikTransport({ eventId }) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({
+    nama: "",
+    alamat: "",
+    maps_url: "",
+    harga: "",
+  });
+
+  const { data } = useQuery({
+    queryKey: ["event-transport-points", String(eventId)],
+    queryFn: () => eventPricingApi.points(eventId),
+    enabled: Boolean(eventId),
+  });
+
+  const titik = data?.data || [];
+
+  const segarkan = () =>
+    queryClient.invalidateQueries({
+      queryKey: ["event-transport-points", String(eventId)],
+    });
+
+  const simpan = useMutation({
+    mutationFn: () =>
+      eventPricingApi.simpanPoint({
+        eventId,
+        payload: {
+          nama: form.nama,
+          alamat: form.alamat || null,
+          maps_url: form.maps_url || null,
+          harga: form.harga === "" ? null : Number(form.harga),
+          aktif: true,
+        },
+      }),
+    onSuccess: () => {
+      toast.success("Titik penjemputan ditambahkan.");
+      setForm({ nama: "", alamat: "", maps_url: "", harga: "" });
+      segarkan();
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.message || "Gagal menyimpan titik."),
+  });
+
+  const hapus = useMutation({
+    mutationFn: (pointId) => eventPricingApi.hapusPoint({ eventId, pointId }),
+    onSuccess: () => {
+      toast.success("Titik dihapus.");
+      segarkan();
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.message || "Gagal menghapus titik."),
+  });
+
+  return (
+    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+      <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+        <MapPin size={15} /> Master Titik Penjemputan
+      </p>
+      <p className="text-xs text-slate-500">
+        Titik yang dibuat di sini bisa dipilih saat mengatur jadwal (gelombang).
+        Sertakan alamat dan tautan Google Maps agar peserta/sopir mudah menemukan
+        lokasi.
+      </p>
+
+      {titik.length > 0 && (
+        <ul className="mt-3 space-y-1.5">
+          {titik.map((t) => (
+            <li
+              key={t.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-800">
+                  {t.nama}
+                  <span className="ml-1 font-normal text-slate-500">
+                    · {t.jumlah_jadwal} jadwal
+                  </span>
+                </p>
+                <p className="truncate text-[11px] text-slate-500">
+                  {t.alamat || "Alamat belum diisi"}
+                  {t.harga != null ? ` · tarif titik ${rupiah(t.harga)}` : ""}
+                </p>
+              </div>
+
+              <div className="flex gap-1.5">
+                {t.maps_url && (
+                  <a
+                    href={t.maps_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700"
+                  >
+                    Maps
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => hapus.mutate(t.id)}
+                  disabled={hapus.isPending}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 text-[11px] font-semibold text-rose-600"
+                >
+                  <Trash2 size={12} /> Hapus
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <input
+          value={form.nama}
+          onChange={(e) => setForm((f) => ({ ...f, nama: e.target.value }))}
+          placeholder="Nama titik (mis. Stasiun Kota)"
+          className={KELAS_INPUT}
+        />
+        <input
+          value={form.alamat}
+          onChange={(e) => setForm((f) => ({ ...f, alamat: e.target.value }))}
+          placeholder="Alamat / patokan"
+          className={KELAS_INPUT}
+        />
+        <input
+          value={form.maps_url}
+          onChange={(e) => setForm((f) => ({ ...f, maps_url: e.target.value }))}
+          placeholder="Tautan Google Maps (opsional)"
+          className={KELAS_INPUT}
+        />
+        <input
+          type="number"
+          value={form.harga}
+          onChange={(e) => setForm((f) => ({ ...f, harga: e.target.value }))}
+          placeholder="Tarif khusus titik (opsional)"
+          className={KELAS_INPUT}
+        />
+      </div>
+
+      <button
+        type="button"
+        onClick={() => simpan.mutate()}
+        disabled={simpan.isPending || !form.nama}
+        className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+      >
+        <Plus size={14} /> Tambah titik
+      </button>
+    </div>
+  );
+}
+
 function SlotEditor({ eventId, addon }) {
   const queryClient = useQueryClient();
   const [baris, setBaris] = useState([]);
@@ -567,6 +778,14 @@ function SlotEditor({ eventId, addon }) {
     enabled: Boolean(eventId && addon.id),
   });
 
+  const { data: titikData } = useQuery({
+    queryKey: ["event-transport-points", String(eventId)],
+    queryFn: () => eventPricingApi.points(eventId),
+    enabled: Boolean(eventId),
+  });
+
+  const titikList = titikData?.data || [];
+
   useEffect(() => {
     const daftar = data?.data || [];
     setBaris(
@@ -575,6 +794,7 @@ function SlotEditor({ eventId, addon }) {
         arah: s.arah,
         tanggal: s.tanggal || "",
         jam: s.jam || "",
+        transport_point_id: s.transport_point_id || "",
         titik_jemput: s.titik_jemput || "",
         gelombang: s.gelombang || "",
         kuota: s.kuota ?? "",
@@ -719,7 +939,32 @@ function SlotEditor({ eventId, addon }) {
                 </label>
 
                 <label className="text-[11px] font-medium text-slate-600 sm:col-span-2">
-                  Titik jemput
+                  Titik penjemputan (master)
+                  <select
+                    value={row.transport_point_id || ""}
+                    onChange={(e) => {
+                      ubah(index, "transport_point_id", e.target.value);
+                      const pilih = titikList.find(
+                        (t) => String(t.id) === String(e.target.value)
+                      );
+                      if (pilih) ubah(index, "titik_jemput", pilih.nama);
+                    }}
+                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  >
+                    <option value="">— pilih titik —</option>
+                    {titikList.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.nama}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    Tambahkan titik di panel Master Titik Penjemputan di atas.
+                  </p>
+                </label>
+
+                <label className="text-[11px] font-medium text-slate-600 sm:col-span-2">
+                  Titik jemput (teks tiket)
                   <input
                     value={row.titik_jemput || ""}
                     onChange={(e) => ubah(index, "titik_jemput", e.target.value)}

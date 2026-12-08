@@ -205,6 +205,23 @@ export default function DriverPortalPage() {
                     {slotTerpilih.kuota ?? "∞"} kursi
                     {slotTerpilih.pending ? ` · ${slotTerpilih.pending} pending` : ""}
                   </span>
+
+                  {slotTerpilih.titik_alamat && (
+                    <span className="rounded-full bg-slate-100 px-2 py-1 font-semibold">
+                      {slotTerpilih.titik_alamat}
+                    </span>
+                  )}
+
+                  {slotTerpilih.titik_maps && (
+                    <a
+                      href={slotTerpilih.titik_maps}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-sky-100 px-2 py-1 font-semibold text-sky-700"
+                    >
+                      Buka Maps
+                    </a>
+                  )}
                 </p>
               )}
             </div>
