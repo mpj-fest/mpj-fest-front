@@ -3,7 +3,7 @@
 @theme {
   --color-primary: #2a7d4b;
   --color-fest-canvas: #f5f8f3;
-  --color-fest-gold-light: #f4d579;
+  --color-fest-gold-light: oklch(94.5% 0.129 101.54);
   --color-primary-foreground: #ffffff;
   --color-primary-soft: #e4f1e7;
 
@@ -58,10 +58,11 @@
   --radius-xl: 1rem;
 }
 
-.mpj-public-shell {
+/* Warna acuan publik: kartu Komunitas MPJ. */
+.mpj-public-shell,
+.mpj-fest-identity {
   background-color: var(--color-green-900);
-  background-image: radial-gradient(ellipse at 95% 0%, var(--color-primary), transparent 62%),
-    linear-gradient(115deg, var(--color-green-900), var(--color-green-600));
+  background-image: linear-gradient(to bottom right, var(--color-primary), var(--color-green-600), var(--color-green-900));
 }
 
 html {

@@ -3,14 +3,45 @@ import { ArrowRight, CalendarDays, Layers, MapPin, Trophy, Users } from "lucide-
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { rentangTanggal } from "@/lib/hargaTiket";
 
+const formatTahun = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: "Asia/Jakarta" });
+
+function FestivalIdentityCard({ year, stats }) {
+  return (
+    <aside aria-labelledby="festival-identity" className="mpj-fest-identity relative min-w-0 overflow-hidden rounded-[40px] p-6 text-white shadow-[0_30px_80px_rgba(16,185,129,0.35)] min-[390px]:p-8 sm:p-10">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border-[24px] border-white/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-yellow-300/20 blur-2xl" />
+      <div className="relative">
+        <p id="festival-identity" className="text-xs font-bold uppercase tracking-[0.25em]">Komunitas MPJ</p>
+        <p className="mt-3 text-4xl font-black leading-tight sm:text-5xl">{year}</p>
+        <p className="mt-2 max-w-sm text-sm font-medium leading-relaxed">
+          Festival media pondok pesantren se-Jawa Timur — gelar karya, kompetisi, dan kolaborasi lintas pesantren dalam satu panggung kreativitas.
+        </p>
+        <dl className="mt-8 grid grid-cols-1 gap-3 min-[390px]:grid-cols-3">
+          {stats.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex min-w-0 flex-col items-center rounded-3xl border border-white/15 bg-white/10 px-2 py-5 text-center backdrop-blur-sm">
+              <dt className="text-xs font-medium">{label}</dt>
+              <dd className="order-first mb-1 max-w-full break-all text-3xl font-black sm:text-4xl">
+                <Icon aria-hidden="true" size={20} className="mx-auto mb-2 text-fest-gold-light" />
+                {value ?? <span aria-label="Data belum tersedia">—</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </aside>
+  );
+}
+
 export default function FestivalSection() {
   const { data } = useActiveFestival();
   const festival = data?.data;
   const events = festival?.events || [];
+  const start = festival?.tanggal_mulai ? Date.parse(festival.tanggal_mulai) : NaN;
+  const year = Number.isFinite(start) ? formatTahun.format(start) : "—";
   const stats = [
-    { icon: Layers, label: "Kegiatan", value: events.length },
-    { icon: Trophy, label: "Kategori", value: new Set(events.map((e) => e.kategori || e.jenis || "Umum")).size },
-    { icon: Users, label: "Total kuota", value: events.reduce((sum, event) => sum + Number(event.kuota || 0), 0) },
+    { icon: Layers, label: "Event", value: festival && events.length },
+    { icon: Trophy, label: "Kategori", value: festival && new Set(events.map((e) => e.kategori || e.jenis || "Umum")).size },
+    { icon: Users, label: "Kuota", value: festival && events.reduce((sum, event) => sum + Number(event.kuota || 0), 0) },
   ];
 
   return (
@@ -27,15 +58,7 @@ export default function FestivalSection() {
           <Link to="/klaim-akun" className="inline-flex min-h-11 items-center rounded-xl border border-green-900/15 bg-white px-4 text-sm font-semibold text-green-800 hover:bg-green-100">Klaim Akun Pesantren</Link>
         </div>
       </div>
-      {events.length > 0 && <div className="rounded-3xl bg-green-900 p-4 text-white sm:p-6">
-        <h3 className="border-b border-white/20 pb-3 text-xs font-semibold uppercase tracking-[.18em] text-fest-gold-light">Festival dalam angka</h3>
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-center sm:gap-4">
-          {stats.map(({ icon: Icon, label, value }) => <div key={label} className="min-w-0 py-1">
-            <dt className="text-xs text-white/85"><Icon aria-hidden="true" size={16} className="mx-auto mb-1.5 text-fest-gold-light" />{label}</dt>
-            <dd className="mt-1 text-xl font-bold tabular-nums sm:text-2xl">{value.toLocaleString("id-ID")}</dd>
-          </div>)}
-        </dl>
-      </div>}
+      <FestivalIdentityCard year={year} stats={stats} />
     </section>
   );
 }

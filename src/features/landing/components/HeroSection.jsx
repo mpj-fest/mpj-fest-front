@@ -32,7 +32,7 @@ export default function HeroSection() {
             <div className="absolute size-56 rotate-45 rounded-3xl border border-white/10 ring-[18px] ring-white/5" />
             <img src="/mpj-vertical-white.png" alt="" width="180" className="relative max-h-36 w-auto max-w-full object-contain" />
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-dashed border-fest-gold-light/45 px-7 py-5 text-xs font-semibold tracking-widest text-white/90"><span>RUANG KARYA SANTRI</span><span className="h-5 w-14 bg-[repeating-linear-gradient(90deg,#f4d579_0_2px,transparent_2px_4px,#f4d579_4px_5px,transparent_5px_8px)]" /></div>
+          <div className="flex items-center justify-between gap-3 border-t border-dashed border-fest-gold-light/45 px-7 py-5 text-xs font-semibold tracking-widest text-white/90"><span>RUANG KARYA SANTRI</span><span className="h-5 w-14 bg-[repeating-linear-gradient(90deg,var(--color-fest-gold-light)_0_2px,transparent_2px_4px,var(--color-fest-gold-light)_4px_5px,transparent_5px_8px)]" /></div>
         </div>
       </div>
     </section>
