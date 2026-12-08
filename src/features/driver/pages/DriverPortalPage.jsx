@@ -1,0 +1,345 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  ArrowLeft,
+  Bus,
+  Camera,
+  CheckCircle2,
+  LogOut,
+  RefreshCw,
+  ScanLine,
+  Users,
+  XCircle,
+} from "lucide-react";
+
+import api from "@/lib/axios";
+import { useAuthStore } from "@/app/store/authStore";
+
+const arahLabel = (arah) => (arah === "pulang" ? "Pulang (Hari akhir)" : "Jemput (Hari pertama)");
+
+/**
+ * Portal Sopir — versi ramah HP.
+ *
+ * Sopir hanya melihat jadwal yang ditugaskan, memilih titik + gelombang,
+ * memindai QR peserta, dan melihat manifest. Tidak ada akses ke menu admin.
+ */
+export default function DriverPortalPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+
+  const [slotId, setSlotId] = useState("");
+  const [kode, setKode] = useState("");
+  const [hasil, setHasil] = useState(null);
+  const [kamera, setKamera] = useState(false);
+  const scannerRef = useRef(null);
+  const kodRef = useRef(null);
+
+  const { data: slotsData, isLoading } = useQuery({
+    queryKey: ["driver-slots"],
+    queryFn: async () => (await api.get("/my/driver/slots")).data,
+  });
+
+  const slots = slotsData?.data?.slots || [];
+  const slotTerpilih = slots.find((s) => String(s.id) === String(slotId));
+
+  const { data: manifestData, isFetching: memuatManifest } = useQuery({
+    queryKey: ["driver-manifest", slotId],
+    queryFn: async () => (await api.get(`/my/driver/manifest/${slotId}`)).data,
+    enabled: Boolean(slotId),
+  });
+
+  const manifest = manifestData?.data;
+
+  const scan = useMutation({
+    mutationFn: async (qr) => {
+      const { data } = await api.post("/tickets/scan", {
+        qr_code: qr,
+        slot_id: Number(slotId),
+      });
+      return data;
+    },
+    onSuccess: (res) => {
+      setHasil({ ok: true, pesan: res?.message, data: res?.data });
+      toast.success(res?.message || "Check-in berhasil.");
+      setKode("");
+      queryClient.invalidateQueries({ queryKey: ["driver-manifest", slotId] });
+    },
+    onError: (err) => {
+      const pesan =
+        err?.response?.data?.message || "QR tidak dikenali. Coba lagi.";
+      setHasil({ ok: false, pesan, data: err?.response?.data?.data });
+      toast.error(pesan);
+    },
+  });
+
+  const kirim = (nilai) => {
+    const qr = String(nilai || "").trim();
+    if (!qr || !slotId) return;
+    scan.mutate(qr);
+  };
+
+  // Kamera: pakai html5-qrcode hanya saat tombol kamera ditekan.
+  useEffect(() => {
+    let instance;
+
+    if (kamera) {
+      import("html5-qrcode").then(({ Html5Qrcode }) => {
+        instance = new Html5Qrcode("driver-scanner");
+        scannerRef.current = instance;
+
+        instance
+          .start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: 240 },
+            (teks) => {
+              kirim(teks);
+              instance.pause(true);
+              setTimeout(() => instance.resume().catch(() => {}), 1200);
+            },
+            () => {}
+          )
+          .catch(() => {
+            toast.error("Kamera tidak bisa dibuka. Pakai input kode manual.");
+            setKamera(false);
+          });
+      });
+    }
+
+    return () => {
+      if (instance) instance.stop().catch(() => {});
+      if (scannerRef.current) scannerRef.current = null;
+    };
+  }, [kamera, slotId]);
+
+  const keluar = () => {
+    logout?.();
+    navigate("/login");
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-emerald-700 px-4 py-3 text-white">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-wide text-emerald-100">
+              Portal Sopir
+            </p>
+            <p className="truncate font-semibold">{user?.nama || "Sopir"}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={keluar}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/15 px-3 text-xs font-semibold hover:bg-white/25"
+          >
+            <LogOut size={14} /> Keluar
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl space-y-4 p-4 pb-24">
+        {isLoading ? (
+          <p className="text-sm text-slate-500">Memuat jadwal tugas…</p>
+        ) : slots.length === 0 ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+            Belum ada jadwal yang ditugaskan. Hubungi Admin Utama event untuk
+            penugasan titik &amp; gelombang.
+          </div>
+        ) : (
+          <>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <label className="text-xs font-semibold text-slate-600">
+                Sesi / Jadwal tugas
+                <select
+                  value={slotId}
+                  onChange={(e) => {
+                    setSlotId(e.target.value);
+                    setHasil(null);
+                  }}
+                  className="mt-1 h-12 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                >
+                  <option value="">— pilih sesi —</option>
+                  {slots.map((slot) => (
+                    <option key={slot.id} value={slot.id}>
+                      {slot.arah === "pulang" ? "Pulang" : "Jemput"} ·{" "}
+                      {slot.tanggal_label || slot.tanggal} · {slot.jam} WIB ·{" "}
+                      {slot.titik_jemput}
+                      {slot.gelombang ? ` · ${slot.gelombang}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {slotTerpilih && (
+                <p className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-600">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 font-semibold text-emerald-700">
+                    <Bus size={11} /> {arahLabel(slotTerpilih.arah)}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold">
+                    <Users size={11} /> {slotTerpilih.terisi}/{slotTerpilih.kuota ?? "∞"} kursi
+                  </span>
+                </p>
+              )}
+            </div>
+
+            {slotId && (
+              <>
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-800">
+                      Pindai QR peserta
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setKamera((k) => !k)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <Camera size={14} /> {kamera ? "Tutup kamera" : "Kamera"}
+                    </button>
+                  </div>
+
+                  {kamera && (
+                    <div
+                      id="driver-scanner"
+                      className="mt-3 overflow-hidden rounded-xl bg-black"
+                    />
+                  )}
+
+                  <div className="mt-3 flex gap-2">
+                    <input
+                      ref={kodRef}
+                      value={kode}
+                      onChange={(e) => setKode(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          kirim(kode);
+                        }
+                      }}
+                      placeholder="TRP-…-J / TRP-…-P"
+                      autoComplete="off"
+                      className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 font-mono text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => kirim(kode)}
+                      disabled={scan.isPending}
+                      className="inline-flex h-12 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      <ScanLine size={16} /> Check-in
+                    </button>
+                  </div>
+
+                  {hasil && (
+                    <div
+                      className={`mt-3 rounded-xl border p-3 text-sm ${
+                        hasil.ok
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-rose-200 bg-rose-50 text-rose-800"
+                      }`}
+                    >
+                      <p className="flex items-center gap-1.5 font-semibold">
+                        {hasil.ok ? <CheckCircle2 size={15} /> : <XCircle size={15} />}
+                        {hasil.pesan}
+                      </p>
+                      {hasil.data?.nama_peserta && (
+                        <p className="mt-1 text-xs">
+                          {hasil.data.nama_peserta}
+                          {hasil.data.slot ? ` · ${hasil.data.slot}` : ""}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 p-4">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-800">
+                        Manifest penumpang
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Sudah naik {manifest?.sudah_naik ?? 0} dari{" "}
+                        {manifest?.jumlah ?? 0} peserta
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        queryClient.invalidateQueries({
+                          queryKey: ["driver-manifest", slotId],
+                        })
+                      }
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <RefreshCw size={13} className={memuatManifest ? "animate-spin" : ""} />
+                      Muat ulang
+                    </button>
+                  </div>
+
+                  <ul className="divide-y divide-slate-100">
+                    {(manifest?.peserta || []).length === 0 ? (
+                      <li className="p-4 text-sm text-slate-500">
+                        Belum ada penumpang di jadwal ini.
+                      </li>
+                    ) : (
+                      manifest.peserta.map((orang) => (
+                        <li
+                          key={orang.tiket_id}
+                          className="flex flex-wrap items-center justify-between gap-2 p-4"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900">
+                              {orang.nama}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {orang.niam || "-"}
+                              {orang.telepon ? ` · ${orang.telepon}` : ""}
+                            </p>
+                          </div>
+
+                          {orang.sudah_naik ? (
+                            <span className="rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
+                              Sudah Naik
+                            </span>
+                          ) : orang.lunas ? (
+                            <button
+                              type="button"
+                              onClick={() => kirim(orang.kode)}
+                              disabled={scan.isPending}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                            >
+                              <ScanLine size={13} /> Check-in manual
+                            </button>
+                          ) : (
+                            <span className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700">
+                              Belum lunas
+                            </span>
+                          )}
+                        </li>
+                      ))
+                    )}
+                  </ul>
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </main>
+
+      <button
+        type="button"
+        onClick={() => navigate(-1)}
+        className="fixed bottom-4 left-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-3 text-xs font-semibold text-slate-700 shadow ring-1 ring-slate-200"
+      >
+        <ArrowLeft size={14} /> Kembali
+      </button>
+    </div>
+  );
+}

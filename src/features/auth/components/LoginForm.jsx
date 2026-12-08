@@ -53,6 +53,10 @@ export default function LoginForm() {
         navigate("/super-admin");
         break;
 
+      case "sopir":
+        navigate("/sopir");
+        break;
+
       default:
         navigate("/");
     }

@@ -17,6 +17,7 @@ const RegisterPage = lazy(() => import("@/features/auth/pages/RegisterPage"));
 const ParticipantDashboardPage = lazy(() => import("@/features/participant/pages/DashboardPage"));
 const PesertaNonLombaPage = lazy(() => import("@/features/super-admin/peserta/pages/PesertaNonLombaPage"));
 const TransportPage = lazy(() => import("@/features/participant/pages/TransportPage"));
+const DriverPortalPage = lazy(() => import("@/features/driver/pages/DriverPortalPage"));
 const EventDetailPage = lazy(() => import("@/features/event/pages/EventDetailPage"));
 const PublicEventDetailPage = lazy(() =>
   import("@/features/event/pages/PublicEventDetailPage")
@@ -386,6 +387,14 @@ export const routes = [
         element: <ProfilePage />,
       },
     ],
+  },
+  {
+    path: "/sopir",
+    element: (
+      <ProtectedRoute>
+        <DriverPortalPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/admin-event",

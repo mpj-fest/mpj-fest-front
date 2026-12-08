@@ -6,6 +6,7 @@ useNavigate,
 import EventForm from "../components/EventForm";
 import PosterField from "../components/PosterField";
 import EventPanitiaCard from "../components/EventPanitiaCard";
+import EventSopirCard from "../components/EventSopirCard";
 import EventPricingPanel from "../components/EventPricingPanel";
 
 import { toast } from "sonner";
@@ -102,6 +103,8 @@ return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="overflow-
         eventId={id}
         festivalId={data?.data?.festival_id}
       />
+
+      <EventSopirCard eventId={id} />
 
       <EventPricingPanel
         eventId={id}
