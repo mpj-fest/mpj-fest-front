@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -10,7 +10,10 @@ import {
   LogOut,
   RefreshCw,
   ScanLine,
+  Search,
   Users,
+  Phone,
+  MessageCircle,
   XCircle,
 } from "lucide-react";
 
@@ -34,6 +37,8 @@ export default function DriverPortalPage() {
   const [slotId, setSlotId] = useState("");
   const [kode, setKode] = useState("");
   const [hasil, setHasil] = useState(null);
+  const [cari, setCari] = useState("");
+  const [filter, setFilter] = useState("semua");
   const [kamera, setKamera] = useState(false);
   const scannerRef = useRef(null);
   const kodRef = useRef(null);
@@ -53,6 +58,21 @@ export default function DriverPortalPage() {
   });
 
   const manifest = manifestData?.data;
+
+  const daftarPenumpang = useMemo(() => {
+    const kata = cari.trim().toLowerCase();
+
+    return (manifest?.peserta || []).filter((orang) => {
+      if (filter === "belum" && orang.sudah_naik) return false;
+      if (filter === "sudah" && !orang.sudah_naik) return false;
+
+      if (!kata) return true;
+
+      return [orang.nama, orang.niam, orang.order_id, orang.telepon]
+        .filter(Boolean)
+        .some((nilai) => String(nilai).toLowerCase().includes(kata));
+    });
+  }, [manifest, cari, filter]);
 
   const scan = useMutation({
     mutationFn: async ({ qr, override = false }) => {
@@ -181,7 +201,9 @@ export default function DriverPortalPage() {
                     <Bus size={11} /> {arahLabel(slotTerpilih.arah)}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold">
-                    <Users size={11} /> {slotTerpilih.terisi}/{slotTerpilih.kuota ?? "∞"} kursi
+                    <Users size={11} /> {slotTerpilih.terpakai ?? slotTerpilih.terisi}/
+                    {slotTerpilih.kuota ?? "∞"} kursi
+                    {slotTerpilih.pending ? ` · ${slotTerpilih.pending} pending` : ""}
                   </span>
                 </p>
               )}
@@ -275,8 +297,8 @@ export default function DriverPortalPage() {
                         Manifest penumpang
                       </p>
                       <p className="text-xs text-slate-500">
-                        Sudah naik {manifest?.sudah_naik ?? 0} dari{" "}
-                        {manifest?.jumlah ?? 0} peserta
+                        {manifest?.sudah_naik ?? 0} / {manifest?.jumlah ?? 0} peserta sudah naik
+                        {manifest?.belum_naik ? ` · ${manifest.belum_naik} belum naik` : ""}
                       </p>
                     </div>
 
@@ -294,45 +316,122 @@ export default function DriverPortalPage() {
                     </button>
                   </div>
 
+                  <div className="space-y-2 border-b border-slate-100 p-4">
+                    <div className="relative">
+                      <Search
+                        size={16}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+                      <input
+                        value={cari}
+                        onChange={(e) => setCari(e.target.value)}
+                        placeholder="Cari nama, NIAM, atau nomor tagihan"
+                        className="h-11 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-sm"
+                      />
+                    </div>
+
+                    <div className="flex gap-1.5">
+                      {[
+                        { id: "semua", label: `Semua (${manifest?.jumlah ?? 0})` },
+                        { id: "belum", label: `Belum naik (${manifest?.belum_naik ?? 0})` },
+                        { id: "sudah", label: `Sudah naik (${manifest?.sudah_naik ?? 0})` },
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setFilter(tab.id)}
+                          className={`h-9 rounded-lg px-3 text-[11px] font-semibold ${
+                            filter === tab.id
+                              ? "bg-emerald-600 text-white"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <ul className="divide-y divide-slate-100">
-                    {(manifest?.peserta || []).length === 0 ? (
+                    {daftarPenumpang.length === 0 ? (
                       <li className="p-4 text-sm text-slate-500">
-                        Belum ada penumpang di jadwal ini.
+                        {cari || filter !== "semua"
+                          ? "Tidak ada penumpang yang cocok dengan filter."
+                          : "Belum ada penumpang lunas di jadwal ini."}
                       </li>
                     ) : (
-                      manifest.peserta.map((orang) => (
-                        <li
-                          key={orang.tiket_id}
-                          className="flex flex-wrap items-center justify-between gap-2 p-4"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-900">
-                              {orang.nama}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {orang.niam || "-"}
-                              {orang.telepon ? ` · ${orang.telepon}` : ""}
-                            </p>
+                      daftarPenumpang.map((orang) => (
+                        <li key={orang.tiket_id} className="space-y-2 p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-slate-900">
+                                {orang.nama}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {orang.niam ? `NIAM ${orang.niam} · ` : ""}
+                                {orang.order_id || "-"}
+                              </p>
+                              <p className="text-[11px] text-slate-500">
+                                {orang.titik_jemput} · {orang.jam} WIB
+                                {orang.gelombang ? ` · ${orang.gelombang}` : ""}
+                              </p>
+                            </div>
+
+                            {orang.sudah_naik ? (
+                              <span className="rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
+                                Sudah Naik
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => kirim(orang.kode)}
+                                disabled={scan.isPending}
+                                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                              >
+                                <ScanLine size={13} /> Check-in manual
+                              </button>
+                            )}
                           </div>
 
-                          {orang.sudah_naik ? (
-                            <span className="rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
-                              Sudah Naik
-                            </span>
-                          ) : orang.lunas ? (
-                            <button
-                              type="button"
-                              onClick={() => kirim(orang.kode)}
-                              disabled={scan.isPending}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-                            >
-                              <ScanLine size={13} /> Check-in manual
-                            </button>
-                          ) : (
-                            <span className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700">
-                              Belum lunas
-                            </span>
-                          )}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {(orang.sesi || []).map((sesi) => (
+                              <span
+                                key={sesi.arah}
+                                className={`rounded-full px-2 py-1 text-[11px] font-semibold ${
+                                  sesi.status === "sudah"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-slate-100 text-slate-600"
+                                }`}
+                              >
+                                {sesi.arah === "pulang" ? "Pulang" : "Jemput"}:{" "}
+                                {sesi.status === "sudah"
+                                  ? new Date(sesi.naik_at).toLocaleTimeString("id-ID", {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })
+                                  : "belum"}
+                              </span>
+                            ))}
+
+                            {orang.telepon && (
+                              <>
+                                <a
+                                  href={`tel:${orang.telepon}`}
+                                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700"
+                                >
+                                  <Phone size={12} /> Telepon
+                                </a>
+                                <a
+                                  href={`https://wa.me/${String(orang.telepon).replace(/\D/g, "").replace(/^0/, "62")}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 px-2 text-[11px] font-semibold text-emerald-700"
+                                >
+                                  <MessageCircle size={12} /> WA
+                                </a>
+                              </>
+                            )}
+                          </div>
                         </li>
                       ))
                     )}
