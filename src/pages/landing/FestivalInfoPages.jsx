@@ -1,5 +1,4 @@
 import { Helmet } from "react-helmet-async";
-import FestivalSection from "@/features/landing/components/FestivalSection";
 import EventSection from "@/features/landing/components/EventSection";
 import TimelineSection from "@/features/landing/components/TimelineSection";
 import RegistrationCountdown from "@/features/landing/components/RegistrationCountdown";
@@ -24,10 +23,6 @@ function InfoPage({ title, description, children }) {
   );
 }
 
-export function FestivalPage() {
-  return <InfoPage title="Tentang Festival" description="Kenali MPJ Fest dan komunitas media pondok pesantren se-Jawa Timur."><FestivalSection /></InfoPage>;
-}
-
 export function KegiatanPage() {
   return <InfoPage title="Lomba & Kegiatan" description="Pilih kegiatan untuk melihat syarat, biaya, dan cara mendaftar."><EventSection /></InfoPage>;
 }
@@ -37,7 +32,21 @@ export function JadwalPage() {
 }
 
 export function PanduanPage() {
-  return <InfoPage title="Panduan Peserta" description="Mulai dari memilih jalur yang sesuai sampai menyelesaikan pendaftaran."><ParticipationSection /><StepsSection /><FaqSection /></InfoPage>;
+  return (
+    <InfoPage title="Panduan Peserta" description="Dari menyiapkan akun sampai mengunggah karya atau membuka tiket.">
+      <div className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-7 sm:px-6 sm:py-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
+        <nav aria-label="Isi panduan" className="rounded-2xl border border-green-900/12 bg-green-100 p-3 lg:sticky lg:top-6">
+          <p className="px-2 pb-1 text-xs font-bold tracking-wider text-green-800 uppercase">Isi panduan</p>
+          <ul className="flex flex-wrap gap-1 lg:flex-col">
+            {[["jalur", "Pilih peran"], ["alur", "Langkah daftar"], ["faq", "Pertanyaan umum"]].map(([id, label]) => (
+              <li key={id}><a href={`#${id}`} className="inline-flex min-h-11 items-center rounded-lg bg-white px-2.5 text-sm font-bold text-green-900 hover:underline lg:flex">{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div className="min-w-0 space-y-8 sm:space-y-10"><ParticipationSection /><StepsSection /><FaqSection /></div>
+      </div>
+    </InfoPage>
+  );
 }
 
 export function ArsipJuaraPage() {

@@ -22,7 +22,7 @@ export default function PublicLayout() {
   }
 
   const page = location.pathname.replace(/\/+$/, "") || "/";
-  const useMasthead = ["/", "/festival", "/kegiatan", "/jadwal", "/panduan", "/arsip-juara", "/login"].includes(page);
+  const useMasthead = ["/", "/kegiatan", "/jadwal", "/panduan", "/arsip-juara", "/login"].includes(page);
 
   return (
     <div className="mpj-public-shell flow-root">

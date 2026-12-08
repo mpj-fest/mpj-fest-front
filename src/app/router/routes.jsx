@@ -1,11 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
 import { lazy } from "react";
+import { Navigate } from "react-router-dom";
 
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
 // Landing page di-EAGER-load (bukan lazy): halaman publik utama → FCP/LCP
 // lebih cepat (tanpa round-trip chunk tambahan saat pertama kali dibuka).
 import LandingPage from "@/pages/landing/LandingPage";
-const FestivalPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.FestivalPage })));
 const KegiatanPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.KegiatanPage })));
 const JadwalPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.JadwalPage })));
 const PanduanPage = lazy(() => import("@/pages/landing/FestivalInfoPages").then((m) => ({ default: m.PanduanPage })));
@@ -127,7 +127,7 @@ export const routes = [
       },
       {
         path: "/festival",
-        element: <FestivalPage />,
+        element: <Navigate replace to="/#festival" />,
       },
       { path: "/kegiatan", element: <KegiatanPage /> },
       { path: "/jadwal", element: <JadwalPage /> },

@@ -9,6 +9,7 @@ export default function usePublicEvents(festivalId = "all") {
   const fetchEvents = async () => {
     try {
       setLoading(true);
+      setError(null);
       const res = await eventApi.getAll(festivalId);
       setEvents(res.data || []);
     } catch (err) {
