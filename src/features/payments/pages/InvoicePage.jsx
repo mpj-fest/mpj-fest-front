@@ -93,6 +93,8 @@ export default function InvoicePage() {
   const { data, isLoading } = useInvoice(orderId);
   const [memisah, setMemisah] = useState(null);
   const [mengaktifkan, setMengaktifkan] = useState(false);
+  const [qris, setQris] = useState(null);
+  const [memuatQris, setMemuatQris] = useState(false);
   const queryClient = useQueryClient();
 
   if (isLoading) {
@@ -148,6 +150,24 @@ export default function InvoicePage() {
       );
     } finally {
       setMengaktifkan(false);
+    }
+  };
+
+  // Bayar QRIS online (khusus invoice ber-add-on transportasi).
+  const bayarQris = async () => {
+    setMemuatQris(true);
+
+    try {
+      const res = await api.post(`/payments/paymenku/${orderId}`);
+
+      setQris(res?.data?.data || null);
+      toast.success(res?.data?.message || "QRIS siap dibayar.");
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || "Gagal membuat pembayaran QRIS."
+      );
+    } finally {
+      setMemuatQris(false);
     }
   };
 
@@ -278,6 +298,55 @@ const handleDownload = async () => {
           </div>
 
           <div className="p-8 space-y-10">
+
+            {invoice?.bisa_qris && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 print:hidden">
+                <p className="text-sm font-bold text-emerald-800">
+                  Bayar QRIS (online)
+                </p>
+                <p className="mt-1 text-sm text-emerald-700">
+                  Termasuk add-on transportasi. Status lunas tercatat otomatis
+                  setelah pembayaran berhasil — tidak perlu unggah bukti.
+                </p>
+
+                {!qris?.qr_url && !qris?.qr_string && (
+                  <button
+                    type="button"
+                    onClick={bayarQris}
+                    disabled={memuatQris}
+                    className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    <QrCode size={16} />
+                    {memuatQris ? "Menyiapkan QRIS…" : "Tampilkan QRIS"}
+                  </button>
+                )}
+
+                {qris?.qr_url && (
+                  <img
+                    src={qris.qr_url}
+                    alt="QRIS pembayaran"
+                    className="mt-3 h-56 w-56 rounded-xl border border-emerald-200 bg-white object-contain p-2"
+                  />
+                )}
+
+                {qris?.pay_url && (
+                  <a
+                    href={qris.pay_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
+                  >
+                    Buka halaman pembayaran →
+                  </a>
+                )}
+
+                {qris?.expired_at && (
+                  <p className="mt-2 text-xs text-emerald-700">
+                    Berlaku sampai {new Date(qris.expired_at).toLocaleString("id-ID")}
+                  </p>
+                )}
+              </div>
+            )}
 
             {adaHangus && (
               <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 print:hidden">

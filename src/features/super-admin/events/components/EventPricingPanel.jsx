@@ -530,7 +530,8 @@ const slotKosong = (arah) => ({
   jam: "06:00",
   titik_jemput: "",
   gelombang: "",
-  kuota: "",
+  // Kursi per gelombang (kebijakan panitia: 21 kursi tiap angkutan).
+  kuota: "21",
   aktif: true,
   catatan: "",
 });
