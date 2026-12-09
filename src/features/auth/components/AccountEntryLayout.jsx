@@ -11,7 +11,7 @@ export default function AccountEntryLayout({ title, badge, intro, children, help
       <Helmet><title>{title} | MPJ Fest</title></Helmet>
       <Navbar />
       <main id="konten-utama" tabIndex={-1} className="flex min-w-0 flex-1 flex-col scroll-mt-24 wrap-anywhere">
-        <div className="mpj-hero-ornament text-white">
+        <div className="mpj-hero-ornament mpj-hero-ornament--compact text-white">
           <div className="mx-auto max-w-5xl px-4 pt-2 pb-6 sm:px-6 sm:pb-10">
             <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Beranda</Link>
             <p className="mt-2 text-xs font-bold tracking-widest text-fest-gold-light uppercase">{badge}</p>

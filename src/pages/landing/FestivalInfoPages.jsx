@@ -12,7 +12,7 @@ function InfoPage({ title, description, children }) {
   return (
     <>
       <Helmet><title>{title} | MPJ Fest</title><meta name="description" content={description} /></Helmet>
-      <div className="mpj-hero-ornament text-white">
+      <div className="mpj-hero-ornament mpj-hero-ornament--compact text-white">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
           <p className="text-xs font-bold tracking-[.22em] text-fest-gold-light">MPJ FEST</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">{title}</h1>
