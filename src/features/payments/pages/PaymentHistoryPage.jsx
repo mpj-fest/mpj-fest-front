@@ -69,7 +69,7 @@ export default function PaymentHistoryPage() {
     publishedFestival,
   ]);
 
-  const { data, isLoading } = usePaymentHistory(
+  const { data, isLoading, isError, isFetching, refetch } = usePaymentHistory(
     selectedFestival,
     statusFilter,
   );
@@ -399,11 +399,21 @@ export default function PaymentHistoryPage() {
       </div>
 
       {/* EMPTY */}
-      {payments.length === 0 && (
+      {isError && (
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <p>Daftar pembayaran gagal dimuat.</p>
+          <button type="button" className="mt-1 min-h-11 font-bold underline" disabled={isFetching} onClick={() => refetch()}>
+            Muat ulang daftar
+          </button>
+        </div>
+      )}
+      {!isError && payments.length === 0 && (
         <ListEmpty
           icon={Receipt}
-          title="Belum ada transaksi"
-          description="Riwayat pembayaran akan muncul di sini setelah peserta mendaftar dan membayar."
+          title={statusFilter === "menunggu_verifikasi" ? "Belum ada bukti menunggu verifikasi" : "Belum ada transaksi"}
+          description={statusFilter === "menunggu_verifikasi"
+            ? "Bukti transfer yang berhasil diunggah akan muncul di sini sesuai pilihan festival."
+            : "Tidak ada transaksi untuk festival dan status yang dipilih."}
         />
       )}
 

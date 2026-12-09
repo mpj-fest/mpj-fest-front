@@ -31,7 +31,7 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
       if (inputRef.current) inputRef.current.value = "";
       queryClient.invalidateQueries({ queryKey: ["invoice", orderId] });
       queryClient.invalidateQueries({ queryKey: ["payments-pending"] });
-      queryClient.invalidateQueries({ queryKey: ["payments-history"] });
+      queryClient.invalidateQueries({ queryKey: ["payments"] });
     },
     onError: (err) => {
       setPesan({
