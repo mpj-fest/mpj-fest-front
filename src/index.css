@@ -58,8 +58,15 @@
   --radius-xl: 1rem;
 }
 
+/* Fixed stop distances keep long pages from flattening the masthead gradient. */
+.mpj-public-shell {
+  background-color: var(--color-green-600);
+  background-image:
+    radial-gradient(circle clamp(17rem, 45vw, 34rem) at 50% 0%, var(--color-green-900), color-mix(in srgb, var(--color-green-900) 42%, transparent) 52%, transparent 100%),
+    linear-gradient(to bottom, var(--color-green-800), var(--color-green-700) 8rem, var(--color-green-600) 26rem);
+}
+
 /* Warna acuan publik: kartu Komunitas MPJ. */
-.mpj-public-shell,
 .mpj-fest-identity {
   background-color: var(--color-green-900);
   background-image: linear-gradient(to bottom right, var(--color-primary), var(--color-green-600), var(--color-green-900));
