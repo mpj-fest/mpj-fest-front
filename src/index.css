@@ -80,7 +80,7 @@
   background-color: #000;
   mask-image:
     url('/mpj-hero-motif.svg?v=3'),
-    linear-gradient(110deg, rgb(0 0 0 / .12) 8%, rgb(0 0 0 / .28) 44%, rgb(0 0 0 / .68) 83%, rgb(0 0 0 / .46) 100%),
+    radial-gradient(circle at 50% 48%, transparent 12%, rgb(0 0 0 / .08) 34%, rgb(0 0 0 / .24) 68%, rgb(0 0 0 / .42) 100%),
     linear-gradient(to bottom, transparent, #000 18%, #000 72%, transparent);
   mask-position: center;
   mask-size: 48px 64px, 100% 100%, 100% 100%;
