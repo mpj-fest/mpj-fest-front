@@ -98,7 +98,10 @@
 /* Keep the short header textured across its width without competing with the title. */
 .mpj-hero-ornament--compact {
   --mpj-hero-fade: linear-gradient(to right, rgb(0 0 0 / .22), rgb(0 0 0 / .28) 42%, rgb(0 0 0 / .40) 83%, rgb(0 0 0 / .32));
-  --mpj-hero-edge-fade: linear-gradient(to bottom, rgb(0 0 0 / .24), #000 16%, #000 76%, transparent);
+  /* Reach zero at the actual edges so the layer never starts with a visible cut. */
+  --mpj-hero-edge-fade: linear-gradient(to bottom,
+    transparent, rgb(0 0 0 / .10) 8%, rgb(0 0 0 / .38) 19%, rgb(0 0 0 / .78) 34%,
+    #000 52%, rgb(0 0 0 / .94) 65%, rgb(0 0 0 / .48) 82%, rgb(0 0 0 / .10) 94%, transparent);
 }
 
 @supports not (mask-composite: intersect) {
