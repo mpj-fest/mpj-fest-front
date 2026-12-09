@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -13,6 +13,8 @@ import {
   Loader2,
   Users,
   Eye,
+  ExternalLink,
+  Search,
 } from "lucide-react";
 
 import usePublicVoting from "@/hooks/usePublicVoting";
@@ -22,6 +24,7 @@ import EmptyState from "@/components/shared/EmptyState";
 import LoadingState from "@/components/shared/LoadingState";
 import BuyVoteModal from "../components/BuyVoteModal";
 import KaryaDetailModal from "../components/KaryaDetailModal";
+import PaidVoteThanks from "../components/PaidVoteThanks";
 
 const RANK_BADGE = [
   "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] text-white shadow-md shadow-amber-400/30",
@@ -29,6 +32,27 @@ const RANK_BADGE = [
   "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] text-white",
   "bg-slate-100 text-slate-600 ring-1 ring-slate-200",
 ];
+
+function tautanKarya(value) {
+  const link = typeof value === "string" ? value.trim() : "";
+  if (!/^https?:\/\//i.test(link)) return null;
+  try {
+    return new URL(link).href;
+  } catch {
+    return null;
+  }
+}
+
+function cocokKarya(item, kataKunci) {
+  const registration = item.registration;
+  return [
+    item.judul_karya,
+    registration?.peserta_nama,
+    registration?.user?.nama,
+    registration?.institution?.nama,
+    registration?.user?.pesantren,
+  ].some((value) => typeof value === "string" && value.toLowerCase().includes(kataKunci));
+}
 
 function GoogleIcon({ size = 18 }) {
   return (
@@ -63,13 +87,21 @@ export default function PublicVotingPage() {
   const { login, logout, loading: loginLoading, isLoggedIn } = useVotingAuth();
 
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const searchInput = useRef(null);
   const [votedId, setVotedId] = useState(null);
   const [buyOpen, setBuyOpen] = useState(false);
   const [buyPrice, setBuyPrice] = useState(0);
   const [buyTarget, setBuyTarget] = useState(null);
   const [detailId, setDetailId] = useState(null);
+  const [thanks, setThanks] = useState(false);
 
   const ITEMS_PER_PAGE = 8;
+
+  const ubahPencarian = (value) => {
+    setSearch(value);
+    setPage(1);
+  };
 
   const apiUrl = import.meta.env.VITE_API_URL || "";
   const baseUrl = apiUrl.replace("/api/", "");
@@ -104,17 +136,19 @@ export default function PublicVotingPage() {
   };
 
   const handleVote = async (submissionId) => {
-    // Sudah pernah divote (gratis) → langsung tawarkan top-up, bukan kirim
-    // vote yang pasti ditolak server.
-    if (votedIds.has(submissionId)) {
+    if (votedIds.has(submissionId) && sisaKuota === 0 && Number(harga_vote) > 0) {
       bukaTopUp(submissionId);
       return;
     }
 
     try {
-      await vote(submissionId);
-
+      const result = await vote(submissionId);
       setVotedId(submissionId);
+      if (result?.data?.berbayar) {
+        setDetailId(null);
+        setThanks(true);
+        return;
+      }
 
       toast.success("Vote berhasil diberikan");
 
@@ -187,16 +221,17 @@ export default function PublicVotingPage() {
     0,
   );
 
-  const startIndex = (page - 1) * ITEMS_PER_PAGE;
-
-  const endIndex = startIndex + ITEMS_PER_PAGE;
-
-  const paginatedSubmissions = sortedSubmissions.slice(startIndex, endIndex);
-
+  const kataKunci = search.trim().toLowerCase();
+  const filteredSubmissions = sortedSubmissions
+    .map((item, index) => ({ item, rank: index + 1 }))
+    .filter(({ item }) => !kataKunci || cocokKarya(item, kataKunci));
   const totalPages = Math.max(
     1,
-    Math.ceil(sortedSubmissions.length / ITEMS_PER_PAGE),
+    Math.ceil(filteredSubmissions.length / ITEMS_PER_PAGE),
   );
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedSubmissions = filteredSubmissions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const sisaKuota = me?.sisa_kuota ?? me?.free_left ?? 0;
 
@@ -428,17 +463,49 @@ export default function PublicVotingPage() {
                   <h2 className="text-xl font-black text-slate-900 sm:text-2xl">
                     Karya Peserta
                   </h2>
-                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
-                    {sortedSubmissions.length} karya
+                  <span role="status" className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
+                    {filteredSubmissions.length} karya
                   </span>
                 </div>
 
+                <div className="mb-6 flex flex-wrap items-center gap-2">
+                  <label className="relative min-w-0 flex-1 sm:max-w-lg">
+                    <span className="sr-only">Cari karya</span>
+                    <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
+                    <input
+                      ref={searchInput}
+                      type="search"
+                      value={search}
+                      onChange={(e) => ubahPencarian(e.target.value)}
+                      placeholder="Cari judul, peserta, atau lembaga"
+                      className="min-h-11 w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#2a7d4b]"
+                    />
+                  </label>
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        ubahPencarian("");
+                        searchInput.current?.focus();
+                      }}
+                      className="min-h-11 shrink-0 rounded-2xl px-3 text-sm font-bold text-green-800 hover:bg-green-50"
+                    >
+                      Hapus pencarian
+                    </button>
+                  )}
+                </div>
+
                 <div className="grid gap-6 md:grid-cols-2">
-                  {paginatedSubmissions.map((item, index) => {
+                  {filteredSubmissions.length === 0 && (
+                    <p className="break-words rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 md:col-span-2">
+                      Tidak ada karya yang cocok dengan “{search.trim()}”.
+                    </p>
+                  )}
+                  {paginatedSubmissions.map(({ item, rank }) => {
                     const coverUrl = item.file_url
                       ? `${baseUrl}${item.file_url}`
                       : null;
-                    const rank = startIndex + index + 1;
+                    const linkKarya = tautanKarya(item.link_vote);
                     const isVoted = votedIds.has(item.id);
                     const nama =
                       item.registration?.institution?.nama ||
@@ -500,9 +567,13 @@ export default function PublicVotingPage() {
 
                           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/50 to-transparent" />
 
-                          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-700 shadow">
+                          <button
+                            type="button"
+                            aria-label={`Lihat detail ${item.judul_karya || nama}`}
+                            className="absolute bottom-3 right-3 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-700 shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                          >
                             <Eye size={12} /> Lihat detail
-                          </span>
+                          </button>
                         </div>
 
                         {/* info peserta */}
@@ -524,6 +595,18 @@ export default function PublicVotingPage() {
                               </p>
                             </div>
                           </div>
+
+                          {linkKarya && (
+                            <a
+                              href={linkKarya}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-green-800 transition hover:border-green-300 hover:bg-green-50"
+                            >
+                              <ExternalLink size={15} aria-hidden="true" /> Lihat Karya
+                            </a>
+                          )}
 
                           <button
                             onClick={(e) => {
@@ -569,8 +652,8 @@ export default function PublicVotingPage() {
                 {totalPages > 1 && (
                   <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
                     <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
+                      onClick={() => setPage(currentPage - 1)}
+                      disabled={currentPage === 1}
                       className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
                     >
                       ← Prev
@@ -582,7 +665,7 @@ export default function PublicVotingPage() {
                           key={num}
                           onClick={() => setPage(num)}
                           className={`h-11 w-11 rounded-2xl text-sm font-black transition ${
-                            page === num
+                            currentPage === num
                               ? "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30"
                               : "border border-slate-200 bg-white text-slate-600 hover:border-green-300"
                           }`}
@@ -593,10 +676,8 @@ export default function PublicVotingPage() {
                     )}
 
                     <button
-                      onClick={() =>
-                        setPage((p) => Math.min(totalPages, p + 1))
-                      }
-                      disabled={page === totalPages}
+                      onClick={() => setPage(currentPage + 1)}
+                      disabled={currentPage === totalPages}
                       className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
                     >
                       Next →
@@ -621,6 +702,11 @@ export default function PublicVotingPage() {
         voteLoading={voteLoading}
         baseUrl={baseUrl}
       />
+
+      {thanks && <PaidVoteThanks count={1} onDone={() => {
+        setThanks(false);
+        refetch();
+      }} />}
 
       {/* MODAL BELI VOTE TAMBAHAN */}
       <BuyVoteModal

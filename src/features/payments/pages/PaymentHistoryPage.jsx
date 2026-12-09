@@ -909,7 +909,11 @@ function AdminVotePurchases({ baseUrl }) {
                     </a>
                   )}
 
-                  {(item.status === "settlement" || item.status === "success") && (
+                  {item.submission_id != null && (
+                    <span className="text-xs font-medium text-slate-600">QRIS otomatis</span>
+                  )}
+
+                  {item.submission_id == null && (item.status === "settlement" || item.status === "success") && (
                     <button
                       onClick={() => handleCancel(item.id)}
                       disabled={cancelMutation.isPending}
@@ -920,14 +924,16 @@ function AdminVotePurchases({ baseUrl }) {
                     </button>
                   )}
 
-                  <button
-                    onClick={() => handleDelete(item.id, item.voter_nama)}
-                    disabled={deleteMutation.isPending}
-                    title="Hapus data pembelian vote"
-                    className="shrink-0 rounded-lg border border-red-200 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                  >
-                    <Trash2 size={13} />
-                  </button>
+                  {item.submission_id == null && (
+                    <button
+                      onClick={() => handleDelete(item.id, item.voter_nama)}
+                      disabled={deleteMutation.isPending}
+                      title="Hapus data pembelian vote"
+                      className="shrink-0 rounded-lg border border-red-200 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
                 </div>
               );
             })}

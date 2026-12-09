@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Check,
@@ -15,19 +16,27 @@ import {
 
 import {
   cekVoteQris,
+  getVotePaymentConfig,
   payVoteQris,
   purchaseVotes,
-  submitVote,
 } from "@/api/votingApi";
-import { usePaymentConfig } from "@/features/payments/hooks/useManualPayment";
+import PaidVoteThanks from "./PaidVoteThanks";
 
 /**
  * Modal beli VOTE TAMBAHAN (kuota gratis habis).
  * Menampilkan QRIS/rekening dari pengaturan pembayaran + upload bukti.
  * Setelah terkirim → status menunggu_verifikasi → admin setujui → kuota aktif.
  */
-export default function BuyVoteModal({
-  open,
+export default function BuyVoteModal({ open, ...props }) {
+  return open ? <BuyVoteCheckout {...props} /> : null;
+}
+
+function mergeStatus(current, next) {
+  if (!next || current.purchase_id !== next.purchase_id) return { ...current };
+  return { ...current, ...Object.fromEntries(Object.entries(next).filter(([, value]) => value != null && value !== "")) };
+}
+
+function BuyVoteCheckout({
   onClose,
   slug,
   eventName = "",
@@ -35,28 +44,44 @@ export default function BuyVoteModal({
   submissionId = null,
   onVoted,
 }) {
-  // Fetch konfigurasi bayar HANYA saat modal terbuka — di halaman publik
-  // (/v/:slug) query ini TIDAK boleh jalan saat modal tertutup: endpoint
-  // /payment-config butuh auth → 401 anonim → interceptor redirect /login
-  // (pengunjung "terlempar" dari halaman voting).
-  const { data: paymentConfig } = usePaymentConfig(open);
+  const { data: paymentConfig, isPending: loadingConfig, isError: configError, refetch: reloadConfig } = useQuery({
+    queryKey: ["voting-payment-config"],
+    queryFn: getVotePaymentConfig,
+    gcTime: 0,
+  });
 
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState("");
   const [qris, setQris] = useState(null);
   const [memuatQris, setMemuatQris] = useState(false);
-  const [qty, setQty] = useState(1);
-  const [melunasi, setMelunasi] = useState(false);
+  const [qtyInput, setQtyInput] = useState("1");
+  const [checking, setChecking] = useState(false);
+  const [proofSent, setProofSent] = useState(false);
+  const poll = useRef(null);
+
+  const purchaseId = qris?.purchase_id;
+  const pending = Boolean(purchaseId) && qris.status === "pending";
 
   useEffect(() => {
-    if (open) {
-      setFile(null);
-      setQris(null);
-      setQty(1);
-      setMelunasi(false);
-    }
-  }, [open]);
+    if (!pending || checking) return;
+    if (poll.current?.id !== purchaseId) poll.current = { id: purchaseId, attempts: 0 };
+    if (poll.current.attempts >= 16) return;
+    let active = true;
+    const timer = setTimeout(async () => {
+      poll.current.attempts += 1;
+      try {
+        const result = await cekVoteQris(slug, purchaseId);
+        if (active) setQris((current) => mergeStatus(current, result?.data));
+      } catch {
+        if (active) setQris((current) => ({ ...current }));
+      }
+    }, 8000);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [pending, purchaseId, slug, checking, qris]);
 
   const copy = async (text, key) => {
     try {
@@ -68,8 +93,6 @@ export default function BuyVoteModal({
     }
   };
 
-  if (!open) return null;
-
   const banks = paymentConfig?.bank_accounts || [];
   // Kanal QRIS online khusus VOTE berbayar; aktif hanya bila panitia
   // membukanya di Pengaturan Pembayaran (mode uji/publik).
@@ -79,124 +102,50 @@ export default function BuyVoteModal({
   const formatRp = (n) =>
     "Rp " + Number(n || 0).toLocaleString("id-ID");
 
-  const total = Number(pricePerVote || 0) * Number(qty || 1);
+  const qty = Number(qtyInput);
+  const total = Number(pricePerVote) * qty;
+  const qtyValid = /^\d+$/.test(qtyInput) && Number.isSafeInteger(qty) && qty > 0 &&
+    Number.isSafeInteger(total) && total > 0 && total <= 4294967295;
+  const settled = qris?.status === "settlement";
+  const count = Number(qris?.votes_applied || 0);
+  const locked = pending || settled || memuatQris || submitting || proofSent;
 
-  // Respons cek-status bisa tidak membawa data QR; jangan sampai nilai kosong
-  // menimpa QR yang sudah tampil (QR sempat hilang beberapa detik).
-  const gabungQris = (hasil) =>
-    setQris((prev) => {
-      if (!prev) return prev;
-
-      const next = { ...prev };
-
-      Object.entries(hasil || {}).forEach(([k, v]) => {
-        if (v !== null && v !== undefined && v !== "") next[k] = v;
-      });
-
-      return next;
-    });
-
-  /**
-   * Setelah pembayaran lunas, kredit vote langsung dipakai ke karya yang
-   * sedang dibuka — voter tidak perlu klik vote satu per satu.
-   */
-  const pakaiVote = async () => {
-    if (!submissionId) return;
-
-    setMelunasi(true);
-
-    try {
-      for (let i = 0; i < qty; i += 1) {
-        await submitVote(slug, {
-          submission_id: submissionId,
-          fingerprint: navigator.userAgent,
-        });
-      }
-
-      toast.success(`${qty} vote masuk ke karya ini.`);
-      onVoted?.();
-      onClose?.();
-    } catch (err) {
-      toast.error(
-        err?.response?.data?.message ||
-          "Pembayaran lunas, tapi vote gagal dipakai. Coba klik vote lagi.",
-      );
-      onVoted?.();
-    } finally {
-      setMelunasi(false);
-    }
-  };
+  if (settled && count > 0) {
+    return <PaidVoteThanks count={count} onDone={onVoted ?? onClose} />;
+  }
 
   const bayarOnline = async () => {
+    if (!qtyValid || locked) return;
     setMemuatQris(true);
-
     try {
-      const res = await payVoteQris(slug, qty);
-      const data = res?.data ?? {};
-
-      setQris(data);
-      setMemuatQris(false);
-
-      if (data.pay_url) {
-        window.open(data.pay_url, "_blank", "noopener,noreferrer");
-      }
-
-      // Pantau status sendiri: begitu webhook Paymenku menyatakan lunas,
-      // kredit vote langsung dipakai ke karya yang sedang dibuka.
-      for (let i = 0; i < 20 && data.purchase_id; i += 1) {
-        await new Promise((r) => setTimeout(r, 8000));
-
-        try {
-          const cek = await cekVoteQris(slug, data.purchase_id);
-          const hasil = cek?.data ?? {};
-
-          gabungQris(hasil);
-
-          if (hasil.status === "settlement") {
-            toast.success("Pembayaran diterima.");
-            await pakaiVote();
-            return;
-          }
-        } catch {
-          // diamkan — coba lagi pada putaran berikutnya
-        }
-      }
+      const res = await payVoteQris(slug, qty, submissionId);
+      setQris(res.data);
     } catch (err) {
-      toast.error(
-        err?.response?.data?.message || "Gagal membuat pembayaran QRIS.",
-      );
+      toast.error(err?.response?.data?.message || "Gagal membuat pembayaran QRIS.");
     } finally {
       setMemuatQris(false);
     }
   };
 
   const cekStatus = async () => {
-    if (!qris?.purchase_id) return;
-
-    setMemuatQris(true);
-
+    if (!pending || checking) return;
+    setChecking(true);
     try {
-      const res = await cekVoteQris(slug, qris.purchase_id);
-      const data = res?.data ?? {};
-
-      gabungQris(data);
-
-      if (data.status === "settlement") {
-        toast.success("Pembayaran diterima.");
-        await pakaiVote();
-      } else {
-        toast.info("Pembayaran belum masuk. Tunggu sebentar lalu cek lagi.");
+      const res = await cekVoteQris(slug, purchaseId);
+      setQris((current) => mergeStatus(current, res?.data));
+      if (res?.data?.status === "pending") {
+        toast.info("Pembayaran belum terkonfirmasi. Tunggu sebentar, lalu cek lagi.");
       }
     } catch (err) {
       toast.error(err?.response?.data?.message || "Gagal mengecek status.");
     } finally {
-      setMemuatQris(false);
+      setChecking(false);
     }
   };
 
   const handleUpload = async (e) => {
     const selected = e.target.files?.[0];
-    if (!selected) return;
+    if (!selected || !qtyValid || locked) return;
 
     // Batas 5 MB — sama dengan aturan di server.
     if (selected.size > 5 * 1024 * 1024) {
@@ -220,7 +169,7 @@ export default function BuyVoteModal({
       );
       setFile(null);
       e.target.value = "";
-      setTimeout(onClose, 1600);
+      setProofSent(true);
     } catch (err) {
       toast.error(err?.response?.data?.message || "Gagal mengirim bukti.");
     } finally {
@@ -247,8 +196,9 @@ export default function BuyVoteModal({
             </p>
           </div>
           <button
-            onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200"
+            onClick={onVoted ?? onClose}
+            aria-label="Tutup pembelian vote"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200"
           >
             <X size={16} />
           </button>
@@ -258,50 +208,39 @@ export default function BuyVoteModal({
         <div className="mt-6 space-y-4">
           {/* Jumlah vote */}
           <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-            <p className="text-[11px] font-black uppercase tracking-wide text-slate-400">
+            <label htmlFor="paid-vote-qty" className="text-sm font-bold text-slate-800">
               Jumlah vote
+            </label>
+            <input
+              id="paid-vote-qty"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={qtyInput}
+              onChange={(event) => setQtyInput(event.target.value)}
+              disabled={locked}
+              aria-describedby="paid-vote-qty-help"
+              className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-lg font-bold focus-visible:outline-2 focus-visible:outline-emerald-700 disabled:bg-slate-50"
+            />
+            <p id="paid-vote-qty-help" className={`mt-2 text-xs ${qtyValid ? "text-slate-600" : "text-red-700"}`}>
+              {qtyValid ? "Ketik jumlah vote yang ingin dibeli." : "Masukkan jumlah vote yang valid, minimal 1 dan sesuai batas nominal pembayaran."}
             </p>
-            <div className="mt-1.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setQty((n) => Math.max(1, n - 1))}
-                  disabled={qty <= 1 || Boolean(qris)}
-                  className="h-9 w-9 rounded-xl bg-slate-100 text-lg font-black text-slate-600 transition hover:bg-slate-200 disabled:opacity-40"
-                >
-                  −
-                </button>
-                <span className="w-10 text-center text-lg font-black text-slate-900">
-                  {qty}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQty((n) => Math.min(10, n + 1))}
-                  disabled={qty >= 10 || Boolean(qris)}
-                  className="h-9 w-9 rounded-xl bg-slate-100 text-lg font-black text-slate-600 transition hover:bg-slate-200 disabled:opacity-40"
-                >
-                  +
-                </button>
-              </div>
-              <p className="text-sm text-slate-500">
-                {qty} × {formatRp(pricePerVote)}
-              </p>
-            </div>
           </div>
 
           {/* Nominal + tombol salin */}
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
             <div>
               <p className="text-[11px] font-black uppercase tracking-wide text-emerald-700">
-                Total pembayaran ({qty} vote)
+                Total pembayaran
               </p>
               <p className="text-lg font-black text-slate-900">
-                {formatRp(total)}
+                {qtyValid ? formatRp(total) : "—"}
               </p>
             </div>
             <button
               type="button"
               onClick={() => copy(total, "nominal")}
+              disabled={!qtyValid}
               className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-emerald-700 shadow-sm ring-1 ring-emerald-200 transition hover:bg-emerald-50"
             >
               {copied === "nominal" ? (
@@ -316,6 +255,12 @@ export default function BuyVoteModal({
             </button>
           </div>
 
+          {loadingConfig && <p role="status" className="text-sm text-slate-600">Memuat pilihan pembayaran…</p>}
+          {configError && (
+            <button type="button" onClick={() => reloadConfig()} className="min-h-11 text-sm font-bold text-red-700 underline">
+              Gagal memuat pilihan pembayaran. Coba lagi.
+            </button>
+          )}
           {bisaQrisOnline && (
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
               <div className="flex items-start gap-3">
@@ -336,23 +281,16 @@ export default function BuyVoteModal({
               <button
                 type="button"
                 onClick={bayarOnline}
-                disabled={memuatQris}
+                disabled={locked || !qtyValid}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-60"
               >
-                {melunasi
-                  ? "Memasukkan vote…"
-                  : memuatQris
-                    ? "Menyiapkan…"
-                    : "Bayar Online (QRIS)"}
+                {memuatQris ? "Menyiapkan…" : pending ? "Menunggu pembayaran" : "Bayar Online (QRIS)"}
               </button>
 
-              {qris?.qr_url && (
+              {pending && (
                 <div className="mt-3 flex flex-col items-center gap-1.5 rounded-xl bg-white p-3 text-center">
-                  <img
-                    src={qris.qr_url}
-                    alt="QRIS pembayaran vote"
-                    className="h-48 w-48 object-contain"
-                  />
+                  {qris.qr_url && <img src={qris.qr_url} alt="QRIS pembayaran vote" className="h-48 w-48 max-w-full object-contain" />}
+                  <p className="text-sm text-slate-700">Setelah bayar, kembali ke sini untuk melihat konfirmasinya.</p>
                   {qris.expiration_date && (
                     <p className="text-[11px] text-slate-500">
                       Berlaku sampai{" "}
@@ -372,16 +310,27 @@ export default function BuyVoteModal({
                   <button
                     type="button"
                     onClick={cekStatus}
-                    disabled={memuatQris || melunasi}
+                    disabled={checking}
                     className="mt-1 rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-200 disabled:opacity-60"
                   >
-                    Sudah bayar? Cek status
+                    {checking ? "Mengecek…" : "Sudah bayar? Cek status"}
                   </button>
                 </div>
               )}
             </div>
           )}
 
+          {qris?.status === "rejected" && (
+            <p role="status" className="text-sm text-amber-800">Pembayaran QRIS ini sudah tidak berlaku. Buat pembayaran baru jika belum membayar.</p>
+          )}
+          {settled && (
+            <p role="status" className="text-sm text-emerald-800">Pembayaran diterima. Vote masuk sebagai saldo dan belum diberikan ke karya ini.</p>
+          )}
+          {proofSent && (
+            <p role="status" className="text-sm text-emerald-800">Bukti terkirim. Vote tersedia setelah panitia menyetujui pembayaran.</p>
+          )}
+          {!pending && !settled && !proofSent && !memuatQris && (
+            <>
           {banks.length > 0 && (
             <div className="grid gap-2.5 sm:grid-cols-2">
               {banks.map((b, i) => (
@@ -435,14 +384,14 @@ export default function BuyVoteModal({
             </div>
           )}
 
-          {banks.length === 0 && !qrisUrl && (
+          {paymentConfig && banks.length === 0 && !qrisUrl && !bisaQrisOnline && (
             <p className="rounded-2xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">
               Metode pembayaran belum diatur panitia — hubungi panitia untuk
               info pembayaran vote.
             </p>
           )}
 
-          {/* upload bukti */}
+          {(banks.length > 0 || qrisUrl) && (
           <label
             className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-5 py-5 text-center text-sm font-bold transition ${
               file
@@ -471,15 +420,20 @@ export default function BuyVoteModal({
               accept="image/*"
               className="hidden"
               onChange={handleUpload}
-              disabled={submitting}
+              disabled={locked || !qtyValid}
             />
           </label>
+          )}
 
+          {(banks.length > 0 || qrisUrl) && (
           <p className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-xs leading-relaxed text-indigo-700">
             <ShieldCheck size={15} className="mt-0.5 shrink-0" />
             Bukti diverifikasi manual oleh admin. Vote tambahan aktif setelah
-            pembelian disetujui (± beberapa saat).
+            pembelian disetujui.
           </p>
+          )}
+            </>
+          )}
         </div>
       </div>
     </div>
