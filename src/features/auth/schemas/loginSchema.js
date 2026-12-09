@@ -7,5 +7,5 @@ export const loginSchema =
       .min(3, "Email, NIP, atau NIAM wajib diisi"),
     password: z
       .string()
-      .min(8, "Minimal 8 karakter"),
+      .min(1, "Sandi wajib diisi"),
   });

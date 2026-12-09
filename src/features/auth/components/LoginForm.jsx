@@ -8,6 +8,7 @@ import { useLogin } from "../hooks/useLogin";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { Link, useNavigate } from "react-router-dom";
+import { getDashboardRoute } from "@/utils/getDashboardRoute";
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -25,33 +26,6 @@ export default function LoginForm() {
   } = useForm({
     resolver: zodResolver(loginSchema),
   });
-
-  const redirectByRole = (role) => {
-    switch (role) {
-      case "peserta":
-        navigate("/participant");
-        break;
-
-      case "juri":
-        navigate("/judge");
-        break;
-
-      case "admin_event":
-        navigate("/admin-event");
-        break;
-
-      case "super_admin":
-        navigate("/super-admin");
-        break;
-
-      case "sopir":
-        navigate("/sopir");
-        break;
-
-      default:
-        navigate("/");
-    }
-  };
 
   const onSubmit = async (values) => {
     setSubmitError("");
@@ -72,7 +46,7 @@ export default function LoginForm() {
         response.token
       );
 
-      redirectByRole(user.role);
+      navigate(getDashboardRoute(user.role), { replace: true });
     } catch (error) {
       setSubmitError(error?.response?.data?.message || "Belum bisa masuk. Silakan coba lagi.");
     }

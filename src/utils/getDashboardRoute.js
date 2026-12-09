@@ -14,6 +14,9 @@ export const getDashboardRoute = (
     case "peserta":
       return "/participant";
 
+    case "sopir":
+      return "/sopir";
+
     default:
       return "/";
   }
