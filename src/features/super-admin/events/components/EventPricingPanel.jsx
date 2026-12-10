@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { labelTitikTransport } from "@/lib/transport";
 
 import { eventPricingApi } from "../api/eventPricingApi";
 
@@ -939,7 +940,7 @@ function SlotEditor({ eventId, addon }) {
                 </label>
 
                 <label className="text-[11px] font-medium text-slate-600 sm:col-span-2">
-                  Titik penjemputan (master)
+                  {labelTitikTransport(row.arah)} (master)
                   <select
                     value={row.transport_point_id || ""}
                     onChange={(e) => {
@@ -964,7 +965,7 @@ function SlotEditor({ eventId, addon }) {
                 </label>
 
                 <label className="text-[11px] font-medium text-slate-600 sm:col-span-2">
-                  Titik jemput (teks tiket)
+                  {labelTitikTransport(row.arah)} (teks cadangan)
                   <input
                     value={row.titik_jemput || ""}
                     onChange={(e) => ubah(index, "titik_jemput", e.target.value)}

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, Printer, ScanLine } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 
 import { eventPricingApi } from "../api/eventPricingApi";
 import { useScanTicket } from "@/features/admin-event/hooks/useScanTicket";
@@ -113,8 +114,8 @@ export default function TransportManifestPage() {
                 <dd className="font-medium">{slot?.jam || "-"} WIB</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Titik jemput</dt>
-                <dd className="font-medium">{slot?.titik_jemput || "-"}</dd>
+                <dt className="text-xs text-slate-500">{labelTitikTransport(slot?.arah)}</dt>
+                <dd className="font-medium">{namaTitikTransport(slot)}</dd>
               </div>
               <div>
                 <dt className="text-xs text-slate-500">
@@ -219,7 +220,7 @@ export default function TransportManifestPage() {
                           {baris.niam || "-"}
                         </td>
                         <td className="px-4 py-2 text-slate-700">
-                          {slot?.jam} WIB · {slot?.titik_jemput}
+                          {slot?.jam} WIB · {labelTitikTransport(slot?.arah)}: {namaTitikTransport(slot)}
                         </td>
                         <td className="px-4 py-2">
                           {baris.sudah_naik ? (

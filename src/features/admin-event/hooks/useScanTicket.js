@@ -3,8 +3,9 @@ import api from "@/lib/axios";
 
 export function useScanTicket() {
   return useMutation({
-    mutationFn: async ({ qrCode, sessionId = null, slotId = null }) => {
+    mutationFn: async ({ qrCode, eventId = null, sessionId = null, slotId = null }) => {
       const payload = { qr_code: qrCode };
+      if (eventId) payload.event_id = eventId;
 
       // Hanya acara non-lomba ber-sesi yang memakai session_id.
       if (sessionId) {

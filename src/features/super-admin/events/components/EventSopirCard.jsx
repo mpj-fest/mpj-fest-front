@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Bus, Plus, Trash2, UserPlus } from "lucide-react";
+import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 
 import api from "@/lib/axios";
 
@@ -24,7 +25,7 @@ export default function EventSopirCard({ eventId }) {
   const [atur, setAtur] = useState(null);
   const [pilihan, setPilihan] = useState([]);
 
-  const { data: sopirData, isLoading } = useQuery({
+  const { data: sopirData, isLoading, isError } = useQuery({
     queryKey: ["event-drivers", eventId],
     queryFn: async () => (await api.get(`/panel/events/${eventId}/drivers`)).data,
   });
@@ -59,6 +60,7 @@ export default function EventSopirCard({ eventId }) {
       setEmail("");
       setSandi("");
       setWa("");
+      if (res?.data?.id) bukaAtur(sopir.find((orang) => orang.id === res.data.id) || res.data);
       segarkan();
     },
     onError: (err) =>
@@ -125,9 +127,11 @@ export default function EventSopirCard({ eventId }) {
 
       {isLoading ? (
         <p className="mt-4 text-sm text-slate-500">Memuat sopir…</p>
+      ) : isError ? (
+        <p role="alert" className="mt-4 text-sm text-rose-700">Daftar akun sopir gagal dimuat.</p>
       ) : sopir.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-slate-500">
-          Belum ada akun sopir ditugaskan.
+          Belum ada akun sopir untuk kegiatan ini.
         </p>
       ) : (
         <ul className="mt-4 space-y-2">
@@ -143,7 +147,7 @@ export default function EventSopirCard({ eventId }) {
                       : (orang.slots || [])
                           .map(
                             (s) =>
-                              `${s.arah === "pulang" ? "Pulang" : "Jemput"} ${s.jam} ${s.titik_jemput || ""}`
+                              `${s.arah === "pulang" ? "Pulang" : "Jemput"} ${s.jam} ${labelTitikTransport(s.arah)}: ${namaTitikTransport(s)}`
                           )
                           .join(" · ")}
                   </p>
@@ -207,7 +211,7 @@ export default function EventSopirCard({ eventId }) {
                         className="h-4 w-4 rounded border-slate-300"
                       />
                       {slot.tanggal_label || slot.tanggal} · {slot.jam} WIB ·{" "}
-                      {slot.titik_jemput}
+                      {labelTitikTransport(slot.arah)}: {namaTitikTransport(slot)}
                       {slot.gelombang ? ` · ${slot.gelombang}` : ""}
                       {slot.sopir_user_id && slot.sopir_user_id !== atur.id
                         ? " (sudah ada sopir lain)"

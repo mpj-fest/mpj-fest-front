@@ -5,6 +5,7 @@ import JsBarcode from "jsbarcode";
 import { Sparkles, Ticket, Check, Bus, Users, MessageCircle } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 
 import { ticketApi } from "../api/ticketApi";
 import { useTicket } from "../hooks/useTicket";
@@ -393,7 +394,7 @@ function TransportTicket({ addon, peserta, acara }) {
   const dipakai = Boolean(addon?.sudah_naik);
   const slot = addon?.slot;
   const jadwal = slot
-    ? `${tanggalPendek(slot.tanggal)} · ${slot.jam} WIB · ${slot.titik_jemput}`
+    ? `${tanggalPendek(slot.tanggal)} · ${slot.jam} WIB · ${labelTitikTransport(addon?.arah)}: ${namaTitikTransport(slot)}`
     : null;
 
   return (

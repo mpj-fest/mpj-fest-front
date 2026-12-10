@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bus, Clock, MapPin, Ticket } from "lucide-react";
 import { toast } from "sonner";
+import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 
 import { transportApi } from "../api/transportApi";
 
@@ -205,7 +206,7 @@ export default function TransportPage() {
                                     disabled={slot.sisa === 0}
                                   >
                                     {slot.tanggal_label} · {slot.jam} WIB ·{" "}
-                                    {slot.titik_jemput}
+                                    {labelTitikTransport(arah)}: {namaTitikTransport(slot)}
                                     {slot.gelombang ? ` · ${slot.gelombang}` : ""}
                                     {slot.sisa === null
                                       ? ""

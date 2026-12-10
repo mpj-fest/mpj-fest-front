@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import api from "@/lib/axios";
+import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 import { useAuthStore } from "@/app/store/authStore";
 
 const arahLabel = (arah) => (arah === "pulang" ? "Pulang (Hari akhir)" : "Jemput (Hari pertama)");
@@ -34,13 +35,13 @@ export default function DriverPortalPage() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
-  const [slotId, setSlotId] = useState("");
+  const [pilihanSlot, setSlotId] = useState("");
   const [kode, setKode] = useState("");
   const [hasil, setHasil] = useState(null);
   const [cari, setCari] = useState("");
   const [filter, setFilter] = useState("semua");
   const [kamera, setKamera] = useState(false);
-  const scannerRef = useRef(null);
+  const mengirim = useRef(false);
   const kodRef = useRef(null);
 
   const { data: slotsData, isLoading } = useQuery({
@@ -49,7 +50,8 @@ export default function DriverPortalPage() {
   });
 
   const slots = slotsData?.data?.slots || [];
-  const slotTerpilih = slots.find((s) => String(s.id) === String(slotId));
+  const slotTerpilih = slots.find((s) => String(s.id) === pilihanSlot) ?? (slots.length === 1 ? slots[0] : null);
+  const slotId = slotTerpilih ? String(slotTerpilih.id) : "";
 
   const { data: manifestData, isFetching: memuatManifest } = useQuery({
     queryKey: ["driver-manifest", slotId],
@@ -75,66 +77,76 @@ export default function DriverPortalPage() {
   }, [manifest, cari, filter]);
 
   const scan = useMutation({
-    mutationFn: async ({ qr, override = false }) => {
+    mutationFn: async ({ qr, slot, override = false }) => {
       const { data } = await api.post("/tickets/scan", {
         qr_code: qr,
-        slot_id: Number(slotId),
+        slot_id: Number(slot),
         override,
       });
       return data;
     },
     onSuccess: (res, vars) => {
-      setHasil({ ok: true, pesan: res?.message, data: res?.data, kode: vars?.qr });
+      setHasil({ ok: true, pesan: res?.message, data: res?.data, kode: vars.qr, slot: vars.slot });
       toast.success(res?.message || "Check-in berhasil.");
       setKode("");
-      queryClient.invalidateQueries({ queryKey: ["driver-manifest", slotId] });
+      queryClient.invalidateQueries({ queryKey: ["driver-manifest"] });
     },
     onError: (err, vars) => {
       const pesan =
         err?.response?.data?.message || "QR tidak dikenali. Coba lagi.";
-      setHasil({ ok: false, pesan, data: err?.response?.data?.data, kode: vars?.qr });
+      setHasil({ ok: false, pesan, data: err?.response?.data?.data, kode: vars.qr, slot: vars.slot });
       toast.error(pesan);
     },
   });
 
-  const kirim = (nilai, override = false) => {
+  const kirim = async (nilai, override = false) => {
     const qr = String(nilai || "").trim();
-    if (!qr || !slotId) return;
-    scan.mutate({ qr, override });
+    if (!qr || !slotId || mengirim.current) return;
+    mengirim.current = true;
+    try {
+      await scan.mutateAsync({ qr, slot: slotId, override });
+    } catch {
+      // onError menampilkan pesan server.
+    } finally {
+      mengirim.current = false;
+    }
   };
 
-  // Kamera: pakai html5-qrcode hanya saat tombol kamera ditekan.
+  const kirimDariKamera = useEffectEvent((teks) => kirim(teks));
+  const kameraAktif = kamera && Boolean(slotId);
   useEffect(() => {
+    if (!kameraAktif) return;
     let instance;
-
-    if (kamera) {
-      import("html5-qrcode").then(({ Html5Qrcode }) => {
-        instance = new Html5Qrcode("driver-scanner");
-        scannerRef.current = instance;
-
-        instance
-          .start(
-            { facingMode: "environment" },
-            { fps: 10, qrbox: 240 },
-            (teks) => {
-              kirim(teks);
-              instance.pause(true);
-              setTimeout(() => instance.resume().catch(() => {}), 1200);
-            },
-            () => {}
-          )
-          .catch(() => {
-            toast.error("Kamera tidak bisa dibuka. Pakai input kode manual.");
-            setKamera(false);
-          });
-      });
+    let dibatalkan = false;
+    let berjalan = false;
+    let kodeTerakhir;
+    const berhenti = () => instance.stop().catch(() => {});
+    async function mulai() {
+      try {
+        const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
+        if (dibatalkan) return;
+        instance = new Html5Qrcode("driver-scanner", {
+          formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.QR_CODE],
+        });
+        await instance.start({ facingMode: { ideal: "environment" } }, { fps: 10 }, (teks) => {
+          if (dibatalkan || mengirim.current || teks === kodeTerakhir) return;
+          kodeTerakhir = teks;
+          void kirimDariKamera(teks);
+        }, () => {});
+        berjalan = true;
+        if (dibatalkan) await berhenti();
+      } catch {
+        if (dibatalkan) return;
+        toast.error("Kamera tidak bisa dibuka. Pakai input kode manual.");
+        setKamera(false);
+      }
     }
-
+    void mulai();
     return () => {
-      if (instance) instance.stop().catch(() => {});
-      if (scannerRef.current) scannerRef.current = null;
+      dibatalkan = true;
+      if (berjalan) void berhenti();
     };
-  }, [kamera, slotId]);
+  }, [kameraAktif]);
 
   const keluar = () => {
     logout?.();
@@ -179,16 +191,20 @@ export default function DriverPortalPage() {
                   value={slotId}
                   onChange={(e) => {
                     setSlotId(e.target.value);
+                    setKamera(false);
+                    setKode("");
+                    setCari("");
+                    setFilter("semua");
                     setHasil(null);
                   }}
                   className="mt-1 h-12 w-full rounded-xl border border-slate-200 px-3 text-sm"
                 >
-                  <option value="">Pilih jadwal</option>
+                  <option value="" disabled>Pilih jadwal</option>
                   {slots.map((slot) => (
                     <option key={slot.id} value={slot.id}>
                       {slot.arah === "pulang" ? "Pulang" : "Jemput"} ·{" "}
                       {slot.tanggal_label || slot.tanggal} · {slot.jam} WIB ·{" "}
-                      {slot.titik_jemput}
+                      {labelTitikTransport(slot.arah)}: {namaTitikTransport(slot)}
                       {slot.gelombang ? ` · ${slot.gelombang}` : ""}
                     </option>
                   ))}
@@ -201,9 +217,10 @@ export default function DriverPortalPage() {
                     <Bus size={11} /> {arahLabel(slotTerpilih.arah)}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold">
-                    <Users size={11} /> {slotTerpilih.terpakai ?? slotTerpilih.terisi}/
-                    {slotTerpilih.kuota ?? "∞"} kursi
-                    {slotTerpilih.pending ? ` · ${slotTerpilih.pending} menunggu pembayaran` : ""}
+                    <Users size={11} /> {slotTerpilih.terisi}/{slotTerpilih.kuota ?? "∞"} kursi terisi
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2 py-1 font-semibold">
+                    {labelTitikTransport(slotTerpilih.arah)}: {namaTitikTransport(slotTerpilih)}
                   </span>
 
                   {slotTerpilih.titik_alamat && (
@@ -276,7 +293,7 @@ export default function DriverPortalPage() {
                     </button>
                   </div>
 
-                  {hasil && (
+                  {hasil?.slot === slotId && (
                     <div
                       className={`mt-3 rounded-xl border p-3 text-sm ${
                         hasil.ok
@@ -390,9 +407,10 @@ export default function DriverPortalPage() {
                                 {orang.order_id || "-"}
                               </p>
                               <p className="text-[11px] text-slate-500">
-                                {orang.titik_jemput} · {orang.jam} WIB
+                                {labelTitikTransport(slotTerpilih.arah)}: {namaTitikTransport(orang)} · {orang.jam} WIB
                                 {orang.gelombang ? ` · ${orang.gelombang}` : ""}
                               </p>
+                              {orang.kode && <p className="font-mono text-xs text-slate-600">{orang.kode}</p>}
                             </div>
 
                             {orang.sudah_naik ? (

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { QrCode, Sparkles, Camera, ShieldCheck, CalendarClock } from "lucide-react";
 import { useScanTicket } from "../hooks/useScanTicket";
-import { eventSessionApi } from "@/features/attendance/api/eventSessionApi";
+import api from "@/lib/axios";
+import { scanSelection } from "../scanSelection";
 
 export default function ScanTicketPage() {
   const { mutateAsync } = useScanTicket();
@@ -12,47 +13,17 @@ export default function ScanTicketPage() {
   // Sesi absensi acara non-lomba (opsional; lomba tidak memakai sesi).
   const [eventId, setEventId] = useState("");
   const [sessionId, setSessionId] = useState("");
-  const sessionRef = useRef(null);
-
-  const { data: acaraList = [] } = useQuery({
-    queryKey: ["event-sessions", "events"],
-    queryFn: eventSessionApi.daftarEventAcara,
-    staleTime: 60_000,
+  const events = useQuery({
+    queryKey: ["my-scan-events"],
+    queryFn: async () => (await api.get("/my/scan-events")).data.data,
+    refetchInterval: 30_000,
   });
-
-  const { data: sesiData } = useQuery({
-    queryKey: ["event-sessions", "list", String(eventId)],
-    queryFn: () => eventSessionApi.daftar(eventId),
-    enabled: Boolean(eventId),
-  });
-
-  const daftarSesi = sesiData?.data || [];
-
-  useEffect(() => {
-    sessionRef.current = sessionId ? Number(sessionId) : null;
-  }, [sessionId]);
-
-  // Pilih otomatis sesi yang sedang berjalan agar petugas tak salah sesi.
-  useEffect(() => {
-    if (sessionId || daftarSesi.length === 0) return;
-
-    const aktif = daftarSesi.filter((s) => s.is_active);
-    const sekarang = Date.now();
-
-    const berjalan = aktif.find((s) => {
-      const mulai = s.mulai ? new Date(String(s.mulai).replace(" ", "T")) : null;
-      const selesai = s.selesai
-        ? new Date(String(s.selesai).replace(" ", "T"))
-        : null;
-
-      return (!mulai || mulai.getTime() <= sekarang) &&
-        (!selesai || selesai.getTime() >= sekarang);
-    });
-
-    const pilihan = berjalan || aktif[0];
-
-    if (pilihan) setSessionId(String(pilihan.id));
-  }, [daftarSesi, sessionId]);
+  const acaraList = events.isError ? [] : events.data ?? [];
+  const { event, session, sessions, openSessions, canScan } = scanSelection(acaraList, eventId, sessionId);
+  const scanRef = useRef(null);
+  useLayoutEffect(() => {
+    scanRef.current = { acaraList, eventId, sessionId };
+  }, [acaraList, eventId, sessionId]);
 
   const qrRef = useRef(null);
   const isMountedRef = useRef(false);
@@ -108,13 +79,17 @@ export default function ScanTicketPage() {
           },
           async (decodedText) => {
             if (isProcessingRef.current) return;
+            const current = scanRef.current;
+            const target = scanSelection(current.acaraList, current.eventId, current.sessionId);
+            if (!target.canScan) return;
 
             isProcessingRef.current = true;
 
             try {
               const result = await mutateAsync({
                 qrCode: decodedText,
-                sessionId: sessionRef.current,
+                eventId: target.event.id,
+                sessionId: target.session?.id,
               });
 
               toast.success(result.message);
@@ -224,29 +199,41 @@ export default function ScanTicketPage() {
 
           <div>
             <p className="text-sm font-semibold text-slate-900">
-              Sesi absensi (untuk acara/Multaqo)
+              Event dan sesi absensi
             </p>
             <p className="text-xs text-slate-500">
-              Pilih acara lalu sesinya. Untuk tiket lomba, biarkan kosong.
+              Pilih event yang sedang dipindai. Sesi hanya untuk acara yang memakai absensi per sesi.
             </p>
           </div>
         </div>
 
+        {events.isPending && <p className="mt-3 text-sm text-slate-500">Memuat event…</p>}
+        {events.isError && (
+          <button type="button" onClick={() => events.refetch()} className="mt-3 text-sm text-red-700 underline">
+            Gagal memuat event. Coba lagi
+          </button>
+        )}
+        {events.isSuccess && acaraList.length === 0 && (
+          <p className="mt-3 text-sm text-amber-700">Belum ada event dengan akses scan untuk akun ini.</p>
+        )}
+
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Acara
+            <label htmlFor="scan-event" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Event
             </label>
 
             <select
-              value={eventId}
+              id="scan-event"
+              value={event?.id ?? ""}
+              disabled={acaraList.length === 0}
               onChange={(e) => {
                 setEventId(e.target.value);
                 setSessionId("");
               }}
               className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-sky-400 focus:outline-none"
             >
-              <option value="">— Tanpa sesi (lomba / acara biasa) —</option>
+              <option value="">— Pilih event —</option>
 
               {acaraList.map((acara) => (
                 <option key={acara.id} value={acara.id}>
@@ -257,25 +244,24 @@ export default function ScanTicketPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <label htmlFor="scan-session" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Sesi
             </label>
 
             <select
-              value={sessionId}
+              id="scan-session"
+              value={session?.id ?? ""}
               onChange={(e) => setSessionId(e.target.value)}
-              disabled={!eventId || daftarSesi.length === 0}
+              disabled={openSessions.length === 0}
               className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-sky-400 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
             >
               <option value="">
-                {eventId && daftarSesi.length === 0
-                  ? "Acara ini belum punya sesi"
-                  : "— Pilih sesi —"}
+                {!event ? "Pilih event terlebih dahulu"
+                  : sessions.length === 0 ? "Tanpa sesi"
+                    : openSessions.length === 0 ? "Tidak ada sesi yang sedang dibuka" : "— Pilih sesi —"}
               </option>
 
-              {daftarSesi
-                .filter((s) => s.is_active)
-                .map((s) => (
+              {openSessions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.nama}
                   </option>
@@ -284,7 +270,7 @@ export default function ScanTicketPage() {
           </div>
         </div>
 
-        {eventId && daftarSesi.length > 0 && (
+        {canScan && session && (
           <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
             Kehadiran dicatat untuk sesi terpilih. Peserta yang sama boleh discan
             lagi di sesi lain, tetapi tidak bisa dua kali di sesi yang sama.

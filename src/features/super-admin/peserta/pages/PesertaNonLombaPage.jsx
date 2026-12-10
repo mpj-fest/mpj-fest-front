@@ -20,17 +20,38 @@ import {
 import api from "@/lib/axios";
 import { getEvents } from "../../events/api/eventApi";
 import StatusBadge from "@/features/payments/components/StatusBadge";
+import { arahLabel, downloadPesertaNonLomba, hangus, labelKategori, lunas } from "@/utils/pesertaNonLombaExcel";
 
-const labelKategori = {
-  panitia: "Panitia",
-  anggota: "Anggota",
-  umum: "Umum",
+const selectClass = "mt-1 block h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900";
+const statusOptions = {
+  semua: "Semua status",
+  pending: "Menunggu pembayaran",
+  menunggu_verifikasi: "Menunggu verifikasi",
+  lunas: "Lunas",
+  hangus: "Hangus",
 };
 
-const arahLabel = (arah) => (arah === "pulang" ? "Pulang" : "Jemput");
+const identitas = (r) => (
+  <div className="space-y-1">
+    <p className="font-semibold text-slate-900">{r.peserta || "Peserta tanpa nama"}</p>
+    <p className="text-xs text-slate-600">{r.lembaga || "Tanpa lembaga"}</p>
+    {(r.niam || r.jenis_kelamin) && (
+      <p className="text-xs text-slate-500">{[r.niam && `NIAM ${r.niam}`, r.jenis_kelamin].filter(Boolean).join(" · ")}</p>
+    )}
+    <div className="flex flex-wrap gap-1 pt-1">
+      <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">{labelKategori[r.tarif_kategori] || "Umum"}</span>
+      {r.perlu_tinjauan && <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">Tinjau bendahara</span>}
+    </div>
+  </div>
+);
 
-const lunas = (r) => ["settlement", "success"].includes(r.status_pembayaran);
-const hangus = (r) => ["expired", "expire"].includes(r.status_pembayaran);
+const pembayaran = (r) => (
+  <div className="space-y-1">
+    <p className="text-sm font-semibold tabular-nums text-slate-900">Rp {Number(r.tagihan || 0).toLocaleString("id-ID")}</p>
+    <StatusBadge status={hangus(r) ? "expired" : r.status_pembayaran} />
+    {r.gelombang && <p className="text-xs text-slate-500">{r.gelombang}</p>}
+  </div>
+);
 
 /**
  * Peserta Non-Lomba (mis. Halaqah).
@@ -50,9 +71,10 @@ export default function PesertaNonLombaPage() {
   const [filterKategori, setFilterKategori] = useState("semua");
   const [filterAddon, setFilterAddon] = useState("semua");
   const [filterStatus, setFilterStatus] = useState("semua");
+  const [mengunduh, setMengunduh] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: eventData } = useQuery({
+  const { data: eventData, isLoading: loadingEvents, isError: errorEvents, refetch: refetchEvents } = useQuery({
     queryKey: ["events-nonlomba"],
     queryFn: getEvents,
   });
@@ -64,7 +86,7 @@ export default function PesertaNonLombaPage() {
 
   const terpilih = eventId || (events[0] ? String(events[0].id) : "");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["peserta-nonlomba", terpilih],
     queryFn: async () => {
       const res = await api.get(`/reports/events/${terpilih}/participants`);
@@ -162,9 +184,7 @@ export default function PesertaNonLombaPage() {
       }
 
       if (filterStatus !== "semua") {
-        const lunas = ["settlement", "success"].includes(r.status_pembayaran);
-
-        if (filterStatus === "lunas" && !lunas) return false;
+        if (filterStatus === "lunas" && !lunas(r)) return false;
         if (filterStatus === "hangus" && !hangus(r)) return false;
         if (
           !["lunas", "hangus"].includes(filterStatus) &&
@@ -192,12 +212,20 @@ export default function PesertaNonLombaPage() {
   const jumlahPanitia = baris.filter((r) => r.tarif_kategori === "panitia").length;
   const perluTinjauan = baris.filter((r) => r.perlu_tinjauan).length;
   const jumlahTransport = baris.filter((r) => (r.transport || []).length > 0).length;
+  const jumlahPendaftar = data?.data?.length || 0;
+  const adaFilter = Boolean(cari.trim()) || [filterKategori, filterAddon, filterStatus].some((value) => value !== "semua");
+  const resetFilter = () => {
+    setCari("");
+    setFilterKategori("semua");
+    setFilterAddon("semua");
+    setFilterStatus("semua");
+  };
 
   /** Ringkasan add-on + tiket transport satu baris. */
   const selAddon = (r) => (
-    <div className="space-y-1">
+    <div className="space-y-2">
       {(r.addons || []).length === 0 ? (
-        <p className="text-xs text-slate-400">Tanpa add-on</p>
+        <p className="text-xs text-slate-500">Tanpa add-on</p>
       ) : (
         <p className="text-xs text-slate-700">
           {(r.addons || []).map((a) => a.nama).join(" · ")}
@@ -207,17 +235,16 @@ export default function PesertaNonLombaPage() {
       {(r.transport || []).map((t, index) => (
         <p
           key={`${t.kode}-${index}`}
-          className="flex flex-wrap items-center gap-1 text-[11px] text-slate-600"
+          className="rounded-lg bg-slate-50 px-2.5 py-2 text-xs text-slate-600"
         >
-          <Bus size={12} className="text-emerald-600" />
-          <span className="font-semibold">{arahLabel(t.arah)}</span>
-          <span>
-            {t.jam || "-"} WIB
-            {t.titik_jemput ? ` · ${t.titik_jemput}` : ""}
-            {t.gelombang ? ` · ${t.gelombang}` : ""}
+          <span className="mb-1 flex flex-wrap items-center gap-1.5 font-semibold text-slate-800">
+            <Bus size={13} className="text-emerald-700" aria-hidden="true" /> {arahLabel(t.arah)}
+          </span>
+          <span className="block">
+            {[t.tanggal, t.jam && `${t.jam} WIB`, t.tujuan || t.titik_tujuan || t.titik_jemput, t.gelombang].filter(Boolean).join(" · ") || "Jadwal belum tersedia"}
           </span>
           {t.sudah_naik && (
-            <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
+            <span className="mt-1 inline-block rounded-full bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
               Sudah Naik
             </span>
           )}
@@ -303,235 +330,101 @@ export default function PesertaNonLombaPage() {
     </div>
   );
 
-  /** Ekspor rekap (baris per tiket transport) ke CSV — bisa dibuka di Excel. */
-  const eksporCsv = () => {
-    const kepala = [
-      "Nama peserta",
-      "NIAM",
-      "Lembaga",
-      "Kategori tarif",
-      "Status pembayaran",
-      "Tagihan",
-      "Add-on",
-      "Arah",
-      "Tanggal",
-      "Jam (WIB)",
-      "Titik jemput",
-      "Gelombang",
-      "Kode tiket",
-      "Sudah naik",
-      "Waktu scan",
-      "Dipindai oleh",
-      "Nomor tagihan",
-    ];
-
-    const isi = [];
-
-    baris.forEach((r) => {
-      const dasar = [
-        r.peserta,
-        r.niam,
-        r.lembaga,
-        labelKategori[r.tarif_kategori] || "Umum",
-        r.status_pembayaran,
-        r.tagihan,
-        (r.addons || []).map((a) => a.nama).join(" / "),
-      ];
-
-      if ((r.transport || []).length === 0) {
-        isi.push([...dasar, ...Array(9).fill(""), r.order_id]);
-        return;
-      }
-
-      (r.transport || []).forEach((t) => {
-        isi.push([
-          ...dasar,
-          arahLabel(t.arah),
-          t.tanggal || "",
-          t.jam || "",
-          t.titik_jemput || "",
-          t.gelombang || "",
-          t.kode || "",
-          t.sudah_naik ? "Sudah Naik" : "Belum",
-          t.naik_at ? new Date(t.naik_at).toLocaleString("id-ID") : "",
-          t.naik_oleh || "",
-          r.order_id,
-        ]);
+  const opsiLayanan = {
+    semua: "Semua add-on",
+    transport: "Ambil transportasi",
+    tanpa: "Tanpa add-on",
+  };
+  const unduhExcel = async () => {
+    if (mengunduh || isError || !baris.length) return;
+    setMengunduh(true);
+    try {
+      await downloadPesertaNonLomba({
+        eventId: terpilih,
+        eventName: data?.event?.nama || events.find((e) => String(e.id) === terpilih)?.nama || `Kegiatan ${terpilih}`,
+        participants: baris,
+        filters: [
+          cari.trim() && `Pencarian: ${cari.trim()}`,
+          filterKategori !== "semua" && `Kategori: ${labelKategori[filterKategori]}`,
+          filterAddon !== "semua" && `Add-on: ${opsiLayanan[filterAddon] || filterAddon}`,
+          filterStatus !== "semua" && `Status: ${statusOptions[filterStatus]}`,
+        ].filter(Boolean),
       });
-    });
-
-    const csv = [kepala, ...isi]
-      .map((row) =>
-        row.map((sel) => `"${String(sel ?? "").replace(/"/g, '""')}"`).join(",")
-      )
-      .join("\n");
-
-    const blob = new Blob(["\uFEFF" + csv], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const tautan = document.createElement("a");
-
-    tautan.href = url;
-    tautan.download = `peserta-transport-${terpilih || "semua"}.csv`;
-    tautan.click();
-    URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Gagal mengunduh Excel. Silakan coba lagi.");
+    } finally {
+      setMengunduh(false);
+    }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Peserta</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Pendaftaran kegiatan non-lomba, add-on transportasi, dan aksi
-            verifikasi pembayaran.
-          </p>
+    <div className="@container min-w-0 space-y-5">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Peserta Non-Lomba</h1>
+          <p className="mt-1 text-sm text-slate-600">Kelola pendaftaran, pembayaran, dan transportasi peserta.</p>
         </div>
+        <Link to={`${basis}/contests`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <Trophy size={15} aria-hidden="true" /> Peserta Lomba
+        </Link>
+      </header>
 
-        <div className="inline-flex rounded-xl bg-slate-100 p-1">
-          <Link
-            to={`${basis}/contests`}
-            className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-white"
-          >
-            <Trophy size={14} /> Peserta Lomba
-          </Link>
-          <span className="inline-flex h-9 items-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-emerald-700 shadow-sm">
-            <Bus size={14} /> Peserta Non-Lomba
-          </span>
+      <section aria-label="Kegiatan dan filter" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="grid gap-4 @xl:grid-cols-2">
+          <label className="min-w-0 text-xs font-semibold text-slate-700">
+            Kegiatan
+            <select value={terpilih} disabled={!events.length} className={selectClass}
+              onChange={(e) => { setEventId(e.target.value); setFilterAddon("semua"); }}>
+              {!events.length && <option value="">{loadingEvents ? "Memuat kegiatan…" : "Tidak ada kegiatan"}</option>}
+              {events.map((e) => <option key={e.id} value={e.id}>{e.nama}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0 text-xs font-semibold text-slate-700">
+            Cari peserta
+            <div className="relative mt-1">
+              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input type="search" value={cari} onChange={(e) => setCari(e.target.value)}
+                placeholder="Nama, lembaga, NIAM, atau tagihan"
+                className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm font-normal text-slate-900" />
+            </div>
+          </label>
         </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <Link
-          to="/admin-event/scan"
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
-        >
-          <ScanLine size={15} /> Scan tiket / transport
-        </Link>
-
-        <Link
-          to="/admin-event/attendance"
-          className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          Daftar hadir & crosscheck
-        </Link>
-
-        {terpilih && (
-          <Link
-            to={`${basis}/events/${terpilih}/edit`}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <Bus size={15} /> Manifest & cetak jemput
+        <div className="mt-4 grid gap-4 @xl:grid-cols-3">
+          <label className="min-w-0 text-xs font-semibold text-slate-700">
+            Kategori tarif
+            <select value={filterKategori} onChange={(e) => setFilterKategori(e.target.value)} className={selectClass}>
+              <option value="semua">Semua kategori</option>
+              {Object.entries(labelKategori).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0 text-xs font-semibold text-slate-700">
+            Add-on
+            <select value={filterAddon} onChange={(e) => setFilterAddon(e.target.value)} className={selectClass}>
+              {Object.entries(opsiLayanan).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {opsiAddon.map((nama) => <option key={nama} value={nama}>{nama}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0 text-xs font-semibold text-slate-700">
+            Status pembayaran
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className={selectClass}>
+              {Object.entries(statusOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+        <nav aria-label="Operasional kegiatan" className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4 text-xs font-semibold">
+          <Link to="/admin-event/scan" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-50 px-3 text-emerald-800 hover:bg-emerald-100">
+            <ScanLine size={14} aria-hidden="true" /> Scan tiket / transport
           </Link>
-        )}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <label className="text-xs font-semibold text-slate-600">
-          Kegiatan
-          <select
-            value={terpilih}
-            onChange={(e) => setEventId(e.target.value)}
-            className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-          >
-            {events.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nama}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="text-xs font-semibold text-slate-600">
-          Cari peserta
-          <div className="relative mt-1">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              value={cari}
-              onChange={(e) => setCari(e.target.value)}
-              placeholder="Nama, lembaga, NIAM, atau nomor tagihan"
-              className="h-11 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-sm"
-            />
-          </div>
-        </label>
-
-        <label className="text-xs font-semibold text-slate-600">
-          Kategori
-          <select
-            value={filterKategori}
-            onChange={(e) => setFilterKategori(e.target.value)}
-            className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-          >
-            <option value="semua">Semua kategori</option>
-            <option value="umum">Umum</option>
-            <option value="anggota">Anggota</option>
-            <option value="panitia">Panitia</option>
-          </select>
-        </label>
-
-        <label className="text-xs font-semibold text-slate-600">
-          Add-on
-          <select
-            value={filterAddon}
-            onChange={(e) => setFilterAddon(e.target.value)}
-            className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-          >
-            <option value="semua">Semua add-on</option>
-            <option value="transport">Ambil transportasi</option>
-            <option value="tanpa">Tanpa add-on</option>
-            {opsiAddon.map((nama) => (
-              <option key={nama} value={nama}>
-                {nama}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="text-xs font-semibold text-slate-600">
-          Status
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-          >
-            <option value="semua">Semua status</option>
-            <option value="pending">Menunggu pembayaran</option>
-            <option value="menunggu_verifikasi">Menunggu verifikasi</option>
-            <option value="lunas">Lunas</option>
-            <option value="hangus">Hangus</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="flex flex-wrap gap-2 text-xs">
-        <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-700">
-          {baris.length} pendaftar
-        </span>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700 ring-1 ring-emerald-200">
-          {jumlahPanitia} tarif panitia
-        </span>
-        <span className="rounded-full bg-sky-50 px-3 py-1 font-semibold text-sky-700 ring-1 ring-sky-200">
-          {jumlahTransport} ambil transportasi
-        </span>
-        {perluTinjauan > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 font-semibold text-amber-800 ring-1 ring-amber-200">
-            <AlertTriangle size={12} /> {perluTinjauan} panitia bayar tarif umum — tinjau bendahara
-          </span>
-        )}
-
-        <button
-          type="button"
-          onClick={eksporCsv}
-          disabled={baris.length === 0}
-          className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
-        >
-          <Download size={13} /> Export CSV (Excel)
-        </button>
-      </div>
+          <Link to={`${basis}/attendance`} className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 px-3 text-slate-700 hover:bg-slate-50">
+            Daftar hadir & crosscheck
+          </Link>
+          {terpilih && basis === "/super-admin" && (
+            <Link to={`${basis}/events/${terpilih}/edit`} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-slate-700 hover:bg-slate-50">
+              <Bus size={14} aria-hidden="true" /> Manifest & cetak jemput
+            </Link>
+          )}
+        </nav>
+      </section>
 
       {panitiaEvent.length > 0 && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
@@ -561,97 +454,81 @@ export default function PesertaNonLombaPage() {
         </div>
       )}
 
-      {isLoading ? (
-        <p className="text-sm text-slate-500">Memuat data peserta…</p>
-      ) : baris.length === 0 ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-          Belum ada pendaftar untuk kegiatan ini.
-        </p>
-      ) : (
-        <>
-          <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white md:block">
-            <table className="w-full min-w-[920px] text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+      <section aria-labelledby="daftar-peserta" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 p-4 sm:p-5">
+          <div className="min-w-0">
+            <h2 id="daftar-peserta" className="text-lg font-bold text-slate-900">Daftar peserta</h2>
+            {!loadingEvents && !isLoading && !isError && !errorEvents && terpilih && (
+              <p className="mt-1 text-sm text-slate-600" aria-live="polite">
+                {adaFilter ? `${baris.length} dari ${jumlahPendaftar} pendaftar` : `${jumlahPendaftar} pendaftar`}
+                {` · ${jumlahPanitia} tarif panitia · ${jumlahTransport} dengan tiket transportasi`}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {adaFilter && <button type="button" onClick={resetFilter} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100">Reset filter</button>}
+            <button type="button" onClick={unduhExcel} disabled={mengunduh || isError || errorEvents || !baris.length}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
+              <Download size={16} aria-hidden="true" /> {mengunduh ? "Menyiapkan Excel…" : "Unduh Excel (.xlsx)"}
+            </button>
+          </div>
+        </div>
+        {perluTinjauan > 0 && (
+          <p className="flex items-start gap-2 border-b border-amber-100 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900 sm:px-5">
+            <AlertTriangle size={15} className="shrink-0" aria-hidden="true" /> {perluTinjauan} panitia membayar dengan tarif umum dan perlu ditinjau bendahara.
+          </p>
+        )}
+        {loadingEvents || isLoading ? (
+          <p role="status" className="p-6 text-sm text-slate-600">{loadingEvents ? "Memuat kegiatan…" : "Memuat data peserta…"}</p>
+        ) : errorEvents || isError ? (
+          <div role="alert" className="p-6 text-sm text-slate-700">
+            <p>{errorEvents ? "Daftar kegiatan gagal dimuat." : "Daftar peserta gagal dimuat."}</p>
+            <button type="button" onClick={() => errorEvents ? refetchEvents() : refetch()} className="mt-2 font-semibold text-emerald-800 underline">Coba lagi</button>
+          </div>
+        ) : !baris.length ? (
+          <p className="p-6 text-sm text-slate-600">
+            {!terpilih ? "Belum ada kegiatan non-lomba." : jumlahPendaftar ? "Tidak ada peserta yang cocok dengan pencarian atau filter." : "Belum ada pendaftar untuk kegiatan ini."}
+          </p>
+        ) : (
+          <>
+            <table className="hidden w-full table-fixed text-sm @3xl:table" aria-labelledby="daftar-peserta">
+              <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-700">
                 <tr>
-                  <th className="px-4 py-3">Peserta</th>
-                  <th className="px-4 py-3">Lembaga</th>
-                  <th className="px-4 py-3">Kategori</th>
-                  <th className="px-4 py-3">Add-on / Transport</th>
-                  <th className="px-4 py-3">Tagihan</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Aksi</th>
+                  <th scope="col" className="w-[29%] px-4 py-3">Peserta & lembaga</th>
+                  <th scope="col" className="w-[24%] px-4 py-3">Add-on & transportasi</th>
+                  <th scope="col" className="w-[23%] px-4 py-3">Pembayaran</th>
+                  <th scope="col" className="w-[24%] px-4 py-3">Aksi</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {baris.map((r) => (
-                  <tr
-                    key={r.registration_id}
-                    className="border-t border-slate-100 align-top"
-                  >
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">{r.peserta}</p>
-                      <p className="text-xs text-slate-500">
-                        {r.niam || "-"} {r.jenis_kelamin ? `· ${r.jenis_kelamin}` : ""}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">{r.lembaga || "-"}</td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
-                        {labelKategori[r.tarif_kategori] || "Umum"}
-                      </span>
-                      {r.perlu_tinjauan && (
-                        <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800">
-                          <AlertTriangle size={11} /> tinjau
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">{selAddon(r)}</td>
-                    <td className="px-4 py-3 text-slate-700">
-                      Rp {Number(r.tagihan || 0).toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={r.status_pembayaran} />
-                    </td>
-                    <td className="px-4 py-3">{selAksi(r)}</td>
+                  <tr key={r.registration_id} className="align-top hover:bg-slate-50/70">
+                    <td className="px-4 py-4 [overflow-wrap:anywhere]">{identitas(r)}</td>
+                    <td className="px-4 py-4 [overflow-wrap:anywhere]">{selAddon(r)}</td>
+                    <td className="px-4 py-4 [overflow-wrap:anywhere]">{pembayaran(r)}</td>
+                    <td className="px-4 py-4">{selAksi(r)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-
-          <div className="space-y-3 md:hidden">
-            {baris.map((r) => (
-              <div
-                key={r.registration_id}
-                className="rounded-2xl border border-slate-200 bg-white p-4"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-slate-900">{r.peserta}</p>
-                    <p className="text-xs text-slate-500">{r.lembaga || "-"}</p>
+            <div className="grid gap-3 bg-slate-50 p-3 @xl:grid-cols-2 @3xl:hidden sm:p-4">
+              {baris.map((r) => (
+                <article key={r.registration_id} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 [overflow-wrap:anywhere]">
+                  {identitas(r)}
+                  <div className="grid gap-3 border-y border-slate-100 py-3">
+                    {pembayaran(r)}
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-slate-700">Add-on & transportasi</p>
+                      {selAddon(r)}
+                    </div>
                   </div>
-                  <StatusBadge status={r.status_pembayaran} />
-                </div>
-
-                <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
-                  <span className="rounded-full bg-slate-100 px-2 py-1 font-semibold">
-                    {labelKategori[r.tarif_kategori] || "Umum"}
-                  </span>
-                  <span>Rp {Number(r.tagihan || 0).toLocaleString("id-ID")}</span>
-                  {r.perlu_tinjauan && (
-                    <span className="rounded-full bg-amber-50 px-2 py-1 font-semibold text-amber-800">
-                      tinjau bendahara
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-3">{selAddon(r)}</div>
-                <div className="mt-3 border-t border-slate-100 pt-3">{selAksi(r)}</div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
+                  {selAksi(r)}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }
