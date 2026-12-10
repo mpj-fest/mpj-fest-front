@@ -24,9 +24,9 @@ export default function PaidVoteThanks({ count, onDone }) {
         <span className="absolute right-1 top-5 text-xl text-amber-500">✧</span>
         <span className="absolute bottom-4 right-1 text-sm text-amber-500">✦</span>
         <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcSet="/kucing-terima-kasih-still.webp" />
+          <source media="(prefers-reduced-motion: reduce)" srcSet="/kucing-vote-diam.webp" />
           <img
-            src="/kucing-terima-kasih.webp"
+            src="/kucing-vote-video.webp"
             alt=""
             width="280"
             height="280"
