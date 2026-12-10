@@ -28,17 +28,6 @@ export const submitVote = async (slug, payload) => {
   return res.data;
 };
 
-/** Beli vote tambahan (unggah bukti bayar) — kuota gratis habis */
-export const purchaseVotes = async (slug, formData) => {
-  const res = await axiosClient.post(
-    `/public/voting/${slug}/purchase`,
-    formData,
-    headerVoting()
-  );
-
-  return res.data;
-};
-
 /**
  * Bayar vote berbayar lewat QRIS (Paymenku). Status lunas otomatis dari
  * webhook — tidak perlu unggah bukti.

@@ -11,7 +11,6 @@ import {
   ImageIcon,
   Landmark,
   Loader2,
-  QrCode,
   ShieldCheck,
   Copy,
   Check,
@@ -40,7 +39,6 @@ export default function RegistrationDetailPage() {
 
   const midtransEnabled = !!paymentConfig?.midtrans_enabled;
   const banks = paymentConfig?.bank_accounts || [];
-  const qrisUrl = paymentConfig?.qris_url || null;
 
   const uploadMutation = useMutation({
     mutationFn: (file) => registrationApi.uploadProof(id, file),
@@ -191,7 +189,7 @@ export default function RegistrationDetailPage() {
                     Pembayaran Manual
                   </h3>
                   <p className="mt-1 text-sm text-slate-500">
-                    Transfer ke rekening di bawah atau scan QRIS, lalu unggah
+                    Transfer ke rekening di bawah, lalu unggah
                     bukti pembayaran. Admin akan memverifikasinya secara manual.
                   </p>
                 </div>
@@ -284,23 +282,7 @@ export default function RegistrationDetailPage() {
                     </div>
                   )}
 
-                  {/* QRIS */}
-                  {qrisUrl && (
-                    <div className="flex flex-wrap items-center gap-5">
-                      <img
-                        src={qrisUrl}
-                        alt="QRIS"
-                        className="h-36 w-36 rounded-2xl border border-slate-200 bg-white object-cover p-1"
-                      />
-                      <div className="max-w-xs text-sm text-slate-500">
-                        <QrCode size={16} className="mb-1 text-emerald-600" />
-                        Scan QRIS memakai aplikasi m-banking / e-wallet kamu,
-                        lalu unggah bukti bayarnya.
-                      </div>
-                    </div>
-                  )}
-
-                  {banks.length === 0 && !qrisUrl && (
+                  {banks.length === 0 && (
                     <p className="text-sm text-slate-400">
                       Metode pembayaran belum diatur panitia — hubungi panitia
                       untuk info pembayaran.

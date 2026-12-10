@@ -1,32 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  Check,
-  Copy,
-  ImageIcon,
-  Landmark,
-  Loader2,
-  QrCode,
-  Send,
-  ShieldCheck,
-  Vote,
-  X,
-} from "lucide-react";
+import { QrCode, Vote, X } from "lucide-react";
 
 import {
   cekVoteQris,
   getVotePaymentConfig,
   payVoteQris,
-  purchaseVotes,
 } from "@/api/votingApi";
 import PaidVoteThanks from "./PaidVoteThanks";
 
-/**
- * Modal beli VOTE TAMBAHAN (kuota gratis habis).
- * Menampilkan QRIS/rekening dari pengaturan pembayaran + upload bukti.
- * Setelah terkirim → status menunggu_verifikasi → admin setujui → kuota aktif.
- */
 export default function BuyVoteModal({ open, ...props }) {
   return open ? <BuyVoteCheckout {...props} /> : null;
 }
@@ -50,14 +33,10 @@ function BuyVoteCheckout({
     gcTime: 0,
   });
 
-  const [file, setFile] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [copied, setCopied] = useState("");
   const [qris, setQris] = useState(null);
   const [memuatQris, setMemuatQris] = useState(false);
   const [qtyInput, setQtyInput] = useState("1");
   const [checking, setChecking] = useState(false);
-  const [proofSent, setProofSent] = useState(false);
   const poll = useRef(null);
 
   const purchaseId = qris?.purchase_id;
@@ -83,21 +62,7 @@ function BuyVoteCheckout({
     };
   }, [pending, purchaseId, slug, checking, qris]);
 
-  const copy = async (text, key) => {
-    try {
-      await navigator.clipboard.writeText(String(text));
-      setCopied(key);
-      setTimeout(() => setCopied(""), 1600);
-    } catch {
-      toast.error("Gagal menyalin — salin manual ya.");
-    }
-  };
-
-  const banks = paymentConfig?.bank_accounts || [];
-  // Kanal QRIS online khusus VOTE berbayar; aktif hanya bila panitia
-  // membukanya di Pengaturan Pembayaran (mode uji/publik).
   const bisaQrisOnline = Boolean(paymentConfig?.paymenku_aktif);
-  const qrisUrl = paymentConfig?.qris_url || null;
 
   const formatRp = (n) =>
     "Rp " + Number(n || 0).toLocaleString("id-ID");
@@ -108,7 +73,7 @@ function BuyVoteCheckout({
     Number.isSafeInteger(total) && total > 0 && total <= 4294967295;
   const settled = qris?.status === "settlement";
   const count = Number(qris?.votes_applied || 0);
-  const locked = pending || settled || memuatQris || submitting || proofSent;
+  const locked = pending || settled || memuatQris;
 
   if (settled && count > 0) {
     return <PaidVoteThanks count={count} onDone={onVoted ?? onClose} />;
@@ -140,40 +105,6 @@ function BuyVoteCheckout({
       toast.error(err?.response?.data?.message || "Gagal mengecek status.");
     } finally {
       setChecking(false);
-    }
-  };
-
-  const handleUpload = async (e) => {
-    const selected = e.target.files?.[0];
-    if (!selected || !qtyValid || locked) return;
-
-    // Batas 5 MB — sama dengan aturan di server.
-    if (selected.size > 5 * 1024 * 1024) {
-      toast.error("Ukuran bukti maksimal 5 MB. Kompres dulu fotonya.");
-      e.target.value = "";
-      return;
-    }
-
-    setFile(selected);
-    setSubmitting(true);
-
-    try {
-      const formData = new FormData();
-      formData.append("proof", selected);
-      formData.append("qty", String(qty));
-
-      const res = await purchaseVotes(slug, formData);
-
-      toast.success(
-        res?.message || "Bukti terkirim — menunggu verifikasi admin.",
-      );
-      setFile(null);
-      e.target.value = "";
-      setProofSent(true);
-    } catch (err) {
-      toast.error(err?.response?.data?.message || "Gagal mengirim bukti.");
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -237,22 +168,7 @@ function BuyVoteCheckout({
                 {qtyValid ? formatRp(total) : "—"}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => copy(total, "nominal")}
-              disabled={!qtyValid}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-emerald-700 shadow-sm ring-1 ring-emerald-200 transition hover:bg-emerald-50"
-            >
-              {copied === "nominal" ? (
-                <>
-                  <Check size={13} /> Tersalin
-                </>
-              ) : (
-                <>
-                  <Copy size={13} /> Salin nominal
-                </>
-              )}
-            </button>
+
           </div>
 
           {loadingConfig && <p role="status" className="text-sm text-slate-600">Memuat pilihan pembayaran…</p>}
@@ -326,113 +242,10 @@ function BuyVoteCheckout({
           {settled && (
             <p role="status" className="text-sm text-emerald-800">Pembayaran diterima. Vote masuk sebagai saldo dan belum diberikan ke karya ini.</p>
           )}
-          {proofSent && (
-            <p role="status" className="text-sm text-emerald-800">Bukti terkirim. Vote tersedia setelah panitia menyetujui pembayaran.</p>
-          )}
-          {!pending && !settled && !proofSent && !memuatQris && (
-            <>
-          {banks.length > 0 && (
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {banks.map((b, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-slate-100">
-                    <Landmark size={18} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-black uppercase tracking-wide text-slate-400">
-                      {b.bank_name}
-                    </p>
-                    <p className="truncate text-sm font-black text-slate-900">
-                      {b.account_number}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500">
-                      a.n. {b.account_holder || "-"}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => copy(b.account_number, "rek-" + i)}
-                    aria-label={`Salin nomor rekening ${b.bank_name}`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-100 transition hover:text-emerald-600"
-                  >
-                    {copied === "rek-" + i ? (
-                      <Check size={15} className="text-emerald-600" />
-                    ) : (
-                      <Copy size={15} />
-                    )}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {qrisUrl && (
-            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
-              <img
-                src={qrisUrl}
-                alt="QRIS"
-                className="h-28 w-28 rounded-xl border border-slate-200 bg-white object-cover p-1"
-              />
-              <div className="min-w-0 flex-1 text-sm text-slate-500">
-                <QrCode size={16} className="mb-1 text-emerald-600" />
-                Scan QRIS memakai m-banking / e-wallet, transfer sesuai nominal
-                di atas, lalu unggah buktinya.
-              </div>
-            </div>
-          )}
-
-          {paymentConfig && banks.length === 0 && !qrisUrl && !bisaQrisOnline && (
-            <p className="rounded-2xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">
-              Metode pembayaran belum diatur panitia — hubungi panitia untuk
-              info pembayaran vote.
+          {paymentConfig && !bisaQrisOnline && !qris && (
+            <p role="status" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+              QRIS untuk vote belum tersedia. Silakan coba lagi nanti.
             </p>
-          )}
-
-          {(banks.length > 0 || qrisUrl) && (
-          <label
-            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-5 py-5 text-center text-sm font-bold transition ${
-              file
-                ? "border-green-400 bg-green-50 text-green-700"
-                : "border-emerald-300 bg-emerald-50/40 text-emerald-700 hover:border-emerald-400 hover:bg-emerald-50"
-            }`}
-          >
-            {submitting ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                Mengirim bukti…
-              </>
-            ) : file ? (
-              <>
-                <ImageIcon size={18} />
-                {file.name} — terkirim ✓
-              </>
-            ) : (
-              <>
-                <Send size={18} />
-                Unggah Bukti Pembayaran — maks. 5 MB
-              </>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleUpload}
-              disabled={locked || !qtyValid}
-            />
-          </label>
-          )}
-
-          {(banks.length > 0 || qrisUrl) && (
-          <p className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-xs leading-relaxed text-indigo-700">
-            <ShieldCheck size={15} className="mt-0.5 shrink-0" />
-            Bukti diverifikasi manual oleh admin. Vote tambahan aktif setelah
-            pembelian disetujui.
-          </p>
-          )}
-            </>
           )}
         </div>
       </div>

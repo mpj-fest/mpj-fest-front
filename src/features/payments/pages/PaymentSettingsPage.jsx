@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  ImageIcon,
   Landmark,
   Loader2,
   Plus,
@@ -35,8 +34,6 @@ export default function PaymentSettingsPage() {
   const saveMutation = useSavePaymentConfig();
 
   const [banks, setBanks] = useState([]);
-  const [qrisFile, setQrisFile] = useState(null);
-  const [removeQris, setRemoveQris] = useState(false);
   const [midtransEnabled, setMidtransEnabled] = useState(false);
   const [refundEnabled, setRefundEnabled] = useState(false);
   const [cashbackEnabled, setCashbackEnabled] = useState(false);
@@ -83,19 +80,15 @@ export default function PaymentSettingsPage() {
     }
     formData.append("batas_bayar_jam", String(Number(batasBayarJam) || 0));
     formData.append("paymenku_mode", paymenkuMode);
-    formData.append("remove_qris", removeQris ? "1" : "0");
     validBanks.forEach((b, i) => {
       formData.append(`bank_accounts[${i}][bank_name]`, b.bank_name);
       formData.append(`bank_accounts[${i}][account_number]`, b.account_number);
       formData.append(`bank_accounts[${i}][account_holder]`, b.account_holder || "");
     });
-    if (qrisFile) formData.append("qris_image", qrisFile);
 
     saveMutation.mutate(formData, {
       onSuccess: (res) => {
         toast.success(res?.message || "Pengaturan pembayaran disimpan.");
-        setQrisFile(null);
-        setRemoveQris(false);
       },
       onError: (err) => {
         toast.error(err?.response?.data?.message || "Gagal menyimpan.");
@@ -144,7 +137,7 @@ export default function PaymentSettingsPage() {
           </h1>
 
           <p className="mt-2 max-w-2xl text-slate-500">
-            Kelola QRIS & rekening bank tujuan pembayaran peserta. Verifikasi
+            Kelola rekening transfer peserta dan QRIS khusus voting. Verifikasi
             bukti transfer dilakukan secara manual di halaman Pembayaran.
           </p>
         </div>
@@ -230,59 +223,13 @@ export default function PaymentSettingsPage() {
         </div>
 
         <p className="mt-3 text-xs text-slate-600">
-          Pilihan ini tersimpan bersama tombol Simpan di bawah. Selama bukan
-          &quot;Publik&quot;, halaman tagihan peserta tetap menampilkan rekening
-          dan unggah bukti transfer.
+          Pilihan ini hanya berlaku untuk voting. Semua tagihan acara dan
+          transportasi tetap dibayar melalui transfer bank dan unggah bukti.
         </p>
       </div>
 
       {/* FORM */}
       <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
-        {/* QRIS */}
-        <div>
-          <div className="mb-4 flex items-center gap-2">
-            <QrCode size={18} className="text-emerald-600" />
-            <h3 className="font-semibold text-slate-900">QRIS</h3>
-          </div>
-
-          <div className="flex flex-wrap items-start gap-6">
-            {config?.qris_url && !removeQris ? (
-              <div className="relative">
-                <img
-                  src={config.qris_url}
-                  alt="QRIS"
-                  className="h-40 w-40 rounded-2xl border border-slate-200 object-cover"
-                />
-                <button
-                  onClick={() => setRemoveQris(true)}
-                  title="Hapus QRIS"
-                  className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-red-500 text-white shadow transition hover:bg-red-600"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            ) : (
-              <div className="flex h-40 w-40 items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 text-slate-300">
-                <QrCode size={44} />
-              </div>
-            )}
-
-            <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:border-emerald-300">
-              <ImageIcon size={16} />
-              {qrisFile ? qrisFile.name : "Upload Gambar QRIS"}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  setQrisFile(e.target.files?.[0] || null);
-                  if (e.target.files?.[0]) setRemoveQris(false);
-                }}
-              />
-            </label>
-          </div>
-        </div>
-
         {/* REKENING */}
         <div>
           <div className="mb-4 flex items-center justify-between">
