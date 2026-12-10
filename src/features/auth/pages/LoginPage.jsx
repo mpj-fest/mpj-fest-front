@@ -7,7 +7,7 @@ import LoginForm from "../components/LoginForm";
 export default function LoginPage() {
   return (
     <>
-    <section className="mpj-hero-ornament text-white">
+    <section className="mpj-hero-ornament mpj-hero-ornament--wide text-white">
       <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 pt-2 pb-8 sm:px-6 sm:pb-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <Helmet><title>Masuk | MPJ Fest</title></Helmet>
         <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white hover:underline"><ArrowLeft size={16} /> Beranda</Link>
