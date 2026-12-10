@@ -214,7 +214,11 @@ export default function ScanTicketPage() {
           </button>
         )}
         {events.isSuccess && acaraList.length === 0 && (
-          <p className="mt-3 text-sm text-amber-700">Belum ada event dengan akses scan untuk akun ini.</p>
+          <p role="status" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Akun ini belum diberi akses scan untuk event mana pun. Minta Admin Utama
+            menekan <strong>Beri akses Scan</strong> pada Kartu Panitia event — akses ini
+            terpisah dari penugasan panitia.
+          </p>
         )}
 
         <div className="mt-5 grid gap-4 md:grid-cols-2">
