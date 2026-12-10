@@ -78,7 +78,7 @@ const statusMember = (m) => {
 };
 
 export default function LembagaPage() {
-  const { data: myData, isLoading } = useMyInstitutions();
+  const { data: myData, isLoading, isError: myError, refetch: retryInstitutions } = useMyInstitutions();
   const institutions = myData?.data || [];
 
   const [institutionId, setInstitutionId] = useState("");
@@ -88,9 +88,13 @@ export default function LembagaPage() {
     [institutions, institutionId],
   );
 
-  const { data: memberData, isLoading: memberLoading } = useInstitutionMembers(
-    active?.mpjapps_id,
-  );
+  const {
+    data: memberData,
+    isLoading: memberLoading,
+    isError: memberError,
+    error: memberFailure,
+    refetch: retryMembers,
+  } = useInstitutionMembers(active?.mpjapps_id);
   const members = memberData?.data || [];
 
   // Mode diagnosa (?debug=1): tampilkan bentuk data mentah yang diterima
@@ -383,6 +387,16 @@ export default function LembagaPage() {
     );
   }
 
+  if (myError) {
+    return (
+      <div role="alert" className="rounded-3xl border border-amber-300 bg-amber-50 p-6 text-amber-950">
+        <h1 className="text-xl font-bold">Data pesantren sementara tidak bisa dimuat</h1>
+        <p className="mt-2 text-sm">Layanan MPJApps sedang terganggu; daftar kosong bukan bukti data terhapus. Jangan buat akun atau pendaftaran ulang.</p>
+        <button type="button" onClick={() => retryInstitutions()} className="mt-4 min-h-11 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white">Coba lagi</button>
+      </div>
+    );
+  }
+
   /* ── Bukan Admin Pesantren ── */
   if (institutions.length === 0) {
     return (
@@ -494,6 +508,7 @@ export default function LembagaPage() {
       </div>
 
       {/* ── RINGKASAN ANGGOTA ── */}
+      {!memberError && !memberLoading && (
       <div className="grid gap-6 sm:grid-cols-3">
         <StatCard
           variant="compact"
@@ -529,6 +544,7 @@ export default function LembagaPage() {
           progressLabel={`${ringkas.belumAkun}/${ringkas.total}`}
         />
       </div>
+      )}
 
       {/* ── DAFTAR ANGGOTA ── */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6">
@@ -537,10 +553,10 @@ export default function LembagaPage() {
             <h2 className="flex flex-wrap items-center gap-2 font-black text-slate-900">
               <Users size={17} className="text-[#2a7d4b]" />
               Anggota {active?.nama}
-              <CountBadge value={ringkas.total} satuan="anggota" />
+              {!memberError && !memberLoading && <CountBadge value={ringkas.total} satuan="anggota" />}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              {filtered.length} dari {ringkas.total} anggota ditampilkan
+              {memberError ? "Data anggota belum dapat dimuat" : memberLoading ? "Memuat data anggota…" : `${filtered.length} dari ${ringkas.total} anggota ditampilkan`}
             </p>
           </div>
 
@@ -591,7 +607,18 @@ export default function LembagaPage() {
           </div>
         </div>
 
-        {memberLoading ? (
+        {memberError ? (
+          <div role="alert" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
+            <p className="font-bold">Daftar anggota sementara tidak bisa dimuat</p>
+            <p className="mt-2 text-sm">
+              {memberFailure?.response?.data?.message || "Layanan data anggota MPJ sedang tidak tersedia."}
+              {" "}Ini tidak berarti anggotanya terhapus. Jangan buat ulang akun atau pendaftaran.
+            </p>
+            <button type="button" onClick={() => retryMembers()} className="mt-4 min-h-11 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white hover:bg-emerald-900">
+              Coba lagi
+            </button>
+          </div>
+        ) : memberLoading ? (
           <SkeletonList rows={5} className="mt-6" />
         ) : filtered.length === 0 ? (
           <ListEmpty
