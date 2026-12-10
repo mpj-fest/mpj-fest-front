@@ -37,6 +37,7 @@ export default function EventPanitiaCard({ eventId }) {
   const [sandi, setSandi] = useState("");
   const [niam, setNiam] = useState("");
   const [anggotaNiam, setAnggotaNiam] = useState(null);
+  const [kandidat, setKandidat] = useState([]);
   const [divisi, setDivisi] = useState("");
 
   const { data, isLoading } = useQuery({
@@ -66,6 +67,7 @@ export default function EventPanitiaCard({ eventId }) {
       setSandi("");
       setNiam("");
       setAnggotaNiam(null);
+      setKandidat([]);
       setDivisi("");
       segarkan();
     },
@@ -111,6 +113,26 @@ export default function EventPanitiaCard({ eventId }) {
     },
   });
 
+  const cariAkun = useMutation({
+    mutationFn: async (kata) => {
+      const { data } = await api.get(
+        `/panel/events/${eventId}/panitia-kandidat`,
+        { params: { q: kata } },
+      );
+      return data?.data ?? [];
+    },
+    onSuccess: (daftar) => {
+      setKandidat(daftar);
+      if (daftar.length === 0) {
+        toast.error("Tidak ada akun yang cocok. Periksa ejaan nama atau NIAM.");
+      }
+    },
+    onError: (err) => {
+      setKandidat([]);
+      toast.error(err?.response?.data?.message || "Gagal mencari akun.");
+    },
+  });
+
   const cekNiam = useMutation({
     mutationFn: async (nomor) => {
       const { data } = await api.get(`/check-niam/${nomor}`);
@@ -124,13 +146,16 @@ export default function EventPanitiaCard({ eventId }) {
       }
       setAnggotaNiam(hasil);
       setNama(hasil.nama ?? "");
+      setKandidat([]);
       toast.success(
         `Ditemukan: ${hasil.nama || "anggota"} — ${hasil.pesantren || "-"}`,
       );
     },
-    onError: (err) => {
+    onError: (err, nomor) => {
       setAnggotaNiam(null);
-      toast.error(err?.response?.data?.message || "Gagal mengambil data NIAM.");
+      // NIAM belum terdaftar di MPJApps: akun lokal tetap bisa dipilih.
+      cariAkun.mutate(nomor);
+      toast.info(err?.response?.data?.message || "NIAM tidak ditemukan. Mencari akun dengan nama serupa…");
     },
   });
 
@@ -138,12 +163,26 @@ export default function EventPanitiaCard({ eventId }) {
     e.preventDefault();
 
     if (mode === MODE.niam) {
-      if (!/^\d{5,}$/.test(niam.trim())) {
+      const kata = niam.trim();
+
+      if (!kata) {
+        toast.error("Isi NIAM atau nama panitia.");
+        return;
+      }
+
+      if (/^\d+$/.test(kata) && kata.length < 5) {
         toast.error("NIAM minimal 5 digit angka.");
         return;
       }
+
+      // Nama (bukan angka) → cari akun lokal; angka → cek NIAM dulu.
+      if (!/^\d{5,}$/.test(kata)) {
+        cariAkun.mutate(kata);
+        return;
+      }
+
       if (!anggotaNiam) {
-        cekNiam.mutate(niam.trim());
+        cekNiam.mutate(kata);
         return;
       }
       // Jalur NIAM memakai akun MPJ Fest yang sudah dibuat Admin Pesantren.
@@ -320,19 +359,24 @@ export default function EventPanitiaCard({ eventId }) {
               <div className="flex gap-2">
                 <input
                   type="text"
-                  inputMode="numeric"
-                  placeholder="NIAM anggota"
+                  placeholder="NIAM anggota atau nama akun"
                   value={niam}
                   onChange={(e) => {
                     setNiam(e.target.value);
                     setAnggotaNiam(null);
+                    setKandidat([]);
                   }}
                   className={KELAS_INPUT}
                 />
                 <button
                   type="button"
-                  onClick={() => niam.trim() && cekNiam.mutate(niam.trim())}
-                  disabled={cekNiam.isPending || !niam.trim()}
+                  onClick={() => {
+                    const kata = niam.trim();
+                    if (!kata) return;
+                    if (/^\d{5,}$/.test(kata)) cekNiam.mutate(kata);
+                    else cariAkun.mutate(kata);
+                  }}
+                  disabled={cekNiam.isPending || cariAkun.isPending || !niam.trim()}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 px-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
                 >
                   {cekNiam.isPending ? (
@@ -343,6 +387,46 @@ export default function EventPanitiaCard({ eventId }) {
                   Cek
                 </button>
               </div>
+
+              {kandidat.length > 0 && !anggotaNiam && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                  <p className="text-xs font-semibold text-amber-900">
+                    Pilih akun yang dimaksud — ditambahkan sebagai panitia
+                    lapangan (tanpa akses Admin Event):
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {kandidat.map((orang) => (
+                      <li key={orang.id}>
+                        <button
+                          type="button"
+                          disabled={tambah.isPending}
+                          onClick={() =>
+                            tambah.mutate({
+                              user_id: orang.id,
+                              sebagai_panitia: true,
+                              divisi: divisi.trim() || null,
+                            })
+                          }
+                          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 text-left text-xs ring-1 ring-amber-200 transition hover:bg-amber-100 disabled:opacity-50"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate font-semibold text-slate-900">
+                              {orang.nama}
+                            </span>
+                            <span className="block truncate text-slate-600">
+                              {orang.niam ? `NIAM ${orang.niam} · ` : ""}
+                              {orang.email || "-"}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-bold text-emerald-700">
+                            Tambah
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {anggotaNiam && (
                 <div className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
