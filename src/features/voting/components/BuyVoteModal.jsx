@@ -110,26 +110,26 @@ function BuyVoteCheckout({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-6">
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[32px] bg-white p-6 shadow-2xl sm:rounded-[32px] sm:p-8">
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-6 shadow-2xl sm:rounded-2xl sm:p-8">
         {/* HEADER */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 ring-1 ring-amber-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-black text-green-800 ring-1 ring-green-900/10">
               <Vote size={12} />
               Vote Berbayar
             </span>
-            <h3 className="mt-3 text-xl font-black text-slate-900">
+            <h3 className="mt-3 text-xl font-extrabold text-green-900">
               {submissionId ? "Tambah Vote untuk Karya Ini" : "Jatah Gratis Habis"}
             </h3>
             <p className="mt-1 text-sm text-slate-500">
               {eventName} — setiap vote tambahan{" "}
-              <b className="text-slate-800">{formatRp(pricePerVote)}</b>.
+              <b className="text-green-900">{formatRp(pricePerVote)}</b>.
             </p>
           </div>
           <button
             onClick={onVoted ?? onClose}
             aria-label="Tutup pembelian vote"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800 transition hover:bg-green-200"
           >
             <X size={16} />
           </button>
@@ -138,7 +138,7 @@ function BuyVoteCheckout({
         {/* CARA BAYAR */}
         <div className="mt-6 space-y-4">
           {/* Jumlah vote */}
-          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+          <div className="rounded-2xl border border-green-900/12 bg-white px-4 py-3">
             <label htmlFor="paid-vote-qty" className="text-sm font-bold text-slate-800">
               Jumlah vote
             </label>
@@ -151,7 +151,7 @@ function BuyVoteCheckout({
               onChange={(event) => setQtyInput(event.target.value)}
               disabled={locked}
               aria-describedby="paid-vote-qty-help"
-              className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-lg font-bold focus-visible:outline-2 focus-visible:outline-emerald-700 disabled:bg-slate-50"
+              className="mt-2 min-h-11 w-full rounded-xl border border-green-900/15 px-3 text-lg font-bold text-slate-900 focus-visible:outline-2 focus-visible:outline-green-700 disabled:bg-slate-50"
             />
             <p id="paid-vote-qty-help" className={`mt-2 text-xs ${qtyValid ? "text-slate-600" : "text-red-700"}`}>
               {qtyValid ? "Ketik jumlah vote yang ingin dibeli." : "Masukkan jumlah vote yang valid, minimal 1 dan sesuai batas nominal pembayaran."}
@@ -159,12 +159,12 @@ function BuyVoteCheckout({
           </div>
 
           {/* Nominal + tombol salin */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-900/12 bg-green-50 px-4 py-3">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-wide text-emerald-700">
+              <p className="text-[11px] font-black uppercase tracking-wide text-green-800">
                 Total pembayaran
               </p>
-              <p className="text-lg font-black text-slate-900">
+              <p className="text-lg font-black text-green-900">
                 {qtyValid ? formatRp(total) : "—"}
               </p>
             </div>
@@ -178,13 +178,13 @@ function BuyVoteCheckout({
             </button>
           )}
           {bisaQrisOnline && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+            <div className="rounded-2xl border border-green-900/12 bg-green-50 p-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-green-700 shadow-sm ring-1 ring-green-900/10">
                   <QrCode size={18} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-black text-slate-900">
+                  <p className="text-sm font-black text-green-900">
                     Bayar online (QRIS)
                   </p>
                   <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
@@ -198,7 +198,7 @@ function BuyVoteCheckout({
                 type="button"
                 onClick={bayarOnline}
                 disabled={locked || !qtyValid}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-green-800 px-4 text-sm font-black text-white transition hover:bg-green-700 disabled:opacity-60"
               >
                 {memuatQris ? "Menyiapkan…" : pending ? "Menunggu pembayaran" : "Bayar Online (QRIS)"}
               </button>
@@ -218,7 +218,7 @@ function BuyVoteCheckout({
                       href={qris.pay_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-emerald-700 underline"
+                      className="text-[11px] font-bold text-green-800 underline"
                     >
                       Buka halaman pembayaran
                     </a>
@@ -227,7 +227,7 @@ function BuyVoteCheckout({
                     type="button"
                     onClick={cekStatus}
                     disabled={checking}
-                    className="mt-1 rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-200 disabled:opacity-60"
+                    className="mt-1 min-h-9 rounded-lg bg-green-100 px-3 text-[11px] font-bold text-green-800 transition hover:bg-green-200 disabled:opacity-60"
                   >
                     {checking ? "Mengecek…" : "Sudah bayar? Cek status"}
                   </button>
@@ -240,7 +240,7 @@ function BuyVoteCheckout({
             <p role="status" className="text-sm text-amber-800">Pembayaran QRIS ini sudah tidak berlaku. Buat pembayaran baru jika belum membayar.</p>
           )}
           {settled && (
-            <p role="status" className="text-sm text-emerald-800">Pembayaran diterima. Vote masuk sebagai saldo dan belum diberikan ke karya ini.</p>
+            <p role="status" className="text-sm text-green-800">Pembayaran diterima. Vote masuk sebagai saldo dan belum diberikan ke karya ini.</p>
           )}
           {paymentConfig && !bisaQrisOnline && !qris && (
             <p role="status" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">

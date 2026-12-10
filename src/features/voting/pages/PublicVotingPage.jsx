@@ -22,15 +22,16 @@ import useSubmitVote from "@/hooks/useSubmitVote";
 import useVotingAuth from "@/hooks/useVotingAuth";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingState from "@/components/shared/LoadingState";
+import HeroWave from "@/components/common/HeroWave";
 import BuyVoteModal from "../components/BuyVoteModal";
 import KaryaDetailModal from "../components/KaryaDetailModal";
 import PaidVoteThanks from "../components/PaidVoteThanks";
 
 const RANK_BADGE = [
-  "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] text-white shadow-md shadow-amber-400/30",
-  "bg-gradient-to-r from-slate-400 to-slate-500 text-white",
-  "bg-gradient-to-r from-[#e4b93a] to-[#c88f1e] text-white",
-  "bg-slate-100 text-slate-600 ring-1 ring-slate-200",
+  "bg-secondary text-green-900 ring-1 ring-secondary/40",
+  "bg-slate-200 text-slate-700 ring-1 ring-slate-300",
+  "bg-orange-100 text-orange-800 ring-1 ring-orange-200",
+  "bg-green-100 text-green-800 ring-1 ring-green-900/10",
 ];
 
 function tautanKarya(value) {
@@ -237,166 +238,120 @@ export default function PublicVotingPage() {
 
   return (
     <>
-      <section className="relative min-h-screen overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
-        {/* dekorasi latar */}
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-green-50 via-white to-yellow-50">
-          <div className="absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-green-200/40 blur-3xl" />
-          <div className="absolute bottom-0 -left-20 h-96 w-96 rounded-full bg-yellow-200/40 blur-3xl" />
-        </div>
-
-        <div className="mx-auto max-w-6xl">
-          {/* ─── HERO PANEL GRADIEN ─── */}
-          <div
-            className={`relative overflow-hidden rounded-[36px] px-6 py-12 text-center text-white shadow-2xl md:px-14 md:py-14 ${
-              isOpen
-                ? "bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#143927] shadow-green-600/25"
-                : "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 shadow-slate-700/25"
-            }`}
+      <section className="mpj-hero-ornament mpj-hero-surface relative overflow-hidden pb-14 text-white sm:pb-16 lg:pb-20">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+          <Link
+            to="/v"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/90 hover:text-white hover:underline"
           >
-            {/* ornamen */}
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[28px] border-white/10" />
-            <div
-              className={`pointer-events-none absolute -bottom-24 -left-14 h-64 w-64 rounded-full blur-2xl ${
-                isOpen ? "bg-yellow-300/20" : "bg-indigo-400/20"
-              }`}
-            />
+            <ArrowLeft size={16} aria-hidden="true" /> Daftar event voting
+          </Link>
 
-            <div className="relative">
-              <div className="flex justify-center">
-                {isOpen ? (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/25">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-300 opacity-80" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-yellow-300" />
-                    </span>
-                    Voting Sedang Berlangsung
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/20">
-                    <Lock size={14} />
-                    Voting Ditutup
-                  </span>
-                )}
-              </div>
-
-              <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl md:text-5xl">
-                {event_name}
-              </h1>
-
-              <p className="mx-auto mt-4 max-w-xl text-white">
-                Pilih karya favoritmu dan dukung peserta terbaik.
-              </p>
-
-              {/* mini stats */}
-              <div className="mx-auto mt-8 flex max-w-md flex-wrap items-center justify-center gap-3">
-                <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
-                  <Sparkles size={15} className="text-yellow-300" />
-                  {sortedSubmissions.length} Karya
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {isOpen ? (
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-80" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
                 </span>
-
-                {tampilHasil ? (
-                  <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
-                    <Trophy size={15} className="text-yellow-300" />
-                    {totalVotes} Suara
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20">
-                    <Eye size={15} className="text-yellow-300" />
-                    Hasil suara diumumkan saat voting ditutup
-                  </span>
-                )}
-
-                {isLoggedIn && me && (
-                  <>
-                    <span
-                      className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-bold text-white ring-1 ${
-                        sisaKuota > 0
-                          ? "bg-white/15 ring-white/20"
-                          : "bg-amber-400/20 ring-amber-200/40 text-amber-100"
-                      }`}
-                    >
-                      <Vote
-                        size={15}
-                        className={
-                          sisaKuota > 0 ? "text-green-300" : "text-amber-200"
-                        }
-                      />
-                      {sisaKuota > 0
-                        ? `Sisa Kuota: ${sisaKuota}`
-                        : harga_vote > 0
-                          ? "Kuota Gratis Habis • Berbayar"
-                          : "Kuota Voting Habis"}
-                    </span>
-
-                    {me.pending_purchases?.length > 0 && (
-                      <span className="inline-flex items-center gap-2 rounded-2xl bg-indigo-400/20 px-4 py-2 text-sm font-bold text-indigo-100 ring-1 ring-indigo-200/40">
-                        <Loader2 size={15} className="animate-spin" />
-                        Bukti {me.pending_purchases.length} pembelian sedang
-                        diverifikasi
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
-
-              <div className="mt-8">
-                <Link
-                  to="/v"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-5 py-2.5 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25"
-                >
-                  <ArrowLeft size={16} />
-                  Kembali ke Daftar Event
-                </Link>
-              </div>
-            </div>
+                Voting sedang berlangsung
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
+                <Lock size={13} aria-hidden="true" /> Voting ditutup
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
+              <Sparkles size={13} className="text-fest-gold-light" aria-hidden="true" />
+              {sortedSubmissions.length} karya
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
+              {tampilHasil ? (
+                <>
+                  <Trophy size={13} className="text-fest-gold-light" aria-hidden="true" />
+                  {totalVotes} suara
+                </>
+              ) : (
+                <>
+                  <Eye size={13} className="text-fest-gold-light" aria-hidden="true" />
+                  Hasil dibuka saat voting ditutup
+                </>
+              )}
+            </span>
           </div>
 
-          {/* ─── BANNER AUTH ─── */}
-          <div
-            className={`relative mt-6 overflow-hidden rounded-[28px] border p-5 shadow-sm sm:p-6 ${
-              isLoggedIn
-                ? "border-green-200 bg-gradient-to-r from-green-50 via-emerald-50/60 to-white"
-                : "border-slate-200 bg-white/85 backdrop-blur"
-            }`}
-          >
+          <p className="mt-6 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[.22em] text-fest-gold-light sm:text-xs">
+            <span className="h-px w-6 shrink-0 bg-secondary" aria-hidden="true" /> Voting publik
+          </p>
+
+          <h1 className="mt-3 max-w-3xl wrap-anywhere text-[clamp(2rem,5.4vw,4rem)] font-black leading-[1.02] tracking-[-.045em]">
+            {event_name}
+          </h1>
+
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+            Pilih karya favoritmu dan dukung peserta terbaik.
+          </p>
+
+          {isLoggedIn && me && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
+                <Vote size={13} className="text-fest-gold-light" aria-hidden="true" />
+                {sisaKuota > 0
+                  ? `Sisa kuota: ${sisaKuota}`
+                  : harga_vote > 0
+                    ? "Kuota gratis habis • berbayar"
+                    : "Kuota voting habis"}
+              </span>
+
+              {me.pending_purchases?.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
+                  <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                  {me.pending_purchases.length} pembelian menunggu verifikasi
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+        <HeroWave className="absolute inset-x-0 bottom-0" />
+      </section>
+
+      <section className="bg-fest-canvas">
+        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+          {/* ─── STATUS AKUN ─── */}
+          <div className="rounded-2xl border border-green-900/12 bg-white p-4 shadow-sm sm:p-5">
             {isLoggedIn ? (
-              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30">
-                    <ShieldCheck size={24} />
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-700">
+                    <ShieldCheck size={22} aria-hidden="true" />
                   </div>
 
                   <div>
-                    <p className="font-black text-slate-900">
-                      Akun Terverifikasi
-                    </p>
-                    <p className="text-sm text-slate-500">
-                      Anda sudah login — silakan pilih karya favorit!
+                    <p className="font-extrabold text-green-900">Akun terverifikasi</p>
+                    <p className="text-sm text-slate-600">
+                      Kamu sudah masuk — pilih karya favoritmu.
                     </p>
                   </div>
                 </div>
 
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-50"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-green-900/15 px-4 text-sm font-bold text-green-800 transition hover:bg-green-50"
                 >
-                  <LogOut size={15} />
-                  Logout
+                  <LogOut size={15} aria-hidden="true" /> Keluar
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/25">
-                    <Users size={22} />
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-700">
+                    <Users size={21} aria-hidden="true" />
                   </div>
 
                   <div>
-                    <p className="font-black text-slate-900">
-                      Login untuk Memberikan Suara
-                    </p>
-                    <p className="text-sm text-slate-500">
-                      Gunakan akun Google Anda — cepat & tanpa ribet.
+                    <p className="font-extrabold text-green-900">Masuk untuk memberi suara</p>
+                    <p className="text-sm text-slate-600">
+                      Gunakan akun Google — cepat, tanpa isi formulir.
                     </p>
                   </div>
                 </div>
@@ -404,17 +359,17 @@ export default function PublicVotingPage() {
                 <button
                   onClick={handleLogin}
                   disabled={loginLoading}
-                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-green-300 hover:shadow-md disabled:opacity-60 sm:w-auto"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-green-900/15 bg-white px-4 text-sm font-bold text-green-900 transition hover:bg-green-50 disabled:opacity-60 sm:w-auto"
                 >
                   {loginLoading ? (
                     <>
-                      <Loader2 size={17} className="animate-spin" />
+                      <Loader2 size={17} className="animate-spin" aria-hidden="true" />
                       Memproses…
                     </>
                   ) : (
                     <>
                       <GoogleIcon size={18} />
-                      Login dengan Google
+                      Masuk dengan Google
                     </>
                   )}
                 </button>
@@ -423,52 +378,44 @@ export default function PublicVotingPage() {
           </div>
 
           {!isOpen && (
-            <div className="mx-auto mt-6 flex max-w-2xl items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50/80 px-6 py-4 text-center text-sm font-semibold text-red-600">
-              <Lock size={16} className="shrink-0" />
-              Voting belum aktif atau sudah ditutup — kamu tetap bisa melihat
-              perolehan suara.
-            </div>
+            <p className="mt-4 flex items-start gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-800">
+              <Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+              Voting belum aktif atau sudah ditutup — kamu tetap bisa melihat karya.
+            </p>
           )}
 
           {/* ─── DAFTAR KARYA ─── */}
-          <div className="mt-10">
+          <div className="mt-8">
             {sortedSubmissions.length === 0 ? (
-              <div className="relative mx-auto max-w-lg overflow-hidden rounded-[32px] border border-white/70 bg-white/85 p-12 text-center shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-xl">
-                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e4b93a] via-[#e4b93a] to-[#c88f1e]" />
-
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-50 ring-1 ring-amber-100">
-                  <ImageOff size={34} className="text-amber-500" />
+              <div className="mx-auto max-w-lg rounded-2xl border border-green-900/12 bg-white p-8 text-center shadow-sm sm:p-10">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-green-100 text-green-700">
+                  <ImageOff size={30} aria-hidden="true" />
                 </div>
 
-                <h3 className="mt-6 text-2xl font-black text-slate-900">
-                  Belum Ada Karya
-                </h3>
+                <h3 className="mt-5 text-xl font-extrabold text-green-900">Belum ada karya</h3>
 
-                <p className="mx-auto mt-3 max-w-sm leading-relaxed text-slate-500">
-                  Peserta belum mengirimkan karya untuk event ini. Yuk kembali
-                  lagi nanti — atau jelajahi event voting lainnya.
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
+                  Peserta belum mengirimkan karya untuk event ini. Kembali lagi nanti, atau
+                  jelajahi event voting lainnya.
                 </p>
 
                 <Link
                   to="/v"
-                  className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:scale-[1.02]"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-green-800 px-4 text-sm font-bold text-white transition hover:bg-green-700"
                 >
-                  <ArrowLeft size={16} />
-                  Lihat Event Lain
+                  <ArrowLeft size={16} aria-hidden="true" /> Lihat event lain
                 </Link>
               </div>
             ) : (
               <>
-                <div className="mb-6 flex items-center justify-between px-1">
-                  <h2 className="text-xl font-black text-slate-900 sm:text-2xl">
-                    Karya Peserta
-                  </h2>
-                  <span role="status" className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-xl font-extrabold text-green-900 sm:text-2xl">Karya peserta</h2>
+                  <span role="status" className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">
                     {filteredSubmissions.length} karya
                   </span>
                 </div>
 
-                <div className="mb-6 flex flex-wrap items-center gap-2">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
                   <label className="relative min-w-0 flex-1 sm:max-w-lg">
                     <span className="sr-only">Cari karya</span>
                     <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -478,7 +425,7 @@ export default function PublicVotingPage() {
                       value={search}
                       onChange={(e) => ubahPencarian(e.target.value)}
                       placeholder="Cari judul, peserta, atau lembaga"
-                      className="min-h-11 w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#2a7d4b]"
+                      className="min-h-11 w-full rounded-xl border border-green-900/15 bg-white py-2.5 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-green-700"
                     />
                   </label>
                   {search && (
@@ -488,16 +435,16 @@ export default function PublicVotingPage() {
                         ubahPencarian("");
                         searchInput.current?.focus();
                       }}
-                      className="min-h-11 shrink-0 rounded-2xl px-3 text-sm font-bold text-green-800 hover:bg-green-50"
+                      className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-bold text-green-800 hover:bg-green-100"
                     >
                       Hapus pencarian
                     </button>
                   )}
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="mt-5 grid gap-5 md:grid-cols-2">
                   {filteredSubmissions.length === 0 && (
-                    <p className="break-words rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 md:col-span-2">
+                    <p className="break-words rounded-2xl border border-green-900/12 bg-white p-6 text-center text-sm text-slate-600 md:col-span-2">
                       Tidak ada karya yang cocok dengan “{search.trim()}”.
                     </p>
                   )}
@@ -523,24 +470,24 @@ export default function PublicVotingPage() {
                       <div
                         key={item.id}
                         onClick={() => setDetailId(item.id)}
-                        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[28px] border border-slate-200/70 bg-white/90 shadow-[0_10px_35px_rgba(15,23,42,0.06)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
+                        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-green-900/12 bg-white shadow-sm transition-colors duration-200 hover:border-green-600/45"
                       >
                         {/* ranking badge — hanya setelah hasil dibuka */}
                         {tampilHasil && (
-                          <div className="absolute left-5 top-5 z-20">
+                          <div className="absolute left-4 top-4 z-20">
                             <span
-                              className={`inline-flex min-w-[74px] items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black ${rankClass}`}
+                              className={`inline-flex min-w-[70px] items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black ${rankClass}`}
                             >
-                              <Trophy size={12} />#{rank}
+                              <Trophy size={12} aria-hidden="true" />#{rank}
                             </span>
                           </div>
                         )}
 
                         {/* votes bubble — hanya setelah hasil dibuka */}
                         {tampilHasil && (
-                          <div className="absolute right-5 top-5 z-20">
-                            <div className="flex items-center gap-1.5 rounded-full bg-slate-900/70 px-3.5 py-1.5 text-white shadow-lg backdrop-blur">
-                              <Vote size={13} className="text-green-300" />
+                          <div className="absolute right-4 top-4 z-20">
+                            <div className="flex items-center gap-1.5 rounded-full bg-green-900/85 px-3 py-1.5 text-white shadow">
+                              <Vote size={13} className="text-fest-gold-light" aria-hidden="true" />
                               <span className="text-sm font-black">{votes}</span>
                             </div>
                           </div>
@@ -548,46 +495,42 @@ export default function PublicVotingPage() {
 
                         {/* cover — tinggi mengikuti bentuk berkas (potret/landscape)
                             dan gambar tampil utuh, tidak dipotong */}
-                        <div className="relative flex min-h-[190px] w-full items-center justify-center overflow-hidden bg-slate-900/90">
+                        <div className="relative flex min-h-[190px] w-full items-center justify-center overflow-hidden bg-green-900">
                           {coverUrl ? (
                             <img
                               src={coverUrl}
                               alt={`Karya ${nama}`}
                               loading="lazy"
-                              className="max-h-[420px] w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                              className="max-h-[420px] w-full object-contain"
                             />
                           ) : (
-                            <div className="flex h-48 w-full flex-col items-center justify-center gap-2 text-slate-400">
-                              <ImageOff size={40} />
-                              <span className="text-xs font-medium">
-                                Tanpa cover
-                              </span>
+                            <div className="flex h-48 w-full flex-col items-center justify-center gap-2 text-green-100/70">
+                              <ImageOff size={38} aria-hidden="true" />
+                              <span className="text-xs font-medium">Tanpa cover</span>
                             </div>
                           )}
-
-                          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/50 to-transparent" />
 
                           <button
                             type="button"
                             aria-label={`Lihat detail ${item.judul_karya || nama}`}
-                            className="absolute bottom-3 right-3 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-700 shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                            className="absolute bottom-3 right-3 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-green-900 shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                           >
-                            <Eye size={12} /> Lihat detail
+                            <Eye size={12} aria-hidden="true" /> Lihat detail
                           </button>
                         </div>
 
                         {/* info peserta */}
-                        <div className="flex flex-1 flex-col p-5 sm:p-6">
-                          <div className="flex items-center gap-3.5">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-lg font-black text-white shadow-md shadow-green-500/25">
+                        <div className="flex flex-1 flex-col p-4 sm:p-5">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-800 text-base font-black text-white">
                               {nama.charAt(0).toUpperCase()}
                             </div>
 
                             <div className="min-w-0">
-                              <h3 className="truncate font-black text-slate-900">
+                              <h3 className="truncate font-extrabold text-green-900">
                                 {item.judul_karya || nama}
                               </h3>
-                              <p className="truncate text-sm text-slate-500">
+                              <p className="truncate text-xs text-slate-600 sm:text-sm">
                                 {nama}
                                 {pesantren && pesantren !== "Lembaga"
                                   ? ` • ${pesantren}`
@@ -602,9 +545,9 @@ export default function PublicVotingPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-green-800 transition hover:border-green-300 hover:bg-green-50"
+                              className="mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-lg border border-green-900/15 px-3 text-sm font-bold text-green-800 transition hover:bg-green-50"
                             >
-                              <ExternalLink size={15} aria-hidden="true" /> Lihat Karya
+                              <ExternalLink size={15} aria-hidden="true" /> Lihat karya
                             </a>
                           )}
 
@@ -614,33 +557,20 @@ export default function PublicVotingPage() {
                               handleVote(item.id);
                             }}
                             disabled={!isLoggedIn || voteLoading || !isOpen}
-                            className={`mt-5 w-full rounded-2xl py-3.5 text-sm font-black transition-all duration-300 disabled:cursor-not-allowed ${
+                            className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-black transition-colors disabled:cursor-not-allowed ${
                               isVoted
-                                ? "bg-green-100 text-green-700 ring-1 ring-green-300"
-                                : "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25 hover:scale-[1.01] hover:shadow-xl disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none"
+                                ? "bg-green-100 text-green-800 ring-1 ring-green-600/30"
+                                : "bg-green-800 text-white hover:bg-green-700 disabled:bg-slate-200 disabled:text-slate-500"
                             }`}
                           >
-                            {isVoted ? (
-                              <>
-                                <Vote
-                                  size={15}
-                                  className="mr-1.5 inline-block"
-                                />
-                                Tambah Vote
-                              </>
-                            ) : voteLoading ? (
-                              "Memproses…"
-                            ) : (
-                              <>
-                                <Vote
-                                  size={15}
-                                  className="mr-1.5 inline-block"
-                                />
-                                {!isLoggedIn
-                                  ? "Login untuk Vote"
-                                  : "Vote Karya Ini"}
-                              </>
-                            )}
+                            <Vote size={15} aria-hidden="true" />
+                            {isVoted
+                              ? "Tambah vote"
+                              : voteLoading
+                                ? "Memproses…"
+                                : !isLoggedIn
+                                  ? "Masuk untuk vote"
+                                  : "Vote karya ini"}
                           </button>
                         </div>
                       </div>
@@ -650,13 +580,13 @@ export default function PublicVotingPage() {
 
                 {/* pagination */}
                 {totalPages > 1 && (
-                  <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
                     <button
                       onClick={() => setPage(currentPage - 1)}
                       disabled={currentPage === 1}
-                      className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
+                      className="inline-flex h-11 items-center rounded-lg border border-green-900/15 bg-white px-4 text-sm font-bold text-green-800 transition hover:bg-green-50 disabled:opacity-40"
                     >
-                      ← Prev
+                      ← Sebelumnya
                     </button>
 
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map(
@@ -664,10 +594,10 @@ export default function PublicVotingPage() {
                         <button
                           key={num}
                           onClick={() => setPage(num)}
-                          className={`h-11 w-11 rounded-2xl text-sm font-black transition ${
+                          className={`h-11 w-11 rounded-lg text-sm font-black transition ${
                             currentPage === num
-                              ? "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/30"
-                              : "border border-slate-200 bg-white text-slate-600 hover:border-green-300"
+                              ? "bg-green-800 text-white"
+                              : "border border-green-900/15 bg-white text-green-800 hover:bg-green-50"
                           }`}
                         >
                           {num}
@@ -678,9 +608,9 @@ export default function PublicVotingPage() {
                     <button
                       onClick={() => setPage(currentPage + 1)}
                       disabled={currentPage === totalPages}
-                      className="flex h-11 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-green-300 hover:text-green-700 disabled:opacity-40"
+                      className="inline-flex h-11 items-center rounded-lg border border-green-900/15 bg-white px-4 text-sm font-bold text-green-800 transition hover:bg-green-50 disabled:opacity-40"
                     >
-                      Next →
+                      Berikutnya →
                     </button>
                   </div>
                 )}

@@ -46,19 +46,19 @@ export default function KaryaDetailModal({
       role="presentation"
     >
       <div
-        className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-[32px] bg-white shadow-2xl sm:rounded-[32px]"
+        className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={`Detail karya ${karya.judul_karya || ""}`}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-7">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-green-900/10 bg-white/95 px-5 py-4 backdrop-blur sm:px-7">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-black text-emerald-700 ring-1 ring-emerald-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-[11px] font-black text-green-800 ring-1 ring-green-900/10">
               <Eye size={12} /> Detail Karya
             </span>
-            <h2 className="mt-2 truncate text-lg font-black text-slate-900 sm:text-xl">
+            <h2 className="mt-2 truncate text-lg font-extrabold text-green-900 sm:text-xl">
               {karya.judul_karya || "Tanpa Judul"}
             </h2>
             <p className="truncate text-xs text-slate-500">
@@ -70,14 +70,14 @@ export default function KaryaDetailModal({
           <button
             onClick={onClose}
             aria-label="Tutup detail karya"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800 transition hover:bg-green-200"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Media — gambar tampil utuh (object-contain) agar tidak terpotong */}
-        <div className="bg-slate-900">
+        <div className="bg-green-900">
           {coverUrl ? (
             <img
               src={coverUrl}
@@ -110,7 +110,7 @@ export default function KaryaDetailModal({
               href={karya.link_vote}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-green-300 hover:text-green-700"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-green-900/15 bg-white px-4 text-sm font-bold text-green-800 transition hover:bg-green-50"
             >
               <ExternalLink size={15} /> Buka karya
             </a>
@@ -119,7 +119,7 @@ export default function KaryaDetailModal({
           {/* Suara / status hasil */}
           <div className="flex flex-wrap items-center gap-2">
             {tampilHasil ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-black text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-green-800 px-3.5 py-1.5 text-sm font-black text-white">
                 <Trophy size={13} className="text-yellow-300" />
                 {Number(karya.votes_count || 0)} suara
               </span>
@@ -130,7 +130,7 @@ export default function KaryaDetailModal({
             )}
 
             {sudahDivote && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3.5 py-1.5 text-xs font-bold text-green-700 ring-1 ring-green-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3.5 py-1.5 text-xs font-bold text-green-800 ring-1 ring-green-600/30">
                 ✓ Sudah Anda vote
               </span>
             )}
@@ -140,10 +140,10 @@ export default function KaryaDetailModal({
           <button
             onClick={() => onVote(karya.id)}
             disabled={!isLoggedIn || voteLoading || !isOpen}
-            className={`w-full rounded-2xl py-3.5 text-sm font-black transition ${
+            className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-black transition-colors disabled:cursor-not-allowed ${
               sudahDivote
-                ? "bg-green-100 text-green-700 ring-1 ring-green-300"
-                : "bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] text-white shadow-lg shadow-green-500/25 hover:scale-[1.01] disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none"
+                ? "bg-green-100 text-green-800 ring-1 ring-green-600/30"
+                : "bg-green-800 text-white hover:bg-green-700 disabled:bg-slate-200 disabled:text-slate-500"
             }`}
           >
             {voteLoading ? (
