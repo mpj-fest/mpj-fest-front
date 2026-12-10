@@ -83,32 +83,24 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* Shade the existing green, with a slightly stronger texture on the right. */
-  background-image: linear-gradient(112deg, rgb(0 0 0 / .44), rgb(0 0 0 / .7) 52%, #000);
-  mask-image:
-    url('/mpj-hero-motif-52.svg'),
-    var(--mpj-hero-fade, radial-gradient(circle at 49% 46%, transparent 15%, rgb(0 0 0 / .09) 32%, rgb(0 0 0 / .29) 58%, rgb(0 0 0 / .58) 88%)),
-    var(--mpj-hero-edge-fade, linear-gradient(to bottom, transparent, #000 20%, #000 68%, transparent));
-  mask-position: center;
-  mask-size: 52px 52px, 100% 100%, 100% 100%;
-  mask-repeat: repeat, no-repeat, no-repeat;
-  mask-composite: intersect;
+  /* Subtle vignette fade only — no repeating pattern. */
+  background-image:
+    linear-gradient(112deg, rgb(0 0 0 / .25), rgb(0 0 0 / .4) 52%, rgb(0 0 0 / .55)),
+    radial-gradient(circle at 49% 46%, transparent 15%, rgb(0 0 0 / .05) 32%, rgb(0 0 0 / .15) 58%, rgb(0 0 0 / .35) 88%),
+    linear-gradient(to bottom, transparent, #000 20%, #000 68%, transparent);
 }
 
 /* Keep the short header textured across its width without competing with the title. */
 .mpj-hero-ornament--compact {
-  --mpj-hero-fade: linear-gradient(to right, rgb(0 0 0 / .22), rgb(0 0 0 / .28) 42%, rgb(0 0 0 / .40) 83%, rgb(0 0 0 / .32));
+  /* Subtle horizontal vignette for compact header. */
+  --mpj-hero-fade: linear-gradient(to right, rgb(0 0 0 / .12), rgb(0 0 0 / .16) 42%, rgb(0 0 0 / .22) 83%, rgb(0 0 0 / .18));
   --mpj-hero-edge-fade: linear-gradient(to bottom,
-    rgb(0 0 0 / .68), #000 53%, rgb(0 0 0 / .85) 67%, rgb(0 0 0 / .44) 83%, rgb(0 0 0 / .10) 94%, transparent);
+    rgb(0 0 0 / .35), #000 53%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .25) 83%, rgb(0 0 0 / .06) 94%, transparent);
 }
 
 /* Carry one continuous layer through the space behind the floating navbar. */
 .mpj-hero-ornament--compact::before {
   inset-block-start: -7rem;
-}
-
-@supports not (mask-composite: intersect) {
-  .mpj-hero-ornament::before { display: none; }
 }
 
 html {
