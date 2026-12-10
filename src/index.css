@@ -107,14 +107,6 @@
   inset-block-start: -7rem;
 }
 
-/* Halaman pendek (login/daftar): motif tersebar rata sepanjang lebar,
-   tanpa hotspot radial di tengah supaya pola tidak cuma terlihat di tengah. */
-.mpj-hero-ornament--wide {
-  --mpj-hero-fade: linear-gradient(to right,
-    rgb(0 0 0 / .55), #000 10%, #000 90%, rgb(0 0 0 / .55));
-  --mpj-hero-edge-fade: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
-}
-
 @supports not (mask-composite: intersect) {
   .mpj-hero-ornament::before { display: none; }
 }
