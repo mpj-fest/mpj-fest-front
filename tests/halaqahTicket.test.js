@@ -5,6 +5,13 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { ticketPollInterval } from "../src/features/ticket/hooks/ticketPoll.js";
 import { halaqahGroups, readGroupClicks, recordGroupClick } from "../src/features/ticket/halaqahGroups.js";
 import { checkOnce } from "../src/app/buildWatcher.js";
+import { completedGroupLinksEnabled } from "../src/features/ticket/completedGroupLinks.js";
+
+test("completed form loads its two group destinations without reloading while answers are pending", () => {
+  assert.equal(completedGroupLinksEnabled({ completed: true }), true);
+  assert.equal(completedGroupLinksEnabled({ completed: false }), false);
+  assert.equal(completedGroupLinksEnabled(null), false);
+});
 
 const ticket = (is_scanned) => ({ data: { is_scanned } });
 test("ticket polling stops for all scanned response representations and continues before scan", () => {

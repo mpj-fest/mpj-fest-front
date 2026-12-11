@@ -6,6 +6,7 @@ import LoadingState from "@/components/shared/LoadingState";
 import { halaqahApi, halaqahError } from "./api";
 import { answerError } from "./validation";
 import HalaqahQuestion from "./HalaqahQuestion";
+import CompletedHalaqahGroupLinks from "@/features/ticket/CompletedHalaqahGroupLinks";
 
 export default function HalaqahFormPage() {
   const { registrationId } = useParams();
@@ -49,7 +50,7 @@ export default function HalaqahFormPage() {
       <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{data?.form?.title || "Pemetaan Halaqah"}</h1>
       <p className="mt-3 text-emerald-50">Setiap pesantren memiliki cerita, tantangan, dan potensi yang berbeda. Bagikan kondisi pesantren Anda agar pembahasan berangkat dari persoalan nyata. Waktu pengisian sekitar 3 menit.</p>
     </div>
-    {data?.completed ? <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900"><p className="font-bold">Jawaban Anda sudah tersimpan.</p><p>Komisi: {data.commission?.name || data.commission || "Ditentukan panitia"}. Pengiriman hanya satu kali.</p><Link className="mt-4 inline-block font-semibold underline" to={`/participant/tickets/${registrationId}`}>Lihat tiket</Link></div>
+    {data?.completed ? <><div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900"><p className="font-bold">Jawaban Anda sudah tersimpan.</p><p>Komisi: {data.commission?.name || data.commission || "Ditentukan panitia"}. Pengiriman hanya satu kali.</p><Link className="mt-4 inline-block font-semibold underline" to={`/participant/tickets/${registrationId}`}>Lihat tiket</Link></div><CompletedHalaqahGroupLinks registrationId={registrationId} form={data} /></>
       : !ready ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">{!data?.required ? "Form pemetaan belum diaktifkan untuk pendaftaran ini." : !data?.eligible ? "Form tersedia setelah pembayaran terverifikasi." : "Form belum diterbitkan. Hubungi panitia."}</div>
       : <form onSubmit={send} data-halaqah-unsaved={Object.keys(answers).length || gender ? "true" : undefined} className="space-y-5" noValidate>
         <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold text-slate-900">Identitas peserta</h2><p className="mt-1 text-sm text-slate-600">Periksa data dari pendaftaran; tidak perlu diketik ulang.</p>
