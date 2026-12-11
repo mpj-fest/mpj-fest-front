@@ -66,6 +66,7 @@ const TransportManifestPage = lazy(() => import("@/features/super-admin/events/p
 const TicketPage = lazy(() => import("@/features/ticket/pages/TicketPage"));
 const HalaqahFormPage = lazy(() => import("@/features/halaqah/HalaqahFormPage"));
 const HalaqahSetupPage = lazy(() => import("@/features/halaqah/HalaqahSetupPage"));
+const AccommodationPage = lazy(() => import("@/features/halaqah/AccommodationPage"));
 const ScanTicketPage = lazy(() => import("@/features/admin-event/pages/ScanTicketPage"));
 
 const JudgesPage = lazy(() => import("@/features/super-admin/judges/pages/JudgesPage"));
@@ -358,6 +359,10 @@ export const routes = [
           {
             path: ":eventId/halaqah",
             element: <HalaqahSetupPage />,
+          },
+          {
+            path: ":eventId/halaqah/accommodation",
+            element: <AccommodationPage />,
           },
 
           {

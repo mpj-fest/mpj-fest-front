@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 
+import { roomDisplay, roomPendingMessage } from "@/features/halaqah/roomView";
 import { ticketApi } from "../api/ticketApi";
 import { useTicket } from "../hooks/useTicket";
 import LoadingState from "@/components/shared/LoadingState";
@@ -69,7 +70,7 @@ const isSettled =
     );
   }
 
-  if (error?.response?.status === 423 && error?.response?.data?.data?.halaqah_required === true) {
+  if ((error?.response?.status === 423 && error?.response?.data?.data?.halaqah_required === true) || ticket?.halaqah_required === true) {
     return <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-7 shadow-sm">
       <p className="text-sm font-semibold text-emerald-700">Pembayaran Anda telah terverifikasi!</p>
       <h1 className="mt-2 text-2xl font-bold text-slate-900">Satu langkah lagi untuk mendapatkan tiket Anda.</h1>
@@ -312,7 +313,7 @@ const isSettled =
         {ticket?.halaqah && <>
           <Info label="Komisi" value={ticket.halaqah.commission?.name || ticket.halaqah.commission} />
           <Info label="Ruangan komisi" value={ticket.halaqah.location || "Menunggu pengaturan panitia"} />
-          <Info label="Penginapan" value={ticket.halaqah.room ? `${ticket.halaqah.room}${ticket.halaqah.room_location ? ` · ${ticket.halaqah.room_location}` : ""}` : "Nomor kamar dan lokasi tersedia setelah check-in pertama; bila belum tersedia, hubungi meja pelayanan."} />
+          {roomDisplay(ticket.halaqah) ? <Info label="Penginapan" value={roomDisplay(ticket.halaqah)} /> : <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{roomPendingMessage(ticket.halaqah)}</p>}
         </>}
 
         <Info

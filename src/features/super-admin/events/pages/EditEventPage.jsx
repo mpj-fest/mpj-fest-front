@@ -113,6 +113,12 @@ return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="overflow-
           <span className="mt-1 block text-sm">Form dinamis, komisi, dan grup WhatsApp. Fitur baru berlaku setelah diaktifkan dan sebuah versi diterbitkan.</span>
         </Link>
       )}
+      {data?.data?.jenis === "non_lomba" && (
+        <Link to={`/super-admin/events/${id}/halaqah/accommodation`} className="block rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 hover:bg-emerald-100">
+          <span className="font-bold">Penginapan Halaqah →</span>
+          <span className="mt-1 block text-sm">Master kamar, sesi check-in pemicu, dan antrean pelayanan. Aktifkan hanya setelah kamar dan sesi siap.</span>
+        </Link>
+      )}
       <EventPricingPanel
         eventId={id}
         jenisEvent={data?.data?.jenis}
