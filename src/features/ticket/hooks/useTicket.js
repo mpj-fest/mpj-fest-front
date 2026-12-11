@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ticketApi } from "../api/ticketApi";
+import { ticketPollInterval } from "./ticketPoll";
 
 export function useTicket(registrationId) {
   return useQuery({
@@ -9,11 +10,8 @@ export function useTicket(registrationId) {
 
     enabled: !!registrationId,
 
-    // 🧠 AUTO REFRESH: berhenti sendiri kalau tiket sudah di-scan
-    refetchInterval: (data) => {
-      const isScanned = data?.data?.is_scanned === "1";
-      return isScanned ? false : 3000;
-    },
+    // React Query v5 passes the Query object, not the response data.
+    refetchInterval: ticketPollInterval,
 
     // optional biar gak spam refetch saat tab tidak aktif
     refetchIntervalInBackground: false,

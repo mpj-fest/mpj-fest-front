@@ -22,7 +22,7 @@ function entryNameFromHtml(html) {
   return match ? match[1] : null;
 }
 
-async function checkOnce() {
+export async function checkOnce() {
   const current = entryNameFromDom();
   if (!current) return;
 
@@ -32,6 +32,8 @@ async function checkOnce() {
 
     const next = entryNameFromHtml(await res.text());
     if (!next || next === current) return;
+    // An in-progress Halaqah form must not lose answers during a build update.
+    if (document.querySelector("form[data-halaqah-unsaved]")) return;
 
     // Sudah pernah mencoba memuat ulang untuk versi ini → berhenti, jangan loop.
     if (sessionStorage.getItem(ATTEMPT_KEY) === next) return;

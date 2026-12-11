@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
 import JsBarcode from "jsbarcode";
 import { Sparkles, Ticket, Check, Bus, Users, MessageCircle } from "lucide-react";
+import HalaqahGroupLinks from "../HalaqahGroupLinks";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
@@ -127,7 +128,7 @@ const isSettled =
       </div>
 
       {/* LENGKAPI JENIS KELAMIN + GRUP WA */}
-      {!ticket?.halaqah && !ticket?.jenis_kelamin ? (
+      {ticket?.halaqah ? <HalaqahGroupLinks ticket={ticket} registrationId={registrationId} /> : !ticket?.jenis_kelamin ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
           <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
             <Users size={16} /> Lengkapi jenis kelamin
@@ -160,11 +161,11 @@ const isSettled =
         >
           <span className="flex items-center gap-2">
             <MessageCircle size={16} /> Gabung grup WhatsApp{" "}
-            {ticket?.halaqah ? `${ticket.halaqah.commission?.name || ticket.halaqah.commission} · ${ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}` : ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}
+            {ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}
           </span>
           <span className="text-xs font-medium text-emerald-700">Buka →</span>
         </a>
-      ) : ticket?.halaqah ? <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{ticket.grup_wa_message || "Grup WhatsApp sedang disiapkan."}</p> : null}
+      ) : null}
 
       {/* TICKET LANDSCAPE */}
 {/* PREMIUM TICKET */}
