@@ -90,7 +90,13 @@ export default function DriverPortalPage() {
 
   const slots = slotsData?.data?.slots || [];
 
-  const { data: manifestData, isFetching: memuatManifest } = useQuery({
+  const {
+    data: manifestData,
+    isFetching: memuatManifest,
+    isError: manifestGagal,
+    error: manifestError,
+    refetch: muatManifest,
+  } = useQuery({
     queryKey: ["driver-manifest"],
     queryFn: async () => (await api.get("/my/driver/manifest")).data,
     refetchInterval: 60000,
@@ -328,6 +334,28 @@ export default function DriverPortalPage() {
             )}
           </div>
         </div>
+
+        {manifestGagal && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-start justify-between gap-3 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800"
+          >
+            <div className="min-w-0">
+              <p className="font-bold">Manifest gagal dimuat.</p>
+              <p className="mt-1">
+                {manifestError?.response?.data?.message ||
+                  "Data penumpang belum bisa diambil. Angka di bawah bukan nol sungguhan."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => muatManifest()}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white transition hover:bg-rose-700"
+            >
+              <RefreshCw size={13} /> Coba lagi
+            </button>
+          </div>
+        )}
 
         {isLoading ? (
           <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
