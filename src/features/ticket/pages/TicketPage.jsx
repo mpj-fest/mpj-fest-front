@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
 import JsBarcode from "jsbarcode";
 import { Sparkles, Ticket, Check, Bus, Users, MessageCircle } from "lucide-react";
@@ -69,6 +69,17 @@ const isSettled =
     );
   }
 
+  if (error?.response?.status === 423 && error?.response?.data?.data?.halaqah_required === true) {
+    return <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-7 shadow-sm">
+      <p className="text-sm font-semibold text-emerald-700">Pembayaran Anda telah terverifikasi!</p>
+      <h1 className="mt-2 text-2xl font-bold text-slate-900">Satu langkah lagi untuk mendapatkan tiket Anda.</h1>
+      <p className="mt-3 text-slate-700">Lengkapi Form Pemetaan Halaqah dan jenis kelamin agar Anda mendapat komisi serta grup WhatsApp yang sesuai. Estimasi pengisian: 3 menit.</p>
+      <Link to={`/participant/registrations/${registrationId}/halaqah`} className="mt-5 inline-flex rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800">Lengkapi Form Pemetaan</Link>
+    </div>;
+  }
+
+  if (error) return <div role="alert" className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-white p-6 text-red-700">{error.response?.data?.message || "Tiket tidak dapat dimuat."}</div>;
+
   if (!isSettled) {
     return (
       <div className="mx-auto max-w-4xl space-y-10">
@@ -115,7 +126,7 @@ const isSettled =
       </div>
 
       {/* LENGKAPI JENIS KELAMIN + GRUP WA */}
-      {!ticket?.jenis_kelamin ? (
+      {!ticket?.halaqah && !ticket?.jenis_kelamin ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
           <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
             <Users size={16} /> Lengkapi jenis kelamin
@@ -148,11 +159,11 @@ const isSettled =
         >
           <span className="flex items-center gap-2">
             <MessageCircle size={16} /> Gabung grup WhatsApp{" "}
-            {ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}
+            {ticket?.halaqah ? "Halaqah" : ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}
           </span>
           <span className="text-xs font-medium text-emerald-700">Buka →</span>
         </a>
-      ) : null}
+      ) : ticket?.halaqah ? <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{ticket.grup_wa_message || "Grup WhatsApp sedang disiapkan."}</p> : null}
 
       {/* TICKET LANDSCAPE */}
 {/* PREMIUM TICKET */}
@@ -298,6 +309,11 @@ const isSettled =
           label="Peserta"
           value={ticket?.nama_peserta}
         />
+        {ticket?.halaqah && <>
+          <Info label="Komisi" value={ticket.halaqah.commission?.name || ticket.halaqah.commission} />
+          <Info label="Ruangan komisi" value={ticket.halaqah.location || "Menunggu pengaturan panitia"} />
+          <Info label="Penginapan" value={ticket.halaqah.room ? `${ticket.halaqah.room}${ticket.halaqah.room_location ? ` · ${ticket.halaqah.room_location}` : ""}` : "Nomor kamar dan lokasi tersedia setelah check-in pertama; bila belum tersedia, hubungi meja pelayanan."} />
+        </>}
 
         <Info
           label="Order ID"

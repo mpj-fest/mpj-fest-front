@@ -1,6 +1,7 @@
 import {
 useParams,
 useNavigate,
+Link,
 } from "react-router-dom";
 
 import EventForm from "../components/EventForm";
@@ -106,6 +107,12 @@ return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="overflow-
 
       <EventSopirCard eventId={id} />
 
+      {data?.data?.jenis === "non_lomba" && (
+        <Link to={`/super-admin/events/${id}/halaqah`} className="block rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 hover:bg-emerald-100">
+          <span className="font-bold">Pengaturan Pemetaan Halaqah →</span>
+          <span className="mt-1 block text-sm">Form dinamis, komisi, dan grup WhatsApp. Fitur baru berlaku setelah diaktifkan dan sebuah versi diterbitkan.</span>
+        </Link>
+      )}
       <EventPricingPanel
         eventId={id}
         jenisEvent={data?.data?.jenis}

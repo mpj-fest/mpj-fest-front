@@ -64,6 +64,8 @@ const EditEventPage = lazy(() => import("@/features/super-admin/events/pages/Edi
 const TransportManifestPage = lazy(() => import("@/features/super-admin/events/pages/TransportManifestPage"));
 
 const TicketPage = lazy(() => import("@/features/ticket/pages/TicketPage"));
+const HalaqahFormPage = lazy(() => import("@/features/halaqah/HalaqahFormPage"));
+const HalaqahSetupPage = lazy(() => import("@/features/halaqah/HalaqahSetupPage"));
 const ScanTicketPage = lazy(() => import("@/features/admin-event/pages/ScanTicketPage"));
 
 const JudgesPage = lazy(() => import("@/features/super-admin/judges/pages/JudgesPage"));
@@ -352,6 +354,10 @@ export const routes = [
           {
             path: ":id/edit",
             element: <EditEventPage />,
+          },
+          {
+            path: ":eventId/halaqah",
+            element: <HalaqahSetupPage />,
           },
 
           {
@@ -651,6 +657,10 @@ export const routes = [
       {
         path: "tickets/:registrationId",
         element: <TicketPage />,
+      },
+      {
+        path: "registrations/:registrationId/halaqah",
+        element: <HalaqahFormPage />,
       },
       {
         path: "payments",
