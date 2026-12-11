@@ -32,7 +32,7 @@ export default function TicketPage() {
 
   const ticket = data?.data;
 
-const isUsed = ticket?.is_scanned === "1";
+const isUsed = ticket?.is_scanned === true || ticket?.is_scanned === 1 || ticket?.is_scanned === "1";
 
 const isSettled =
   ticket?.status_pembayaran === "settlement" ||
@@ -160,7 +160,7 @@ const isSettled =
         >
           <span className="flex items-center gap-2">
             <MessageCircle size={16} /> Gabung grup WhatsApp{" "}
-            {ticket?.halaqah ? "Halaqah" : ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}
+            {ticket?.halaqah ? `${ticket.halaqah.commission?.name || ticket.halaqah.commission} · ${ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}` : ticket.jenis_kelamin === "putri" ? "Putri" : "Putra"}
           </span>
           <span className="text-xs font-medium text-emerald-700">Buka →</span>
         </a>
