@@ -29,9 +29,6 @@ const PublicEventDetailPage = lazy(() =>
 );
 const EventsPage = lazy(() => import("@/features/event/pages/EventsPage"));
 const MyEventsPage = lazy(() => import("@/features/registration/pages/MyEventsPage"));
-const MintaDidaftarkanPage = lazy(() =>
-  import("@/features/institution/pages/MintaDidaftarkanPage")
-);
 const RegistrationDetailPage = lazy(() => import("@/features/registration/pages/RegistrationDetailPage"));
 const LombaRegistrationPage = lazy(() => import("@/features/registration/pages/LombaRegistrationPage"));
 const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"));
@@ -614,7 +611,7 @@ export const routes = [
       },
       {
         path: "minta-didaftarkan",
-        element: <MintaDidaftarkanPage />,
+        element: <Navigate replace to="/participant/events" />,
       },
       {
         path: "kehadiran",

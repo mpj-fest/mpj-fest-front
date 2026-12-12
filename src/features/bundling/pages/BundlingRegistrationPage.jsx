@@ -171,18 +171,10 @@ export default function BundlingRegistrationPage() {
         <div className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
           <p>
             {semuaLembaga.length > 0
-              ? "Pendaftaran lomba dilakukan Admin Pesantren. Hubungi pengelola pesantren Anda — pesannya sudah disiapkan di halaman Minta Didaftarkan."
+              ? "Pendaftaran lomba pesantren dikelola Admin Pesantren. Hubungi pengelola pesantren Anda langsung."
               : "Akun ini belum terhubung ke pesantren mana pun. Hubungi pengelola pesantren untuk mendaftarkan crew lewat NIAM."}
           </p>
 
-          {semuaLembaga.length > 0 && (
-            <Link
-              to="/participant/minta-didaftarkan"
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700"
-            >
-              <ArrowRight className="h-4 w-4" /> Minta Didaftarkan
-            </Link>
-          )}
         </div>
       </div>
     );

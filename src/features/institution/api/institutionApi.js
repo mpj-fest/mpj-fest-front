@@ -28,12 +28,6 @@ export const institutionApi = {
     return res.data;
   },
 
-  // GET /my/institutions/{id}/admin-contact — kontak Admin Pesantren (untuk anggota)
-  adminContact: async (mpjappsId) => {
-    const res = await api.get(`/my/institutions/${mpjappsId}/admin-contact`);
-    return res.data;
-  },
-
   // ── Fase G: akun anggota dikelola Admin Pesantren ──
   provisionAccounts: async (institutionId, memberMpjappsIds) => {
     const res = await api.post("/admin-pesantren/members/accounts", {
