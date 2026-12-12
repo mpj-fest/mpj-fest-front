@@ -19,6 +19,16 @@ test("public and Google requests never inherit a panel session, even without a v
   assert.match(source("api/votingApi.js"), /"\/auth\/google", headerVoting\(\)/);
 });
 
+test("rate-limit failures show a cooldown instead of the genuine no-events empty state", () => {
+  const page = source("features/voting/pages/PublicEventPage.jsx");
+  const rateLimitState = page.indexOf("if (error && !activeEvents.length)");
+  const genuineEmptyState = page.indexOf("if (!activeEvents.length)");
+  assert.ok(rateLimitState >= 0 && rateLimitState < genuineEmptyState);
+  assert.match(page, /Terlalu banyak permintaan/);
+  assert.match(page, /cooldownSeconds/);
+  assert.match(page, /disabled=\{loading \|\| cooldownSeconds > 0\}/);
+});
+
 test("published upcoming and closed contests remain visible, with vote only when open", () => {
   const entries = [
     { id: 1, voting_status: "open", voting: { is_published: true } },

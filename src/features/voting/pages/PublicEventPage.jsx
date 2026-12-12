@@ -33,7 +33,7 @@ export default function PublicEventPage() {
   const navigate = useNavigate();
   const festivalId = "all";
 
-  const { events, loading } = usePublicEvents(festivalId);
+  const { events, loading, error, cooldownSeconds, refetch } = usePublicEvents(festivalId);
 
   const safeEvents = useMemo(
     () => (Array.isArray(events) ? events : []),
@@ -66,6 +66,38 @@ export default function PublicEventPage() {
 
   if (loading) {
     return <LoadingState label="Memuat data…" />;
+  }
+
+  if (error && !activeEvents.length) {
+    const rateLimited = error.status === 429;
+    const retryLabel = cooldownSeconds > 0
+      ? `Coba lagi dalam ${cooldownSeconds} detik`
+      : "Coba muat ulang";
+
+    return (
+      <main className="mx-auto flex min-h-[60vh] w-full max-w-3xl items-center justify-center px-4 py-12">
+        <section role="alert" aria-live="polite" className="w-full rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center shadow-sm sm:p-8">
+          <h1 className="text-xl font-extrabold text-amber-950 sm:text-2xl">
+            {rateLimited ? "Terlalu banyak permintaan" : "Lomba voting belum dapat dimuat"}
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-amber-900 sm:text-base">
+            {rateLimited
+              ? cooldownSeconds > 0
+                ? `Server sedang membatasi permintaan. Silakan coba lagi setelah ${cooldownSeconds} detik.`
+                : "Server sudah membuka kembali permintaan. Silakan muat ulang daftar lomba."
+              : "Daftar lomba gagal dimuat. Periksa koneksi internet lalu coba lagi."}
+          </p>
+          <button
+            type="button"
+            onClick={refetch}
+            disabled={loading || cooldownSeconds > 0}
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-green-800 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {cooldownSeconds > 0 ? retryLabel : "Coba muat ulang"}
+          </button>
+        </section>
+      </main>
+    );
   }
 
   if (!activeEvents.length) {
