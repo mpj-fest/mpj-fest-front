@@ -19,7 +19,7 @@ import {
 import usePublicEvents from "@/hooks/usePublicEvents";
 import useEventLeaderboard from "@/hooks/useEventLeaderboard";
 import EmptyState from "@/components/shared/EmptyState";
-import { formatTanggal } from "@/lib/format";
+import { formatVotingPeriod } from "../formatVotingPeriod";
 import LoadingState from "@/components/shared/LoadingState";
 import HeroWave from "@/components/common/HeroWave";
 
@@ -300,7 +300,7 @@ export default function PublicEventPage() {
                       </div>
 
                       <p className="mt-0.5 truncate text-xs text-slate-600">
-                        {e.kategori || "Event"} • {formatTanggal(e.waktu_mulai)}
+                        Voting: {formatVotingPeriod(e.voting_waktu_buka, e.voting_waktu_tutup) || "jadwal belum tersedia"}
                       </p>
                     </div>
 
