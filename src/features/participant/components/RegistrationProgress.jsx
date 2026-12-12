@@ -291,18 +291,18 @@ export default function RegistrationProgress({
           <p className="text-sm text-emerald-900">
             {isAdminPesantren
               ? "Belum ada event terdaftar. Mulai dari memilih lomba pesantren — satu kali daftar, satu kali bayar."
-              : "Belum ada event terdaftar. Pendaftaran dilakukan Admin Pesantren Anda — kirim permintaan lewat tombol di samping."}
+              : "Belum ada event terdaftar. Lihat kegiatan yang tersedia; pendaftaran pesantren dikelola Admin Pesantren."}
           </p>
 
           <Link
             to={
               isAdminPesantren
                 ? "/participant/bundling"
-                : "/participant/minta-didaftarkan"
+                : "/participant/events"
             }
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
           >
-            {isAdminPesantren ? "Daftar Sekarang" : "Minta Didaftarkan"}
+            {isAdminPesantren ? "Daftar Sekarang" : "Lihat Kegiatan"}
             <ArrowRight size={14} />
           </Link>
         </div>

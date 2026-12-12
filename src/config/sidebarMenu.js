@@ -407,12 +407,6 @@ export const sidebarMenu = {
       icon: Users,
       items: [
         {
-          title: "Minta Didaftarkan",
-          path: "/participant/minta-didaftarkan",
-          icon: Users,
-          requiresAnggota: true,
-        },
-        {
           title: "Daftar Bundling",
           path: "/participant/bundling",
           icon: BadgePercent,
