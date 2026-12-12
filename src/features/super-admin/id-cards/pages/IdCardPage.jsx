@@ -10,6 +10,7 @@ import {
   inisial,
   kartuHtml,
 } from "../lib/cardLayout";
+import { TANPA_REGION, namaRegion, opsiRegion, saringRegion } from "../idCardRegions";
 
 /**
  * ID Card panitia & peserta.
@@ -31,7 +32,7 @@ const esc = (teks) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-function Avatar({ row, tab }) {
+function Avatar({ row }) {
   if (row.photo_url) {
     return (
       <img
@@ -55,6 +56,7 @@ export default function IdCardPage() {
   const [festivalId, setFestivalId] = useState("");
   const [eventId, setEventId] = useState("");
   const [cari, setCari] = useState("");
+  const [region, setRegion] = useState("");
   const [dipilih, setDipilih] = useState([]);
   const inputFoto = useRef(null);
   const [targetFoto, setTargetFoto] = useState(null);
@@ -123,10 +125,11 @@ export default function IdCardPage() {
     return desainLengkap(daftar.find((d) => d.jenis === tab) || null);
   }, [desainData, tab]);
 
+  const regions = useMemo(() => opsiRegion(pesertaData?.data || []), [pesertaData]);
   const rows = useMemo(() => {
     if (tab === "panitia") return panitiaData?.data || [];
-    return pesertaData?.data || [];
-  }, [tab, panitiaData, pesertaData]);
+    return saringRegion(pesertaData?.data || [], region);
+  }, [tab, panitiaData, pesertaData, region]);
 
   const simpanPanitia = useMutation({
     mutationFn: ({ id, divisi, jabatan }) =>
@@ -249,6 +252,7 @@ export default function IdCardPage() {
               type="button"
               onClick={() => {
                 setTab(item.id);
+                setRegion("");
                 setDipilih([]);
               }}
               className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
@@ -270,6 +274,7 @@ export default function IdCardPage() {
               onChange={(e) => {
                 setFestivalId(e.target.value);
                 setEventId("");
+                setRegion("");
                 setDipilih([]);
               }}
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
@@ -291,6 +296,7 @@ export default function IdCardPage() {
               value={eventId}
               onChange={(e) => {
                 setEventId(e.target.value);
+                setRegion("");
                 setDipilih([]);
               }}
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
@@ -304,7 +310,28 @@ export default function IdCardPage() {
             </select>
           </label>
 
-          <label className="text-sm md:col-span-2">
+          {tab === "peserta" && (
+            <label className="text-sm">
+              <span className="mb-1 block font-medium text-slate-700">Regional</span>
+              <select
+                value={region}
+                onChange={(e) => {
+                  setRegion(e.target.value);
+                  setDipilih([]);
+                }}
+                disabled={!eventId}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm disabled:opacity-50"
+              >
+                <option value="">Semua regional</option>
+                {regions.map((name) => (
+                  <option key={name} value={name}>
+                    {name === TANPA_REGION ? "Belum diisi" : name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className={`text-sm ${tab === "panitia" ? "md:col-span-2" : ""}`}>
             <span className="mb-1 block font-medium text-slate-700">Cari nama</span>
             <div className="relative">
               <Search
@@ -313,7 +340,10 @@ export default function IdCardPage() {
               />
               <input
                 value={cari}
-                onChange={(e) => setCari(e.target.value)}
+                onChange={(e) => {
+                  setCari(e.target.value);
+                  setDipilih([]);
+                }}
                 placeholder="Nama peserta / panitia"
                 className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm"
               />
@@ -391,6 +421,7 @@ export default function IdCardPage() {
                   ) : (
                     <>
                       <th className="px-4 py-3">Asal pesantren</th>
+                      <th className="px-4 py-3">Regional</th>
                       <th className="px-4 py-3">Event</th>
                       <th className="px-4 py-3">Barcode</th>
                     </>
@@ -416,7 +447,7 @@ export default function IdCardPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="group relative w-10">
-                        <Avatar row={row} tab={tab} />
+                        <Avatar row={row} />
                         <button
                           type="button"
                           onClick={() => pilihFoto(row)}
@@ -481,6 +512,9 @@ export default function IdCardPage() {
                       <>
                         <td className="px-4 py-3 text-slate-500">
                           {row.lembaga || "-"}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">
+                          {namaRegion(row.region) || "Belum diisi"}
                         </td>
                         <td className="px-4 py-3 text-slate-500">{row.event}</td>
                         <td className="px-4 py-3">
