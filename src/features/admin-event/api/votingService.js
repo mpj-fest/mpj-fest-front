@@ -6,6 +6,13 @@ export const setupVoting = async (eventId, payload) => {
   return data;
 };
 
+export const publishVoting = async (eventId, isPublished) => {
+  const { data } = await api.patch(`/events/${eventId}/voting/publish`, {
+    is_published: isPublished,
+  });
+  return data;
+};
+
 export const resetVotes = async (eventId, payload = {}) => {
   const { data } = await api.post(`/events/${eventId}/voting/reset`, payload);
 
