@@ -35,7 +35,7 @@ export default function VotingSetupPage() {
   const queryClient = useQueryClient();
 
   const { data } = useVoting(eventId);
-  const publication = publicationState(data?.data);
+
   const publishVotingMutation = useMutation({
     mutationFn: (isPublished) => publishVoting(eventId, isPublished),
     onSuccess: (result) => {
@@ -119,6 +119,7 @@ export default function VotingSetupPage() {
     harga_vote: "",
     tampil_hasil: false,
   });
+  const publication = publicationState(data?.data, form, mutation.isPending);
 
   useEffect(() => {
     if (data?.data) {
@@ -320,8 +321,8 @@ export default function VotingSetupPage() {
             </div>
 
             <p className="mt-1 text-xs text-slate-400">
-              Jatah ini SATU kantong untuk seluruh lomba dalam festival — voter
-              tidak mendapat jatah baru saat membuka lomba lain. Vote ke-
+              Jatah gratis ini berlaku per akun Google untuk lomba ini saja;
+              lomba lain memiliki jatah masing-masing. Vote ke-
               {Number(form.batas_voting) + 1} dan seterusnya berbayar (jika
               harga diisi).
             </p>
@@ -359,9 +360,8 @@ export default function VotingSetupPage() {
             />
 
             <p className="mt-2 text-xs text-slate-400">
-              Voter membayar manual (QRIS/rekening) lalu mengunggah bukti —
-              admin menyetujui di halaman Pembayaran sebelum kuota tambahan
-              aktif.
+              Vote tambahan dibayar melalui QRIS online dan dikonfirmasi otomatis
+              setelah pembayaran berhasil.
             </p>
           </div>
 

@@ -89,7 +89,7 @@ export const deleteVotePurchase = async (id) => {
 };
 
 export const getGoogleLoginUrl = async () => {
-  const res = await axiosClient.get("/auth/google");
+  const res = await axiosClient.get("/auth/google", headerVoting());
 
   return res.data;
 };

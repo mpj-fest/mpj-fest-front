@@ -18,11 +18,11 @@ export default function KaryaDetailModal({
   karya,
   onClose,
   onVote,
-  isLoggedIn,
-  isOpen,
   sudahDivote,
   tampilHasil,
   voteLoading,
+  voteDisabled,
+  voteLabel,
   baseUrl,
 }) {
   if (!karya) return null;
@@ -139,7 +139,7 @@ export default function KaryaDetailModal({
           {/* Submit vote */}
           <button
             onClick={() => onVote(karya.id)}
-            disabled={!isLoggedIn || voteLoading || !isOpen}
+            disabled={voteDisabled || voteLoading}
             className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-black transition-colors disabled:cursor-not-allowed ${
               sudahDivote
                 ? "bg-green-100 text-green-800 ring-1 ring-green-600/30"
@@ -148,10 +148,8 @@ export default function KaryaDetailModal({
           >
             {voteLoading ? (
               "Memproses…"
-            ) : !isLoggedIn ? (
-              "Login untuk Vote"
-            ) : !isOpen ? (
-              "Voting Ditutup"
+            ) : voteDisabled ? (
+              voteLabel
             ) : sudahDivote ? (
               "Tambah Vote untuk Karya Ini"
             ) : (

@@ -12,7 +12,6 @@ import {
   Users,
   Lock,
   CalendarX2,
-  VideoOff,
   BarChart3,
 } from "lucide-react";
 
@@ -20,6 +19,7 @@ import usePublicEvents from "@/hooks/usePublicEvents";
 import useEventLeaderboard from "@/hooks/useEventLeaderboard";
 import EmptyState from "@/components/shared/EmptyState";
 import { formatVotingPeriod } from "../formatVotingPeriod";
+import { visibleContests, contestAction } from "../contestState";
 import LoadingState from "@/components/shared/LoadingState";
 import HeroWave from "@/components/common/HeroWave";
 
@@ -41,7 +41,7 @@ export default function PublicEventPage() {
   );
 
   const activeEvents = useMemo(
-    () => (safeEvents || []).filter((e) => e.voting_status === "open"),
+    () => visibleContests(safeEvents),
     [safeEvents],
   );
 
@@ -68,31 +68,19 @@ export default function PublicEventPage() {
     return <LoadingState label="Memuat data…" />;
   }
 
-  if (!safeEvents.length) {
+  if (!activeEvents.length) {
     return (
       <EmptyState
         icon={CalendarX2}
         title="Belum Ada Event Voting"
-        description="Belum ada event yang tersedia untuk voting saat ini. Pantau terus — event baru akan segera hadir!"
+        description="Belum ada lomba voting yang dipublikasikan. Pantau terus — lomba baru akan segera hadir!"
         backTo="/"
         backLabel="Kembali ke Beranda"
       />
     );
   }
 
-  if (!activeEvents.length) {
-    return (
-      <EmptyState
-        icon={VideoOff}
-        title="Voting Belum Dibuka"
-        description="Event sudah tersedia, tapi jendela voting-nya belum aktif. Silakan kembali lagi saat voting dibuka!"
-        backTo="/"
-        backLabel="Kembali ke Beranda"
-      />
-    );
-  }
-
-  const openCount = activeEvents.length;
+  const openCount = activeEvents.filter((e) => e.voting_status === "open").length;
 
   return (
     <>
@@ -114,7 +102,7 @@ export default function PublicEventPage() {
           </h1>
 
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
-            Pilih event aktif dan berikan suara untuk karya favoritmu.
+            Jelajahi lomba yang akan datang, sedang berlangsung, dan sudah selesai.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -148,12 +136,12 @@ export default function PublicEventPage() {
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
 
-            <div className="min-w-0 rounded-lg border border-green-900/12 bg-white px-4 py-2 text-center shadow-sm sm:px-8">
+            <div className="min-w-0 flex-1 rounded-lg border border-green-900/12 bg-white px-4 py-2 text-center shadow-sm sm:flex-none sm:px-8">
               <p className="truncate text-sm font-extrabold text-green-900 sm:text-base">
                 {selectedEvent?.nama}
               </p>
               <p className="text-[11px] font-medium text-green-700">
-                {activeIndex + 1} dari {openCount} event
+                {activeIndex + 1} dari {activeEvents.length} lomba
               </p>
             </div>
 
@@ -263,15 +251,15 @@ export default function PublicEventPage() {
               </h2>
               <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-slate-600">
                 Jumlah suara dan urutan karya disembunyikan sampai panitia membuka hasil
-                voting. Kamu tetap bisa memberi suara.
+                voting. Vote hanya tersedia selama jendela voting berlangsung.
               </p>
             </div>
           )}
 
           {/* ─── DAFTAR EVENT ─── */}
           <div>
-            <h2 className="text-xl font-extrabold text-green-900 sm:text-2xl">Event voting aktif</h2>
-            <p className="mt-1 text-sm text-slate-600">{openCount} event sedang menerima suara.</p>
+            <h2 className="text-xl font-extrabold text-green-900 sm:text-2xl">Lomba voting</h2>
+            <p className="mt-1 text-sm text-slate-600">{activeEvents.length} lomba dipublikasikan · {openCount} sedang menerima suara.</p>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {activeEvents.map((e) => {
@@ -280,39 +268,38 @@ export default function PublicEventPage() {
                 return (
                   <div
                     key={e.id}
-                    className={`flex items-center gap-4 rounded-2xl border bg-white p-4 transition-colors ${
+                    className={`flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border bg-white p-4 transition-colors sm:flex-row sm:items-center sm:gap-4 ${
                       isSelected
                         ? "border-green-600/50 ring-1 ring-green-600/20"
                         : "border-green-900/12 hover:border-green-600/45"
                     }`}
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-700">
+                    <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-700 sm:flex">
                       <Video size={22} aria-hidden="true" />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="truncate font-extrabold text-green-900">{e.nama}</h3>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <h3 className="min-w-0 flex-1 truncate font-extrabold text-green-900">{e.nama}</h3>
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-black text-green-800">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-600" />
-                          LIVE
+                          {e.voting_status === "open" ? "LIVE" : e.voting_status === "upcoming" ? "Akan datang" : "Selesai"}
                         </span>
                       </div>
 
-                      <p className="mt-0.5 truncate text-xs text-slate-600">
+                      <p className="mt-0.5 break-words text-xs text-slate-600">
                         Voting: {formatVotingPeriod(e.voting_waktu_buka, e.voting_waktu_tutup) || "jadwal belum tersedia"}
                       </p>
                     </div>
 
                     <button
                       onClick={() => navigate(`/v/${e.slug}`)}
-                      className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-bold transition ${
+                      className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold transition ${
                         isSelected
                           ? "bg-green-800 text-white hover:bg-green-700"
                           : "border border-green-900/15 text-green-800 hover:bg-green-50"
                       }`}
                     >
-                      <Vote size={16} aria-hidden="true" /> Vote
+                      {e.voting_status === "open" && <Vote size={16} aria-hidden="true" />} {contestAction(e)}
                     </button>
                   </div>
                 );
