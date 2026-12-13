@@ -4,6 +4,18 @@ import { readFileSync } from "node:fs";
 
 const source = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 
+test("button labels stay on one line on phones", () => {
+  const css = source("index.css");
+  assert.match(css, /button,\s*\n\s*\[role="button"\]\s*\{\s*\n\s*white-space: nowrap;/);
+});
+
+test("pagination keeps its controls readable at phone width", () => {
+  const page = source("components/shared/DataTablePagination.jsx");
+  assert.match(page, /whitespace-nowrap text-sm text-slate-600/);
+  assert.match(page, /flex flex-wrap items-center gap-2/);
+  assert.match(page, /w-full text-center text-sm text-slate-600 sm:w-auto sm:text-left/);
+});
+
 test("event card badges never split into two lines", () => {
   const card = source("features/event/components/EventCard.jsx");
   assert.match(card, /flex flex-wrap items-center justify-between gap-2/);
