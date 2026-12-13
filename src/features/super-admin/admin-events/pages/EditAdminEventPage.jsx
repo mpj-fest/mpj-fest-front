@@ -115,8 +115,8 @@ export default function EditAdminEventPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       {/* HEADER */}
       <div className="rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="flex items-start justify-between gap-4">
-          <div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
               <ShieldCheck size={12} />
               Admin Event

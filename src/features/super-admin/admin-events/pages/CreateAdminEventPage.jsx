@@ -287,7 +287,7 @@ const submit = async (e) => {
   </div>
 
   {/* FOOTER */}
-  <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-6">
+  <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
     <button
       type="button"
       onClick={() =>

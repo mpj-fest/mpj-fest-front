@@ -522,7 +522,7 @@ export default function PublicVotingPage() {
                               className="max-h-[420px] w-full object-contain"
                             />
                           ) : (
-                            <div className="flex h-48 w-full flex-col items-center justify-center gap-2 text-green-100/70">
+                            <div className="flex h-48 w-full flex-col items-center justify-center gap-2 pb-12 text-green-100/70">
                               <ImageOff size={38} aria-hidden="true" />
                               <span className="text-xs font-medium">Tanpa cover</span>
                             </div>
@@ -533,7 +533,7 @@ export default function PublicVotingPage() {
                             aria-label={`Lihat detail ${item.judul_karya || nama}`}
                             className="absolute bottom-3 right-3 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-green-900 shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                           >
-                            <Eye size={12} aria-hidden="true" /> Lihat detail
+                            <Eye size={12} aria-hidden="true" /> <span className="hidden sm:inline">Lihat detail</span>
                           </button>
                         </div>
 

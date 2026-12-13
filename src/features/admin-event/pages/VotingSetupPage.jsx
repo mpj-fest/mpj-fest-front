@@ -385,7 +385,7 @@ export default function VotingSetupPage() {
             }`}
           >
             <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 font-semibold text-slate-700">
                   {form.tampil_hasil ? <Eye size={16} /> : <EyeOff size={16} />}
                   Tampilkan Hasil &amp; Peringkat

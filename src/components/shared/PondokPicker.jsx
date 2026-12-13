@@ -54,7 +54,7 @@ export default function PondokPicker({ value, onChange }) {
 
   if (value) {
     return (
-      <div className="mt-3 flex items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
             <Building2 size={18} />
