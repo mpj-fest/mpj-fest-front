@@ -315,7 +315,7 @@ export default function PesertaNonLombaPage() {
       )}
 
       <Link
-        to={`/participant/tickets/${r.registration_id}`}
+        to={`${basis}/tickets/${r.registration_id}`}
         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
       >
         <QrCode size={12} /> Tiket
