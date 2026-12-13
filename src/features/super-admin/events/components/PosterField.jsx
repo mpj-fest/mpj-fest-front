@@ -60,9 +60,9 @@ export default function PosterField({ eventId, posterUrl }) {
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
+    <div className="min-w-0 rounded-3xl border border-slate-200 bg-white p-4 sm:p-6">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
+        <div className="min-w-0 w-full sm:w-auto">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
             Poster Event
           </h2>

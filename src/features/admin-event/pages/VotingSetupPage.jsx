@@ -1,5 +1,6 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
   Sparkles,
@@ -17,6 +18,7 @@ import {
   EyeOff,
   Users,
   Search,
+  BarChart3,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -26,11 +28,26 @@ import { useResetVotes } from "../hooks/useResetVotes";
 import { useEventDetail } from "../hooks/useEventDetail";
 import { useMe } from "../hooks/useMe";
 import { useVoteVoters } from "../hooks/useVoteVoters";
+import { publishVoting } from "../api/votingService";
+import { publicationState } from "../publicationState";
 
 export default function VotingSetupPage() {
   const { eventId } = useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data } = useVoting(eventId);
+
+  const publishVotingMutation = useMutation({
+    mutationFn: (isPublished) => publishVoting(eventId, isPublished),
+    onSuccess: (result) => {
+      toast.success(result?.message || "Status publikasi voting diperbarui.");
+      queryClient.invalidateQueries({ queryKey: ["voting", eventId] });
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      queryClient.invalidateQueries({ queryKey: ["public-voting"] });
+    },
+    onError: (err) => toast.error(err?.response?.data?.message || "Gagal mengubah publikasi voting."),
+  });
 
   const { data: eventData } = useEventDetail(eventId);
 
@@ -104,6 +121,7 @@ export default function VotingSetupPage() {
     harga_vote: "",
     tampil_hasil: false,
   });
+  const publication = publicationState(data?.data, form, mutation.isPending);
 
   useEffect(() => {
     if (data?.data) {
@@ -142,6 +160,16 @@ export default function VotingSetupPage() {
     });
   };
 
+  const handlePublish = () => {
+    if (publication.disabled || publishVotingMutation.isPending) return;
+    const next = !publication.published;
+    const message = next
+      ? "Publikasikan voting ini? Pemilih dapat memberi suara jika jadwal sedang berlangsung."
+      : "Tarik publikasi voting ini? Pemilih tidak bisa memberi suara atau membuat pembayaran vote baru.";
+    if (!window.confirm(message)) return;
+    publishVotingMutation.mutate(next);
+  };
+
   return (
     <div className="space-y-8">
       {/* Hero Header */}
@@ -163,7 +191,7 @@ export default function VotingSetupPage() {
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {publicVotingUrl && (
+            {publicVotingUrl && publication.published && (
               <a
                 href={publicVotingUrl}
                 target="_blank"
@@ -174,6 +202,15 @@ export default function VotingSetupPage() {
                 Buka Halaman Voting
               </a>
             )}
+
+            <button
+              type="button"
+              onClick={() => navigate(`/events/${eventId}/voting-detail`)}
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+            >
+              <BarChart3 size={16} />
+              Detail Voting
+            </button>
 
             {isSuperAdmin && (
               <a
@@ -295,8 +332,8 @@ export default function VotingSetupPage() {
             </div>
 
             <p className="mt-1 text-xs text-slate-400">
-              Jatah ini SATU kantong untuk seluruh lomba dalam festival — voter
-              tidak mendapat jatah baru saat membuka lomba lain. Vote ke-
+              Jatah gratis ini berlaku per akun Google untuk lomba ini saja;
+              lomba lain memiliki jatah masing-masing. Vote ke-
               {Number(form.batas_voting) + 1} dan seterusnya berbayar (jika
               harga diisi).
             </p>
@@ -334,9 +371,8 @@ export default function VotingSetupPage() {
             />
 
             <p className="mt-2 text-xs text-slate-400">
-              Voter membayar manual (QRIS/rekening) lalu mengunggah bukti —
-              admin menyetujui di halaman Pembayaran sebelum kuota tambahan
-              aktif.
+              Vote tambahan dibayar melalui QRIS online dan dikonfirmasi otomatis
+              setelah pembayaran berhasil.
             </p>
           </div>
 
@@ -414,8 +450,32 @@ export default function VotingSetupPage() {
         </div>
       </form>
 
+      <section className={`rounded-3xl border p-6 ${publication.published ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Publikasi Voting</h2>
+            <p className="mt-1 text-sm text-slate-700">
+              {publication.published
+                ? "Sudah dipublikasikan. Vote tetap mengikuti waktu buka dan tutup yang tersimpan."
+                : "Belum dipublikasikan. Lomba tidak muncul di daftar voting publik dan suara baru ditolak."}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Simpan pengaturan jadwal di atas dahulu. Publikasi dilakukan terpisah agar jadwal tidak otomatis membuka vote.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handlePublish}
+            disabled={publication.disabled || publishVotingMutation.isPending}
+            className={`rounded-xl px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 ${publication.published ? "bg-rose-700 hover:bg-rose-800" : "bg-emerald-700 hover:bg-emerald-800"}`}
+          >
+            {publishVotingMutation.isPending ? "Memproses…" : publication.label}
+          </button>
+        </div>
+      </section>
+
       {/* Public Link — dibangun dari domain yang sedang dibuka agar tidak pernah localhost */}
-      {publicVotingUrl && (
+      {publicVotingUrl && publication.published && (
         <div className="rounded-3xl border border-slate-200 bg-white p-6">
           <div className="mb-4 flex items-center gap-2 text-emerald-600 font-semibold">
             <Link size={18} />

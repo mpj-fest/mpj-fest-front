@@ -9,6 +9,7 @@ import {
   payVoteQris,
 } from "@/api/votingApi";
 import PaidVoteThanks from "./PaidVoteThanks";
+import { readPendingPurchase, savePendingPurchase } from "../pendingPurchase";
 
 export default function BuyVoteModal({ open, ...props }) {
   return open ? <BuyVoteCheckout {...props} /> : null;
@@ -25,6 +26,7 @@ function BuyVoteCheckout({
   eventName = "",
   pricePerVote = 0,
   submissionId = null,
+  voterId,
   onVoted,
 }) {
   const { data: paymentConfig, isPending: loadingConfig, isError: configError, refetch: reloadConfig } = useQuery({
@@ -33,14 +35,19 @@ function BuyVoteCheckout({
     gcTime: 0,
   });
 
-  const [qris, setQris] = useState(null);
+  const [qris, setQris] = useState(() => readPendingPurchase(localStorage, slug, voterId));
   const [memuatQris, setMemuatQris] = useState(false);
   const [qtyInput, setQtyInput] = useState("1");
   const [checking, setChecking] = useState(false);
+  const [pollStopped, setPollStopped] = useState(false);
   const poll = useRef(null);
 
   const purchaseId = qris?.purchase_id;
   const pending = Boolean(purchaseId) && qris.status === "pending";
+
+  useEffect(() => {
+    savePendingPurchase(localStorage, slug, voterId, qris);
+  }, [slug, voterId, qris]);
 
   useEffect(() => {
     if (!pending || checking) return;
@@ -51,9 +58,15 @@ function BuyVoteCheckout({
       poll.current.attempts += 1;
       try {
         const result = await cekVoteQris(slug, purchaseId);
-        if (active) setQris((current) => mergeStatus(current, result?.data));
+        if (active) {
+          setQris((current) => mergeStatus(current, result?.data));
+          if (poll.current?.attempts >= 16 && result?.data?.status === "pending") setPollStopped(true);
+        }
       } catch {
-        if (active) setQris((current) => ({ ...current }));
+        if (active) {
+          setQris((current) => ({ ...current }));
+          if (poll.current?.attempts >= 16) setPollStopped(true);
+        }
       }
     }, 8000);
     return () => {
@@ -61,6 +74,9 @@ function BuyVoteCheckout({
       clearTimeout(timer);
     };
   }, [pending, purchaseId, slug, checking, qris]);
+
+  // An elapsed timer cannot silently stop; manual checks remain available.
+  const automaticChecksEnded = pending && pollStopped;
 
   const bisaQrisOnline = Boolean(paymentConfig?.paymenku_aktif);
 
@@ -84,7 +100,9 @@ function BuyVoteCheckout({
     setMemuatQris(true);
     try {
       const res = await payVoteQris(slug, qty, submissionId);
-      setQris(res.data);
+      poll.current = null;
+      setPollStopped(false);
+      setQris({ ...res.data, submission_id: submissionId });
     } catch (err) {
       toast.error(err?.response?.data?.message || "Gagal membuat pembayaran QRIS.");
     } finally {
@@ -177,7 +195,7 @@ function BuyVoteCheckout({
               Gagal memuat pilihan pembayaran. Coba lagi.
             </button>
           )}
-          {bisaQrisOnline && (
+          {(bisaQrisOnline || pending) && (
             <div className="rounded-2xl border border-green-900/12 bg-green-50 p-4">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-green-700 shadow-sm ring-1 ring-green-900/10">
@@ -197,7 +215,7 @@ function BuyVoteCheckout({
               <button
                 type="button"
                 onClick={bayarOnline}
-                disabled={locked || !qtyValid}
+                disabled={locked || !qtyValid || !bisaQrisOnline}
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-green-800 px-4 text-sm font-black text-white transition hover:bg-green-700 disabled:opacity-60"
               >
                 {memuatQris ? "Menyiapkan…" : pending ? "Menunggu pembayaran" : "Bayar Online (QRIS)"}
@@ -205,6 +223,7 @@ function BuyVoteCheckout({
 
               {pending && (
                 <div className="mt-3 flex flex-col items-center gap-1.5 rounded-xl bg-white p-3 text-center">
+                  {automaticChecksEnded && <p role="status" className="text-sm font-semibold text-amber-800">Polling otomatis berhenti. Pembayaran belum terkonfirmasi; gunakan Cek status untuk memeriksa kembali.</p>}
                   {qris.qr_url && <img src={qris.qr_url} alt="QRIS pembayaran vote" className="h-48 w-48 max-w-full object-contain" />}
                   <p className="text-sm text-slate-700">Setelah bayar, kembali ke sini untuk melihat konfirmasinya.</p>
                   {qris.expiration_date && (

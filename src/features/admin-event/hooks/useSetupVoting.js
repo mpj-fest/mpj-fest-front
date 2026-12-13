@@ -1,13 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { setupVoting } from "../api/votingService";
 
 export function useSetupVoting() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ eventId, payload }) => setupVoting(eventId, payload),
 
-    onSuccess: () => {
+    onSuccess: (_result, { eventId }) => {
+      queryClient.invalidateQueries({ queryKey: ["voting", eventId] });
       toast.success("Pengaturan voting berhasil disimpan");
     },
 

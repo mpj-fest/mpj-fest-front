@@ -100,6 +100,7 @@ const PublicVotingPage = lazy(() => import("@/features/voting/pages/PublicVoting
 const OAuthCallbackPage = lazy(() => import("@/oauth/callback"));
 const PublicEventPage = lazy(() => import("@/features/voting/pages/PublicEventPage"));
 const VotingLeaderboardPage = lazy(() => import("@/features/admin-event/pages/VotingLeaderboardPage"));
+const VotingDetailPage = lazy(() => import("@/features/admin-event/pages/VotingDetailPage"));
 const CertificateSetupPage = lazy(() => import("@/features/admin-event/pages/CertificateSetupPage"));
 const CertificatePage = lazy(() => import("@/features/registration/pages/CertificatePage"));
 const CertificatesPage = lazy(() => import("@/features/registration/pages/CertificatesPage"));
@@ -465,8 +466,11 @@ export const routes = [
 
           {
             path: ":eventId/voting",
-
             element: <VotingSetupPage />,
+          },
+          {
+            path: ":eventId/voting-detail",
+            element: <VotingDetailPage />,
           },
           {
             path: ":eventId/leaderboard",

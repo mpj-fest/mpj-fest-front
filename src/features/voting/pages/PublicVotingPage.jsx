@@ -26,6 +26,9 @@ import HeroWave from "@/components/common/HeroWave";
 import BuyVoteModal from "../components/BuyVoteModal";
 import KaryaDetailModal from "../components/KaryaDetailModal";
 import PaidVoteThanks from "../components/PaidVoteThanks";
+import { voteAction } from "../voteAction";
+import { readPendingPurchase } from "../pendingPurchase";
+import { formatVotingPeriod } from "../formatVotingPeriod";
 
 const RANK_BADGE = [
   "bg-secondary text-green-900 ring-1 ring-secondary/40",
@@ -137,7 +140,8 @@ export default function PublicVotingPage() {
   };
 
   const handleVote = async (submissionId) => {
-    if (votedIds.has(submissionId) && sisaKuota === 0 && Number(harga_vote) > 0) {
+    if (!isOpen || !isLoggedIn || (Number(sisaKuota) <= 0 && Number(harga_vote) <= 0)) return;
+    if (Number(sisaKuota) <= 0 && Number(harga_vote) > 0) {
       bukaTopUp(submissionId);
       return;
     }
@@ -173,6 +177,8 @@ export default function PublicVotingPage() {
     event_name,
     submissions = [],
     voting_status,
+    voting_waktu_buka,
+    voting_waktu_tutup,
     harga_vote = 0,
     me = null,
     tampil_hasil: tampilHasil = false,
@@ -235,6 +241,9 @@ export default function PublicVotingPage() {
   const paginatedSubmissions = filteredSubmissions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const sisaKuota = me?.sisa_kuota ?? me?.free_left ?? 0;
+  const voterId = me?.id || me?.user_id || me?.email || me?.user?.id || me?.user?.email;
+  const pendingQris = readPendingPurchase(localStorage, slug, voterId);
+  const voteState = voteAction({ open: isOpen, loggedIn: isLoggedIn, remaining: sisaKuota, price: harga_vote });
 
   return (
     <>
@@ -258,7 +267,7 @@ export default function PublicVotingPage() {
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
-                <Lock size={13} aria-hidden="true" /> Voting ditutup
+                <Lock size={13} aria-hidden="true" /> {voting_status === "upcoming" ? "Voting belum dibuka" : "Voting ditutup"}
               </span>
             )}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
@@ -290,6 +299,9 @@ export default function PublicVotingPage() {
 
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
             Pilih karya favoritmu dan dukung peserta terbaik.
+          </p>
+          <p className="mt-2 text-sm text-white/85">
+            Jadwal voting: {formatVotingPeriod(voting_waktu_buka, voting_waktu_tutup) || "Belum tersedia"}
           </p>
 
           {isLoggedIn && me && (
@@ -380,8 +392,14 @@ export default function PublicVotingPage() {
           {!isOpen && (
             <p className="mt-4 flex items-start gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-800">
               <Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              Voting belum aktif atau sudah ditutup — kamu tetap bisa melihat karya.
+              {voting_status === "upcoming" ? "Voting belum dibuka" : "Voting sudah ditutup"} — kamu tetap bisa melihat karya.
             </p>
+          )}
+
+          {pendingQris && (
+            <button type="button" onClick={() => bukaTopUp(pendingQris.submission_id, harga_vote)} className="mt-4 min-h-11 rounded-xl bg-amber-100 px-4 text-sm font-bold text-amber-900">
+              Pembayaran QRIS menunggu konfirmasi — lihat kembali QRIS dan cek status
+            </button>
           )}
 
           {/* ─── DAFTAR KARYA ─── */}
@@ -556,7 +574,7 @@ export default function PublicVotingPage() {
                               e.stopPropagation();
                               handleVote(item.id);
                             }}
-                            disabled={!isLoggedIn || voteLoading || !isOpen}
+                            disabled={voteState.disabled || voteLoading}
                             className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-black transition-colors disabled:cursor-not-allowed ${
                               isVoted
                                 ? "bg-green-100 text-green-800 ring-1 ring-green-600/30"
@@ -564,13 +582,7 @@ export default function PublicVotingPage() {
                             }`}
                           >
                             <Vote size={15} aria-hidden="true" />
-                            {isVoted
-                              ? "Tambah vote"
-                              : voteLoading
-                                ? "Memproses…"
-                                : !isLoggedIn
-                                  ? "Masuk untuk vote"
-                                  : "Vote karya ini"}
+                            {voteLoading ? "Memproses…" : isVoted && !voteState.disabled ? "Tambah vote" : voteState.label}
                           </button>
                         </div>
                       </div>
@@ -625,11 +637,11 @@ export default function PublicVotingPage() {
         karya={detailKarya}
         onClose={() => setDetailId(null)}
         onVote={handleVote}
-        isLoggedIn={isLoggedIn}
-        isOpen={isOpen}
         sudahDivote={detailKarya ? votedIds.has(detailKarya.id) : false}
         tampilHasil={tampilHasil}
         voteLoading={voteLoading}
+        voteDisabled={voteState.disabled}
+        voteLabel={voteState.label}
         baseUrl={baseUrl}
       />
 
@@ -646,6 +658,7 @@ export default function PublicVotingPage() {
         eventName={event_name}
         pricePerVote={buyPrice}
         submissionId={buyTarget}
+        voterId={voterId}
         onVoted={() => {
           setBuyOpen(false);
           refetch();
