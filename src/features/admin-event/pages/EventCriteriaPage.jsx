@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { useEventCriteria } from "../hooks/useEventCriteria";
 import { saveEventCriteria } from "../api/eventCriteriaApi";
 import LockedAssessmentsPanel from "../components/LockedAssessmentsPanel";
+import AssessmentIntegrityPanel from "../components/AssessmentIntegrityPanel";
 import LoadingState from "@/components/shared/LoadingState";
 
 export default function EventCriteriaPage() {
@@ -411,6 +412,9 @@ export default function EventCriteriaPage() {
           </button>
         </div>
       </div>
+
+      {/* Diagnostik nilai juri: detail hilang / nilai menyimpang */}
+      <AssessmentIntegrityPanel eventId={eventId} />
 
       {/* Fase D: penilaian juri terkunci + buka kunci */}
       <LockedAssessmentsPanel eventId={eventId} />
