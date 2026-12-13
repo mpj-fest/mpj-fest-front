@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { Trophy } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { BarChart3, Trophy } from "lucide-react";
 import { useLeaderboard } from "../hooks/useLeaderboard";
 import LoadingState from "@/components/shared/LoadingState";
 
@@ -39,6 +39,14 @@ export default function VotingLeaderboardPage() {
               Ranking peserta berdasarkan jumlah vote
             </p>
           </div>
+
+          <Link
+            to={`/events/${eventId}/voting-detail`}
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+          >
+            <BarChart3 size={16} />
+            Detail voting
+          </Link>
         </div>
       </div>
 

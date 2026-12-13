@@ -40,3 +40,13 @@ export const getLeaderboard = async (eventId, sort = "votes") => {
 
   return data;
 };
+
+/**
+ * Detail voting untuk pengecekan admin: ringkasan gratis/berbayar, rekap
+ * karya, rekap pemilih beserta karyanya, aktivitas terbaru, dan indikasi.
+ */
+export const getVotingDetail = async (eventId) => {
+  const { data } = await api.get(`/admin-event/events/${eventId}/voting-detail`);
+
+  return data;
+};

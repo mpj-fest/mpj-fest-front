@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -18,6 +18,7 @@ import {
   EyeOff,
   Users,
   Search,
+  BarChart3,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -32,6 +33,7 @@ import { publicationState } from "../publicationState";
 
 export default function VotingSetupPage() {
   const { eventId } = useParams();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { data } = useVoting(eventId);
@@ -200,6 +202,15 @@ export default function VotingSetupPage() {
                 Buka Halaman Voting
               </a>
             )}
+
+            <button
+              type="button"
+              onClick={() => navigate(`/events/${eventId}/voting-detail`)}
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+            >
+              <BarChart3 size={16} />
+              Detail Voting
+            </button>
 
             {isSuperAdmin && (
               <a
