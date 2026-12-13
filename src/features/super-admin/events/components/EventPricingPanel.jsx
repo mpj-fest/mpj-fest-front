@@ -258,7 +258,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
       ) : (
         <>
           <div className="mt-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-800">
                 Gelombang harga
               </h3>
@@ -423,7 +423,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
           </div>
 
           <div className="mt-8 border-t border-slate-100 pt-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-800">
                 Tambahan berbayar (add-on)
               </h3>

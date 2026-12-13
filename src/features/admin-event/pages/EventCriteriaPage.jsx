@@ -358,7 +358,7 @@ export default function EventCriteriaPage() {
 
         {/* Summary */}
         <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-medium text-slate-600">
               Total Bobot
             </span>

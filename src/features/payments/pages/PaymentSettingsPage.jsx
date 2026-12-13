@@ -232,7 +232,7 @@ export default function PaymentSettingsPage() {
       <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
         {/* REKENING */}
         <div>
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25">
                 <Landmark size={17} />
@@ -317,7 +317,7 @@ export default function PaymentSettingsPage() {
 
         {/* MIDTRANS DORMANT SWITCH */}
         <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="font-semibold text-slate-800">
               Aktifkan Midtrans (cadangan)
             </p>
@@ -357,7 +357,7 @@ export default function PaymentSettingsPage() {
           </p>
 
           <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="font-semibold text-slate-800">
                 Buka pengajuan refund
               </p>
@@ -385,7 +385,7 @@ export default function PaymentSettingsPage() {
           </label>
 
           <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="font-semibold text-slate-800">
                 Buka pengajuan cashback
               </p>

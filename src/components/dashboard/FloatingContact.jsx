@@ -86,8 +86,8 @@ export default function FloatingContact() {
             <div className="absolute -top-1.5 right-5 h-3 w-3 rotate-45 border-l border-t border-slate-100 bg-white" />
 
             <div className="absolute bottom-full right-0 mb-3 flex max-h-[min(24rem,45dvh)] w-72 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/15">
-              <div className="flex items-center justify-between bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-4">
-                <div>
+              <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-4">
+                <div className="min-w-0">
                   <p className="text-sm font-black text-white">Butuh Bantuan?</p>
                   <p className="text-xs text-white/90">
                     Hubungi admin via WhatsApp

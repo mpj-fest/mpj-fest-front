@@ -54,7 +54,7 @@ export default function KaryaDetailModal({
       >
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-green-900/10 bg-white/95 px-5 py-4 backdrop-blur sm:px-7">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-[11px] font-black text-green-800 ring-1 ring-green-900/10">
               <Eye size={12} /> Detail Karya
             </span>

@@ -231,8 +231,8 @@ export default function PublicEventDetailPage() {
                       key={addon.id}
                       className="flex items-center justify-between gap-3 py-2 text-sm text-slate-600"
                     >
-                      <span>{addon.nama}</span>
-                      <span className="font-bold text-slate-800">
+                      <span className="min-w-0 break-words">{addon.nama}</span>
+                      <span className="shrink-0 font-bold text-slate-800">
                         {formatRupiah(addon.harga)}
                       </span>
                     </li>
