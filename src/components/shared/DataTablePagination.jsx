@@ -13,8 +13,8 @@ export default function DataTablePagination({
 
   return (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-slate-600">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="whitespace-nowrap text-sm text-slate-600">
           Tampilkan per halaman:
         </span>
         <select
@@ -29,16 +29,16 @@ export default function DataTablePagination({
         </select>
       </div>
 
-      <div className="text-sm text-slate-600">
+      <div className="w-full text-center text-sm text-slate-600 sm:w-auto sm:text-left">
         Menampilkan <strong>{start}</strong> hingga <strong>{end}</strong> dari{" "}
         <strong>{total}</strong> data
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={16} />
           Sebelumnya
@@ -76,7 +76,7 @@ export default function DataTablePagination({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Berikutnya
           <ChevronRight size={16} />

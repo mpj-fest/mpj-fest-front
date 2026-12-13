@@ -173,7 +173,7 @@ export default function AuditLogPage() {
 
       {/* Paginasi */}
       {meta.halaman_total > 1 && (
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">
             Halaman {meta.halaman} dari {meta.halaman_total} · {meta.total} catatan
           </p>

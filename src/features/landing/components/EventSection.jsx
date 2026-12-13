@@ -72,7 +72,7 @@ function CatalogLoader() {
                 <div className="h-3 w-1/2 max-w-52 rounded bg-green-100" />
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-4 border-t border-green-900/10 pt-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-green-900/10 pt-3">
               <div className="h-3 w-24 rounded bg-green-100" />
               <div className="h-10 w-24 rounded-lg bg-green-100" />
             </div>

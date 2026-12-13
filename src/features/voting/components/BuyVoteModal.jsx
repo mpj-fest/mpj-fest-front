@@ -131,7 +131,7 @@ function BuyVoteCheckout({
       <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-6 shadow-2xl sm:rounded-2xl sm:p-8">
         {/* HEADER */}
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-black text-green-800 ring-1 ring-green-900/10">
               <Vote size={12} />
               Vote Berbayar

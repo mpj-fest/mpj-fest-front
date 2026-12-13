@@ -234,7 +234,7 @@ const handleDownload = async () => {
         <div className="relative overflow-hidden rounded-3xl border-slate-200 bg-white/70 backdrop-blur-xl p-4 sm:p-8 border">
           <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full  blur-3xl opacity-30" />
 
-          <div className="flex items-start justify-between relative">
+          <div className="flex flex-wrap items-start justify-between gap-3 relative">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                 <Sparkles size={12} />
@@ -464,7 +464,7 @@ const handleDownload = async () => {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50 to-white p-6 text-lg font-bold">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 to-white p-6 text-lg font-bold">
                   <span>Total transfer</span>
                   <span className="flex items-center gap-3 text-emerald-700">
                     Rp {totalTransfer.toLocaleString("id-ID")}

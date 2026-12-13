@@ -50,8 +50,8 @@ export default function JudgesPage() {
     <div className="space-y-10">
       {/* HEADER */}
       <div className="rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="flex items-start justify-between">
-          <div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700 ring-1 ring-purple-200">
               <Sparkles size={12} />
               Management
