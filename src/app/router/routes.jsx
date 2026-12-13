@@ -295,6 +295,10 @@ export const routes = [
         element: <PesertaNonLombaPage />,
       },
       {
+        path: "tickets/:registrationId",
+        element: <TicketPage />,
+      },
+      {
         path: "festivals",
         children: [
           {
