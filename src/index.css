@@ -708,3 +708,13 @@ section .rounded-\[32px\].border {
     print-color-adjust: exact !important;
   }
 }
+
+/* Label tombol tidak boleh pecah menjadi beberapa baris di layar HP.
+   Baris pembungkus (flex-wrap / flex-col) yang mengatur ruang, bukan
+   memeras teks tombol sampai memanjang ke bawah. */
+@layer base {
+  button,
+  [role="button"] {
+    white-space: nowrap;
+  }
+}
