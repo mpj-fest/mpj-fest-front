@@ -17,6 +17,7 @@ import {
 
 import { masterDataApi } from "../api/masterDataApi";
 import LoadingState from "@/components/shared/LoadingState";
+import TabKeuangan from "../components/TabKeuangan";
 
 const rupiah = (nilai) =>
   new Intl.NumberFormat("id-ID", {
@@ -284,11 +285,12 @@ function TabVote() {
           {voteQuery.isLoading ? (
             <LoadingState label="Memuat data vote…" />
           ) : (
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wide text-slate-500">
                   <th className="py-2.5 pr-4">Pemilih</th>
                   <th className="py-2.5 pr-4">Event</th>
+                  <th className="py-2.5 pr-4">Karya</th>
                   <th className="py-2.5 pr-4 text-right">Gratis</th>
                   <th className="py-2.5 pr-4 text-right">Berbayar</th>
                   <th className="py-2.5 pr-4 text-right">Total</th>
@@ -298,7 +300,7 @@ function TabVote() {
               <tbody className="divide-y divide-slate-50">
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-sm text-slate-500">
+                    <td colSpan={7} className="py-8 text-center text-sm text-slate-500">
                       Tidak ada data vote yang cocok dengan filter.
                     </td>
                   </tr>
@@ -312,6 +314,23 @@ function TabVote() {
                         </div>
                       </td>
                       <td className="py-3 pr-4 text-slate-700">{r.event}</td>
+                      <td className="py-3 pr-4">
+                        {(r.karya || []).length === 0 ? (
+                          <span className="text-xs text-slate-400">-</span>
+                        ) : (
+                          <div className="flex max-w-64 flex-wrap gap-1">
+                            {r.karya.map((k) => (
+                              <span
+                                key={k.id}
+                                className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600"
+                                title={k.judul_karya}
+                              >
+                                {k.judul_karya} · {k.qty}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
                       <td className="py-3 pr-4 text-right font-semibold text-sky-700">{r.gratis}</td>
                       <td className="py-3 pr-4 text-right font-semibold text-amber-700">{r.berbayar}</td>
                       <td className="py-3 pr-4 text-right font-bold text-slate-900">{r.total}</td>
@@ -682,7 +701,7 @@ export default function MasterDataPage() {
             Master Data
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Data vote (gratis & berbayar) dan peserta transportasi lintas event.
+            Data vote (gratis & berbayar), peserta transportasi, dan data keuangan lintas event.
           </p>
         </div>
       </div>
@@ -708,9 +727,22 @@ export default function MasterDataPage() {
         >
           <Bus size={15} /> Data Peserta Transportasi
         </button>
+        <button
+          type="button"
+          onClick={() => setTab("keuangan")}
+          className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition ${
+            tab === "keuangan"
+              ? "bg-emerald-600 text-white"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          <Wallet size={15} /> Data Keuangan
+        </button>
       </div>
 
-      {tab === "vote" ? <TabVote /> : <TabTransport />}
+      {tab === "vote" && <TabVote />}
+      {tab === "transport" && <TabTransport />}
+      {tab === "keuangan" && <TabKeuangan />}
     </div>
   );
 }
