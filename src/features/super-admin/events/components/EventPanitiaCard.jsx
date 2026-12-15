@@ -261,26 +261,24 @@ export default function EventPanitiaCard({ eventId }) {
                 ) : null}
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
-                {orang.kewenangan !== "utama" && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      aksesScan.mutate({
-                        userId: orang.id,
-                        akses: !orang.akses_scan,
-                      })
-                    }
-                    disabled={aksesScan.isPending}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
-                      orang.akses_scan
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <ScanLine size={13} />
-                    {orang.akses_scan ? "Scan aktif" : "Beri akses Scan"}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    aksesScan.mutate({
+                      userId: orang.id,
+                      akses: !orang.akses_scan,
+                    })
+                  }
+                  disabled={aksesScan.isPending}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                    orang.akses_scan
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <ScanLine size={13} />
+                  {orang.akses_scan ? "Scan aktif" : "Beri akses Scan"}
+                </button>
 
               <button
                 onClick={() => lepas.mutate(orang.id)}
