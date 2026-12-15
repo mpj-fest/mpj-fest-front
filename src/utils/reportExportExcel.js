@@ -40,40 +40,53 @@ export const sanitizeSheetName = (nama, fallback = "Sheet", usedNames = new Set(
 export const appendPesertaSheet = (wb, { event, peserta, sheetName, dibuatOleh }) => {
   const lomba = event.jenis === "lomba";
 
-  const rows = peserta.map((p, i) => ({
-    no: i + 1,
-    order: p.order_id || "-",
-    daftar: wib(p.tanggal_daftar),
-    nama: p.peserta || "-",
-    niam: p.niam || "-",
-    jabatan: p.jabatan || "-",
-    jalur: p.jalur || "-",
-    lembaga: p.lembaga || "-",
-    nip: p.nip || "-",
-    kota: p.kota || "-",
-    kecamatan: p.kecamatan || "-",
-    region: p.region || "-",
-    wa: p.whatsapp || "-",
-    email: p.email || "-",
-    pic: p.pic_nama || "-",
-    pic_wa: p.pic_whatsapp || "-",
-    bayar: LABEL_BAYAR[p.status_pembayaran] || p.status_pembayaran || "-",
-    gelombang: p.gelombang || "-",
-    harga_gelombang: p.harga_gelombang || 0,
-    potongan: p.diskon || 0,
-    tagihan: p.tagihan || 0,
-    dibayar: p.nominal || 0,
-    bukti: p.bukti_transfer ? "Ada" : "-",
-    hadir: p.hadir ? "Hadir" : "Belum",
-    waktu_hadir: p.hadir ? wib(p.scanned_at) : "-",
-    sertifikat: p.nomor_sertifikat || "-",
-    karya: p.karya_judul || "-",
-    karya_status: p.karya_status ? LABEL_KARYA[p.karya_status] || p.karya_status : "-",
-    karya_link: p.karya_link || "-",
-    karya_kirim: wib(p.karya_dikirim),
-    juri: p.jumlah_juri || 0,
-    nilai: p.nilai_rata ?? "-",
-  }));
+  const rows = peserta.flatMap((p, i) => {
+    const daftarKarya = Array.isArray(p.karya) && p.karya.length
+      ? p.karya
+      : (p.karya_judul ? [{
+          judul_karya: p.karya_judul,
+          status: p.karya_status,
+          karya_link: p.karya_link,
+          karya_kirim: p.karya_dikirim,
+          jumlah_juri: p.jumlah_juri,
+          nilai_rata: p.nilai_rata,
+        }] : [null]);
+
+    return daftarKarya.map((k) => ({
+      no: i + 1,
+      order: p.order_id || "-",
+      daftar: wib(p.tanggal_daftar),
+      nama: p.peserta || "-",
+      niam: p.niam || "-",
+      jabatan: p.jabatan || "-",
+      jalur: p.jalur || "-",
+      lembaga: p.lembaga || "-",
+      nip: p.nip || "-",
+      kota: p.kota || "-",
+      kecamatan: p.kecamatan || "-",
+      region: p.region || "-",
+      wa: p.whatsapp || "-",
+      email: p.email || "-",
+      pic: p.pic_nama || "-",
+      pic_wa: p.pic_whatsapp || "-",
+      bayar: LABEL_BAYAR[p.status_pembayaran] || p.status_pembayaran || "-",
+      gelombang: p.gelombang || "-",
+      harga_gelombang: p.harga_gelombang || 0,
+      potongan: p.diskon || 0,
+      tagihan: p.tagihan || 0,
+      dibayar: p.nominal || 0,
+      bukti: p.bukti_transfer ? "Ada" : "-",
+      hadir: p.hadir ? "Hadir" : "Belum",
+      waktu_hadir: p.hadir ? wib(p.scanned_at) : "-",
+      sertifikat: p.nomor_sertifikat || "-",
+      karya: k?.judul_karya || "-",
+      karya_status: k?.status ? LABEL_KARYA[k.status] || k.status : "-",
+      karya_link: k?.karya_link || "-",
+      karya_kirim: wib(k?.karya_kirim),
+      juri: k?.jumlah_juri ?? 0,
+      nilai: k?.nilai_rata ?? "-",
+    }));
+  });
 
   const kolomDasar = [
     { header: "No", key: "no", width: 5, align: "center" },

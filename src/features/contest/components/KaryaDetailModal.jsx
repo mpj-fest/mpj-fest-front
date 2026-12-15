@@ -111,10 +111,12 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
                 <span className="text-xl font-bold text-slate-900">
                   {participant.nilai_rata !== null && participant.nilai_rata !== undefined
                     ? participant.nilai_rata
-                    : "Belum dinilai"}
+                    : participant.nilai_sementara !== null && participant.nilai_sementara !== undefined
+                      ? `Sementara ${participant.nilai_sementara}`
+                      : "Belum dinilai"}
                 </span>
                 <span className="text-xs text-slate-500">
-                  ({participant.jumlah_juri || 0} juri)
+                  ({participant.juri_terkunci ?? participant.jumlah_juri ?? 0}/{participant.juri_total ?? participant.jumlah_juri ?? 0} juri)
                 </span>
               </div>
             </div>

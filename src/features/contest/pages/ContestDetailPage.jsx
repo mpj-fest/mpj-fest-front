@@ -57,6 +57,45 @@ const fmtTanggal = (v) =>
 const selectCls =
   "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500";
 
+/** Semua karya milik satu baris peserta (fallback ke field karya utama). */
+const karyaDari = (r) => {
+  if (Array.isArray(r.karya) && r.karya.length) return r.karya;
+  if (!r.submission_id && !r.karya_judul) return [];
+  return [{
+    submission_id: r.submission_id,
+    judul_karya: r.karya_judul,
+    status: r.karya_status,
+    karya_deskripsi: r.karya_deskripsi,
+    karya_link: r.karya_link,
+    karya_link_vote: r.karya_link_vote,
+    karya_kirim: r.karya_kirim,
+    nilai_rata: r.nilai_rata,
+    nilai_sementara: r.nilai_sementara,
+    nilai_final: r.nilai_final,
+    jumlah_juri: r.jumlah_juri,
+    juri_terkunci: r.juri_terkunci,
+    juri_total: r.juri_total,
+  }];
+};
+
+/** Objek peserta + satu karya terpilih untuk KaryaDetailModal. */
+const pilihKarya = (row, karya) => ({
+  ...row,
+  submission_id: karya.submission_id,
+  karya_judul: karya.judul_karya,
+  karya_status: karya.status,
+  karya_deskripsi: karya.karya_deskripsi,
+  karya_link: karya.karya_link,
+  karya_link_vote: karya.karya_link_vote,
+  karya_kirim: karya.karya_kirim,
+  nilai_rata: karya.nilai_rata,
+  nilai_sementara: karya.nilai_sementara,
+  nilai_final: karya.nilai_final,
+  jumlah_juri: karya.jumlah_juri,
+  juri_terkunci: karya.juri_terkunci,
+  juri_total: karya.juri_total,
+});
+
 export default function ContestDetailPage() {
   const { eventId } = useParams();
   const [searchParams] = useSearchParams();
@@ -117,8 +156,10 @@ export default function ContestDetailPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
-      if (q && ![r.peserta, r.karya_judul, r.lembaga, r.email].some((v) => v?.toLowerCase().includes(q))) return false;
-      if (statusKarya === "none" ? r.karya_status : statusKarya !== "all" && r.karya_status !== statusKarya) return false;
+      const karya = karyaDari(r);
+      const teks = [r.peserta, r.karya_judul, r.lembaga, r.email, ...karya.map((k) => k.judul_karya)];
+      if (q && !teks.some((v) => v?.toLowerCase().includes(q))) return false;
+      if (statusKarya === "none" ? karya.length > 0 : statusKarya !== "all" && !karya.some((k) => k.status === statusKarya)) return false;
       if (statusBayar === "lunas" && !["settlement", "success", "free"].includes(r.status_pembayaran)) return false;
       if (statusBayar !== "all" && statusBayar !== "lunas" && r.status_pembayaran !== statusBayar) return false;
       if (lembaga !== "all" && r.lembaga !== lembaga) return false;
@@ -126,16 +167,16 @@ export default function ContestDetailPage() {
     });
   }, [rows, search, statusKarya, statusBayar, lembaga]);
 
-  const stats = useMemo(
-    () => ({
+  const stats = useMemo(() => {
+    const semuaKarya = rows.flatMap((r) => karyaDari(r));
+    return {
       peserta: rows.length,
-      karya: rows.filter((r) => r.karya_status).length,
-      verified: rows.filter((r) => r.karya_status === "verified").length,
-      pending: rows.filter((r) => r.karya_status === "pending").length,
-      rejected: rows.filter((r) => r.karya_status === "rejected").length,
-    }),
-    [rows]
-  );
+      karya: semuaKarya.length,
+      verified: semuaKarya.filter((k) => k.status === "verified").length,
+      pending: semuaKarya.filter((k) => k.status === "pending").length,
+      rejected: semuaKarya.filter((k) => k.status === "rejected").length,
+    };
+  }, [rows]);
 
   const totalPages = Math.ceil(filtered.length / perPage) || 1;
   const currentPage = Math.min(page, totalPages);
@@ -292,29 +333,78 @@ export default function ContestDetailPage() {
                         <td className="px-4 py-3">
                           <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${b.cls}`}>{b.label}</span>
                         </td>
-                        <td className="px-4 py-3 max-w-64">
-                          {r.karya_judul ? (
-                            <>
-                              <div className="font-medium text-slate-800 line-clamp-2">{r.karya_judul}</div>
-                              <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${k?.cls || "bg-slate-100 text-slate-600 ring-slate-200"}`}>
-                                {k?.label || r.karya_status}
-                              </span>
-                            </>
-                          ) : (
+                        <td className="px-4 py-3 max-w-72">
+                          {karyaDari(r).length === 0 ? (
                             <span className="text-xs italic text-slate-400">Belum kirim karya</span>
+                          ) : (
+                            <div className="space-y-2">
+                              {karyaDari(r).map((item) => {
+                                const badge = KARYA[item.status];
+                                return (
+                                  <div key={item.submission_id} className="rounded-xl border border-slate-100 bg-slate-50/60 px-2.5 py-2">
+                                    <div className="font-medium text-slate-800 line-clamp-2">{item.judul_karya}</div>
+                                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                      <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${badge?.cls || "bg-slate-100 text-slate-600 ring-slate-200"}`}>
+                                        {badge?.label || item.status}
+                                      </span>
+                                      <button
+                                        onClick={() => setSelected(pilihKarya(r, item))}
+                                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50"
+                                      >
+                                        <Eye size={11} /> Lihat
+                                      </button>
+                                      {item.status === "verified" && (
+                                        <button
+                                          onClick={() => ubahStatus({ ...r, submission_id: item.submission_id, karya_judul: item.judul_karya }, "pending")}
+                                          disabled={sedangProses === `${item.submission_id}-pending`}
+                                          className="rounded-lg border border-rose-200 px-2 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                                        >
+                                          {sedangProses === `${item.submission_id}-pending` ? "Memproses…" : "Batalkan"}
+                                        </button>
+                                      )}
+                                      {(item.status === "pending" || item.status === "rejected") && (
+                                        <button
+                                          onClick={() => ubahStatus({ ...r, submission_id: item.submission_id, karya_judul: item.judul_karya }, "verified")}
+                                          disabled={sedangProses === `${item.submission_id}-verified`}
+                                          className="rounded-lg border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                                        >
+                                          {sedangProses === `${item.submission_id}-verified` ? "Memproses…" : "Verifikasi"}
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           )}
                         </td>
                         <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">{fmtTanggal(r.karya_kirim)}</td>
                         <td className="px-4 py-3 text-center">
-                          {r.nilai_rata !== null && r.nilai_rata !== undefined ? (
-                            <div className="inline-flex flex-col items-center">
-                              <span className="inline-flex items-center gap-1 font-semibold text-slate-900">
-                                <Star size={13} className="fill-amber-400 text-amber-400" /> {r.nilai_rata}
-                              </span>
-                              <span className="text-[11px] text-slate-400">{r.jumlah_juri} juri</span>
-                            </div>
-                          ) : (
+                          {karyaDari(r).length === 0 ? (
                             <span className="text-xs text-slate-400">-</span>
+                          ) : (
+                            <div className="space-y-1.5">
+                              {karyaDari(r).map((item) => (
+                                <div key={item.submission_id} className="flex flex-col items-center">
+                                  {item.nilai_final && item.nilai_rata !== null && item.nilai_rata !== undefined ? (
+                                    <>
+                                      <span className="inline-flex items-center gap-1 font-semibold text-slate-900">
+                                        <Star size={13} className="fill-amber-400 text-amber-400" /> {item.nilai_rata}
+                                      </span>
+                                      <span className="text-[11px] text-emerald-700">
+                                        {item.juri_terkunci ?? item.jumlah_juri ?? 0}/{item.juri_total ?? 0} juri final
+                                      </span>
+                                    </>
+                                  ) : item.nilai_sementara !== null && item.nilai_sementara !== undefined ? (
+                                    <span className="text-[11px] font-medium text-amber-700">
+                                      Sementara {item.nilai_sementara} ({item.jumlah_juri ?? 0}/{item.juri_total ?? 0} juri)
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs text-slate-400">-</span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
                           )}
                         </td>
                         <td className="px-4 py-3">
