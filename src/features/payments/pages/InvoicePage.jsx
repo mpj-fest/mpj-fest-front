@@ -68,9 +68,8 @@ function BatasBayar({ iso, lunas }) {
       <p>
         {lewat ? (
           <>
-            <b>Batas waktu pembayaran sudah lewat.</b> Segera unggah bukti
-            transfer atau hubungi panitia — pendaftaran yang tidak dilunasi
-            akan dihanguskan dan kuotanya dibebaskan.
+            <b>Batas waktu pembayaran sudah lewat.</b> Aktifkan kembali tagihan
+            ini untuk melanjutkan pembayaran dengan nominal yang sama.
           </>
         ) : (
           <>
@@ -89,7 +88,7 @@ export default function InvoicePage() {
   const [copiedAkun, setCopiedAkun] = useState(null);
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading } = useInvoice(orderId);
+  const { data, isLoading, isError } = useInvoice(orderId);
   const [memisah, setMemisah] = useState(null);
   const [mengaktifkan, setMengaktifkan] = useState(false);
   const queryClient = useQueryClient();
@@ -98,7 +97,25 @@ export default function InvoicePage() {
     return <LoadingState label="Memuat data…" />;
   }
 
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-2xl p-6 text-center" role="alert">
+        <h1 className="text-lg font-semibold">Gagal memuat tagihan</h1>
+        <p className="mt-2 text-slate-600">Terjadi kendala saat mengambil data tagihan. Coba muat ulang halaman.</p>
+      </div>
+    );
+  }
+
   const invoice = data?.data;
+
+  if (!invoice) {
+    return (
+      <div className="mx-auto max-w-2xl p-6 text-center" role="alert">
+        <h1 className="text-lg font-semibold">Tagihan tidak ditemukan</h1>
+        <p className="mt-2 text-slate-600">Periksa tautan tagihan atau hubungi panitia.</p>
+      </div>
+    );
+  }
 
   // QR akses acara hanya muncul saat pembayaran lunas & event NON-LOMBA
   // (server kirim qr_code_raw=null bila tidak memenuhi syarat)
