@@ -278,8 +278,8 @@ export default function PaymentHistoryPage() {
     grup.jumlah += 1;
     grup.semua_status.push(payment.status_pembayaran);
 
-    // Status kartu = status paling maju; lunas hanya bila semua baris lunas.
-    const adaLunas = grup.semua_status.every((s) => ["settlement", "success"].includes(s));
+    // Status kartu mencerminkan baris paling kuat: lunas menang atas verifikasi, lalu hangus.
+    const adaLunas = grup.semua_status.some((s) => ["settlement", "success"].includes(s));
     const adaVerifikasi = grup.semua_status.includes("menunggu_verifikasi");
 
     const adaHangus = grup.semua_status.some((s) => ["expired", "expire"].includes(s));

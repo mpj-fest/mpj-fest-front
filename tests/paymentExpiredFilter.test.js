@@ -13,5 +13,6 @@ test("payments page offers expired status filter", () => {
 });
 
 test("mixed invoices with an expired row appear in expired filter", () => {
-  assert.match(page, /const adaHangus = grup\.semua_status\.some\(\(s\) => \["expired", "expire"\]\.includes\(s\)\);[\s\S]*?grup\.status_pembayaran = adaHangus\s*\? "expired"/);
+  assert.match(page, /const adaLunas = grup\.semua_status\.some\(\(s\) => \["settlement", "success"\]\.includes\(s\)\);/);
+  assert.match(page, /const adaHangus = grup\.semua_status\.some\(\(s\) => \["expired", "expire"\]\.includes\(s\)\);[\s\S]*?grup\.status_pembayaran = adaHangus\s*\? "expired"[\s\S]*?: adaLunas\s*\? "settlement"/);
 });
