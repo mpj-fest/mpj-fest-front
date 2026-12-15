@@ -58,6 +58,7 @@ const addonKosong = () => ({
   aktif: true,
   butuh_tiket: false,
   arah_transport: "",
+  tutup_pada: "",
 });
 
 const payloadTier = (row) => ({
@@ -82,6 +83,8 @@ const payloadAddon = (row) => ({
   // Arah (jemput/pulang/pp) menentukan jumlah QR: PP mendapat dua QR.
   butuh_tiket: Boolean(row.butuh_tiket) || Boolean(row.arah_transport),
   arah_transport: row.arah_transport || null,
+  // Tanggal penutupan penjualan add-on (opsional; kosong = tanpa batas).
+  tutup_pada: row.tutup_pada || null,
 });
 
 /**
@@ -143,6 +146,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
         aktif: Boolean(a.aktif),
         butuh_tiket: Boolean(a.butuh_tiket),
         arah_transport: a.arah_transport || "",
+        tutup_pada: a.tutup_pada ? String(a.tutup_pada).slice(0, 10) : "",
       }))
     );
   }, [data]);
@@ -535,6 +539,21 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                             <option value="pp">Pulang Pergi / PP (2 QR)</option>
                           </select>
                         </label>
+
+                        {(row.butuh_tiket || row.arah_transport) && (
+                          <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                            Tanggal penutupan
+                            <input
+                              type="date"
+                              value={row.tutup_pada || ""}
+                              onChange={(e) =>
+                                ubahAddon(index, "tutup_pada", e.target.value)
+                              }
+                              className="h-9 rounded-lg border border-slate-200 px-2 text-xs"
+                              title="Kosongkan bila add-on tetap dijual tanpa batas tanggal"
+                            />
+                          </label>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">

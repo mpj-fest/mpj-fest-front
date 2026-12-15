@@ -17,6 +17,7 @@ import {
   ScanLine,
   Search,
   Sparkles,
+  Ticket,
   UserCheck,
   Users,
   UserX,
@@ -35,8 +36,18 @@ const arahLabel = (arah) =>
 const TABS = [
   { id: "ringkasan", label: "Ringkasan", icon: Sparkles },
   { id: "pindai", label: "Pindai QR", icon: ScanLine },
+  { id: "tiket", label: "Tiket Dadakan", icon: Ticket },
   { id: "manifest", label: "Manifest", icon: Users },
 ];
+
+const STATUS_TIKET = {
+  settlement: { label: "Lunas", cls: "bg-emerald-50 text-emerald-700" },
+  success: { label: "Lunas", cls: "bg-emerald-50 text-emerald-700" },
+  menunggu_verifikasi: { label: "Menunggu verifikasi", cls: "bg-sky-50 text-sky-700" },
+  pending: { label: "Belum bayar", cls: "bg-amber-50 text-amber-700" },
+  expired: { label: "Kedaluwarsa", cls: "bg-rose-50 text-rose-700" },
+  failed: { label: "Gagal", cls: "bg-rose-50 text-rose-700" },
+};
 
 /** Selisih waktu menuju jadwal berikutnya, dalam bentuk teks ringkas. */
 function hitungSisa(tanggal, jam) {
@@ -80,6 +91,9 @@ export default function DriverPortalPage() {
   const [filter, setFilter] = useState("semua");
   const [kamera, setKamera] = useState(false);
   const [sekarang, setSekarang] = useState(() => Date.now());
+  const [eventTiketId, setEventTiketId] = useState("");
+  const [identitasTiket, setIdentitasTiket] = useState("");
+  const [hasilTiket, setHasilTiket] = useState(null);
   const mengirim = useRef(false);
   const kodRef = useRef(null);
 
@@ -89,6 +103,30 @@ export default function DriverPortalPage() {
   });
 
   const slots = slotsData?.data?.slots || [];
+
+  const { data: ticketEventsData } = useQuery({
+    queryKey: ["driver-ticket-events"],
+    queryFn: async () => (await api.get("/my/driver/ticket-events")).data,
+    enabled: user?.role === "sopir",
+  });
+  const eventsTiket = ticketEventsData?.data || [];
+
+  const {
+    data: walkinData,
+    isFetching: memuatWalkin,
+  } = useQuery({
+    queryKey: ["driver-walkin-tickets"],
+    queryFn: async () => (await api.get("/my/driver/walkin-tickets")).data,
+    enabled: user?.role === "sopir",
+    refetchInterval: 15000,
+  });
+  const walkinTiket = walkinData?.data || [];
+
+  useEffect(() => {
+    if (!eventTiketId && eventsTiket.length === 1) {
+      setEventTiketId(String(eventsTiket[0].id));
+    }
+  }, [eventsTiket, eventTiketId]);
 
   const {
     data: manifestData,
@@ -145,11 +183,10 @@ export default function DriverPortalPage() {
   const persenNaik = total ? Math.round((sudah / total) * 100) : 0;
 
   const scan = useMutation({
-    mutationFn: async ({ qr, override = false }) => {
-      const { data } = await api.post("/tickets/scan", {
-        qr_code: qr,
-        override,
-      });
+    mutationFn: async ({ qr, override = false, sessionId = null }) => {
+      const payload = { qr_code: qr, override };
+      if (sessionId) payload.session_id = sessionId;
+      const { data } = await api.post("/tickets/scan", payload);
       return data;
     },
     onSuccess: (res, vars) => {
@@ -171,6 +208,7 @@ export default function DriverPortalPage() {
       toast.success(res?.message || "Check-in berhasil.");
       setKode("");
       queryClient.invalidateQueries({ queryKey: ["driver-manifest"] });
+      queryClient.invalidateQueries({ queryKey: ["driver-walkin-tickets"] });
     },
     onError: (err, vars) => {
       const pesan =
@@ -180,12 +218,32 @@ export default function DriverPortalPage() {
     },
   });
 
-  const kirim = async (nilai, override = false) => {
+  const buatTiket = useMutation({
+    mutationFn: async () =>
+      (
+        await api.post("/my/driver/walkin-tickets", {
+          event_id: Number(eventTiketId),
+          identitas: identitasTiket.trim(),
+        })
+      ).data,
+    onSuccess: (res) => {
+      setHasilTiket(res?.data || null);
+      setIdentitasTiket("");
+      toast.success(res?.message || "Tiket dadakan dibuat.");
+      queryClient.invalidateQueries({ queryKey: ["driver-walkin-tickets"] });
+    },
+    onError: (err) =>
+      toast.error(
+        err?.response?.data?.message || "Gagal menerbitkan tiket dadakan.",
+      ),
+  });
+
+  const kirim = async (nilai, override = false, sessionId = null) => {
     const qr = String(nilai || "").trim();
     if (!qr || mengirim.current) return;
     mengirim.current = true;
     try {
-      await scan.mutateAsync({ qr, override });
+      await scan.mutateAsync({ qr, override, sessionId });
     } catch {
       // onError menampilkan pesan server.
     } finally {
@@ -195,46 +253,105 @@ export default function DriverPortalPage() {
 
   const kirimDariKamera = useEffectEvent((teks) => kirim(teks));
   const kameraAktif = kamera;
+  // Pindah tab saat kamera terbuka: hentikan kamera agar elemen video tidak hilang.
+  useEffect(() => {
+    if (tab !== "pindai" && kamera) setKamera(false);
+  }, [tab, kamera]);
+
   useEffect(() => {
     if (!kameraAktif) return;
-    let instance;
+    let instance = null;
     let dibatalkan = false;
     let berjalan = false;
     let kodeTerakhir;
-    const berhenti = () => instance.stop().catch(() => {});
+
+    const bersihkan = async () => {
+      try {
+        await instance?.stop();
+      } catch {
+        /* kamera mungkin sudah berhenti */
+      }
+      try {
+        await instance?.clear();
+      } catch {
+        /* elemen mungkin sudah dilepas */
+      }
+      instance = null;
+    };
+
     async function mulai() {
       try {
+        await new Promise((resolve) => requestAnimationFrame(() => resolve()));
         const { Html5Qrcode, Html5QrcodeSupportedFormats } =
           await import("html5-qrcode");
         if (dibatalkan) return;
-        instance = new Html5Qrcode("driver-scanner", {
-          formatsToSupport: [
-            Html5QrcodeSupportedFormats.CODE_128,
-            Html5QrcodeSupportedFormats.QR_CODE,
-          ],
-        });
-        await instance.start(
+        if (!document.getElementById("driver-scanner")) {
+          throw new Error("Elemen kamera belum siap");
+        }
+
+        // Coba beberapa constraint kamera: sebagian browser menolak
+        // objek `ideal` atau kamera belakang, jadi sediakan fallback.
+        const daftarKamera = [
+          { facingMode: "environment" },
           { facingMode: { ideal: "environment" } },
-          { fps: 10 },
-          (teks) => {
-            if (dibatalkan || mengirim.current || teks === kodeTerakhir) return;
-            kodeTerakhir = teks;
-            void kirimDariKamera(teks);
-          },
-          () => {},
-        );
+          { facingMode: "user" },
+        ];
+        let sukses = false;
+        let galatTerakhir;
+        for (const kameraOpsi of daftarKamera) {
+          if (dibatalkan) return;
+          const percobaan = new Html5Qrcode("driver-scanner", {
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.QR_CODE,
+            ],
+          });
+          try {
+            await percobaan.start(
+              kameraOpsi,
+              {
+                fps: 10,
+                qrbox: (w, h) => {
+                  const size = Math.min(w, h, 280);
+                  return { width: size, height: size };
+                },
+                aspectRatio: 1,
+              },
+              (teks) => {
+                if (dibatalkan || mengirim.current || teks === kodeTerakhir) return;
+                kodeTerakhir = teks;
+                void kirimDariKamera(teks);
+              },
+              () => {},
+            );
+            instance = percobaan;
+            sukses = true;
+            break;
+          } catch (err) {
+            galatTerakhir = err;
+            try {
+              await percobaan.clear();
+            } catch {
+              /* bersihkan sisa DOM sebelum mencoba kamera lain */
+            }
+          }
+        }
+        if (!sukses) throw galatTerakhir || new Error("Kamera gagal dibuka");
         berjalan = true;
-        if (dibatalkan) await berhenti();
-      } catch {
+        if (dibatalkan) await bersihkan();
+      } catch (err) {
         if (dibatalkan) return;
-        toast.error("Kamera tidak bisa dibuka. Pakai input kode manual.");
+        console.error("Kamera sopir gagal:", err);
+        toast.error(
+          "Kamera tidak bisa dibuka. Pastikan izin kamera diberikan di pengaturan browser, atau pakai input kode manual.",
+        );
         setKamera(false);
       }
     }
     void mulai();
     return () => {
       dibatalkan = true;
-      if (berjalan) void berhenti();
+      if (berjalan || instance) void bersihkan();
     };
   }, [kameraAktif]);
 
@@ -629,7 +746,7 @@ export default function DriverPortalPage() {
                   {kamera && (
                     <div
                       id="driver-scanner"
-                      className="mt-4 overflow-hidden rounded-2xl bg-black ring-1 ring-slate-900/10"
+                      className="mt-4 min-h-56 overflow-hidden rounded-2xl bg-black ring-1 ring-slate-900/10"
                     />
                   )}
 
@@ -688,6 +805,27 @@ export default function DriverPortalPage() {
                           {hasil.data.slot ? ` · ${hasil.data.slot}` : ""}
                           {hasil.data.event ? ` · ${hasil.data.event}` : ""}
                         </p>
+                      )}
+
+                      {!hasil.ok && Array.isArray(hasil.data?.sessions) && hasil.data.sessions.length > 0 && (
+                        <div className="mt-3">
+                          <p className="text-xs font-bold text-rose-800">
+                            Pilih sesi untuk {hasil.data?.nama_peserta || "peserta"}:
+                          </p>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {hasil.data.sessions.map((sesi) => (
+                              <button
+                                key={sesi.id}
+                                type="button"
+                                onClick={() => kirim(hasil.kode || kode, false, sesi.id)}
+                                disabled={scan.isPending}
+                                className="min-h-9 rounded-lg bg-white px-2.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100 disabled:opacity-60"
+                              >
+                                {sesi.nama}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       )}
 
                       {!hasil.ok && hasil.data?.bisa_override && (
@@ -893,6 +1031,186 @@ export default function DriverPortalPage() {
                     ))
                   )}
                 </ul>
+              </div>
+            )}
+
+            {tab === "tiket" && (
+              <div className="space-y-4">
+                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                      <Ticket size={18} />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-extrabold text-slate-900">
+                        Tiket dadakan
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Untuk peserta yang datang langsung dan ingin membeli tiket.
+                        Terbitkan tiket ke akun MPJ Fest peserta, minta dia
+                        membayar, lalu pindai tiketnya setelah lunas.
+                      </p>
+                    </div>
+                  </div>
+
+                  {eventsTiket.length === 0 ? (
+                    <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                      Belum ada event non-lomba yang ditugaskan ke akun Anda.
+                    </p>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      <label className="block text-xs font-semibold text-slate-600">
+                        Event
+                        <select
+                          value={eventTiketId}
+                          onChange={(e) => setEventTiketId(e.target.value)}
+                          className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                        >
+                          <option value="">— Pilih event —</option>
+                          {eventsTiket.map((ev) => (
+                            <option key={ev.id} value={ev.id}>
+                              {ev.nama}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block text-xs font-semibold text-slate-600">
+                        Email atau NIAM akun MPJ Fest peserta
+                        <input
+                          value={identitasTiket}
+                          onChange={(e) => setIdentitasTiket(e.target.value)}
+                          placeholder="email@contoh.com atau NIAM"
+                          autoComplete="off"
+                          className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm focus-visible:outline-2 focus-visible:outline-emerald-600"
+                        />
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => buatTiket.mutate()}
+                        disabled={
+                          buatTiket.isPending ||
+                          !eventTiketId ||
+                          !identitasTiket.trim()
+                        }
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:opacity-60"
+                      >
+                        <Ticket size={16} />
+                        {buatTiket.isPending
+                          ? "Menerbitkan…"
+                          : "Terbitkan Tiket"}
+                      </button>
+
+                      {hasilTiket && (
+                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                          <p className="font-black">
+                            {hasilTiket.peserta_nama} · {hasilTiket.event}
+                          </p>
+                          <p className="mt-1 text-xs">
+                            Kode:{" "}
+                            <span className="font-mono">{hasilTiket.kode}</span>{" "}
+                            · Invoice:{" "}
+                            <span className="font-mono">
+                              {hasilTiket.order_id}
+                            </span>
+                          </p>
+                          <p className="mt-1 text-xs">
+                            {hasilTiket.lunas
+                              ? "Tiket sudah lunas — siap dipindai."
+                              : "Minta peserta login ke akun MPJ Fest → menu Pembayaran untuk membayar tagihan ini, lalu pindai tiketnya setelah lunas."}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-lg font-extrabold text-slate-900">
+                      Daftar tiket dadakan
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        queryClient.invalidateQueries({
+                          queryKey: ["driver-walkin-tickets"],
+                        })
+                      }
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      <RefreshCw
+                        size={13}
+                        className={memuatWalkin ? "animate-spin" : ""}
+                      />{" "}
+                      Muat ulang
+                    </button>
+                  </div>
+
+                  {walkinTiket.length === 0 ? (
+                    <p className="mt-3 text-sm text-slate-500">
+                      Belum ada tiket dadakan yang diterbitkan.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 divide-y divide-slate-100">
+                      {walkinTiket.map((t) => {
+                        const status = STATUS_TIKET[t.status_pembayaran] || {
+                          label: t.status_pembayaran || "-",
+                          cls: "bg-slate-100 text-slate-600",
+                        };
+
+                        return (
+                          <li key={t.registration_id} className="py-3">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-sm font-bold text-slate-900">
+                                  {t.peserta_nama}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  {t.event || "-"}
+                                  {t.peserta_niam
+                                    ? ` · NIAM ${t.peserta_niam}`
+                                    : ""}
+                                </p>
+                                <p className="mt-0.5 font-mono text-[11px] text-slate-600">
+                                  {t.kode} · {t.order_id}
+                                </p>
+                              </div>
+
+                              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.cls}`}
+                                >
+                                  {status.label}
+                                </span>
+                                {t.sudah_discan ? (
+                                  <span className="text-[11px] font-bold text-emerald-700">
+                                    Sudah dipindai
+                                  </span>
+                                ) : (
+                                  t.lunas && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setTab("pindai");
+                                        kirim(t.kode);
+                                      }}
+                                      disabled={scan.isPending}
+                                      className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-[11px] font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                                    >
+                                      <ScanLine size={12} /> Scan tiket
+                                    </button>
+                                  )
+                                )}
+                              </div>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
               </div>
             )}
           </>
