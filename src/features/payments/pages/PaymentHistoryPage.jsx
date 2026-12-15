@@ -282,12 +282,13 @@ export default function PaymentHistoryPage() {
     const adaLunas = grup.semua_status.every((s) => ["settlement", "success"].includes(s));
     const adaVerifikasi = grup.semua_status.includes("menunggu_verifikasi");
 
-    grup.status_pembayaran = adaLunas
-      ? "settlement"
-      : adaVerifikasi
-        ? "menunggu_verifikasi"
-        : grup.semua_status.some((s) => ["expired", "expire"].includes(s))
-          ? "expired"
+    const adaHangus = grup.semua_status.some((s) => ["expired", "expire"].includes(s));
+    grup.status_pembayaran = adaHangus
+      ? "expired"
+      : adaLunas
+        ? "settlement"
+        : adaVerifikasi
+          ? "menunggu_verifikasi"
           : grup.semua_status.find((s) => urutStatus.includes(s)) || payment.status_pembayaran;
   });
 
@@ -341,6 +342,7 @@ export default function PaymentHistoryPage() {
               ["menunggu_verifikasi", "Menunggu Verifikasi"],
               ["settlement", "Lunas"],
               ["pending", "Menunggu Bayar"],
+              ["expired", "Hangus"],
             ].map(([value, label]) => (
               <button
                 key={value}
