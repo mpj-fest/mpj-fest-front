@@ -30,6 +30,7 @@ import {
   Crown,
   IdCard,
   Bus,
+  Database,
 } from "lucide-react";
 
 /**
@@ -170,6 +171,11 @@ export const sidebarMenu = {
           icon: Crown,
         },
       ],
+    },
+    {
+      title: "Master Data",
+      path: "/super-admin/master-data",
+      icon: Database,
     },
     {
       title: "Cetak & Kartu",

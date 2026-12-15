@@ -34,6 +34,7 @@ const LombaRegistrationPage = lazy(() => import("@/features/registration/pages/L
 const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"));
 const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAttendancePage"));
 const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
+const MasterDataPage = lazy(() => import("@/features/super-admin/master-data/pages/MasterDataPage"));
 const PesantrenAdminsPage = lazy(() => import("@/features/super-admin/pages/PesantrenAdminsPage"));
 const PesertaAccountsPage = lazy(() => import("@/features/super-admin/peserta/pages/PesertaAccountsPage"));
 const SystemStatusPage = lazy(() => import("@/features/super-admin/system-status/pages/SystemStatusPage"));
@@ -240,6 +241,10 @@ export const routes = [
       {
         path: "reports/regional",
         element: <RegionalReportPage />,
+      },
+      {
+        path: "master-data",
+        element: <MasterDataPage />,
       },
       {
         path: "refund-claims",
