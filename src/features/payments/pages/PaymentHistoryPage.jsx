@@ -59,9 +59,11 @@ export default function PaymentHistoryPage() {
     if (selectedFestival !== null || festivals.length === 0) return;
 
     setSelectedFestival(
-      publishedFestival
-        ? String(publishedFestival.id)
-        : "all"
+      user?.role === "super_admin"
+        ? "all"
+        : publishedFestival
+          ? String(publishedFestival.id)
+          : "all"
     );
   }, [
     selectedFestival,

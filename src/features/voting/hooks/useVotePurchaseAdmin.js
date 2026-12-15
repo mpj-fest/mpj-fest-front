@@ -11,6 +11,7 @@ export function useAdminVotePurchases() {
   return useQuery({
     queryKey: ["admin-vote-purchases"],
     queryFn: () => getAdminVotePurchases(),
+    select: (response) => response?.data?.data || [],
   });
 }
 
