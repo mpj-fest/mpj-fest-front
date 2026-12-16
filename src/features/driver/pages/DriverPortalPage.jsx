@@ -92,6 +92,8 @@ export default function DriverPortalPage() {
   const [kamera, setKamera] = useState(false);
   const [sekarang, setSekarang] = useState(() => Date.now());
   const [eventTiketId, setEventTiketId] = useState("");
+  const [addonTiketId, setAddonTiketId] = useState("");
+  const [slotTiket, setSlotTiket] = useState({});
   const [identitasTiket, setIdentitasTiket] = useState("");
   const [hasilTiket, setHasilTiket] = useState(null);
   const mengirim = useRef(false);
@@ -110,6 +112,11 @@ export default function DriverPortalPage() {
     enabled: user?.role === "sopir",
   });
   const eventsTiket = ticketEventsData?.data || [];
+  const eventTiketTerpilih = eventsTiket.find((e) => String(e.id) === String(eventTiketId));
+  const addonsTiket = eventTiketTerpilih?.addons || [];
+  const addonTiketTerpilih = addonsTiket.find((a) => String(a.id) === String(addonTiketId));
+  const arahTiket = addonTiketTerpilih?.arah_list || [];
+  const slotTersedia = addonTiketTerpilih?.slots || {};
 
   const {
     data: walkinData,
@@ -127,6 +134,21 @@ export default function DriverPortalPage() {
       setEventTiketId(String(eventsTiket[0].id));
     }
   }, [eventsTiket, eventTiketId]);
+
+  useEffect(() => {
+    setAddonTiketId("");
+    setSlotTiket({});
+  }, [eventTiketId]);
+
+  useEffect(() => {
+    // Bila tiap arah hanya ada satu jadwal tugas, pilih otomatis.
+    const otomatis = {};
+    (addonTiketTerpilih?.arah_list || []).forEach((arah) => {
+      const daftar = (addonTiketTerpilih?.slots || {})[arah] || [];
+      if (daftar.length === 1) otomatis[arah] = String(daftar[0].id);
+    });
+    setSlotTiket(otomatis);
+  }, [addonTiketId]);
 
   const {
     data: manifestData,
@@ -219,13 +241,20 @@ export default function DriverPortalPage() {
   });
 
   const buatTiket = useMutation({
-    mutationFn: async () =>
-      (
+    mutationFn: async () => {
+      const slots = {};
+      arahTiket.forEach((arah) => {
+        if (slotTiket[arah]) slots[arah] = Number(slotTiket[arah]);
+      });
+      return (
         await api.post("/my/driver/walkin-tickets", {
           event_id: Number(eventTiketId),
+          addon_id: Number(addonTiketId),
           identitas: identitasTiket.trim(),
+          transport_slots: slots,
         })
-      ).data,
+      ).data;
+    },
     onSuccess: (res) => {
       setHasilTiket(res?.data || null);
       setIdentitasTiket("");
@@ -1076,6 +1105,52 @@ export default function DriverPortalPage() {
                       </label>
 
                       <label className="block text-xs font-semibold text-slate-600">
+                        Layanan transport
+                        <select
+                          value={addonTiketId}
+                          onChange={(e) => setAddonTiketId(e.target.value)}
+                          className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                        >
+                          <option value="">— Pilih layanan —</option>
+                          {addonsTiket.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.nama} · Rp{Number(a.harga || 0).toLocaleString("id-ID")}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      {addonTiketTerpilih &&
+                        arahTiket.map((arah) => (
+                          <label
+                            key={arah}
+                            className="block text-xs font-semibold text-slate-600"
+                          >
+                            Jadwal {arah === "pulang" ? "Pulang" : "Jemput"}
+                            <select
+                              value={slotTiket[arah] || ""}
+                              onChange={(e) =>
+                                setSlotTiket((s) => ({
+                                  ...s,
+                                  [arah]: e.target.value,
+                                }))
+                              }
+                              className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                            >
+                              <option value="">— Pilih jadwal —</option>
+                              {(slotTersedia[arah] || []).map((s) => (
+                                <option key={s.id} value={s.id} disabled={s.penuh}>
+                                  {s.tanggal} · {s.jam} WIB ·{" "}
+                                  {s.titik_nama || s.titik_jemput || "-"}
+                                  {s.tujuan ? ` → ${s.tujuan}` : ""}
+                                  {s.penuh ? " (penuh)" : ` (sisa ${s.sisa ?? "-"})`}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        ))}
+
+                      <label className="block text-xs font-semibold text-slate-600">
                         Email atau NIAM akun MPJ Fest peserta
                         <input
                           value={identitasTiket}
@@ -1092,7 +1167,9 @@ export default function DriverPortalPage() {
                         disabled={
                           buatTiket.isPending ||
                           !eventTiketId ||
-                          !identitasTiket.trim()
+                          !addonTiketId ||
+                          !identitasTiket.trim() ||
+                          arahTiket.some((arah) => !slotTiket[arah])
                         }
                         className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:opacity-60"
                       >
@@ -1108,16 +1185,26 @@ export default function DriverPortalPage() {
                             {hasilTiket.peserta_nama} · {hasilTiket.event}
                           </p>
                           <p className="mt-1 text-xs">
-                            Kode:{" "}
-                            <span className="font-mono">{hasilTiket.kode}</span>{" "}
+                            Kode transport:{" "}
+                            <span className="font-mono">
+                              {(hasilTiket.kode_transport || []).join(", ") ||
+                                hasilTiket.kode ||
+                                "-"}
+                            </span>{" "}
                             · Invoice:{" "}
                             <span className="font-mono">
                               {hasilTiket.order_id}
                             </span>
                           </p>
+                          {hasilTiket.addon && (
+                            <p className="mt-0.5 text-xs">
+                              Layanan: {hasilTiket.addon} · Rp
+                              {Number(hasilTiket.total || 0).toLocaleString("id-ID")}
+                            </p>
+                          )}
                           <p className="mt-1 text-xs">
                             {hasilTiket.lunas
-                              ? "Tiket sudah lunas — siap dipindai."
+                              ? "Tiket transport sudah lunas — siap dipindai di manifest."
                               : "Minta peserta login ke akun MPJ Fest → menu Pembayaran untuk membayar tagihan ini, lalu pindai tiketnya setelah lunas."}
                           </p>
                         </div>
