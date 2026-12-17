@@ -27,6 +27,7 @@ import {
 
 import api from "@/lib/axios";
 import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
+import { pilihJadwalOtomatis, walkinReadiness } from "../walkinForm";
 import { useAuthStore } from "@/app/store/authStore";
 import StatCard from "@/components/dashboard/StatCard";
 
@@ -143,14 +144,20 @@ export default function DriverPortalPage() {
   }, [eventTiketId]);
 
   useEffect(() => {
-    // Bila tiap arah hanya ada satu jadwal tugas, pilih otomatis.
-    const otomatis = {};
-    (addonTiketTerpilih?.arah_list || []).forEach((arah) => {
-      const daftar = (addonTiketTerpilih?.slots || {})[arah] || [];
-      if (daftar.length === 1) otomatis[arah] = String(daftar[0].id);
-    });
-    setSlotTiket(otomatis);
+    // Pilih otomatis jadwal pertama yang masih tersedia untuk tiap arah,
+    // supaya sopir tidak tertahan di tombol "Terbitkan Tiket" saat layanan
+    // punya lebih dari satu jadwal.
+    setSlotTiket(pilihJadwalOtomatis(addonTiketTerpilih));
   }, [addonTiketId]);
+
+  const kesiapanTiket = walkinReadiness({
+    eventId: eventTiketId,
+    addonId: addonTiketId,
+    arahList: arahTiket,
+    slotTiket,
+    identitas: identitasTiket,
+    nama: namaTiket,
+  });
 
   const {
     data: manifestData,
@@ -1195,13 +1202,7 @@ export default function DriverPortalPage() {
                       <button
                         type="button"
                         onClick={() => buatTiket.mutate()}
-                        disabled={
-                          buatTiket.isPending ||
-                          !eventTiketId ||
-                          !addonTiketId ||
-                          (!identitasTiket.trim() && !namaTiket.trim()) ||
-                          arahTiket.some((arah) => !slotTiket[arah])
-                        }
+                        disabled={buatTiket.isPending || !kesiapanTiket.siap}
                         className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:opacity-60"
                       >
                         <Ticket size={16} />
@@ -1209,6 +1210,12 @@ export default function DriverPortalPage() {
                           ? "Menerbitkan…"
                           : "Terbitkan Tiket"}
                       </button>
+
+                      {!kesiapanTiket.siap && (
+                        <p className="text-[11px] font-semibold text-amber-700">
+                          Tombol aktif setelah: {kesiapanTiket.kurang.join(", ")}.
+                        </p>
+                      )}
 
                       {hasilTiket && (
                         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
