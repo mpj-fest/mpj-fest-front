@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bus,
   ChevronLeft,
@@ -15,6 +15,8 @@ import {
   Wallet,
 } from "lucide-react";
 
+import api from "@/lib/axios";
+import { toast } from "sonner";
 import { masterDataApi } from "../api/masterDataApi";
 import LoadingState from "@/components/shared/LoadingState";
 import TabKeuangan from "../components/TabKeuangan";
@@ -462,12 +464,28 @@ function TabVote() {
 }
 
 function TabTransport() {
+  const queryClient = useQueryClient();
   const [eventId, setEventId] = useState("");
   const [addonId, setAddonId] = useState("");
   const [status, setStatus] = useState("semua");
   const [q, setQ] = useState("");
   const [cari, setCari] = useState("");
   const [halaman, setHalaman] = useState(1);
+
+  const pilihJadwal = useMutation({
+    mutationFn: async ({ id, slot_id }) =>
+      (
+        await api.post(`/panel/master-data/transport/${id}/slot`, {
+          slot_id: Number(slot_id),
+        })
+      ).data,
+    onSuccess: (res) => {
+      toast.success(res?.message || "Jadwal transport peserta disimpan.");
+      queryClient.invalidateQueries({ queryKey: ["master-data-transport"] });
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.message || "Gagal menyimpan jadwal."),
+  });
 
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["master-data-transport", eventId, addonId, status, cari, halaman],
@@ -641,16 +659,61 @@ function TabTransport() {
                         </span>
                       </td>
                       <td className="py-3 pr-4">
-                        <div className="text-xs font-semibold text-slate-700">
-                          {tanggalIndo(r.tanggal)} · {r.jam || "-"} WIB
-                        </div>
-                        <div className="mt-0.5 flex items-start gap-1 text-[11px] text-slate-500">
-                          <MapPin size={11} className="mt-0.5 shrink-0" />
-                          <span>
-                            {r.titik_nama || r.titik_jemput || "-"}
-                            {r.tujuan ? ` → ${r.tujuan}` : ""}
-                          </span>
-                        </div>
+                        {r.sudah_pilih_jadwal ? (
+                          <>
+                            <div className="text-xs font-semibold text-slate-700">
+                              {tanggalIndo(r.tanggal)} · {r.jam || "-"} WIB
+                            </div>
+                            <div className="mt-0.5 flex items-start gap-1 text-[11px] text-slate-500">
+                              <MapPin size={11} className="mt-0.5 shrink-0" />
+                              <span>
+                                {r.titik_nama || r.titik_jemput || "-"}
+                                {r.tujuan ? ` → ${r.tujuan}` : ""}
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <span className="inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+                              Belum pilih jadwal
+                            </span>
+                            {(() => {
+                              const addon = addons.find(
+                                (a) => String(a.id) === String(r.addon_id)
+                              );
+                              const opsi = (addon?.jadwal || []).filter(
+                                (j) => j.arah === r.arah
+                              );
+                              return opsi.length > 0 ? (
+                                <select
+                                  value=""
+                                  disabled={pilihJadwal.isPending}
+                                  onChange={(e) =>
+                                    e.target.value &&
+                                    pilihJadwal.mutate({
+                                      id: r.id,
+                                      slot_id: e.target.value,
+                                    })
+                                  }
+                                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px]"
+                                >
+                                  <option value="">— Pilihkan jadwal —</option>
+                                  {opsi.map((j) => (
+                                    <option key={j.id} value={j.id} disabled={j.penuh}>
+                                      {tanggalIndo(j.tanggal)} · {j.jam} ·{" "}
+                                      {j.titik || "-"}
+                                      {j.penuh ? " (penuh)" : ""}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <p className="text-[10px] text-slate-400">
+                                  Belum ada jadwal aktif untuk layanan ini.
+                                </p>
+                              );
+                            })()}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3 pr-4 text-xs text-slate-600">
                         {r.telepon ? (
