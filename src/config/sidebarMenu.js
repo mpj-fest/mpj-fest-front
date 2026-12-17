@@ -31,6 +31,7 @@ import {
   IdCard,
   Bus,
   Database,
+  Truck,
 } from "lucide-react";
 
 /**
@@ -176,6 +177,16 @@ export const sidebarMenu = {
       title: "Master Data",
       path: "/super-admin/master-data",
       icon: Database,
+    },
+    {
+      title: "Angkut Barang",
+      path: "/super-admin/logistics",
+      icon: Truck,
+    },
+    {
+      title: "Tiket Offline",
+      path: "/super-admin/offline-tickets",
+      icon: Ticket,
     },
     {
       title: "Cetak & Kartu",

@@ -95,6 +95,8 @@ export default function DriverPortalPage() {
   const [addonTiketId, setAddonTiketId] = useState("");
   const [slotTiket, setSlotTiket] = useState({});
   const [identitasTiket, setIdentitasTiket] = useState("");
+  const [namaTiket, setNamaTiket] = useState("");
+  const [emailTiket, setEmailTiket] = useState("");
   const [hasilTiket, setHasilTiket] = useState(null);
   const mengirim = useRef(false);
   const kodRef = useRef(null);
@@ -246,18 +248,21 @@ export default function DriverPortalPage() {
       arahTiket.forEach((arah) => {
         if (slotTiket[arah]) slots[arah] = Number(slotTiket[arah]);
       });
-      return (
-        await api.post("/my/driver/walkin-tickets", {
-          event_id: Number(eventTiketId),
-          addon_id: Number(addonTiketId),
-          identitas: identitasTiket.trim(),
-          transport_slots: slots,
-        })
-      ).data;
+      const muatan = {
+        event_id: Number(eventTiketId),
+        addon_id: Number(addonTiketId),
+        transport_slots: slots,
+      };
+      if (identitasTiket.trim()) muatan.identitas = identitasTiket.trim();
+      if (namaTiket.trim()) muatan.nama = namaTiket.trim();
+      if (emailTiket.trim()) muatan.email = emailTiket.trim();
+      return (await api.post("/my/driver/walkin-tickets", muatan)).data;
     },
     onSuccess: (res) => {
       setHasilTiket(res?.data || null);
       setIdentitasTiket("");
+      setNamaTiket("");
+      setEmailTiket("");
       toast.success(res?.message || "Tiket dadakan dibuat.");
       queryClient.invalidateQueries({ queryKey: ["driver-walkin-tickets"] });
     },
@@ -1161,6 +1166,32 @@ export default function DriverPortalPage() {
                         />
                       </label>
 
+                      <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-3">
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                          Belum punya akun MPJ Fest? (rombongan liar / ROMLI)
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          Isi nama di bawah — akun dadakan dibuat otomatis beserta email dan sandi.
+                        </p>
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          <input
+                            value={namaTiket}
+                            onChange={(e) => setNamaTiket(e.target.value)}
+                            placeholder="Nama peserta"
+                            autoComplete="off"
+                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                          />
+                          <input
+                            value={emailTiket}
+                            onChange={(e) => setEmailTiket(e.target.value)}
+                            placeholder="Email (opsional, kosong = otomatis)"
+                            autoComplete="off"
+                            type="email"
+                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                          />
+                        </div>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => buatTiket.mutate()}
@@ -1168,7 +1199,7 @@ export default function DriverPortalPage() {
                           buatTiket.isPending ||
                           !eventTiketId ||
                           !addonTiketId ||
-                          !identitasTiket.trim() ||
+                          (!identitasTiket.trim() && !namaTiket.trim()) ||
                           arahTiket.some((arah) => !slotTiket[arah])
                         }
                         className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:opacity-60"
@@ -1207,6 +1238,28 @@ export default function DriverPortalPage() {
                               ? "Tiket transport sudah lunas — siap dipindai di manifest."
                               : "Minta peserta login ke akun MPJ Fest → menu Pembayaran untuk membayar tagihan ini, lalu pindai tiketnya setelah lunas."}
                           </p>
+                          {hasilTiket.akun_dadakan && (
+                            <div className="mt-2 rounded-xl border border-emerald-300 bg-white p-3 text-xs">
+                              <p className="font-black text-emerald-800">
+                                Akun dadakan dibuat
+                              </p>
+                              <p className="mt-1">
+                                Email:{" "}
+                                <span className="font-mono">
+                                  {hasilTiket.akun_dadakan.email}
+                                </span>
+                              </p>
+                              <p>
+                                Sandi:{" "}
+                                <span className="font-mono font-bold">
+                                  {hasilTiket.akun_dadakan.sandi}
+                                </span>
+                              </p>
+                              <p className="mt-1 text-[11px] text-slate-500">
+                                Berikan email + sandi ini ke peserta untuk login ke akun MPJ Fest dan membayar tiket.
+                              </p>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

@@ -35,6 +35,8 @@ const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"
 const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAttendancePage"));
 const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
 const MasterDataPage = lazy(() => import("@/features/super-admin/master-data/pages/MasterDataPage"));
+const LogisticsPage = lazy(() => import("@/features/super-admin/logistics/pages/LogisticsPage"));
+const OfflineTicketsPage = lazy(() => import("@/features/super-admin/offline-tickets/pages/OfflineTicketsPage"));
 const PesantrenAdminsPage = lazy(() => import("@/features/super-admin/pages/PesantrenAdminsPage"));
 const PesertaAccountsPage = lazy(() => import("@/features/super-admin/peserta/pages/PesertaAccountsPage"));
 const SystemStatusPage = lazy(() => import("@/features/super-admin/system-status/pages/SystemStatusPage"));
@@ -245,6 +247,14 @@ export const routes = [
       {
         path: "master-data",
         element: <MasterDataPage />,
+      },
+      {
+        path: "logistics",
+        element: <LogisticsPage />,
+      },
+      {
+        path: "offline-tickets",
+        element: <OfflineTicketsPage />,
       },
       {
         path: "refund-claims",
