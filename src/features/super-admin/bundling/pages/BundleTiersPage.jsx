@@ -216,8 +216,10 @@ export default function BundleTiersPage() {
 
             <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
               Paket dengan cabang tertentu berlaku bila semua lomba yang dipilih
-              peserta termasuk dalam daftar ini. Bila cabang dicentang, jumlah
-              minimal mengikuti jumlah cabang — satu cabang pun boleh didiskon.
+              peserta termasuk dalam daftar ini. Isi Min. lomba sesuai aturan
+              (mis. 3 untuk paket "3 dari 4 cabang"); satu cabang pun boleh
+              didiskon dengan Min. lomba 1. Nilai tidak bisa melebihi jumlah
+              cabang yang dicentang.
             </p>
           </div>
 
