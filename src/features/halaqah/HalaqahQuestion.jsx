@@ -18,6 +18,22 @@ export default function HalaqahQuestion({ question, value, onChange, error }) {
             </label>;
           })}
         </div>
+      ) : question.type === "rating" ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {Array.from({ length: question.maximum ?? 5 }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-label={`Nilai ${n}`}
+              aria-pressed={Number(value) === n}
+              onClick={() => onChange(n)}
+              className={`h-11 w-11 rounded-xl border text-sm font-bold transition ${Number(value) === n ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300"}`}
+            >
+              {n}
+            </button>
+          ))}
+          <span className="ml-1 text-xs text-slate-500">1 = sangat kurang · {question.maximum ?? 5} = sangat baik</span>
+        </div>
       ) : question.type === "paragraph" ? (
         <textarea rows={4} maxLength={5000} className={base} value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Jangan cantumkan identitas pihak yang terlibat dalam persoalan sensitif." />
       ) : <input type="text" maxLength={500} className={base} value={value || ""} onChange={(e) => onChange(e.target.value)} />}

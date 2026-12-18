@@ -1,4 +1,13 @@
 export function answerError(question, value) {
+  if (question.type === "rating") {
+    const max = question.maximum ?? 5;
+    if (question.required && (value === undefined || value === null || value === "")) return "Beri penilaian.";
+    if (value !== undefined && value !== null && value !== "") {
+      const n = Number(value);
+      if (!Number.isInteger(n) || n < 1 || n > max) return `Nilai harus 1–${max}.`;
+    }
+    return null;
+  }
   if (question.type === "multiple") {
     const count = Array.isArray(value) ? value.length : 0;
     if (count < (question.minimum ?? (question.required ? 1 : 0))) return "Pilih lebih banyak jawaban.";

@@ -67,6 +67,8 @@ const TicketPage = lazy(() => import("@/features/ticket/pages/TicketPage"));
 const HalaqahFormPage = lazy(() => import("@/features/halaqah/HalaqahFormPage"));
 const HalaqahSetupPage = lazy(() => import("@/features/halaqah/HalaqahSetupPage"));
 const AccommodationPage = lazy(() => import("@/features/halaqah/AccommodationPage"));
+const EvaluationSetupPage = lazy(() => import("@/features/halaqah/EvaluationSetupPage"));
+const EvaluationFormPage = lazy(() => import("@/features/halaqah/EvaluationFormPage"));
 const ScanTicketPage = lazy(() => import("@/features/admin-event/pages/ScanTicketPage"));
 
 const JudgesPage = lazy(() => import("@/features/super-admin/judges/pages/JudgesPage"));
@@ -381,6 +383,10 @@ export const routes = [
             path: ":eventId/halaqah/accommodation",
             element: <AccommodationPage />,
           },
+          {
+            path: ":eventId/halaqah/evaluation",
+            element: <EvaluationSetupPage />,
+          },
 
           {
             path: ":eventId/transport/:addonId/:slotId",
@@ -686,6 +692,10 @@ export const routes = [
       {
         path: "registrations/:registrationId/halaqah",
         element: <HalaqahFormPage />,
+      },
+      {
+        path: "registrations/:registrationId/halaqah/evaluation",
+        element: <EvaluationFormPage />,
       },
       {
         path: "payments",
