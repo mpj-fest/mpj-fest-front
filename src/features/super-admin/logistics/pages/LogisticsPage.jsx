@@ -106,7 +106,9 @@ export default function LogisticsPage() {
     e.preventDefault();
     if (!form.event_id) return toast.error("Pilih event terlebih dahulu.");
     if (!form.tanggal) return toast.error("Tanggal wajib diisi.");
-    if (!form.lokasi_jemput.trim()) return toast.error("Lokasi jemput wajib diisi.");
+    if (!form.lokasi_jemput.trim()) return toast.error("Link lokasi jemput wajib diisi.");
+    if (!/^https?:\/\//i.test(form.lokasi_jemput.trim()))
+      return toast.error("Lokasi jemput harus berupa tautan Google Maps (diawali https://).");
     if (!form.kebutuhan.trim()) return toast.error("Kebutuhan wajib diisi.");
     simpan.mutate();
   };
@@ -178,15 +180,19 @@ export default function LogisticsPage() {
           </label>
 
           <label className="block text-xs font-semibold text-slate-600">
-            Lokasi jemput
+            Link Google Maps lokasi jemput
             <input
+              type="url"
               value={form.lokasi_jemput}
               onChange={(e) =>
                 setForm({ ...form, lokasi_jemput: e.target.value })
               }
-              placeholder="Contoh: Stasiun Kota Baru"
+              placeholder="https://maps.app.goo.gl/..."
               className={`mt-1 ${KELAS}`}
             />
+            <span className="mt-1 block text-[11px] font-normal text-slate-400">
+              Tempel tautan lokasi dari Google Maps (bukan nama tempat).
+            </span>
           </label>
 
           <label className="block text-xs font-semibold text-slate-600">
@@ -268,8 +274,20 @@ export default function LogisticsPage() {
                       {r.event || "-"} · {r.tanggal}
                       {r.jam ? ` · ${r.jam}` : ""}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-600">
-                      <MapPin size={12} /> {r.lokasi_jemput}
+                    <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-slate-600">
+                      <MapPin size={12} />
+                      {/^https?:\/\//i.test(r.lokasi_jemput || "") ? (
+                        <a
+                          href={r.lokasi_jemput}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-emerald-700 underline"
+                        >
+                          Buka lokasi (Google Maps)
+                        </a>
+                      ) : (
+                        r.lokasi_jemput
+                      )}
                       {r.lokasi_tujuan ? ` → ${r.lokasi_tujuan}` : ""}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-600">

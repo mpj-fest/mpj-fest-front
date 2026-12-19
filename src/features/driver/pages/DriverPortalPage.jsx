@@ -18,6 +18,7 @@ import {
   Search,
   Sparkles,
   Ticket,
+  Truck,
   UserCheck,
   Users,
   UserX,
@@ -39,6 +40,7 @@ const TABS = [
   { id: "pindai", label: "Pindai QR", icon: ScanLine },
   { id: "tiket", label: "Tiket Dadakan", icon: Ticket },
   { id: "manifest", label: "Manifest", icon: Users },
+  { id: "angkut", label: "Angkut Barang", icon: Truck },
 ];
 
 const STATUS_TIKET = {
@@ -131,6 +133,15 @@ export default function DriverPortalPage() {
     refetchInterval: 15000,
   });
   const walkinTiket = walkinData?.data || [];
+
+  // Angkut barang: akun transportasi hanya MELIHAT daftar permintaan panitia.
+  const { data: angkutData, isFetching: memuatAngkut } = useQuery({
+    queryKey: ["driver-logistics"],
+    queryFn: async () => (await api.get("/logistics-requests")).data,
+    enabled: user?.role === "sopir",
+    refetchInterval: 60000,
+  });
+  const angkutRows = angkutData?.data?.rows || [];
 
   useEffect(() => {
     if (!eventTiketId && eventsTiket.length === 1) {
@@ -1072,6 +1083,79 @@ export default function DriverPortalPage() {
                     ))
                   )}
                 </ul>
+              </div>
+            )}
+
+            {tab === "angkut" && (
+              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-slate-900">
+                      Angkut Barang Panitia
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Permintaan pengangkutan barang yang diajukan panitia untuk
+                      jadwal yang Anda layani. Hanya lihat — perubahan status
+                      dilakukan panitia.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      queryClient.invalidateQueries({
+                        queryKey: ["driver-logistics"],
+                      })
+                    }
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <RefreshCw
+                      size={13}
+                      className={memuatAngkut ? "animate-spin" : ""}
+                    />{" "}
+                    Muat ulang
+                  </button>
+                </div>
+
+                {angkutRows.length === 0 ? (
+                  <p className="mt-3 text-sm text-slate-500">
+                    Belum ada permintaan angkut barang.
+                  </p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-slate-100">
+                    {angkutRows.map((r) => (
+                      <li key={r.id} className="py-3">
+                        <p className="text-sm font-bold text-slate-900">
+                          {r.event || "-"} · {r.tanggal}
+                          {r.jam ? ` · ${r.jam} WIB` : ""}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          <MapPin size={12} className="mr-1 inline" />
+                          {/^https?:\/\//i.test(r.lokasi_jemput || "") ? (
+                            <a
+                              href={r.lokasi_jemput}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-semibold text-emerald-700 underline"
+                            >
+                              Buka lokasi (Google Maps)
+                            </a>
+                          ) : (
+                            r.lokasi_jemput
+                          )}
+                          {r.lokasi_tujuan ? ` → ${r.lokasi_tujuan}` : ""}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          {r.kebutuhan}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          {r.jumlah_barang} barang
+                          {r.pemohon ? ` · Diajukan: ${r.pemohon}` : ""} ·{" "}
+                          {r.status}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
 

@@ -329,6 +329,11 @@ export const sidebarMenu = {
       ],
     },
     {
+      title: "Angkut Barang",
+      path: "/admin-event/logistics",
+      icon: Truck,
+    },
+    {
       title: "Laporan",
       icon: BarChart3,
       items: [

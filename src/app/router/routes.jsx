@@ -523,6 +523,10 @@ export const routes = [
         element: <RegionalReportPage />,
       },
       {
+        path: "logistics",
+        element: <LogisticsPage />,
+      },
+      {
         path: "refund-claims",
         element: <RefundClaimsAdminPage />,
       },
