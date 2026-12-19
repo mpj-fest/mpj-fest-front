@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 
 import api from "@/lib/axios";
-import { getEvents } from "../../events/api/eventApi";
 import StatusBadge from "@/features/payments/components/StatusBadge";
 import { arahLabel, downloadPesertaNonLomba, hangus, labelKategori, lunas } from "@/utils/pesertaNonLombaExcel";
 
@@ -76,7 +75,10 @@ export default function PesertaNonLombaPage() {
 
   const { data: eventData, isLoading: loadingEvents, isError: errorEvents, refetch: refetchEvents } = useQuery({
     queryKey: ["events-nonlomba"],
-    queryFn: getEvents,
+    // `/events?semua=1` hanya untuk super_admin; Admin Event ditolak 403
+    // (tercatat 7× di log). `/panel/events` terbuka untuk keduanya dan sudah
+    // dibatasi ke event yang ditugaskan bagi Admin Event.
+    queryFn: async () => (await api.get("/panel/events")).data,
   });
 
   const events = useMemo(

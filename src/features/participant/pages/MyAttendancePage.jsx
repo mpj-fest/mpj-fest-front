@@ -41,7 +41,10 @@ export default function MyAttendancePage() {
 
   const { data: institutionData } = useMyInstitutions();
   const institutions = institutionData?.data || [];
-  const active = institutions[0];
+  // Rekap kehadiran anggota hanya untuk Admin Pesantren. Anggota biasa yang
+  // membuka halaman ini sebelumnya ikut memanggil endpoint rekap dan mendapat
+  // 403 (tercatat 7× di log nginx).
+  const active = institutions.find((i) => i.is_admin_lembaga) || null;
 
   // Admin Pesantren: rekap kehadiran anggota
   const { data: eventData } = useEvents("all");
