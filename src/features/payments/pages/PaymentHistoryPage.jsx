@@ -278,15 +278,18 @@ export default function PaymentHistoryPage() {
     grup.jumlah += 1;
     grup.semua_status.push(payment.status_pembayaran);
 
-    // Status kartu mencerminkan baris paling kuat: lunas menang atas verifikasi, lalu hangus.
+    // Status kartu mencerminkan baris terkuat: lunas menang atas hangus —
+    // dulu hangus dicek lebih dulu, sehingga invoice massal yang sebagian
+    // hangus dan sebagian sudah di-ACC tetap bertuliskan "Hangus" dan panitia
+    // mengira persetujuannya tidak masuk.
     const adaLunas = grup.semua_status.some((s) => ["settlement", "success"].includes(s));
     const adaVerifikasi = grup.semua_status.includes("menunggu_verifikasi");
 
     const adaHangus = grup.semua_status.some((s) => ["expired", "expire"].includes(s));
-    grup.status_pembayaran = adaHangus
-      ? "expired"
-      : adaLunas
-        ? "settlement"
+    grup.status_pembayaran = adaLunas
+      ? "settlement"
+      : adaHangus
+        ? "expired"
         : adaVerifikasi
           ? "menunggu_verifikasi"
           : grup.semua_status.find((s) => urutStatus.includes(s)) || payment.status_pembayaran;
