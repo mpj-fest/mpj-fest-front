@@ -51,7 +51,7 @@ export default function LogisticsPage() {
     catatan: "",
   });
 
-  const { data, isLoading, isFetching, isError } = useQuery({
+  const { data, isLoading, isFetching, isError, error } = useQuery({
     queryKey: ["logistics-requests"],
     queryFn: async () => (await api.get("/logistics-requests")).data,
   });
@@ -136,6 +136,20 @@ export default function LogisticsPage() {
     if (!form.kebutuhan.trim()) return toast.error("Kebutuhan wajib diisi.");
     simpan.mutate();
   };
+
+  // Akun peserta biasa yang belum ditugaskan sebagai panitia event tidak
+  // boleh membuka halaman ini; tampilkan penjelasan, bukan form kosong.
+  if (error?.response?.status === 403) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        <p className="font-bold">Halaman ini khusus panitia event</p>
+        <p className="mt-1">
+          Akun Anda belum terdaftar sebagai panitia pada event mana pun. Minta
+          Super Admin menugaskan akun Anda di menu Panitia Event.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

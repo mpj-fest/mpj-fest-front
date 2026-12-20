@@ -426,6 +426,7 @@ export const sidebarMenu = {
           title: "Angkut Barang",
           path: "/participant/logistics",
           icon: Truck,
+          requiresPanitia: true,
         },
       ],
     },
@@ -481,11 +482,12 @@ export function flattenMenus(menus = []) {
   return menus.flatMap((menu) => (Array.isArray(menu.items) ? menu.items : [menu]));
 }
 
-/** Saring menu sesuai hak pengguna (admin pesantren / anggota MPJ). */
-export function filterMenus(menus = [], isAdminPesantren = false) {
+/** Saring menu sesuai hak pengguna (admin pesantren / anggota MPJ / panitia event). */
+export function filterMenus(menus = [], isAdminPesantren = false, isPanitia = false) {
   const lolos = (menu) =>
     (!menu.requiresAdminPesantren || isAdminPesantren) &&
-    (!menu.requiresAnggota || !isAdminPesantren);
+    (!menu.requiresAnggota || !isAdminPesantren) &&
+    (!menu.requiresPanitia || isPanitia);
 
   return menus
     .map((menu) =>
