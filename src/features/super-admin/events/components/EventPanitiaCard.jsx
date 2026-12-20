@@ -386,6 +386,13 @@ export default function EventPanitiaCard({ eventId }) {
                 </button>
               </div>
 
+              <p className="text-[11px] leading-snug text-slate-500">
+                Satu orang bisa punya dua akun — <b>Admin Pesantren (NIP)</b> dan{" "}
+                <b>Anggota (NIAM)</b>. Tambahkan akun yang benar-benar dipakai
+                login, supaya menu panitia (Angkut Barang, Scan Tiket) muncul di
+                akun itu.
+              </p>
+
               {kandidat.length > 0 && !anggotaNiam && (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
                   <p className="text-xs font-semibold text-amber-900">
@@ -410,10 +417,18 @@ export default function EventPanitiaCard({ eventId }) {
                           <span className="min-w-0">
                             <span className="block truncate font-semibold text-slate-900">
                               {orang.nama}
+                              <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold text-slate-600">
+                                {orang.status_anggota === "admin_pesantren"
+                                  ? "Admin Pesantren"
+                                  : orang.niam
+                                    ? "Anggota"
+                                    : "Akun"}
+                              </span>
                             </span>
                             <span className="block truncate text-slate-600">
-                              {orang.niam ? `NIAM ${orang.niam} · ` : ""}
+                              {orang.nip ? `NIP ${orang.nip} · ` : orang.niam ? `NIAM ${orang.niam} · ` : ""}
                               {orang.email || "-"}
+                              {orang.pesantren ? ` · ${orang.pesantren}` : ""}
                             </span>
                           </span>
                           <span className="shrink-0 font-bold text-emerald-700">
