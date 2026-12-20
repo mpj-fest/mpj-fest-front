@@ -660,6 +660,10 @@ export const routes = [
         path: "scan-tiket",
         element: <ScanTicketPage />,
       },
+      {
+        path: "logistics",
+        element: <LogisticsPage />,
+      },
 
       {
         path: "daftar-lomba/:eventId",

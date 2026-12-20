@@ -422,6 +422,11 @@ export const sidebarMenu = {
           path: "/participant/scan-tiket",
           icon: ScanLine,
         },
+        {
+          title: "Angkut Barang",
+          path: "/participant/logistics",
+          icon: Truck,
+        },
       ],
     },
     {

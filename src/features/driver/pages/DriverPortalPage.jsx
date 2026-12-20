@@ -52,6 +52,20 @@ const STATUS_TIKET = {
   failed: { label: "Gagal", cls: "bg-rose-50 text-rose-700" },
 };
 
+/** "Senin, 22 Desember 2026" — judul hari untuk jadwal angkut barang. */
+function namaHari(iso) {
+  if (!iso || iso === "-") return "Tanpa tanggal";
+  const d = new Date(`${String(iso).slice(0, 10)}T00:00:00+07:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(d);
+}
+
 /** Selisih waktu menuju jadwal berikutnya, dalam bentuk teks ringkas. */
 function hitungSisa(tanggal, jam) {
   if (!tanggal || !jam) return null;
@@ -1121,40 +1135,73 @@ export default function DriverPortalPage() {
                     Belum ada permintaan angkut barang.
                   </p>
                 ) : (
-                  <ul className="mt-3 divide-y divide-slate-100">
-                    {angkutRows.map((r) => (
-                      <li key={r.id} className="py-3">
-                        <p className="text-sm font-bold text-slate-900">
-                          {r.event || "-"} · {r.tanggal}
-                          {r.jam ? ` · ${r.jam} WIB` : ""}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          <MapPin size={12} className="mr-1 inline" />
-                          {/^https?:\/\//i.test(r.lokasi_jemput || "") ? (
-                            <a
-                              href={r.lokasi_jemput}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="font-semibold text-emerald-700 underline"
-                            >
-                              Buka lokasi (Google Maps)
-                            </a>
-                          ) : (
-                            r.lokasi_jemput
-                          )}
-                          {r.lokasi_tujuan ? ` → ${r.lokasi_tujuan}` : ""}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          {r.kebutuhan}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
-                          {r.jumlah_barang} barang
-                          {r.pemohon ? ` · Diajukan: ${r.pemohon}` : ""} ·{" "}
-                          {r.status}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="mt-3 space-y-4">
+                    {(() => {
+                      // Urutkan jadwal: hari paling awal di atas, lalu jam
+                      // berurutan; dikelompokkan per hari.
+                      const terurut = [...angkutRows].sort((a, b) => {
+                        const t = String(a.tanggal || "").localeCompare(
+                          String(b.tanggal || "")
+                        );
+                        if (t !== 0) return t;
+                        return String(a.jam || "99:99").localeCompare(
+                          String(b.jam || "99:99")
+                        );
+                      });
+                      const grup = [];
+                      terurut.forEach((r) => {
+                        const k = r.tanggal || "-";
+                        let g = grup.find((x) => x.k === k);
+                        if (!g) {
+                          g = { k, rows: [] };
+                          grup.push(g);
+                        }
+                        g.rows.push(r);
+                      });
+                      return grup.map((g) => (
+                        <div key={g.k}>
+                          <p className="text-xs font-black uppercase tracking-wide text-emerald-700">
+                            {namaHari(g.k)}
+                          </p>
+                          <ul className="mt-1 divide-y divide-slate-100">
+                            {g.rows.map((r) => (
+                              <li key={r.id} className="py-3">
+                                <p className="text-sm font-bold text-slate-900">
+                                  {r.jam ? `${r.jam} WIB · ` : ""}
+                                  {r.event || "-"}
+                                </p>
+                                <p className="mt-0.5 text-xs text-slate-600">
+                                  <MapPin size={12} className="mr-1 inline" />
+                                  {/^https?:\/\//i.test(r.lokasi_jemput || "") ? (
+                                    <a
+                                      href={r.lokasi_jemput}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="font-semibold text-emerald-700 underline"
+                                    >
+                                      Buka lokasi (Google Maps)
+                                    </a>
+                                  ) : (
+                                    r.lokasi_jemput
+                                  )}
+                                  {r.lokasi_tujuan ? ` → ${r.lokasi_tujuan}` : ""}
+                                </p>
+                                <p className="mt-0.5 text-xs text-slate-600">
+                                  {r.kebutuhan}
+                                </p>
+                                <p className="mt-0.5 text-[11px] text-slate-500">
+                                  {r.jumlah_barang} barang
+                                  {r.divisi ? ` · ${r.divisi}` : ""}
+                                  {r.no_hp_pj ? ` · HP PJ: ${r.no_hp_pj}` : ""}
+                                  {r.pemohon ? ` · Diajukan: ${r.pemohon}` : ""}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ));
+                    })()}
+                  </div>
                 )}
               </div>
             )}

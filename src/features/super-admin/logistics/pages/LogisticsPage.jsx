@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import api from "@/lib/axios";
+import { useAuthStore } from "@/app/store/authStore";
 
 const STATUS = {
   diajukan: "bg-amber-50 text-amber-700",
@@ -36,8 +37,11 @@ const KELAS =
 /** Formulir antar-jemput angkut barang panitia + daftar permintaan. */
 export default function LogisticsPage() {
   const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
   const [form, setForm] = useState({
     event_id: "",
+    divisi: "",
+    no_hp_pj: user?.whatsapp || "",
     tanggal: "",
     jam: "",
     lokasi_jemput: "",
@@ -47,13 +51,28 @@ export default function LogisticsPage() {
     catatan: "",
   });
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: ["logistics-requests"],
     queryFn: async () => (await api.get("/logistics-requests")).data,
   });
 
   const events = data?.data?.events || [];
   const rows = data?.data?.rows || [];
+  const divisiOptions = data?.data?.divisi_options || [];
+  // Cadangan bila event belum punya data divisi panitia.
+  const FALLBACK_DIVISI = [
+    "Div Acara",
+    "Div Konsumsi",
+    "Div Humas",
+    "Div PDD & Kreatif",
+    "Div Sponsorship",
+    "Div Perlengkapan",
+    "Div Transportasi",
+    "Sekretaris",
+  ];
+  const pilihanDivisi = Array.from(
+    new Set([...divisiOptions, ...FALLBACK_DIVISI])
+  );
 
   const segarkan = () =>
     queryClient.invalidateQueries({ queryKey: ["logistics-requests"] });
@@ -105,6 +124,11 @@ export default function LogisticsPage() {
   const kirim = (e) => {
     e.preventDefault();
     if (!form.event_id) return toast.error("Pilih event terlebih dahulu.");
+    if (!form.divisi.trim()) return toast.error("Pilih divisi terlebih dahulu.");
+    if (!form.no_hp_pj.trim())
+      return toast.error("Nomor HP Penanggung Jawab Divisi wajib diisi.");
+    if (!/^(\+?62|0)8[0-9]{7,12}$/.test(form.no_hp_pj.replace(/[\s-]/g, "")))
+      return toast.error("Nomor HP Penanggung Jawab Divisi tidak valid (contoh: 08123456789).");
     if (!form.tanggal) return toast.error("Tanggal wajib diisi.");
     if (!form.lokasi_jemput.trim()) return toast.error("Link lokasi jemput wajib diisi.");
     if (!/^https?:\/\//i.test(form.lokasi_jemput.trim()))
@@ -144,6 +168,37 @@ export default function LogisticsPage() {
                 </option>
               ))}
             </select>
+          </label>
+
+          <label className="block text-xs font-semibold text-slate-600">
+            Divisi
+            <select
+              value={form.divisi}
+              onChange={(e) => setForm({ ...form, divisi: e.target.value })}
+              className={`mt-1 ${KELAS}`}
+            >
+              <option value="">— Pilih divisi —</option>
+              {pilihanDivisi.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block text-xs font-semibold text-slate-600">
+            Nomor HP Penanggung Jawab Divisi
+            <input
+              type="tel"
+              inputMode="tel"
+              value={form.no_hp_pj}
+              onChange={(e) => setForm({ ...form, no_hp_pj: e.target.value })}
+              placeholder="08123456789"
+              className={`mt-1 ${KELAS}`}
+            />
+            <span className="mt-1 block text-[11px] font-normal text-slate-400">
+              Dipakai PJ Transport untuk menghubungi penanggung jawab saat barang dijemput.
+            </span>
           </label>
 
           <label className="block text-xs font-semibold text-slate-600">
@@ -260,6 +315,11 @@ export default function LogisticsPage() {
 
         {isLoading ? (
           <p className="mt-3 text-sm text-slate-500">Memuat…</p>
+        ) : isError ? (
+          <p className="mt-3 text-sm text-rose-700">
+            Halaman ini hanya untuk panitia event (super admin, admin event, atau
+            panitia yang ditugaskan pada event).
+          </p>
         ) : rows.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">
             Belum ada permintaan angkut barang.
@@ -298,6 +358,13 @@ export default function LogisticsPage() {
                       <Clock size={11} /> {r.jumlah_barang} barang
                       {r.pemohon ? ` · ${r.pemohon}` : ""}
                     </p>
+                    {(r.divisi || r.no_hp_pj) && (
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {r.divisi ? `Divisi: ${r.divisi}` : ""}
+                        {r.divisi && r.no_hp_pj ? " · " : ""}
+                        {r.no_hp_pj ? `HP PJ: ${r.no_hp_pj}` : ""}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
