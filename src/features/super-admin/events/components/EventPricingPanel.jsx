@@ -131,6 +131,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
         selesai: keInputLokal(t.selesai),
         urutan: t.urutan ?? "",
         aktif: Boolean(t.aktif),
+        berlaku: Boolean(t.berlaku),
         khusus_anggota: t.khusus_anggota !== false,
         terpakai: t.terpakai ?? 0,
       }))
@@ -382,6 +383,12 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                           />
                           Aktif
                         </label>
+
+                        {row.berlaku && (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            Sedang berlaku
+                          </span>
+                        )}
 
                         <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
                           <input
