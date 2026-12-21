@@ -113,6 +113,7 @@ const CertificatesPage2 = lazy(() => import("@/features/admin-event/pages/Certif
 const CertificatePage2 = lazy(() => import("@/features/admin-event/pages/CertificatePage"));
 
 const BundlingRegistrationPage = lazy(() => import("@/features/bundling/pages/BundlingRegistrationPage"));
+const SarasehanBundlePage = lazy(() => import("@/features/registration/pages/SarasehanBundlePage"));
 const MyRefundClaimsPage = lazy(() => import("@/features/refund/pages/MyRefundClaimsPage"));
 const RefundClaimsAdminPage = lazy(() => import("@/features/refund/pages/RefundClaimsAdminPage"));
 const BundleTiersPage = lazy(() => import("@/features/super-admin/bundling/pages/BundleTiersPage"));
@@ -673,6 +674,11 @@ export const routes = [
       {
         path: "bundling",
         element: <BundlingRegistrationPage />,
+      },
+
+      {
+        path: "paket-sarasehan",
+        element: <SarasehanBundlePage />,
       },
 
       {
