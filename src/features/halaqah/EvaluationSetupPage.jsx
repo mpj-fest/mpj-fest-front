@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import LoadingState from "@/components/shared/LoadingState";
 import { evaluationApi, halaqahError } from "./api";
 import { defaultEvaluationDraft } from "./evaluationDefaults";
+import { downloadRekapEvaluasiXlsx } from "@/utils/halaqahEvaluationExcel";
 
 const kinds = { rating: "Skala nilai", single: "Pilihan tunggal", multiple: "Kotak centang", short: "Jawaban pendek", paragraph: "Paragraf" };
 const field = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none";
@@ -16,6 +17,7 @@ export default function EvaluationSetupPage() {
   const [settings, setSettings] = useState(null);
   const [draft, setDraft] = useState(null);
   const [showRekap, setShowRekap] = useState(false);
+  const [mengunduh, setMengunduh] = useState(false);
 
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["halaqah-evaluation-config", eventId],
@@ -129,7 +131,28 @@ export default function EvaluationSetupPage() {
           <h2 className="text-xl font-bold">Rekap jawaban</h2>
           <p className="mt-1 text-sm text-slate-600">Total jawaban masuk: {data.responses ?? 0}</p>
         </div>
-        <button onClick={() => setShowRekap(!showRekap)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">{showRekap ? "Tutup rekap" : "Tampilkan rekap"}</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => setShowRekap(!showRekap)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">{showRekap ? "Tutup rekap" : "Tampilkan rekap"}</button>
+          {showRekap && rekap?.ringkasan?.length > 0 && (
+            <button
+              onClick={async () => {
+                setMengunduh(true);
+                try {
+                  await downloadRekapEvaluasiXlsx({ rekap, eventName: `Event ${eventId}` });
+                  toast.success("Rekap evaluasi diunduh sebagai Excel.");
+                } catch (e) {
+                  toast.error("Gagal menyiapkan Excel: " + (e?.message || "coba lagi"));
+                } finally {
+                  setMengunduh(false);
+                }
+              }}
+              disabled={mengunduh}
+              className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {mengunduh ? "Menyiapkan Excel…" : "Unduh Excel (.xlsx)"}
+            </button>
+          )}
+        </div>
       </div>
 
       {showRekap && (rekapLoading ? <p className="mt-4 text-sm text-slate-500">Memuat rekap…</p> : !rekap?.ringkasan?.length ? <p className="mt-4 text-sm text-slate-500">Belum ada jawaban.</p> : <div className="mt-4 space-y-4">

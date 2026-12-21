@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Loader2 } from "lucide-react";
+import { BarChart3, Download, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 import api from "@/lib/axios";
 import { evaluationApi, halaqahError } from "./api";
+import { downloadRekapEvaluasiXlsx } from "@/utils/halaqahEvaluationExcel";
 
 /**
  * Rekap hasil Kuesioner Evaluasi Halaqah untuk PANITIA event.
@@ -14,6 +16,7 @@ import { evaluationApi, halaqahError } from "./api";
  */
 export default function RekapEvaluasiPage() {
   const [eventId, setEventId] = useState("");
+  const [mengunduh, setMengunduh] = useState(false);
 
   const { data: events = [], isLoading: memuatEvent } = useQuery({
     queryKey: ["panitia-events"],
@@ -27,6 +30,24 @@ export default function RekapEvaluasiPage() {
     enabled: Boolean(eventId),
     retry: false,
   });
+
+  const eventTerpilih = events.find((ev) => String(ev.id) === String(eventId));
+
+  const unduhExcel = async () => {
+    if (!rekap) return;
+    setMengunduh(true);
+    try {
+      await downloadRekapEvaluasiXlsx({
+        rekap,
+        eventName: eventTerpilih?.nama,
+      });
+      toast.success("Rekap evaluasi diunduh sebagai Excel.");
+    } catch (e) {
+      toast.error("Gagal menyiapkan Excel: " + (e?.message || "coba lagi"));
+    } finally {
+      setMengunduh(false);
+    }
+  };
 
   return (
     <main className="mx-auto max-w-4xl space-y-5 pb-16">
@@ -85,10 +106,21 @@ export default function RekapEvaluasiPage() {
       {rekap && !isFetching && (
         <section className="space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-sm font-semibold text-slate-800">
-              {rekap.total_responses} jawaban · versi form{" "}
-              {rekap.form_version ?? "-"}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-slate-800">
+                {rekap.total_responses} jawaban · versi form{" "}
+                {rekap.form_version ?? "-"}
+              </p>
+              <button
+                type="button"
+                onClick={unduhExcel}
+                disabled={mengunduh}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+              >
+                <Download size={15} />
+                {mengunduh ? "Menyiapkan Excel…" : "Unduh Excel (.xlsx)"}
+              </button>
+            </div>
           </div>
 
           {!rekap.ringkasan?.length ? (

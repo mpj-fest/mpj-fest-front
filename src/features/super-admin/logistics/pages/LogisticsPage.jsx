@@ -68,6 +68,7 @@ export default function LogisticsPage() {
     "Div Sponsorship",
     "Div Perlengkapan",
     "Div Transportasi",
+    "Div Merchandise",
     "Sekretaris",
   ];
   const pilihanDivisi = Array.from(
