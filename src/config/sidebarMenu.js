@@ -274,6 +274,11 @@ export const sidebarMenu = {
           path: "/admin-event/submissions",
           icon: FileUp,
         },
+        {
+          title: "Rekap Evaluasi Halaqah",
+          path: "/admin-event/rekap-evaluasi",
+          icon: BarChart3,
+        },
       ],
     },
     {
@@ -426,6 +431,12 @@ export const sidebarMenu = {
           title: "Angkut Barang",
           path: "/participant/logistics",
           icon: Truck,
+          requiresPanitia: true,
+        },
+        {
+          title: "Rekap Evaluasi Halaqah",
+          path: "/participant/rekap-evaluasi",
+          icon: BarChart3,
           requiresPanitia: true,
         },
       ],

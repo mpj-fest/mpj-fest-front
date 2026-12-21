@@ -68,6 +68,7 @@ const HalaqahFormPage = lazy(() => import("@/features/halaqah/HalaqahFormPage"))
 const HalaqahSetupPage = lazy(() => import("@/features/halaqah/HalaqahSetupPage"));
 const AccommodationPage = lazy(() => import("@/features/halaqah/AccommodationPage"));
 const EvaluationSetupPage = lazy(() => import("@/features/halaqah/EvaluationSetupPage"));
+const RekapEvaluasiPage = lazy(() => import("@/features/halaqah/RekapEvaluasiPage"));
 const EvaluationFormPage = lazy(() => import("@/features/halaqah/EvaluationFormPage"));
 const ScanTicketPage = lazy(() => import("@/features/admin-event/pages/ScanTicketPage"));
 
@@ -528,6 +529,10 @@ export const routes = [
         element: <LogisticsPage />,
       },
       {
+        path: "rekap-evaluasi",
+        element: <RekapEvaluasiPage />,
+      },
+      {
         path: "refund-claims",
         element: <RefundClaimsAdminPage />,
       },
@@ -664,6 +669,10 @@ export const routes = [
       {
         path: "logistics",
         element: <LogisticsPage />,
+      },
+      {
+        path: "rekap-evaluasi",
+        element: <RekapEvaluasiPage />,
       },
 
       {
