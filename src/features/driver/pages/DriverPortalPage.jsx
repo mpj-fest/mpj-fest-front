@@ -43,6 +43,16 @@ const TABS = [
   { id: "angkut", label: "Angkut Barang", icon: Truck },
 ];
 
+// Status permintaan angkut barang — diubah PJ Transport (akun sopir) dari
+// dashboard sopir lewat dropdown.
+const STATUS_ANGKUT = {
+  diajukan: "Diajukan",
+  dijadwalkan: "Dijadwalkan",
+  diantar: "Diantar",
+  selesai: "Selesai",
+  dibatalkan: "Dibatalkan",
+};
+
 const STATUS_TIKET = {
   settlement: { label: "Lunas", cls: "bg-emerald-50 text-emerald-700" },
   success: { label: "Lunas", cls: "bg-emerald-50 text-emerald-700" },
@@ -156,6 +166,20 @@ export default function DriverPortalPage() {
     refetchInterval: 60000,
   });
   const angkutRows = angkutData?.data?.rows || [];
+
+  // PJ Transport (sopir) memperbarui status permintaan angkut barang.
+  const ubahStatusAngkut = useMutation({
+    mutationFn: async ({ id, status }) =>
+      (await api.patch(`/logistics-requests/${id}/status`, { status })).data,
+    onSuccess: () => {
+      toast.success("Status angkut barang diperbarui.");
+      queryClient.invalidateQueries({ queryKey: ["driver-logistics"] });
+    },
+    onError: (err) =>
+      toast.error(
+        err?.response?.data?.message || "Gagal memperbarui status angkut barang."
+      ),
+  });
 
   useEffect(() => {
     if (!eventTiketId && eventsTiket.length === 1) {
@@ -1109,8 +1133,8 @@ export default function DriverPortalPage() {
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-500">
                       Permintaan pengangkutan barang yang diajukan panitia untuk
-                      jadwal yang Anda layani. Hanya lihat — perubahan status
-                      dilakukan panitia.
+                      jadwal yang Anda layani. Perbarui statusnya dari daftar
+                      ini agar panitia tahu perkembangan angkutan.
                     </p>
                   </div>
                   <button
@@ -1195,6 +1219,35 @@ export default function DriverPortalPage() {
                                   {r.no_hp_pj ? ` · HP PJ: ${r.no_hp_pj}` : ""}
                                   {r.pemohon ? ` · Diajukan: ${r.pemohon}` : ""}
                                 </p>
+
+                                <div className="mt-2 flex items-center gap-2">
+                                  <label
+                                    htmlFor={`status-angkut-${r.id}`}
+                                    className="text-[11px] font-semibold text-slate-500"
+                                  >
+                                    Status
+                                  </label>
+                                  <select
+                                    id={`status-angkut-${r.id}`}
+                                    value={r.status || "diajukan"}
+                                    onChange={(e) =>
+                                      ubahStatusAngkut.mutate({
+                                        id: r.id,
+                                        status: e.target.value,
+                                      })
+                                    }
+                                    disabled={ubahStatusAngkut.isPending}
+                                    className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs font-bold text-slate-700"
+                                  >
+                                    {Object.entries(STATUS_ANGKUT).map(
+                                      ([v, l]) => (
+                                        <option key={v} value={v}>
+                                          {l}
+                                        </option>
+                                      )
+                                    )}
+                                  </select>
+                                </div>
                               </li>
                             ))}
                           </ul>

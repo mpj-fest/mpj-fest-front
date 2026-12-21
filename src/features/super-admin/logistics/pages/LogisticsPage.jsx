@@ -100,17 +100,6 @@ export default function LogisticsPage() {
     },
   });
 
-  const ubahStatus = useMutation({
-    mutationFn: async ({ id, status }) =>
-      (await api.patch(`/logistics-requests/${id}/status`, { status })).data,
-    onSuccess: () => {
-      toast.success("Status diperbarui.");
-      segarkan();
-    },
-    onError: (err) =>
-      toast.error(err?.response?.data?.message || "Gagal memperbarui status."),
-  });
-
   const hapus = useMutation({
     mutationFn: async (id) => (await api.delete(`/logistics-requests/${id}`)).data,
     onSuccess: () => {
@@ -389,19 +378,6 @@ export default function LogisticsPage() {
                     >
                       {LABEL_STATUS[r.status] || r.status}
                     </span>
-                    <select
-                      value={r.status}
-                      onChange={(e) =>
-                        ubahStatus.mutate({ id: r.id, status: e.target.value })
-                      }
-                      className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-bold"
-                    >
-                      {Object.entries(LABEL_STATUS).map(([v, l]) => (
-                        <option key={v} value={v}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
                     <button
                       type="button"
                       onClick={() => hapus.mutate(r.id)}
