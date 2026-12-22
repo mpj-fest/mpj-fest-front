@@ -10,7 +10,7 @@ import {
 import LoadingState from "@/components/shared/LoadingState";
 
 // Fase D: daftar penilaian juri yang terkunci pada event + tombol
-// buka kunci (khusus Admin Pusat / super_admin).
+// buka kunci (Admin Pusat & Admin Event pengelola event).
 export default function LockedAssessmentsPanel({ eventId }) {
   const role = useAuthStore((state) => state.user?.role);
 
@@ -18,7 +18,7 @@ export default function LockedAssessmentsPanel({ eventId }) {
   const [loading, setLoading] = useState(true);
   const [unlockingId, setUnlockingId] = useState(null);
 
-  const isSuperAdmin = role === "super_admin";
+  const bolehBuka = role === "super_admin" || role === "admin_event";
 
   const load = async () => {
     try {
@@ -60,7 +60,7 @@ export default function LockedAssessmentsPanel({ eventId }) {
 
       <p className="mt-1 text-sm text-slate-500">
         Nilai juri yang sudah di-submit final. Juri tidak dapat mengubahnya
-        sampai kunci dibuka oleh Admin Pusat.
+        sampai kunci dibuka oleh Admin Pusat / Admin Event pengelola.
       </p>
 
       {loading ? (
@@ -89,7 +89,7 @@ export default function LockedAssessmentsPanel({ eventId }) {
                 </p>
               </div>
 
-              {isSuperAdmin && (
+              {bolehBuka && (
                 <button
                   onClick={() => handleUnlock(item.id)}
                   disabled={unlockingId === item.id}
