@@ -11,6 +11,11 @@ test("waktu ISO dari API ditampilkan sebagai WIB, bukan dipotong mentah", () => 
   assert.equal(keTampilan(null), "Tanpa batas waktu");
 });
 
+test("waktu tanpa penanda zona dilewatkan apa adanya (data lama/uji)", () => {
+  assert.equal(keWib("2026-12-13T08:00:00"), "2026-12-13T08:00");
+  assert.equal(keIso("2026-12-13T08:00"), "2026-12-13T01:00:00.000Z");
+});
+
 test("waktu formulir WIB dikirim sebagai ISO UTC", () => {
   assert.equal(keIso("2026-12-25T12:00"), "2026-12-25T05:00:00.000Z");
   assert.equal(keIso(""), null);
