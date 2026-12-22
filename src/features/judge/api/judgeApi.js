@@ -5,8 +5,8 @@ export const fetchDashboard = async () => {
   return res.data;
 };
 
-export const fetchSubmissions = async () => {
-  const res = await api.get("/judge/submissions");
+export const fetchSubmissions = async (params = {}) => {
+  const res = await api.get("/judge/submissions", { params });
   return res.data;
 };
 

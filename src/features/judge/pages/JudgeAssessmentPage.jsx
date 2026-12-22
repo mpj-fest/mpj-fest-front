@@ -11,12 +11,11 @@ import { toast } from "sonner";
 import { useJudgeSubmissionDetail } from "../hooks/useJudgeSubmissions";
 
 /**
- * Formulir penilaian juri — SATU kolom nilai akhir (0–100).
+ * Formulir penilaian juri — nilai diisi PER KRITERIA.
  *
- * Dipakai juga oleh panitia yang memasukkan nilai hasil rekap Excel lewat
- * akun juri: cukup satu angka per karya. Nilai tersimpan otomatis saat
- * keluar dari kolom isian (blur), tanpa tombol simpan.
- * Rincian per kriteria tetap tersedia di bagian lipat bila diperlukan.
+ * Setiap kali keluar dari kolom isian (blur), nilai yang sudah diisi langsung
+ * disimpan otomatis tanpa tombol simpan. Nilai akhir tertimbang dihitung
+ * server begitu semua kriteria terisi.
  */
 export default function JudgeAssessmentPage() {
   const { submissionId } = useParams();
@@ -26,32 +25,29 @@ export default function JudgeAssessmentPage() {
   const submission = data?.data;
   const terkunci = Boolean(submission?.terkunci);
 
-  const [nilai, setNilai] = useState("");
+  const [criteria, setCriteria] = useState([]);
   const [catatan, setCatatan] = useState("");
   const [statusSimpan, setStatusSimpan] = useState(""); // "" | "menyimpan" | "tersimpan"
   const [locking, setLocking] = useState(false);
 
-  // Rincian per kriteria (opsional, lipat)
-  const [criteria, setCriteria] = useState([]);
-  const [menyimpanRincian, setMenyimpanRincian] = useState(false);
-
-  const tersimpanRef = useRef({ nilai: "", catatan: "" });
+  const tersimpanRef = useRef({ criteria: "[]", catatan: "" });
   const statusTimer = useRef(null);
 
   useEffect(() => {
     if (!submission?.id) return;
 
-    const nilaiAwal =
-      submission.nilai_total === null || submission.nilai_total === undefined
-        ? ""
-        : String(submission.nilai_total);
-    const catatanAwal = submission.catatan || "";
+    const daftar = (submission.criteria || []).map((item) => ({
+      ...item,
+      nilai: item.nilai === null || item.nilai === undefined ? "" : String(item.nilai),
+    }));
 
-    setNilai(nilaiAwal);
-    setCatatan(catatanAwal);
-    setCriteria(submission.criteria || []);
+    setCriteria(daftar);
+    setCatatan(submission.catatan || "");
     setStatusSimpan("");
-    tersimpanRef.current = { nilai: nilaiAwal, catatan: catatanAwal };
+    tersimpanRef.current = {
+      criteria: JSON.stringify(daftar.map((c) => [c.id, c.nilai])),
+      catatan: submission.catatan || "",
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submission?.id]);
 
@@ -63,112 +59,66 @@ export default function JudgeAssessmentPage() {
     statusTimer.current = setTimeout(() => setStatusSimpan(""), 2500);
   };
 
-  /** Simpan nilai akhir (dipakai autosave saat keluar kolom isian). */
-  const simpanNilai = useCallback(async () => {
+  const adaTerisi = criteria.some((c) => c.nilai !== "" && c.nilai !== null && c.nilai !== undefined);
+
+  const totalNilai = useMemo(() => {
+    if (criteria.length === 0) return null;
+    const semuaTerisi = criteria.every((c) => c.nilai !== "" && c.nilai !== null && c.nilai !== undefined && !Number.isNaN(Number(c.nilai)));
+    if (!semuaTerisi) return null;
+
+    return criteria.reduce((sum, item) => sum + ((Number(item.nilai) || 0) * item.bobot) / 100, 0).toFixed(2);
+  }, [criteria]);
+
+  /** Simpan nilai kriteria yang sudah terisi (dipanggil saat blur). */
+  const simpanKriteria = useCallback(async () => {
     if (!submission?.id || terkunci) return;
+    if (criteria.length === 0) return;
 
-    if (nilai === "" || nilai === null || nilai === undefined) return;
-
-    const angka = Number(nilai);
-    if (Number.isNaN(angka) || angka < 0 || angka > 100) {
-      toast.error("Nilai harus angka 0–100.");
+    // Tolak angka di luar 0–100 sebelum dikirim.
+    const tidakValid = criteria.find((c) => {
+      if (c.nilai === "" || c.nilai === null || c.nilai === undefined) return false;
+      const angka = Number(c.nilai);
+      return Number.isNaN(angka) || angka < 0 || angka > 100;
+    });
+    if (tidakValid) {
+      toast.error(`Nilai "${tidakValid.nama}" harus angka 0–100.`);
       return;
     }
 
-    if (String(angka) === String(tersimpanRef.current.nilai)) return;
+    if (!adaTerisi) return;
+
+    const snapshot = JSON.stringify(criteria.map((c) => [c.id, c.nilai]));
+    if (snapshot === tersimpanRef.current.criteria && catatan === tersimpanRef.current.catatan) return;
 
     setStatusSimpan("menyimpan");
     try {
-      await api.post("/judge/assessment-total", {
+      await api.post("/judge/assessment-criteria", {
         submission_id: submission.id,
-        nilai: angka,
         catatan,
+        criteria: criteria.map((c) => ({
+          criterion_id: c.id,
+          nilai: c.nilai === "" || c.nilai === null || c.nilai === undefined ? null : Number(c.nilai),
+        })),
       });
-      tersimpanRef.current = { nilai: String(angka), catatan };
+      tersimpanRef.current = { criteria: snapshot, catatan };
       tandaiTersimpan();
       refetch();
     } catch (err) {
       setStatusSimpan("");
       toast.error(err?.response?.data?.message || "Gagal menyimpan nilai");
     }
-  }, [submission?.id, terkunci, nilai, catatan, refetch]);
+  }, [submission?.id, terkunci, criteria, catatan, adaTerisi, refetch]);
 
-  /** Simpan catatan (autosave saat keluar dari kolom catatan). */
-  const simpanCatatan = useCallback(async () => {
-    if (!submission?.id || terkunci) return;
-    if (catatan === tersimpanRef.current.catatan) return;
-    if (nilai === "") return; // nilai belum ada → belum ada yang bisa disimpan
-
-    const angka = Number(nilai);
-    if (Number.isNaN(angka) || angka < 0 || angka > 100) return;
-
-    setStatusSimpan("menyimpan");
-    try {
-      await api.post("/judge/assessment-total", {
-        submission_id: submission.id,
-        nilai: angka,
-        catatan,
-      });
-      tersimpanRef.current = { nilai: String(angka), catatan };
-      tandaiTersimpan();
-      refetch();
-    } catch (err) {
-      setStatusSimpan("");
-      toast.error(err?.response?.data?.message || "Gagal menyimpan catatan");
-    }
-  }, [submission?.id, terkunci, nilai, catatan, refetch]);
-
-  // Jaga-jaga: bila pengguna langsung menutup halaman tanpa blur, kirim nilai terakhir.
+  // Jaga-jaga bila halaman ditinggalkan saat kursor masih di kolom isian.
   useEffect(() => {
     const kirimSaatTinggal = () => {
       if (document.activeElement?.dataset?.autoScore !== undefined) {
-        simpanNilai();
+        simpanKriteria();
       }
     };
     window.addEventListener("pagehide", kirimSaatTinggal);
     return () => window.removeEventListener("pagehide", kirimSaatTinggal);
-  }, [simpanNilai]);
-
-  const totalRincian = useMemo(
-    () =>
-      criteria
-        .reduce((sum, item) => sum + ((Number(item.nilai) || 0) * item.bobot) / 100, 0)
-        .toFixed(2),
-    [criteria],
-  );
-
-  const simpanRincian = async () => {
-    if (!submission?.id) return;
-
-    if (criteria.length === 0) {
-      toast.error("Kriteria penilaian belum tersedia untuk event ini");
-      return;
-    }
-
-    const belumLengkap = criteria.some(
-      (item) => item.nilai === "" || item.nilai === null || item.nilai === undefined || Number.isNaN(Number(item.nilai)),
-    );
-
-    if (belumLengkap) {
-      toast.error("Lengkapi semua nilai kriteria (0–100) sebelum menyimpan rincian");
-      return;
-    }
-
-    setMenyimpanRincian(true);
-    try {
-      await api.post("/judge/assessment", {
-        submission_id: submission.id,
-        catatan,
-        criteria: criteria.map((item) => ({ criterion_id: item.id, nilai: Number(item.nilai) })),
-      });
-      toast.success("Rincian penilaian tersimpan");
-      refetch();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || "Gagal menyimpan rincian");
-    } finally {
-      setMenyimpanRincian(false);
-    }
-  };
+  }, [simpanKriteria]);
 
   const handleLock = async () => {
     try {
@@ -226,31 +176,21 @@ export default function JudgeAssessmentPage() {
       )}
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6">
-        {/* ── Formulir utama: satu kolom nilai akhir ── */}
-        <label htmlFor="nilai-akhir" className="block text-sm font-semibold text-slate-800">
-          Nilai Akhir (0–100)
-        </label>
+        {criteria.length === 0 && (
+          <div className="mb-2 rounded-2xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
+            <p className="font-semibold text-slate-700">Kriteria penilaian belum tersedia</p>
 
-        <p className="mt-1 text-xs text-slate-500">
-          Cukup isi satu angka. Nilai tersimpan otomatis saat Anda keluar dari kolom isian.
-        </p>
+            <p className="mt-1 leading-relaxed">
+              Panitia/Admin Event belum menetapkan kriteria untuk event ini. Kriteria disusun di menu{" "}
+              <strong>Pengaturan Lomba → Kriteria Penilaian</strong>. Muat ulang halaman ini setelah kriteria dibuat.
+            </p>
+          </div>
+        )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <input
-            id="nilai-akhir"
-            data-auto-score="1"
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            inputMode="decimal"
-            disabled={terkunci}
-            value={nilai}
-            onChange={(e) => setNilai(e.target.value)}
-            onBlur={() => simpanNilai()}
-            placeholder="cth: 87.5"
-            className="w-44 rounded-xl border border-slate-200 px-4 py-3 text-2xl font-bold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
-          />
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-slate-600">
+            Nilai per kriteria (0–100). Nilai tersimpan otomatis saat Anda keluar dari kolom isian.
+          </p>
 
           <div className="inline-flex min-h-[24px] items-center gap-1.5 text-xs font-medium">
             {statusSimpan === "menyimpan" && (
@@ -268,14 +208,50 @@ export default function JudgeAssessmentPage() {
           </div>
         </div>
 
+        <div className="space-y-5">
+          {criteria.map((item) => (
+            <div key={item.id}>
+              <label className="mb-2 block text-sm font-medium">
+                {item.nama}
+                <span className="ml-2 text-slate-400">({item.bobot}%)</span>
+              </label>
+
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.01"
+                inputMode="decimal"
+                data-auto-score="1"
+                disabled={terkunci}
+                value={item.nilai ?? ""}
+                onChange={(e) => setCriteria((prev) => prev.map((c) => (c.id === item.id ? { ...c, nilai: e.target.value } : c)))}
+                onBlur={() => simpanKriteria()}
+                placeholder="0–100"
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-emerald-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 rounded-2xl bg-slate-50 p-4">
+          <div className="text-sm text-slate-500">Total Nilai</div>
+
+          <div className="text-3xl font-bold text-emerald-600">{totalNilai ?? "—"}</div>
+
+          {criteria.length > 0 && totalNilai === null && (
+            <p className="mt-1 text-xs text-slate-500">Isi semua kriteria untuk menghitung nilai akhir.</p>
+          )}
+        </div>
+
         <textarea
-          rows={3}
+          rows={4}
           disabled={terkunci}
           value={catatan}
           onChange={(e) => setCatatan(e.target.value)}
-          onBlur={() => simpanCatatan()}
-          placeholder="Catatan (opsional)"
-          className="mt-6 w-full rounded-xl border border-slate-200 px-4 py-3"
+          onBlur={() => simpanKriteria()}
+          placeholder="Catatan"
+          className="mt-6 w-full rounded-xl border border-slate-200 px-4 py-3 disabled:bg-slate-50"
         />
 
         <div className="mt-6 flex flex-wrap justify-end gap-3">
@@ -300,59 +276,6 @@ export default function JudgeAssessmentPage() {
             )
           )}
         </div>
-
-        {/* ── Rincian per kriteria (opsional) ── */}
-        {criteria.length > 0 && (
-          <details className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-slate-700">
-              Isi rincian per kriteria (opsional)
-            </summary>
-
-            <div className="mt-4 space-y-4">
-              {criteria.map((item) => (
-                <div key={item.id}>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    {item.nama}
-                    <span className="ml-2 text-slate-400">({item.bobot}%)</span>
-                  </label>
-
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    disabled={terkunci}
-                    value={item.nilai ?? ""}
-                    onChange={(e) =>
-                      setCriteria((prev) =>
-                        prev.map((c) => (c.id === item.id ? { ...c, nilai: e.target.value } : c)),
-                      )
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2"
-                  />
-                </div>
-              ))}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-sm text-slate-500">
-                  Total tertimbang: <span className="font-bold text-emerald-700">{totalRincian}</span>
-                </p>
-
-                <button
-                  type="button"
-                  onClick={simpanRincian}
-                  disabled={terkunci || menyimpanRincian}
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 disabled:opacity-60"
-                >
-                  {menyimpanRincian ? "Menyimpan…" : "Simpan rincian"}
-                </button>
-              </div>
-
-              <p className="text-xs text-slate-400">
-                Menyimpan rincian akan menghitung ulang nilai akhir dari bobot kriteria dan menggantikan angka di atas.
-              </p>
-            </div>
-          </details>
-        )}
       </div>
     </div>
   );

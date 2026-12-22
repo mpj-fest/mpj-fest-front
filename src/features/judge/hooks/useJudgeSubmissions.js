@@ -5,10 +5,14 @@ import {
   fetchSubmissionDetail,
 } from "../api/judgeApi";
 
-export const useJudgeSubmissions = () => {
+/**
+ * Daftar karya untuk juri (server-side pagination + pencarian + saringan).
+ * `params` = { page, per_page, q, status }.
+ */
+export const useJudgeSubmissions = (params = {}) => {
   return useQuery({
-    queryKey: ["judge-submissions"],
-    queryFn: fetchSubmissions,
+    queryKey: ["judge-submissions", params],
+    queryFn: () => fetchSubmissions(params),
   });
 };
 
