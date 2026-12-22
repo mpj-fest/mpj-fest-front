@@ -106,6 +106,11 @@ export default function AssessmentIntegrityPanel({ eventId }) {
             <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
               {ringkasan.selisih ?? 0} nilai menyimpang
             </span>
+            {(ringkasan.nilai_total ?? 0) > 0 && (
+              <span className="rounded-full bg-sky-100 px-3 py-1 text-sky-800">
+                {ringkasan.nilai_total} nilai total (input Excel)
+              </span>
+            )}
           </div>
 
           {bermasalah.length === 0 ? (
