@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Search, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, Search, Sparkles, Table2 } from "lucide-react";
 
 import { useJudgeSubmissions } from "../hooks/useJudgeSubmissions";
 import SubmissionCard from "../components/SubmissionCard";
+import JudgeScoreTable from "../components/JudgeScoreTable";
 import LoadingState from "@/components/shared/LoadingState";
 
 const PER_HALAMAN = 12;
@@ -12,6 +13,7 @@ export default function JudgeSubmissionsPage() {
   const [query, setQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [page, setPage] = useState(1);
+  const [tampilan, setTampilan] = useState("tabel"); // "tabel" | "kartu"
 
   // Pencarian ke server dengan jeda singkat agar tidak memuat di tiap ketikan.
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function JudgeSubmissionsPage() {
     [page, query, filterStatus],
   );
 
-  const { data, isLoading, isFetching } = useJudgeSubmissions(params);
+  const { data, isLoading, isFetching, refetch } = useJudgeSubmissions(params);
 
   const submissions = data?.data || [];
   const meta = data?.meta || null;
@@ -62,7 +64,9 @@ export default function JudgeSubmissionsPage() {
 
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Penilaian Karya</h1>
 
-          <p className="mt-2 text-slate-500">Kelola dan nilai seluruh karya peserta yang masuk</p>
+          <p className="mt-2 text-slate-500">
+            Isi nilai per kriteria dalam satu tabel — nilai akhir dihitung otomatis
+          </p>
         </div>
       </div>
 
@@ -90,6 +94,27 @@ export default function JudgeSubmissionsPage() {
             <option value="pending">Belum Dinilai</option>
             <option value="done">Sudah Dinilai</option>
           </select>
+
+          <div className="inline-flex rounded-xl border border-slate-200 p-1">
+            <button
+              type="button"
+              onClick={() => setTampilan("tabel")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                tampilan === "tabel" ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Table2 size={15} /> Tabel Nilai
+            </button>
+            <button
+              type="button"
+              onClick={() => setTampilan("kartu")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                tampilan === "kartu" ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <LayoutGrid size={15} /> Kartu Karya
+            </button>
+          </div>
         </div>
 
         <p className="mt-3 text-xs text-slate-500">
@@ -109,11 +134,15 @@ export default function JudgeSubmissionsPage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {submissions.map((item) => (
-              <SubmissionCard key={item.id} submission={item} />
-            ))}
-          </div>
+          {tampilan === "tabel" ? (
+            <JudgeScoreTable rows={submissions} onSaved={() => refetch()} />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {submissions.map((item) => (
+                <SubmissionCard key={item.id} submission={item} />
+              ))}
+            </div>
+          )}
 
           {/* PAGINATION */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
