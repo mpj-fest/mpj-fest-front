@@ -10,7 +10,9 @@ export function answerError(question, value) {
   }
   if (question.type === "multiple") {
     const count = Array.isArray(value) ? value.length : 0;
-    if (count < (question.minimum ?? (question.required ? 1 : 0))) return "Pilih lebih banyak jawaban.";
+    // Pertanyaan opsional boleh dikosongkan; batas minimum hanya berlaku
+    // setelah peserta memilih sesuatu.
+    if (count === 0 ? question.required : count < (question.minimum ?? 1)) return "Pilih lebih banyak jawaban.";
     if (question.maximum && count > question.maximum) return `Maksimal ${question.maximum} pilihan.`;
     if (value?.some((id) => !question.options?.some((option) => option.id === id))) return "Pilihan tidak tersedia.";
     if (count > 1 && value.some((id) => question.options?.find((option) => option.id === id)?.exclusive)) return "Pilihan ini tidak dapat digabung dengan pilihan lain.";
