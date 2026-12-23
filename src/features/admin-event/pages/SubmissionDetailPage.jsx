@@ -12,7 +12,7 @@ import { useVerifySubmission } from "../hooks/useVerifySubmission";
 import { useRejectSubmission } from "../hooks/useRejectSubmission";
 import { useUnverifySubmission } from "../hooks/useUnverifySubmission";
 import { useDeleteSubmission } from "../hooks/useDeleteSubmission";
-import { uploadSubmissionCover } from "../api/submissionsApi";
+import { uploadSubmissionCover, downloadSubmissionCover } from "../api/submissionsApi";
 import LoadingState from "@/components/shared/LoadingState";
 import {
   FileText,
@@ -26,6 +26,7 @@ import {
   RotateCcw,
   Trash2,
   ImagePlus,
+  Download,
 } from "lucide-react";
 
 export default function SubmissionDetailPage() {
@@ -60,6 +61,7 @@ const {
   const unverifyMutation = useUnverifySubmission();
   const deleteMutation = useDeleteSubmission();
   const [menggantiSampul, setMenggantiSampul] = useState(false);
+  const [mengunduhSampul, setMengunduhSampul] = useState(false);
   const inputSampul = useRef(null);
 
   // Ganti sampul tanpa menyentuh judul/deskripsi/tautan karya.
@@ -103,6 +105,41 @@ const {
         submission.file_url
       }`
     : null;
+
+  // Unduh sampul lewat endpoint API (ber-CORS) agar nama berkas & unduhan
+  // langsung tersimpan meski berada di domain berbeda dengan penyimpanan.
+  const unduhSampul = async () => {
+    if (!submission?.id || !submission?.file_url) return;
+
+    setMengunduhSampul(true);
+
+    try {
+      const res = await downloadSubmissionCover(submission.id);
+      const tipe = String(res.headers?.["content-type"] || "image/jpeg");
+      const ext = (tipe.split("/")[1] || "jpg").split(";")[0].replace("jpeg", "jpg");
+      const slug =
+        String(submission?.judul_karya || "karya")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 60) || "karya";
+      const blobUrl = URL.createObjectURL(res.data);
+      const tautan = document.createElement("a");
+      tautan.href = blobUrl;
+      tautan.download = `sampul-${submission.id}-${slug}.${ext}`;
+      document.body.appendChild(tautan);
+      tautan.click();
+      tautan.remove();
+      URL.revokeObjectURL(blobUrl);
+      toast.success("Sampul karya diunduh.");
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || "Gagal mengunduh sampul karya. Coba lagi."
+      );
+    } finally {
+      setMengunduhSampul(false);
+    }
+  };
 
   const statusConfig = {
     pending: "bg-amber-50 text-amber-700 ring-amber-200",
@@ -322,15 +359,27 @@ const {
                 Preview Sampul
               </h2>
 
-              <button
-                type="button"
-                onClick={() => inputSampul.current?.click()}
-                disabled={menggantiSampul}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-              >
-                <ImagePlus size={14} />
-                {menggantiSampul ? "Mengunggah…" : "Ganti sampul"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={unduhSampul}
+                  disabled={!submission?.file_url || mengunduhSampul}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60"
+                >
+                  <Download size={14} />
+                  {mengunduhSampul ? "Mengunduh…" : "Unduh sampul"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => inputSampul.current?.click()}
+                  disabled={menggantiSampul}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                >
+                  <ImagePlus size={14} />
+                  {menggantiSampul ? "Mengunggah…" : "Ganti sampul"}
+                </button>
+              </div>
 
               <input
                 ref={inputSampul}
