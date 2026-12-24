@@ -21,9 +21,9 @@ export default function AdminEventDashboardPage() {
   const { data } = useActiveFestival();
   const festival = data?.data;
 
-  const { data: eventData } = useEvents();
-  const { data: submissionData } = useSubmissions();
-  const { data: paymentData } = usePaymentHistory("all");
+  const { data: eventData, isLoading: eventsLoading } = useEvents();
+  const { data: submissionData, isLoading: submissionsLoading } = useSubmissions();
+  const { data: paymentData, isLoading: paymentsLoading } = usePaymentHistory("all");
 
   const events = eventData?.data || [];
   const submissions = submissionData?.data || [];
@@ -102,6 +102,7 @@ export default function AdminEventDashboardPage() {
             icon={LayoutDashboard}
             tone="sky"
             description="Total event yang Anda kelola"
+            loading={eventsLoading}
           />
 
           <StatCard
@@ -112,6 +113,7 @@ export default function AdminEventDashboardPage() {
             description="Karya yang sudah divalidasi"
             progress={persenSubmission}
             progressLabel={`${verifiedSubmissions}/${submissions.length}`}
+            loading={submissionsLoading}
           />
 
           <StatCard
@@ -122,6 +124,7 @@ export default function AdminEventDashboardPage() {
             description="Sudah lunas (settlement)"
             progress={persenPembayaran}
             progressLabel={`${paidPayments}/${payments.length}`}
+            loading={paymentsLoading}
           />
         </div>
 

@@ -1,4 +1,5 @@
 import { useCountUp } from "@/hooks/useCountUp";
+import { Skeleton } from "@/components/shared/Skeleton";
 
 /**
  * Kartu statistik — latar gradien tema yang lembut, TANPA garis border/pinggir.
@@ -151,6 +152,7 @@ export default function StatCard({
   progress,
   progressLabel,
   trend,
+  loading = false,
   className = "",
 }) {
   const t = TONES[tone] ?? TONES.emerald;
@@ -158,7 +160,12 @@ export default function StatCard({
   const adaProgres = Number.isFinite(Number(progress));
   const persen = adaProgres ? Math.max(0, Math.min(100, Number(progress))) : 0;
 
-  const angka = (
+  // Saat data belum datang, JANGAN tampilkan angka 0 — itu terbaca sebagai
+  // "tidak ada pembayaran" padahal sebenarnya masih memuat. Ganti dengan
+  // skeleton setinggi angka supaya tata letak tidak melompat.
+  const angka = loading ? (
+    <Skeleton className="inline-block h-9 w-24 align-middle" />
+  ) : (
     <>
       {display}
       {suffix ? (
@@ -176,7 +183,9 @@ export default function StatCard({
       </span>
     ) : null;
 
-  const barProgres = adaProgres ? (
+  const barProgres = loading ? (
+    <Skeleton className="mt-3 h-1.5 w-full" />
+  ) : adaProgres ? (
     <div className="mt-3 flex items-center gap-2">
       <div
         className={`h-1.5 flex-1 overflow-hidden rounded-full ${t.track}`}
