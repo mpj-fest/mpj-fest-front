@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, Printer, ScanLine } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Printer, ScanLine, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
@@ -22,6 +22,7 @@ export default function TransportManifestPage() {
   const inputRef = useRef(null);
   const [kode, setKode] = useState("");
   const [riwayat, setRiwayat] = useState([]);
+  const [membatalkan, setMembatalkan] = useState(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["transport-manifest", eventId, addonId, slotId],
@@ -58,6 +59,29 @@ export default function TransportManifestPage() {
       toast.error(pesan);
     } finally {
       inputRef.current?.focus();
+    }
+  };
+
+  const batalkanNaik = async (baris) => {
+    const yakin = window.confirm(
+      `Batalkan tanda "Sudah Naik" untuk ${baris.nama}? Status peserta kembali menjadi "Belum naik".`,
+    );
+
+    if (!yakin) return;
+
+    setMembatalkan(baris.tiket_id);
+
+    try {
+      const res = await eventPricingApi.batalNaikTransport(baris.tiket_id);
+
+      toast.success(res?.message || "Tanda sudah naik dibatalkan.");
+      await queryClient.invalidateQueries({ queryKey: ["transport-manifest"] });
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "Gagal membatalkan tanda sudah naik.",
+      );
+    } finally {
+      setMembatalkan(null);
     }
   };
 
@@ -224,9 +248,22 @@ export default function TransportManifestPage() {
                         </td>
                         <td className="px-4 py-2">
                           {baris.sudah_naik ? (
-                            <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
-                              Sudah Naik
-                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
+                                Sudah Naik
+                              </span>
+
+                              <button
+                                type="button"
+                                onClick={() => batalkanNaik(baris)}
+                                disabled={membatalkan === baris.tiket_id}
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60 print:hidden"
+                                title="Salah pencet? Batalkan agar peserta bisa dipindai ulang"
+                              >
+                                <Undo2 size={13} aria-hidden="true" />
+                                {membatalkan === baris.tiket_id ? "Membatalkan…" : "Batalkan"}
+                              </button>
+                            </div>
                           ) : baris.lunas ? (
                             <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
                               Belum naik

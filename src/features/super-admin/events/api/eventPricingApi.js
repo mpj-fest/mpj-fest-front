@@ -95,6 +95,14 @@ export const eventPricingApi = {
     return data;
   },
 
+  /** Batalkan tanda "Sudah Naik" pada tiket transportasi (salah pencet petugas). */
+  batalNaikTransport: async (tiketId) => {
+    const { data } = await api.post(
+      `/panel/master-data/transport/${tiketId}/batal-naik`
+    );
+    return data;
+  },
+
   daftarJemput: async (eventId) => {
     const { data } = await api.get(
       `/panel/events/${eventId}/transport-participants`
