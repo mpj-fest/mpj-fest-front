@@ -19,7 +19,7 @@ export default function ScanTicketPage() {
     refetchInterval: 30_000,
   });
   const acaraList = events.isError ? [] : events.data ?? [];
-  const { event, session, sessions, openSessions, available, canScan } = scanSelection(acaraList, eventId, sessionId);
+  const { event, session, sessions, available, canScan } = scanSelection(acaraList, eventId, sessionId);
   const scanRef = useRef(null);
   useLayoutEffect(() => {
     scanRef.current = { acaraList, eventId, sessionId };

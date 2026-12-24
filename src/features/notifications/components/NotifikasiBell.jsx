@@ -3,13 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Bell, CheckCheck } from "lucide-react";
 import { useNotifikasi, useTandaiDibaca } from "../hooks/useNotifikasi";
 
-const ikonTipe = {
-  lunas: "bg-emerald-50 text-emerald-700",
-  menunggu_konfirmasi: "bg-amber-50 text-amber-700",
-  pendaftaran_baru: "bg-sky-50 text-sky-700",
-  bukti_ditolak: "bg-rose-50 text-rose-700",
-};
-
 const pesan = (n) => {
   const isi = n.isi || {};
   if (n.tipe === "lunas")
