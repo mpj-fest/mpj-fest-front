@@ -225,7 +225,7 @@ export default function PesantrenClaimForm({ pesantren }) {
         <button
           type="submit"
           disabled={claim.isPending}
-          className="h-12 w-full rounded-2xl bg-green-800 hover:bg-green-700 font-semibold text-white transition hover:shadow-md disabled:opacity-60"
+          className="h-12 w-full rounded-2xl bg-green-800 hover:bg-green-700 font-semibold text-white transition disabled:opacity-60"
         >
           {claim.isPending ? "Membuat akun…" : "Buat Akun Admin Pesantren"}
         </button>

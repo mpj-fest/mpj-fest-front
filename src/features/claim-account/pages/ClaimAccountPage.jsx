@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { ExternalLink, RefreshCw, ShieldAlert, SearchX } from "lucide-react";
-import { toast } from "sonner";
 import { Link } from "react-router-dom";
 
 import AccountEntryLayout from "@/features/auth/components/AccountEntryLayout";
@@ -29,6 +28,17 @@ export default function ClaimAccountPage() {
   // Nomor urut permintaan: bila pengguna mencari NIP lain sebelum jawaban
   // pertama datang, jawaban lama tidak boleh menimpa hasil yang baru.
   const urutan = useRef(0);
+
+  // NIP diubah: hasil NIP sebelumnya tidak berlaku lagi, termasuk jawaban yang
+  // masih di perjalanan.
+  const handleUbah = () => {
+    urutan.current += 1;
+    checkNip.reset();
+    setPesantren(null);
+    setNotFound(false);
+    setPesanError(null);
+    setBisaDiulang(false);
+  };
 
   const handleSearch = async (nip) => {
     const urutanIni = ++urutan.current;
@@ -62,10 +72,7 @@ export default function ClaimAccountPage() {
       }
 
       if (status === 429) {
-        toast.error(
-          "Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.",
-          { duration: 6000 },
-        );
+        setPesanError("Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.");
         setBisaDiulang(true);
         return;
       }
@@ -90,7 +97,7 @@ export default function ClaimAccountPage() {
         <Link to="/login" className="inline-flex min-h-11 items-center text-sm font-bold text-green-800 underline underline-offset-4">Masuk ke akun yang sudah ada</Link>
       </>
     }>
-        <NipSearchForm onSearch={handleSearch} loading={checkNip.isPending} />
+        <NipSearchForm onSearch={handleSearch} onUbah={handleUbah} loading={checkNip.isPending} />
 
         {/* Sedang mencari — skeleton menyerupai kartu hasil supaya tata letak tidak melompat */}
         {checkNip.isPending && (
@@ -108,7 +115,7 @@ export default function ClaimAccountPage() {
         {/* NIP tidak ditemukan */}
         {notFound && (
           <div role="alert" className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
-            <SearchX size={26} className="mx-auto text-slate-400" />
+            <SearchX size={26} className="mx-auto text-slate-500" />
 
             <p className="mt-3 font-semibold text-slate-800">
               NIP tidak ditemukan
