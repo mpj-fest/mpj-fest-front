@@ -19,10 +19,10 @@ export default function ListEmpty({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-slate-50/40 px-6 py-14 text-center ${className}`}
+      className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 px-6 py-14 text-center ${className}`}
     >
       {Icon ? (
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-100">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-100">
           <Icon size={24} />
         </div>
       ) : null}

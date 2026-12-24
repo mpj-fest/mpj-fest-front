@@ -107,7 +107,7 @@ export default function MobileBottomNav() {
               >
                 <span
                   className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-200 ${
-                    active ? "bg-green-100 text-green-700" : "text-slate-400"
+                    active ? "bg-green-100 text-green-700" : "text-slate-500"
                   }`}
                 >
                   <MenuIcon size={19} strokeWidth={active ? 2.5 : 2} />
@@ -135,7 +135,7 @@ export default function MobileBottomNav() {
             >
               <span
                 className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-200 ${
-                  moreActive ? "bg-green-100 text-green-700" : "text-slate-400"
+                  moreActive ? "bg-green-100 text-green-700" : "text-slate-500"
                 }`}
               >
                 <LayoutGrid size={19} strokeWidth={moreActive ? 2.5 : 2} />

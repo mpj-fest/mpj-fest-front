@@ -125,8 +125,48 @@ html {
   scroll-behavior: smooth;
 }
 
+/* break-word, bukan anywhere: anywhere memotong kata pendek di badge ("Luna/s"). */
 .dashboard-content {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* Kepala halaman: garis emas + motif bintang halaman depan sebagai identitas. */
+.page-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(18rem, 60%);
+  pointer-events: none;
+  background-color: rgb(42 125 75 / 0.16);
+  mask-image: url("/mpj-hero-motif-52.svg"), linear-gradient(to left, #000, transparent);
+  mask-size: 52px 52px, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+
+@supports not (mask-composite: intersect) {
+  .page-header::before {
+    display: none;
+  }
+}
+
+button:not(:disabled),
+[role="button"],
+summary,
+select,
+label:has(input[type="checkbox"], input[type="radio"], input[type="file"]) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 .dashboard-content select {
@@ -145,16 +185,6 @@ html {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
   }
 
-  /* Halaman dengan bar CTA bawah (mis. daftar lomba). */
-  body.cta-bar-open .floating-contact {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
-  }
-}
-
-@media (width < 64rem) and (height < 32rem) {
-  body.cta-bar-open .floating-contact {
-    display: none;
-  }
 }
 
 html:has(.mobile-menu-sheet[open]) {
@@ -716,5 +746,10 @@ section .rounded-\[32px\].border {
   button,
   [role="button"] {
     white-space: nowrap;
+  }
+
+  /* Tombol berbentuk kartu berisi paragraf: teksnya justru harus membungkus. */
+  button:has(p, h2, h3, h4) {
+    white-space: normal;
   }
 }

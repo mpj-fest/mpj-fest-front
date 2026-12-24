@@ -38,7 +38,7 @@ export function tanggalLokalYmd(value) {
 export function formatRangeTanggal(mulai, selesai) {
   if (!mulai) return "-";
   if (!selesai) return formatTanggal(mulai);
-  return `${formatTanggal(mulai)} — ${formatTanggal(selesai)}`;
+  return `${formatTanggal(mulai)} – ${formatTanggal(selesai)}`;
 }
 
 /** 50000 -> "Rp 50.000" */

@@ -18,6 +18,7 @@ export default function DataTablePagination({
           Tampilkan per halaman:
         </span>
         <select
+          aria-label="Jumlah data per halaman"
           value={perPage}
           onChange={(e) => onPerPageChange(Number(e.target.value))}
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium outline-none focus:border-emerald-500"
@@ -38,13 +39,13 @@ export default function DataTablePagination({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 min-h-11 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={16} />
           Sebelumnya
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
             let pageNum;
             if (totalPages <= 5) {
@@ -60,8 +61,9 @@ export default function DataTablePagination({
             return (
               <button
                 key={pageNum}
+                aria-current={page === pageNum ? "page" : undefined}
                 onClick={() => onPageChange(pageNum)}
-                className={`h-9 w-9 rounded-lg font-semibold transition ${
+                className={`h-11 w-11 rounded-lg font-semibold transition ${
                   page === pageNum
                     ? "bg-emerald-600 text-white"
                     : "border border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -76,7 +78,7 @@ export default function DataTablePagination({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 min-h-11 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Berikutnya
           <ChevronRight size={16} />

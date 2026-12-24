@@ -2,7 +2,8 @@ import { useCountUp } from "@/hooks/useCountUp";
 import { Skeleton } from "@/components/shared/Skeleton";
 
 /**
- * Kartu statistik — latar gradien tema yang lembut, TANPA garis border/pinggir.
+ * Kartu statistik: label, angka, lalu konteks (progres atau tren). Tanpa efek
+ * angkat saat disorot karena kartu ini tidak bisa diklik.
  *
  * Semua kelas warna ditulis LENGKAP sebagai string literal (bukan dirangkai
  * dinamis seperti `from-${tone}-50`) supaya tetap terdeteksi Tailwind.
@@ -17,12 +18,7 @@ import { Skeleton } from "@/components/shared/Skeleton";
  */
 const TONES = {
   emerald: {
-    card: "from-emerald-50/85 via-white to-white",
-    blob: "bg-emerald-300/40",
-    chip: "from-emerald-500 to-emerald-600",
-    chipShadow: "shadow-emerald-500/30",
     label: "text-emerald-700",
-    value: "text-emerald-950",
     delta: "bg-emerald-100 text-emerald-700",
     track: "bg-emerald-100",
     fill: "bg-emerald-500",
@@ -30,12 +26,7 @@ const TONES = {
     area: "rgba(5,150,105,.16)",
   },
   amber: {
-    card: "from-amber-50/85 via-white to-white",
-    blob: "bg-amber-300/40",
-    chip: "from-amber-400 to-amber-500",
-    chipShadow: "shadow-amber-500/30",
     label: "text-amber-700",
-    value: "text-amber-950",
     delta: "bg-amber-100 text-amber-800",
     track: "bg-amber-100",
     fill: "bg-amber-500",
@@ -43,12 +34,7 @@ const TONES = {
     area: "rgba(245,158,11,.18)",
   },
   sky: {
-    card: "from-sky-50/85 via-white to-white",
-    blob: "bg-sky-300/40",
-    chip: "from-sky-500 to-blue-600",
-    chipShadow: "shadow-sky-500/30",
     label: "text-sky-700",
-    value: "text-sky-950",
     delta: "bg-sky-100 text-sky-700",
     track: "bg-sky-100",
     fill: "bg-sky-500",
@@ -56,12 +42,7 @@ const TONES = {
     area: "rgba(14,165,233,.16)",
   },
   violet: {
-    card: "from-violet-50/85 via-white to-white",
-    blob: "bg-violet-300/40",
-    chip: "from-violet-500 to-purple-600",
-    chipShadow: "shadow-violet-500/30",
     label: "text-violet-700",
-    value: "text-violet-950",
     delta: "bg-violet-100 text-violet-700",
     track: "bg-violet-100",
     fill: "bg-violet-500",
@@ -69,12 +50,7 @@ const TONES = {
     area: "rgba(139,92,246,.16)",
   },
   rose: {
-    card: "from-rose-50/85 via-white to-white",
-    blob: "bg-rose-300/40",
-    chip: "from-rose-500 to-red-600",
-    chipShadow: "shadow-rose-500/30",
     label: "text-rose-700",
-    value: "text-rose-950",
     delta: "bg-rose-100 text-rose-700",
     track: "bg-rose-100",
     fill: "bg-rose-500",
@@ -82,12 +58,7 @@ const TONES = {
     area: "rgba(244,63,94,.15)",
   },
   slate: {
-    card: "from-slate-50/85 via-white to-white",
-    blob: "bg-slate-300/40",
-    chip: "from-slate-600 to-slate-800",
-    chipShadow: "shadow-slate-600/25",
     label: "text-slate-600",
-    value: "text-slate-900",
     delta: "bg-slate-100 text-slate-700",
     track: "bg-slate-200",
     fill: "bg-slate-600",
@@ -169,19 +140,18 @@ export default function StatCard({
     <>
       {display}
       {suffix ? (
-        <span className={`ml-0.5 text-xl font-bold ${t.label}`}>{suffix}</span>
+        <span className={`ml-0.5 text-base font-bold ${t.label}`}>{suffix}</span>
       ) : null}
     </>
   );
 
-  const chip = (kelas) =>
-    Icon ? (
-      <span
-        className={`flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition duration-300 group-hover:scale-110 ${t.chip} ${t.chipShadow} ${kelas}`}
-      >
-        <Icon size={kelas === "h-12 w-12" ? 22 : 18} />
-      </span>
-    ) : null;
+  const chip = Icon ? (
+    <span
+      className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:flex ${t.delta}`}
+    >
+      <Icon size={18} aria-hidden="true" />
+    </span>
+  ) : null;
 
   const barProgres = loading ? (
     <Skeleton className="mt-3 h-1.5 w-full" />
@@ -197,7 +167,7 @@ export default function StatCard({
       </div>
 
       {progressLabel ? (
-        <span className="shrink-0 text-[11px] font-bold tabular-nums text-slate-500">
+        <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-600">
           {progressLabel}
         </span>
       ) : null}
@@ -216,85 +186,40 @@ export default function StatCard({
       </div>
     ) : null;
 
-  /* ── Varian ringkas ── */
-  if (variant === "compact") {
-    return (
-      <div
-        className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br p-5 shadow-[0_2px_12px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,0.10)] ${t.card} ${className}`}
-      >
-        <div
-          className={`pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl ${t.blob}`}
-        />
+  const ringkas = variant === "compact";
 
-        <div className="relative flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p
-              className={`text-[11px] font-bold uppercase tracking-[0.14em] ${t.label}`}
-            >
-              {title}
-            </p>
-
-            <h3
-              className={`mt-1.5 text-3xl font-black leading-none tracking-tight tabular-nums ${t.value}`}
-            >
-              {angka}
-            </h3>
-          </div>
-
-          {chip("h-10 w-10")}
-        </div>
-
-        {barProgres}
-        {grafik}
-      </div>
-    );
-  }
-
-  /* ── Varian default ── */
   return (
     <div
-      className={`group relative overflow-hidden rounded-3xl bg-gradient-to-br p-6 shadow-[0_2px_12px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] ${t.card} ${className}`}
+      className={`flex flex-col rounded-2xl border border-slate-200 bg-white ${
+        ringkas ? "p-3 sm:p-4" : "p-4 sm:p-5"
+      } ${className}`}
     >
-      <div
-        className={`pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-80 ${t.blob}`}
-      />
-      <div
-        className={`pointer-events-none absolute -bottom-14 -left-10 h-32 w-32 rounded-full blur-2xl ${t.blob}`}
-      />
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-medium leading-snug text-slate-600">{title}</p>
+        {ringkas ? null : chip}
+      </div>
 
-      <div className="relative">
-        <div className="flex items-start justify-between gap-3">
-          <p
-            className={`pt-1 text-[11px] font-bold uppercase tracking-[0.14em] ${t.label}`}
-          >
-            {title}
-          </p>
+      <div className="mt-1 flex flex-wrap items-end gap-2">
+        <p
+          className={`font-extrabold leading-none tracking-tight tabular-nums text-slate-900 ${
+            ringkas ? "text-2xl" : "text-2xl sm:text-3xl"
+          }`}
+        >
+          {angka}
+        </p>
 
-          {chip("h-12 w-12")}
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-end gap-2">
-          <h3
-            className={`text-4xl font-black leading-none tracking-tight tabular-nums ${t.value}`}
-          >
-            {angka}
-          </h3>
-
-          {delta ? (
-            <span
-              className={`mb-1 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${t.delta}`}
-            >
-              {delta}
-            </span>
-          ) : null}
-        </div>
-
-        {description ? (
-          <div className="mt-2.5 text-sm leading-relaxed text-slate-500">
-            {description}
-          </div>
+        {delta ? (
+          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${t.delta}`}>{delta}</span>
         ) : null}
+      </div>
 
+      {description ? (
+        <div className="mt-2 hidden text-sm leading-relaxed text-slate-600 sm:block">
+          {description}
+        </div>
+      ) : null}
+
+      <div className="mt-auto">
         {barProgres}
         {grafik}
       </div>

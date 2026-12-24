@@ -37,7 +37,7 @@ export function SkeletonCardGrid({
   return (
     <div className={`${grid} ${className}`} aria-hidden="true">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="rounded-3xl bg-white/70 p-6 shadow-sm">
+        <div key={i} className="rounded-2xl bg-white/70 p-4 sm:p-6 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-12 w-12 rounded-2xl" />

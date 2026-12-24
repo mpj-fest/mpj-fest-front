@@ -24,7 +24,7 @@ export default function RowActionsMenu({ items, disabled = false, label = "Aksi"
       return;
     }
     const rect = btnRef.current.getBoundingClientRect();
-    const estHeight = visible.length * 40 + 16;
+    const estHeight = visible.length * 44 + 16;
     const upward = rect.bottom + estHeight + 8 > window.innerHeight && rect.top > estHeight;
     setPos({
       top: upward ? rect.top - 6 : rect.bottom + 6,
@@ -76,7 +76,7 @@ export default function RowActionsMenu({ items, disabled = false, label = "Aksi"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label}
-        className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition disabled:opacity-50 ${
           open
             ? "border-[#2a7d4b] bg-emerald-50 text-[#2a7d4b]"
             : "border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -112,7 +112,7 @@ export default function RowActionsMenu({ items, disabled = false, label = "Aksi"
                     setOpen(false);
                     item.onClick();
                   }}
-                  className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                  className={`flex w-full items-center gap-2 rounded-xl min-h-11 px-3 py-2 text-sm font-semibold transition ${
                     danger
                       ? "text-red-600 hover:bg-red-50"
                       : "text-slate-700 hover:bg-slate-50"

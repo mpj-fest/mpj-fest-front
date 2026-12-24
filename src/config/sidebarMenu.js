@@ -270,7 +270,7 @@ export const sidebarMenu = {
           icon: CalendarClock,
         },
         {
-          title: "Submission",
+          title: "Karya",
           path: "/admin-event/submissions",
           icon: FileUp,
         },

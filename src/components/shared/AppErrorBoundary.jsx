@@ -22,7 +22,7 @@ export default class AppErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-center shadow-xl">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-2xl ring-1 ring-red-100">
               ⚠️
             </div>

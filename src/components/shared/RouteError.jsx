@@ -9,7 +9,7 @@ export default function RouteError() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-50 via-white to-yellow-50 px-4">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-slate-900/5">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-center shadow-xl shadow-slate-900/5">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-2xl ring-1 ring-red-100">
           ⚠️
         </div>
@@ -24,7 +24,7 @@ export default function RouteError() {
         </p>
 
         {error?.message && (
-          <p className="mt-3 overflow-hidden text-ellipsis rounded-xl bg-slate-50 px-3 py-2 text-left text-xs text-slate-400 ring-1 ring-slate-100">
+          <p className="mt-3 overflow-hidden text-ellipsis rounded-xl bg-slate-50 px-3 py-2 text-left text-xs text-slate-500 ring-1 ring-slate-100">
             {String(error.message)}
           </p>
         )}

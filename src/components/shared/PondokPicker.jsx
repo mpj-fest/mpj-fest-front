@@ -77,8 +77,8 @@ export default function PondokPicker({ value, onChange }) {
         <button
           type="button"
           onClick={() => onChange(null)}
-          title="Hapus pondok"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-400 shadow-sm transition hover:text-red-500"
+          aria-label="Hapus pilihan pondok"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm transition hover:text-red-500"
         >
           <X size={14} />
         </button>
@@ -88,8 +88,9 @@ export default function PondokPicker({ value, onChange }) {
 
   return (
     <div ref={boxRef} className="relative mt-3">
-      <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+      <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
       <input
+        aria-label="Cari nama pondok atau pesantren"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -103,12 +104,12 @@ export default function PondokPicker({ value, onChange }) {
       {showResults && query.trim().length >= 3 && (
         <div className="absolute z-20 mt-2 max-h-60 w-full overflow-auto rounded-2xl border border-slate-100 bg-white p-2 shadow-xl">
           {loading ? (
-            <p className="flex items-center justify-center gap-2 py-4 text-sm text-slate-400">
+            <p className="flex items-center justify-center gap-2 py-4 text-sm text-slate-500">
               <Loader2 size={14} className="animate-spin" />
               Mencari…
             </p>
           ) : results.length === 0 ? (
-            <p className="py-4 text-center text-sm text-slate-400">
+            <p className="py-4 text-center text-sm text-slate-500">
               Pondok tidak ditemukan. Kamu bisa kosongkan atau tulis manual
               nanti.
             </p>
@@ -125,7 +126,7 @@ export default function PondokPicker({ value, onChange }) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-800">{p.name}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     {p.region || "-"} · {p.alamat || "-"}
                   </p>
                 </div>
@@ -135,9 +136,9 @@ export default function PondokPicker({ value, onChange }) {
         </div>
       )}
 
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
         <School size={12} />
-        Data dari database pondok MPJ — tanpa mencantumkan NIAM.
+        Data dari database pondok MPJ, tanpa mencantumkan NIAM.
       </p>
     </div>
   );

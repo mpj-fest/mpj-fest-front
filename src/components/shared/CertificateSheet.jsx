@@ -168,12 +168,12 @@ export default function CertificateSheet({
                 />
               </div>
 
-              <h1
+              <p
                 className="mt-[6px] text-[64px] font-black leading-none tracking-[0.3em]"
                 style={{ color: primary, fontFamily: "'Georgia','Times New Roman',serif" }}
               >
                 SERTIFIKAT
-              </h1>
+              </p>
 
               <p
                 className="mt-[4px] text-[15px] font-semibold uppercase tracking-[0.5em]"

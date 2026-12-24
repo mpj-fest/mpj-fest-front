@@ -29,7 +29,7 @@ export default function HargaTiket({ event, variant = "card", className = "" }) 
   if (!harga) {
     return (
       <div className={className}>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Biaya Pendaftaran
         </p>
         <p className="text-sm font-bold text-green-700">Gratis</p>
@@ -50,7 +50,7 @@ export default function HargaTiket({ event, variant = "card", className = "" }) 
 
       <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
         {coret ? (
-          <span className="text-sm font-medium text-slate-400 line-through">
+          <span className="text-sm font-medium text-slate-500 line-through">
             {formatRupiah(coret)}
           </span>
         ) : null}

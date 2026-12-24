@@ -132,7 +132,7 @@ export const appendPesertaSheet = (wb, { event, peserta, sheetName, dibuatOleh }
   const hadir = peserta.filter((p) => p.hadir).length;
 
   return buildSheet(wb, sheetName, {
-    title: `Daftar Peserta — ${event.nama}`,
+    title: `Daftar Peserta: ${event.nama}`,
     info: [
       `Jenis: ${lomba ? "Lomba (peserta = lembaga)" : "Non-lomba (peserta = anggota)"}  ·  Harga: ${rentangHarga(event, peserta)}  ·  Kuota: ${event.kuota ?? "tanpa batas"}`,
       `Jadwal: ${wib(event.waktu_mulai, false)} – ${wib(event.waktu_selesai, false)}  ·  Lokasi: ${event.lokasi || "-"}`,
@@ -220,7 +220,7 @@ export const exportRekapXlsx = async ({ events, total, perJenis, dibuatOleh, fes
   }));
 
   buildSheet(wb, "Rekap per Event", {
-    title: "Laporan Rekapitulasi Event — MPJ Fest",
+    title: "Laporan Rekapitulasi Event: MPJ Fest",
     info: [
       festivalLabel ? `Festival: ${festivalLabel}` : "Festival: semua",
       `Jumlah event: ${events.length}${dibuatOleh ? `  ·  Dibuat oleh: ${dibuatOleh}` : ""}`,

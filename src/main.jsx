@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
+import "@fontsource-variable/geist";
 import "./index.css";
 
 import { router } from "./app/router";

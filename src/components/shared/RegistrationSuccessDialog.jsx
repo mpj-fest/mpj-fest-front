@@ -30,7 +30,7 @@ export default function RegistrationSuccessDialog({
       aria-modal="true"
       aria-labelledby="judul-hasil-pendaftaran"
     >
-      <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl">
+      <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl">
         <div className="flex items-start justify-between">
           <div
             className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
@@ -46,7 +46,7 @@ export default function RegistrationSuccessDialog({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-600"
           >
             <X size={18} />
           </button>
@@ -63,7 +63,7 @@ export default function RegistrationSuccessDialog({
           {pesan ||
             (lunas
               ? "Pembayaran sudah kami terima. Tiket dan detail kegiatan bisa dibuka kapan saja dari menu Event Saya."
-              : "Pendaftaran sudah tercatat. Selesaikan pembayaran agar keikutsertaan Anda aktif — status akan berubah otomatis setelah pembayaran diverifikasi.")}
+              : "Pendaftaran sudah tercatat. Selesaikan pembayaran agar keikutsertaan Anda aktif, status akan berubah otomatis setelah pembayaran diverifikasi.")}
         </p>
 
         <div className="mt-6 flex flex-col gap-3">

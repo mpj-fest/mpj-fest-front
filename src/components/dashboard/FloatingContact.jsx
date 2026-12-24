@@ -1,20 +1,8 @@
-import { useEffect, useState } from "react";
-import { ArrowUp, ChevronDown, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 import { getPublicContacts } from "@/features/contacts/api/contactApi";
-
-/**
- * Tombol melayang kanan-bawah (khusus dashboard / setelah LOGIN):
- * - WhatsApp → dropdown ke ATAS berisi nomor admin (wa.me)
- *   Nomor diambil dari pengaturan "Kontak WhatsApp" (super admin);
- *   bila belum ada/backend lama, memakai daftar cadangan di bawah.
- * - Back-to-top di bawahnya (muncul setelah halaman di-scroll)
- */
-const FALLBACK_CONTACTS = [
-  { label: "Admin Pusat", note: "Pendaftaran & pembayaran", wa_number: "6281234567890" },
-  { label: "Sekretariat Panitia", note: "Informasi lomba & acara", wa_number: "6281234567891" },
-  { label: "Bendahara", note: "Verifikasi pembayaran", wa_number: "6281234567892" },
-];
 
 function WhatsAppIcon({ size = 22 }) {
   return (
@@ -30,124 +18,125 @@ function WhatsAppIcon({ size = 22 }) {
   );
 }
 
-export default function FloatingContact() {
+/**
+ * Tombol "Hubungi Admin" berisi nomor dari pengaturan Kontak WhatsApp.
+ * Bila nomor belum diisi atau gagal dimuat, tombol tidak ditampilkan supaya
+ * peserta tidak diarahkan ke nomor yang salah.
+ */
+export function BantuanWhatsApp({ melayang = false }) {
   const [open, setOpen] = useState(false);
-  const [showTop, setShowTop] = useState(false);
-  const [contacts, setContacts] = useState(null);
+  const kotak = useRef(null);
+
+  const { data: kontak = [] } = useQuery({
+    queryKey: ["kontak-admin"],
+    queryFn: getPublicContacts,
+    staleTime: 10 * 60 * 1000,
+  });
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 360);
+    if (!open) return undefined;
+    const diLuar = (e) => {
+      if (!kotak.current?.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", diLuar);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", diLuar);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  if (kontak.length === 0) return null;
+
+  return (
+    <div className="relative shrink-0" ref={kotak}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Hubungi Admin via WhatsApp"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className={
+          melayang
+            ? "flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-white shadow-lg transition hover:bg-green-700"
+            : "flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white/70 text-green-700 transition hover:border-green-300"
+        }
+      >
+        {open ? <X size={20} /> : <WhatsAppIcon size={melayang ? 26 : 19} />}
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Kontak admin"
+          className={`z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl ${
+            melayang
+              ? "absolute bottom-full right-0 mb-3 w-72"
+              : "fixed inset-x-3 top-20 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72"
+          }`}
+        >
+          <div className="border-b border-slate-100 px-4 py-3">
+            <p className="text-sm font-bold text-slate-900">Butuh bantuan?</p>
+            <p className="text-xs text-slate-600">Pilih admin untuk dihubungi lewat WhatsApp.</p>
+          </div>
+
+          <div className="max-h-[min(24rem,50dvh)] overflow-y-auto overscroll-contain p-2">
+            {kontak.map((c) => (
+              <a
+                key={c.id ?? c.wa_number}
+                href={`https://wa.me/${c.wa_number}?text=${encodeURIComponent(
+                  "Assalamu'alaikum, saya butuh bantuan terkait MPJ Fest.",
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-green-50"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+                  <WhatsAppIcon size={18} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-slate-800">{c.label}</span>
+                  <span className="block truncate text-xs text-slate-600">{c.note || "Admin"}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Tombol melayang kanan bawah. Khusus layar lebar: di HP tombol melayang
+ * menutupi tombol kartu, jadi bantuan WhatsApp ada di header.
+ */
+export default function FloatingContact() {
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 900);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-
-    getPublicContacts()
-      .then((list) => {
-        if (active) setContacts(list.length ? list : FALLBACK_CONTACTS);
-      })
-      .catch(() => {
-        if (active) setContacts(FALLBACK_CONTACTS);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const list = contacts ?? FALLBACK_CONTACTS;
-
-  const scrollTop = () => {
-    setOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
-    <div className="floating-contact fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2.5 sm:right-6 lg:bottom-6">
-      {/* Back-to-top — di bawah icon WA */}
+    <div className="floating-contact pointer-events-none fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2.5 *:pointer-events-auto sm:right-6 lg:bottom-6">
       {showTop && (
         <button
-          onClick={scrollTop}
-          title="Kembali ke atas"
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Kembali ke atas"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-lg shadow-slate-900/10 transition hover:-translate-y-0.5 hover:text-green-600"
+          className="hidden h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:text-green-700 lg:flex"
         >
           <ArrowUp size={18} />
         </button>
       )}
 
-      {/* WhatsApp + dropdown ke atas */}
-      <div className="relative">
-        {open && (
-          <>
-            <div className="absolute -top-1.5 right-5 h-3 w-3 rotate-45 border-l border-t border-slate-100 bg-white" />
-
-            <div className="absolute bottom-full right-0 mb-3 flex max-h-[min(24rem,45dvh)] w-72 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/15">
-              <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-black text-white">Butuh Bantuan?</p>
-                  <p className="text-xs text-white/90">
-                    Hubungi admin via WhatsApp
-                  </p>
-                </div>
-                <button
-                  onClick={() => setOpen(false)}
-                  aria-label="Tutup bantuan"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-
-              <div className="min-h-0 overflow-y-auto overscroll-contain p-2">
-                {list.map((c, i) => (
-                  <a
-                    key={i}
-                    href={`https://wa.me/${c.wa_number}?text=${encodeURIComponent(
-                      "Assalamu'alaikum, saya butuh bantuan terkait MPJ Fest.",
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-2xl px-3 py-3 transition hover:bg-green-50"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
-                      <WhatsAppIcon size={18} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-bold text-slate-800">
-                        {c.label}
-                      </span>
-                      <span className="block truncate text-xs text-slate-500">
-                        {c.note || "Admin"}
-                      </span>
-                    </span>
-                    <ChevronDown
-                      size={14}
-                      className="ml-auto shrink-0 -rotate-90 text-slate-300"
-                    />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-
-        <button
-          onClick={() => setOpen((v) => !v)}
-          title="Hubungi Admin"
-          aria-label="Hubungi Admin via WhatsApp"
-          aria-expanded={open}
-          className={`flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl transition-all duration-300 hover:scale-105 ${
-            open
-              ? "bg-slate-800"
-              : "bg-gradient-to-br from-[#2a7d4b] to-[#2a7d4bcc] shadow-green-600/40"
-          }`}
-        >
-          {open ? <X size={22} /> : <WhatsAppIcon size={26} />}
-        </button>
+      <div className="hidden lg:block">
+        <BantuanWhatsApp melayang />
       </div>
     </div>
   );

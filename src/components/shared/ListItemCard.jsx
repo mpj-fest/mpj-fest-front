@@ -115,7 +115,7 @@ export default function ListItemCard({
           <button
             type="button"
             onClick={onEdit}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 min-h-11 px-3.5 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
           >
             <Pencil size={13} />
             Edit
@@ -126,7 +126,7 @@ export default function ListItemCard({
           <button
             type="button"
             onClick={onDelete}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-red-100 px-3.5 py-2 text-xs font-bold text-red-500 transition hover:bg-red-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-red-100 min-h-11 px-3.5 text-xs font-bold text-red-600 transition hover:bg-red-50"
           >
             <Trash2 size={13} />
             Hapus
@@ -141,11 +141,11 @@ export default function ListItemCard({
 export function Field({ label, hint, className = "", children }) {
   return (
     <label className={`flex flex-col gap-1.5 ${className}`}>
-      <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
+      <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600">
         {label}
       </span>
       {children}
-      {hint ? <span className="text-[11px] text-slate-400">{hint}</span> : null}
+      {hint ? <span className="text-xs text-slate-500">{hint}</span> : null}
     </label>
   );
 }
@@ -170,7 +170,7 @@ export function CopyButton({ value, title = "Salin" }) {
       type="button"
       onClick={salin}
       title={title}
-      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-slate-400 transition hover:bg-slate-100 hover:text-emerald-700"
+      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-slate-500 transition hover:bg-slate-100 hover:text-emerald-700"
     >
       {tersalin ? <Check size={11} /> : <Copy size={11} />}
       {tersalin ? "Tersalin" : "Salin"}

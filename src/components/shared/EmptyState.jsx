@@ -13,8 +13,8 @@ export default function EmptyState({
 }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-50 via-white to-yellow-50 px-4">
-      <div className="w-full max-w-md rounded-[32px] border border-white/70 bg-white/85 p-10 text-center shadow-[0_24px_70px_rgba(15,23,42,0.10)] backdrop-blur-xl">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-green-100 via-emerald-50 to-yellow-50 ring-1 ring-green-100">
+      <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white/85 p-10 text-center shadow-[0_24px_70px_rgba(15,23,42,0.10)] backdrop-blur-xl">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-green-100 via-emerald-50 to-yellow-50 ring-1 ring-green-100">
           <Icon size={36} className="text-green-500" />
         </div>
 

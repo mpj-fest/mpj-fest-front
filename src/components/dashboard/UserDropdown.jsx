@@ -1,14 +1,29 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useAuthStore } from "@/app/store/authStore";
 import { useLogout } from "@/features/auth/hooks/useLogout";
-import { Building2, LogOut, UserRound } from "lucide-react";
+import { Building2, Globe, LogOut, UserRound } from "lucide-react";
 import { getRoleLabel } from "@/lib/utils";
 
 export default function UserDropdown() {
   const [open, setOpen] = useState(false);
+  const kotak = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const diLuar = (e) => {
+      if (!kotak.current?.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", diLuar);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", diLuar);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
 
   const user = useAuthStore((state) => state.user);
   const logoutStore = useAuthStore((state) => state.logout);
@@ -37,7 +52,7 @@ export default function UserDropdown() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={kotak}>
       {/* Trigger */}
       <button
         type="button"
@@ -59,7 +74,7 @@ export default function UserDropdown() {
           </p>
         </div>
 
-        <span className="text-xs text-slate-400">▾</span>
+        <span className="text-xs text-slate-500">▾</span>
       </button>
 
       {/* Dropdown */}
@@ -119,6 +134,14 @@ export default function UserDropdown() {
             <UserRound size={16} className="text-emerald-600" />
             Kelola Profil
           </button>
+
+          <Link
+            to="/"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-emerald-50 lg:hidden"
+          >
+            <Globe size={16} className="text-emerald-600" />
+            Halaman Depan
+          </Link>
 
           <button
             onClick={handleLogout}

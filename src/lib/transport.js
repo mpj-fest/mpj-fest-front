@@ -3,5 +3,5 @@ export function labelTitikTransport(arah) {
 }
 
 export function namaTitikTransport(slot) {
-  return slot?.tujuan || slot?.titik_nama || slot?.titik_jemput || "—";
+  return slot?.tujuan || slot?.titik_nama || slot?.titik_jemput || "-";
 }

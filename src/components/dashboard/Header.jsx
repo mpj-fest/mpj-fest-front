@@ -5,6 +5,7 @@ import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu, flattenMenus } from "@/config/sidebarMenu";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 import NotifikasiBell from "@/features/notifications/components/NotifikasiBell";
+import { BantuanWhatsApp } from "./FloatingContact";
 import UserDropdown from "./UserDropdown";
 
 const roleSubtitles = {
@@ -70,14 +71,17 @@ export default function Header() {
           {/* Lonceng notifikasi (pendaftaran baru, konfirmasi, lunas) */}
           <NotifikasiBell />
 
+          <div className="lg:hidden">
+            <BantuanWhatsApp />
+          </div>
+
           {/* Tombol ke halaman depan (landing page publik) */}
           <Link
             to="/"
-            aria-label="Ke halaman depan"
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white/70 px-3 text-xs font-semibold text-slate-600 transition hover:border-green-300 hover:text-green-700"
+            className="hidden h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white/70 px-3 text-xs font-semibold text-slate-600 transition hover:border-green-300 hover:text-green-700 lg:inline-flex"
           >
             <Globe size={15} />
-            <span className="hidden sm:inline">Halaman Depan</span>
+            <span>Halaman Depan</span>
           </Link>
 
           <div

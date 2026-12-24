@@ -69,7 +69,7 @@ const rowClass = (active, collapsed) =>
   }`;
 
 const iconClass = (active, extra = "") =>
-  active ? extra : `shrink-0 text-slate-400 transition group-hover:text-green-600 ${extra}`;
+  active ? extra : `shrink-0 text-slate-500 transition group-hover:text-green-600 ${extra}`;
 
 /**
  * Sidebar DESKTOP (hidden di bawah lg).
@@ -277,13 +277,13 @@ export default function Sidebar() {
                       <GroupIcon
                         size={18}
                         strokeWidth={groupActive ? 2.5 : 2}
-                        className={groupActive ? "shrink-0 text-green-700" : "shrink-0 text-slate-400"}
+                        className={groupActive ? "shrink-0 text-green-700" : "shrink-0 text-slate-500"}
                       />
                     )}
                     <span className="flex-1 truncate text-left">{menu.title}</span>
                     <ChevronDown
                       size={15}
-                      className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+                      className={`shrink-0 text-slate-500 transition-transform duration-200 ${
                         open ? "rotate-180" : ""
                       }`}
                     />
