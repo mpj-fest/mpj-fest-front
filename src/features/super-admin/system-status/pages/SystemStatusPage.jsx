@@ -21,7 +21,6 @@ import LoadingState from "@/components/shared/LoadingState";
 
 /** Ukuran teks kecil yang dipakai berulang di kartu. */
 const label = "text-[11px] uppercase tracking-wide text-slate-400";
-const nilai = "text-sm font-semibold text-slate-800";
 
 const AMBANG_DEFAULT = { peringatan: 75, bahaya: 90 };
 

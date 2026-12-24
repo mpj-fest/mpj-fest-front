@@ -37,14 +37,6 @@ export default function CertificateSetupPage() {
   // template Peserta dan Panitia bisa dibuka dari satu halaman yang sama.
   const jenis = jenisParam || searchParams.get("jenis") || "peserta";
 
-  const JENIS_LABEL = {
-    peserta: "Peserta",
-    panitia: "Panitia (Admin Event)",
-    juri: "Juri",
-  };
-
-  const jenisLabel = JENIS_LABEL[jenis] || "Peserta";
-
   const { data, isLoading } = useCertificate(eventId, jenis);
 
   const saveMutation = useSaveCertificate();

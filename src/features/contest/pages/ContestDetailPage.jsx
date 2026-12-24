@@ -316,7 +316,6 @@ export default function ContestDetailPage() {
                 </thead>
                 <tbody>
                   {pageRows.map((r, i) => {
-                    const k = KARYA[r.karya_status];
                     const b = BAYAR[r.status_pembayaran] || { label: r.status_pembayaran || "-", cls: "bg-slate-100 text-slate-600" };
                     return (
                       <tr key={r.registration_id} className="border-t border-slate-100 align-top hover:bg-slate-50/70">
