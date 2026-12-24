@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Sparkles,
@@ -75,6 +75,8 @@ export default function CertificateSetupPage() {
     );
   };
 
+  const terisiUntuk = useRef(null);
+
   const handleIssue = () => {
     issueMutation.mutate(eventId, {
       onSuccess: (res) => {
@@ -110,6 +112,11 @@ export default function CertificateSetupPage() {
 
   useEffect(() => {
     if (!data) return;
+
+    // Unggah latar ikut memuat ulang data; isian yang belum disimpan jangan ditimpa.
+    const kunci = `${eventId}-${data.jenis ?? jenis}`;
+    if (terisiUntuk.current === kunci) return;
+    terisiUntuk.current = kunci;
 
     setBackgroundUrl(data.background_url ?? "");
     setBackgroundName("");
@@ -159,10 +166,21 @@ export default function CertificateSetupPage() {
       formData.append("logo_paths[]", file);
     });
 
-    saveMutation.mutate({
-      eventId,
-      payload: formData,
-    });
+    saveMutation.mutate(
+      { eventId, payload: formData },
+      {
+        onSuccess: () => {
+          terisiUntuk.current = null;
+        },
+        onError: (err) => {
+          toast.error(
+            Object.values(err?.response?.data?.errors || {})?.[0]?.[0] ||
+              err?.response?.data?.message ||
+              "Gagal menyimpan pengaturan sertifikat.",
+          );
+        },
+      },
+    );
   };
 
   if (isLoading) {

@@ -29,6 +29,7 @@ import {
 import api from "@/lib/axios";
 import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 import { pilihJadwalOtomatis, walkinReadiness } from "../walkinForm";
+import { authApi } from "@/features/auth/api/authApi";
 import { useAuthStore } from "@/app/store/authStore";
 import StatCard from "@/components/dashboard/StatCard";
 
@@ -445,7 +446,9 @@ export default function DriverPortalPage() {
     };
   }, [kameraAktif]);
 
-  const keluar = () => {
+  const keluar = async () => {
+    // Cabut token di server; bila jaringan gagal, sesi di HP tetap ditutup.
+    await authApi.logout().catch(() => {});
     logout?.();
     navigate("/login");
   };

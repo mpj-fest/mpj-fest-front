@@ -17,6 +17,28 @@ import { uploadBukti } from "../api/uploadBukti";
  * Satu invoice bisa berisi beberapa lomba (sekali transfer), jadi bukti yang
  * diunggah di sini berlaku untuk seluruh tagihan di dalamnya.
  */
+const KETERANGAN_BUKTI = {
+  menunggu_verifikasi: {
+    judul: "Bukti sudah dikirim, menunggu verifikasi panitia",
+    saran: "Salah berkas? Unggah ulang di bawah. Berkas lama otomatis diganti.",
+    kotak: "border-indigo-100 bg-indigo-50/50",
+    teks: "text-indigo-700",
+  },
+  pending: {
+    judul: "Bukti belum diterima panitia",
+    saran:
+      "Periksa nominal dan kejelasan foto, lalu unggah bukti yang benar di bawah.",
+    kotak: "border-red-200 bg-red-50",
+    teks: "text-red-700",
+  },
+  expired: {
+    judul: "Tagihan hangus, bukti ini belum diproses",
+    saran: "Aktifkan kembali tagihan di atas, lalu unggah ulang bukti transfer.",
+    kotak: "border-amber-200 bg-amber-50",
+    teks: "text-amber-800",
+  },
+};
+
 export default function BuktiTransferCard({ orderId, bukti, lunas }) {
   const queryClient = useQueryClient();
   const inputRef = useRef(null);
@@ -62,6 +84,10 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
     setFile(berkas);
   };
 
+  const keteranganBukti =
+    KETERANGAN_BUKTI[bukti?.status === "expire" ? "expired" : bukti?.status] ||
+    KETERANGAN_BUKTI.menunggu_verifikasi;
+
   if (lunas) {
     return (
       <div className="mt-8 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-5">
@@ -97,9 +123,9 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
       </div>
 
       {bukti?.url && (
-        <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-            Bukti sudah dikirim — menunggu verifikasi panitia
+        <div className={`mt-4 rounded-xl border p-4 ${keteranganBukti.kotak}`}>
+          <p className={`text-sm font-semibold ${keteranganBukti.teks}`}>
+            {keteranganBukti.judul}
           </p>
           <a href={bukti.url} target="_blank" rel="noreferrer">
             <img
@@ -108,8 +134,8 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
               className="mt-3 max-h-52 rounded-lg border border-indigo-100 bg-white object-contain"
             />
           </a>
-          <p className="mt-2 text-xs text-indigo-500">
-            Salah berkas? Unggah ulang di bawah — berkas lama otomatis diganti.
+          <p className={`mt-2 text-sm ${keteranganBukti.teks}`}>
+            {keteranganBukti.saran}
           </p>
         </div>
       )}

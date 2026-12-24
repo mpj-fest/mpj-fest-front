@@ -46,7 +46,10 @@ export const refundApi = {
     const form = new FormData();
     form.append("bukti_cair", file);
 
-    const res = await api.put(`/admin/refund-claims/${id}/disburse`, form, {
+    // PHP tidak membaca berkas multipart pada PUT, jadi dikirim POST + _method.
+    form.append("_method", "PUT");
+
+    const res = await api.post(`/admin/refund-claims/${id}/disburse`, form, {
       headers: { "Content-Type": "multipart/form-data" },
     });
     return res.data;

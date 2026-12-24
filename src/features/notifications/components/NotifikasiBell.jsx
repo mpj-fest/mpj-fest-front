@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, CheckCheck } from "lucide-react";
+import { useAuthStore } from "@/app/store/authStore";
+import { getRoleBasePath } from "@/utils/rolePath";
 import { useNotifikasi, useTandaiDibaca } from "../hooks/useNotifikasi";
 
 const pesan = (n) => {
@@ -33,6 +35,7 @@ export default function NotifikasiBell() {
   const [buka, setBuka] = useState(false);
   const kotak = useRef(null);
   const navigate = useNavigate();
+  const role = useAuthStore((state) => state.user?.role);
   const { data } = useNotifikasi();
   const tandai = useTandaiDibaca();
 
@@ -52,7 +55,11 @@ export default function NotifikasiBell() {
     setBuka(false);
     if (!n.dibaca) tandai.mutate(n.id);
     const link = n.isi?.link;
-    if (link) navigate(link);
+    if (!link) return;
+
+    // Server mengirim tautan tanpa awalan peran (mis. "/payments").
+    const dasar = getRoleBasePath(role) || "";
+    navigate(link.startsWith(`${dasar}/`) ? link : `${dasar}${link}`);
   };
 
   return (

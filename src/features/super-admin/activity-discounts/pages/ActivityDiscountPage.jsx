@@ -14,6 +14,8 @@ import {
 import { toast } from "sonner";
 
 import api from "@/lib/axios";
+import { useAuthStore } from "@/app/store/authStore";
+import { tanggalWib } from "@/lib/tanggalWib";
 import { activityDiscountApi } from "@/features/discount/api/activityDiscountApi";
 
 const KOSONG = {
@@ -46,6 +48,8 @@ const rupiah = (angka) => `Rp ${Number(angka || 0).toLocaleString("id-ID")}`;
  */
 export default function ActivityDiscountPage() {
   const queryClient = useQueryClient();
+  const khususAdminEvent =
+    useAuthStore((state) => state.user?.role) === "admin_event";
   const [form, setForm] = useState(KOSONG);
   const [editingId, setEditingId] = useState(null);
 
@@ -63,9 +67,8 @@ export default function ActivityDiscountPage() {
   const { data: eventData } = useQuery({
     queryKey: ["events-untuk-potongan"],
     queryFn: async () => {
-      const res = await api.get("/events", { params: { per_page: 200 } });
-      const rows = res.data?.data;
-      return Array.isArray(rows) ? rows : rows?.data || [];
+      const res = await api.get("/panel/events");
+      return res.data?.data || [];
     },
     staleTime: 300_000,
   });
@@ -96,8 +99,8 @@ export default function ActivityDiscountPage() {
       discount_type: rule.discount_type || "percent",
       discount_value: rule.discount_value ?? 0,
       min_lomba: rule.min_lomba ?? 1,
-      valid_from: rule.valid_from ? String(rule.valid_from).slice(0, 10) : "",
-      valid_to: rule.valid_to ? String(rule.valid_to).slice(0, 10) : "",
+      valid_from: rule.valid_from ? tanggalWib(rule.valid_from) : "",
+      valid_to: rule.valid_to ? tanggalWib(rule.valid_to) : "",
       is_active: Boolean(rule.is_active),
       sumber_dana: rule.sumber_dana || "",
       catatan: rule.catatan || "",
@@ -152,8 +155,8 @@ export default function ActivityDiscountPage() {
         discount_type: rule.discount_type,
         discount_value: Number(rule.discount_value),
         min_lomba: Number(rule.min_lomba),
-        valid_from: rule.valid_from ? String(rule.valid_from).slice(0, 10) : null,
-        valid_to: rule.valid_to ? String(rule.valid_to).slice(0, 10) : null,
+        valid_from: rule.valid_from ? tanggalWib(rule.valid_from) : null,
+        valid_to: rule.valid_to ? tanggalWib(rule.valid_to) : null,
         is_active: !rule.is_active,
         sumber_dana: rule.sumber_dana,
         catatan: rule.catatan,
@@ -162,7 +165,8 @@ export default function ActivityDiscountPage() {
       toast.success("Status aturan diubah");
       segarkan();
     },
-    onError: () => toast.error("Gagal mengubah status"),
+    onError: (err) =>
+      toast.error(err.response?.data?.message || "Gagal mengubah status"),
   });
 
   const hapus = useMutation({
@@ -171,7 +175,8 @@ export default function ActivityDiscountPage() {
       toast.success("Aturan dihapus");
       segarkan();
     },
-    onError: () => toast.error("Gagal menghapus aturan"),
+    onError: (err) =>
+      toast.error(err.response?.data?.message || "Gagal menghapus aturan"),
   });
 
   return (
@@ -321,7 +326,7 @@ export default function ActivityDiscountPage() {
             <p className="text-xs font-medium text-slate-600">
               Acara yang harganya dipotong
               <span className="ml-1 font-normal text-slate-400">
-                (kosong = semua acara)
+                {khususAdminEvent ? "(wajib dipilih)" : "(kosong = semua acara)"}
               </span>
             </p>
 
@@ -358,6 +363,12 @@ export default function ActivityDiscountPage() {
                 );
               })}
             </div>
+          {khususAdminEvent && !form.target_event_ids.length && (
+            <p className="mt-2 text-sm text-amber-800">
+              Pilih minimal satu event yang Anda kelola. Aturan untuk semua event
+              hanya bisa dibuat Super Admin.
+            </p>
+          )}
           </div>
 
           <div className="md:col-span-2">
@@ -432,7 +443,11 @@ export default function ActivityDiscountPage() {
 
           <button
             onClick={() => simpan.mutate()}
-            disabled={simpan.isPending || !form.nama.trim()}
+            disabled={
+              simpan.isPending ||
+              !form.nama.trim() ||
+              (khususAdminEvent && !form.target_event_ids.length)
+            }
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {simpan.isPending ? (
@@ -508,11 +523,11 @@ export default function ActivityDiscountPage() {
                       <span className="inline-flex items-center gap-1">
                         <CalendarRange size={12} />
                         {rule.valid_from
-                          ? String(rule.valid_from).slice(0, 10)
+                          ? tanggalWib(rule.valid_from)
                           : "tanpa batas awal"}{" "}
                         →{" "}
                         {rule.valid_to
-                          ? String(rule.valid_to).slice(0, 10)
+                          ? tanggalWib(rule.valid_to)
                           : "tanpa batas akhir"}
                       </span>
                       {rule.sumber_dana && <span>Sumber: {rule.sumber_dana}</span>}

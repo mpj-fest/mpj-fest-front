@@ -13,6 +13,7 @@ import { router } from "./app/router";
 import PageLoader from "./components/shared/PageLoader";
 import AuthInitializer from "@/features/auth/components/AuthInitializer";
 import AppErrorBoundary from "@/components/shared/AppErrorBoundary";
+import { useAuthStore } from "@/app/store/authStore";
 import { watchBuild } from "./app/buildWatcher";
 
 const queryClient = new QueryClient({
@@ -23,6 +24,12 @@ const queryClient = new QueryClient({
       gcTime: 30 * 60 * 1000,
     },
   },
+});
+
+// Data akun sebelumnya tidak boleh tampil untuk akun berikutnya di perangkat
+// yang sama, jadi cache dikosongkan setiap kali token berganti.
+useAuthStore.subscribe((state, sebelumnya) => {
+  if (state.token !== sebelumnya.token) queryClient.clear();
 });
 
 function AppLoader() {

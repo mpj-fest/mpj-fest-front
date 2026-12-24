@@ -139,7 +139,7 @@ export default function VotingDetailPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
         <div className="relative">
           <Link
-            to={`/events/${eventId}/voting`}
+            to={`/admin-event/events/${eventId}/voting`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline"
           >
             <ArrowLeft size={16} /> Pengaturan voting

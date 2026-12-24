@@ -7,13 +7,14 @@ import { CheckCircle2, Layers, Loader2, ReceiptText } from "lucide-react";
 import api from "@/lib/axios";
 import { getRoleBasePath } from "@/utils/rolePath";
 import { useAuthStore } from "@/app/store/authStore";
+import { rencanaBayar } from "../rencanaBayar";
 
 const rupiah = (nilai) => `Rp ${Number(nilai || 0).toLocaleString("id-ID")}`;
 
 /**
  * Total tagihan peserta: semua lomba yang belum lunas dijumlah menjadi satu
- * nominal transfer. Tombol utama menggabungkan seluruh tagihan ke satu invoice
- * (`semua: true`), jadi peserta tidak perlu memilih satu per satu.
+ * nominal transfer. Tagihan yang dicentang saja yang masuk ke invoice; bawaan
+ * semua tercentang sehingga peserta cukup menekan tombol bayar.
  */
 export default function TotalTagihanCard() {
   const navigate = useNavigate();
@@ -57,17 +58,33 @@ export default function TotalTagihanCard() {
 
   if (isLoading || !ringkasan || tagihan.length === 0) return null;
 
-  const sudahSatuInvoice = (ringkasan.invoice ?? []).length === 1;
+  const rencana = rencanaBayar(tagihan, dipilihIds);
+  const sudahSatuInvoice =
+    rencana.aksi === "semua" && (ringkasan.invoice ?? []).length === 1;
 
   const bayar = async () => {
     setLoading(true);
     try {
-      const { data: res } = await api.post("/payments/combine", {
-        semua: true,
-      });
+      let orderId = rencana.orderId;
+
+      if (rencana.aksi === "semua" || rencana.aksi === "gabung") {
+        const { data: res } = await api.post(
+          "/payments/combine",
+          rencana.aksi === "semua"
+            ? { semua: true }
+            : { registration_ids: rencana.ids },
+        );
+        orderId = res?.data?.order_id;
+      } else if (rencana.aksi === "pisah") {
+        const { data: res } = await api.post(
+          `/payments/invoice/${rencana.orderId}/pisah`,
+          { registration_id: rencana.ids[0] },
+        );
+        orderId = res?.data?.order_id;
+      }
 
       queryClient.invalidateQueries();
-      navigate(`${basePath}/payments/${res?.data?.order_id}`);
+      navigate(`${basePath}/payments/${orderId}`);
     } catch (err) {
       toast.error(
         err?.response?.data?.message || "Gagal menyiapkan tagihan gabungan.",
@@ -87,7 +104,7 @@ export default function TotalTagihanCard() {
           <div>
             <h3 className="font-semibold text-emerald-900">Total Tagihan</h3>
             <p className="mt-1 text-sm text-emerald-800/80">
-              {tagihan.length} tagihan belum lunas — cukup satu kali transfer.
+              {tagihan.length} tagihan belum lunas, cukup satu kali transfer.
             </p>
           </div>
         </div>
@@ -176,23 +193,29 @@ export default function TotalTagihanCard() {
       <div className="flex flex-col gap-2 border-t border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-2 text-xs text-slate-500">
           <CheckCircle2 size={14} className="text-emerald-600" />
-          {sudahSatuInvoice
-            ? "Semua tagihan sudah dalam satu invoice."
-            : "Semua tagihan digabung otomatis ke satu invoice."}
+          {rencana.aksi === "kosong"
+            ? "Centang minimal satu tagihan untuk membayar."
+            : sudahSatuInvoice
+              ? "Semua tagihan sudah dalam satu invoice."
+              : dipilihIds.length === 1
+                ? "Hanya tagihan yang dicentang yang dibayar."
+                : `${dipilihIds.length} tagihan dibayar dalam satu invoice.`}
         </p>
 
         <button
           type="button"
           onClick={bayar}
-          disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+          disabled={loading || rencana.aksi === "kosong"}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
         >
           {loading ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
             <Layers size={16} />
           )}
-          {sudahSatuInvoice ? "Bayar Sekali Transfer" : "Gabung & Bayar Sekali"}
+          {sudahSatuInvoice || dipilihIds.length <= 1
+            ? "Bayar tagihan"
+            : "Gabung dan bayar"}
         </button>
       </div>
     </div>

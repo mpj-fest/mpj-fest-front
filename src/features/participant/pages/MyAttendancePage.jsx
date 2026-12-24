@@ -18,6 +18,7 @@ import {
 } from "@/features/attendance/hooks/useAttendanceReport";
 import { useEvents } from "@/features/event/hooks/useEvents";
 import LoadingState from "@/components/shared/LoadingState";
+import { selCsv } from "@/lib/selCsv";
 import { SkeletonList } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
 
@@ -224,11 +225,11 @@ export default function MyAttendancePage() {
                       r.event,
                       r.hadir ? "Hadir" : "Belum",
                       r.scanned_at || "-",
-                    ].join(";")
+                    ].map(selCsv).join(";")
                   ),
-                ].join("\n");
+                ].join("\r\n");
 
-                const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+                const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv" }));
                 const a = document.createElement("a");
                 a.href = url;
                 a.download = `kehadiran-${active.nama}.csv`;

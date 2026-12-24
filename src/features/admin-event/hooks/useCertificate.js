@@ -30,7 +30,7 @@ export const useSaveCertificate = () => {
 
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ["certificate", variables.eventId, variables.payload.jenis],
+        queryKey: ["certificate", variables.eventId, variables.payload.get("jenis")],
       });
     },
   });

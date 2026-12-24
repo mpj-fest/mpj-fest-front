@@ -4,6 +4,7 @@ import { BadgePercent, Loader2, Plus, Power, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import api from "@/lib/axios";
+import { useAuthStore } from "@/app/store/authStore";
 import { bundlingApi } from "@/features/bundling/api/bundlingApi";
 
 const KOSONG = {
@@ -21,6 +22,8 @@ const KOSONG = {
  */
 export default function BundleTiersPage() {
   const queryClient = useQueryClient();
+  const khususAdminEvent =
+    useAuthStore((state) => state.user?.role) === "admin_event";
   const [form, setForm] = useState(KOSONG);
 
   const { data: festivalData } = useQuery({
@@ -43,16 +46,10 @@ export default function BundleTiersPage() {
   const { data: lombaData } = useQuery({
     queryKey: ["cabang-lomba-bundling", form.festival_id],
     queryFn: async () => {
-      const res = await api.get("/events", {
-        params: {
-          per_page: 200,
-          jenis: "lomba",
-          ...(form.festival_id ? { festival_id: form.festival_id } : {}),
-        },
-      });
-      const rows = res.data?.data;
-      return (Array.isArray(rows) ? rows : rows?.data || []).filter(
-        (e) => e.jenis === "lomba"
+      const res = await api.get("/panel/events", { params: { jenis: "lomba" } });
+      return (res.data?.data || []).filter(
+        (e) =>
+          !form.festival_id || String(e.festival?.id) === String(form.festival_id),
       );
     },
     staleTime: 300_000,
@@ -176,14 +173,16 @@ export default function BundleTiersPage() {
             <span className="mb-1 block text-sm font-medium text-slate-700">
               Cabang lomba dalam paket
               <span className="ml-1 text-xs font-normal text-slate-400">
-                (kosong = bebas cabang, cukup jumlah minimal)
+                {khususAdminEvent
+                  ? "(wajib dipilih)"
+                  : "(kosong = bebas cabang, cukup jumlah minimal)"}
               </span>
             </span>
 
             <div className="flex flex-wrap gap-2">
               {cabangList.length === 0 && (
                 <span className="text-xs text-slate-400">
-                  Pilih festival dulu untuk melihat cabang lombanya.
+                  Belum ada cabang lomba untuk festival ini.
                 </span>
               )}
 
@@ -213,6 +212,12 @@ export default function BundleTiersPage() {
                 );
               })}
             </div>
+          {khususAdminEvent && !form.event_ids.length && (
+            <p className="mt-2 text-sm text-amber-800">
+              Pilih minimal satu event yang Anda kelola. Aturan untuk semua event
+              hanya bisa dibuat Super Admin.
+            </p>
+          )}
 
             <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
               Paket dengan cabang tertentu berlaku bila semua lomba yang dipilih
@@ -237,7 +242,9 @@ export default function BundleTiersPage() {
         <button
           type="button"
           onClick={() => simpan.mutate()}
-          disabled={simpan.isPending}
+          disabled={
+            simpan.isPending || (khususAdminEvent && !form.event_ids.length)
+          }
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
         >
           {simpan.isPending ? (

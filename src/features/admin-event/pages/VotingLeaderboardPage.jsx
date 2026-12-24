@@ -41,7 +41,7 @@ export default function VotingLeaderboardPage() {
           </div>
 
           <Link
-            to={`/events/${eventId}/voting-detail`}
+            to={`/admin-event/events/${eventId}/voting-detail`}
             className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
           >
             <BarChart3 size={16} />

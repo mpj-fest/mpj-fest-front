@@ -71,7 +71,7 @@ export default function AttendanceDetailPage() {
               "
             >
               <Sparkles size={12} />
-              Attendance Detail
+              Rincian kehadiran
             </span>
 
             <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
@@ -243,6 +243,8 @@ export default function AttendanceDetailPage() {
                 {attendances.map((attendance) => {
                   const peserta =
                     attendance?.registration?.user;
+                  const nama =
+                    attendance?.registration?.peserta_nama || peserta?.nama || "-";
 
                   return (
                     <tr
@@ -265,12 +267,12 @@ export default function AttendanceDetailPage() {
                               text-emerald-700
                             "
                           >
-                            {peserta?.nama?.charAt(0)}
+                            {nama.charAt(0)}
                           </div>
 
                           <div>
                             <div className="font-medium text-slate-900">
-                              {peserta?.nama}
+                              {nama}
                             </div>
 
                             <div className="text-sm text-slate-500">

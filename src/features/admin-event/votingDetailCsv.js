@@ -1,3 +1,5 @@
+import { selCsv } from "../../lib/selCsv.js";
+
 const ZONA = "Asia/Jakarta";
 
 const tanggal = new Intl.DateTimeFormat("id-ID", {
@@ -23,13 +25,8 @@ export function formatWaktu(iso) {
   return `${tanggal.format(waktu)} ${jam.format(waktu).replace(/\./g, ":")}`;
 }
 
-function sel(nilai) {
-  const teks = nilai === null || nilai === undefined ? "" : String(nilai);
-  return /[",;\n]/.test(teks) ? `"${teks.replace(/"/g, '""')}"` : teks;
-}
-
 function tabel(header, baris) {
-  const semua = [header, ...baris].map((row) => row.map(sel).join(";"));
+  const semua = [header, ...baris].map((row) => row.map(selCsv).join(";"));
   // BOM supaya Excel membaca UTF-8 dengan benar.
   return `\ufeff${semua.join("\r\n")}\r\n`;
 }

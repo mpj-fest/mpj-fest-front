@@ -145,7 +145,7 @@ export default function ProfilePage() {
       });
 
       // Sinkronkan store + localStorage agar nama/pondok langsung berubah di UI
-      setUser(response.data);
+      setUser({ ...user, ...response.data });
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");

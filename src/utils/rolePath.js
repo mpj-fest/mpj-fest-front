@@ -13,5 +13,8 @@ export function getRoleBasePath(
 
     peserta:
       "/participant",
+
+    sopir:
+      "/sopir",
   }[role];
 }
