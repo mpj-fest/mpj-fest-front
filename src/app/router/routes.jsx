@@ -34,6 +34,9 @@ const LombaRegistrationPage = lazy(() => import("@/features/registration/pages/L
 const LembagaPage = lazy(() => import("@/features/institution/pages/LembagaPage"));
 const MyAttendancePage = lazy(() => import("@/features/participant/pages/MyAttendancePage"));
 const ReportsPage = lazy(() => import("@/features/super-admin/pages/ReportsPage"));
+const MasterDataPage = lazy(() => import("@/features/super-admin/master-data/pages/MasterDataPage"));
+const LogisticsPage = lazy(() => import("@/features/super-admin/logistics/pages/LogisticsPage"));
+const OfflineTicketsPage = lazy(() => import("@/features/super-admin/offline-tickets/pages/OfflineTicketsPage"));
 const PesantrenAdminsPage = lazy(() => import("@/features/super-admin/pages/PesantrenAdminsPage"));
 const PesertaAccountsPage = lazy(() => import("@/features/super-admin/peserta/pages/PesertaAccountsPage"));
 const SystemStatusPage = lazy(() => import("@/features/super-admin/system-status/pages/SystemStatusPage"));
@@ -64,6 +67,9 @@ const TicketPage = lazy(() => import("@/features/ticket/pages/TicketPage"));
 const HalaqahFormPage = lazy(() => import("@/features/halaqah/HalaqahFormPage"));
 const HalaqahSetupPage = lazy(() => import("@/features/halaqah/HalaqahSetupPage"));
 const AccommodationPage = lazy(() => import("@/features/halaqah/AccommodationPage"));
+const EvaluationSetupPage = lazy(() => import("@/features/halaqah/EvaluationSetupPage"));
+const RekapEvaluasiPage = lazy(() => import("@/features/halaqah/RekapEvaluasiPage"));
+const EvaluationFormPage = lazy(() => import("@/features/halaqah/EvaluationFormPage"));
 const ScanTicketPage = lazy(() => import("@/features/admin-event/pages/ScanTicketPage"));
 
 const JudgesPage = lazy(() => import("@/features/super-admin/judges/pages/JudgesPage"));
@@ -108,6 +114,7 @@ const CertificatesPage2 = lazy(() => import("@/features/admin-event/pages/Certif
 const CertificatePage2 = lazy(() => import("@/features/admin-event/pages/CertificatePage"));
 
 const BundlingRegistrationPage = lazy(() => import("@/features/bundling/pages/BundlingRegistrationPage"));
+const SarasehanBundlePage = lazy(() => import("@/features/registration/pages/SarasehanBundlePage"));
 const MyRefundClaimsPage = lazy(() => import("@/features/refund/pages/MyRefundClaimsPage"));
 const RefundClaimsAdminPage = lazy(() => import("@/features/refund/pages/RefundClaimsAdminPage"));
 const BundleTiersPage = lazy(() => import("@/features/super-admin/bundling/pages/BundleTiersPage"));
@@ -242,6 +249,18 @@ export const routes = [
         element: <RegionalReportPage />,
       },
       {
+        path: "master-data",
+        element: <MasterDataPage />,
+      },
+      {
+        path: "logistics",
+        element: <LogisticsPage />,
+      },
+      {
+        path: "offline-tickets",
+        element: <OfflineTicketsPage />,
+      },
+      {
         path: "refund-claims",
         element: <RefundClaimsAdminPage />,
       },
@@ -293,6 +312,10 @@ export const routes = [
       {
         path: "peserta-nonlomba",
         element: <PesertaNonLombaPage />,
+      },
+      {
+        path: "tickets/:registrationId",
+        element: <TicketPage />,
       },
       {
         path: "festivals",
@@ -361,6 +384,10 @@ export const routes = [
           {
             path: ":eventId/halaqah/accommodation",
             element: <AccommodationPage />,
+          },
+          {
+            path: ":eventId/halaqah/evaluation",
+            element: <EvaluationSetupPage />,
           },
 
           {
@@ -498,6 +525,14 @@ export const routes = [
         element: <RegionalReportPage />,
       },
       {
+        path: "logistics",
+        element: <LogisticsPage />,
+      },
+      {
+        path: "rekap-evaluasi",
+        element: <RekapEvaluasiPage />,
+      },
+      {
         path: "refund-claims",
         element: <RefundClaimsAdminPage />,
       },
@@ -631,6 +666,14 @@ export const routes = [
         path: "scan-tiket",
         element: <ScanTicketPage />,
       },
+      {
+        path: "logistics",
+        element: <LogisticsPage />,
+      },
+      {
+        path: "rekap-evaluasi",
+        element: <RekapEvaluasiPage />,
+      },
 
       {
         path: "daftar-lomba/:eventId",
@@ -640,6 +683,11 @@ export const routes = [
       {
         path: "bundling",
         element: <BundlingRegistrationPage />,
+      },
+
+      {
+        path: "paket-sarasehan",
+        element: <SarasehanBundlePage />,
       },
 
       {
@@ -667,6 +715,10 @@ export const routes = [
       {
         path: "registrations/:registrationId/halaqah",
         element: <HalaqahFormPage />,
+      },
+      {
+        path: "registrations/:registrationId/halaqah/evaluation",
+        element: <EvaluationFormPage />,
       },
       {
         path: "payments",

@@ -30,6 +30,8 @@ import {
   Crown,
   IdCard,
   Bus,
+  Database,
+  Truck,
 } from "lucide-react";
 
 /**
@@ -172,6 +174,21 @@ export const sidebarMenu = {
       ],
     },
     {
+      title: "Master Data",
+      path: "/super-admin/master-data",
+      icon: Database,
+    },
+    {
+      title: "Angkut Barang",
+      path: "/super-admin/logistics",
+      icon: Truck,
+    },
+    {
+      title: "Tiket Offline",
+      path: "/super-admin/offline-tickets",
+      icon: Ticket,
+    },
+    {
       title: "Cetak & Kartu",
       icon: IdCard,
       items: [
@@ -257,6 +274,11 @@ export const sidebarMenu = {
           path: "/admin-event/submissions",
           icon: FileUp,
         },
+        {
+          title: "Rekap Evaluasi Halaqah",
+          path: "/admin-event/rekap-evaluasi",
+          icon: BarChart3,
+        },
       ],
     },
     {
@@ -310,6 +332,11 @@ export const sidebarMenu = {
           icon: Ticket,
         },
       ],
+    },
+    {
+      title: "Angkut Barang",
+      path: "/admin-event/logistics",
+      icon: Truck,
     },
     {
       title: "Laporan",
@@ -400,6 +427,18 @@ export const sidebarMenu = {
           path: "/participant/scan-tiket",
           icon: ScanLine,
         },
+        {
+          title: "Angkut Barang",
+          path: "/participant/logistics",
+          icon: Truck,
+          requiresPanitia: true,
+        },
+        {
+          title: "Rekap Evaluasi Halaqah",
+          path: "/participant/rekap-evaluasi",
+          icon: BarChart3,
+          requiresPanitia: true,
+        },
       ],
     },
     {
@@ -454,11 +493,12 @@ export function flattenMenus(menus = []) {
   return menus.flatMap((menu) => (Array.isArray(menu.items) ? menu.items : [menu]));
 }
 
-/** Saring menu sesuai hak pengguna (admin pesantren / anggota MPJ). */
-export function filterMenus(menus = [], isAdminPesantren = false) {
+/** Saring menu sesuai hak pengguna (admin pesantren / anggota MPJ / panitia event). */
+export function filterMenus(menus = [], isAdminPesantren = false, isPanitia = false) {
   const lolos = (menu) =>
     (!menu.requiresAdminPesantren || isAdminPesantren) &&
-    (!menu.requiresAnggota || !isAdminPesantren);
+    (!menu.requiresAnggota || !isAdminPesantren) &&
+    (!menu.requiresPanitia || isPanitia);
 
   return menus
     .map((menu) =>

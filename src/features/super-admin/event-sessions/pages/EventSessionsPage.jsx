@@ -18,6 +18,7 @@ import {
 
 import { eventSessionApi } from "@/features/attendance/api/eventSessionApi";
 import LoadingState from "@/components/shared/LoadingState";
+import { keIso, keTampilan, keWib } from "../waktuSesi";
 
 const FORM_KOSONG = {
   nama: "",
@@ -25,17 +26,6 @@ const FORM_KOSONG = {
   mulai: "",
   selesai: "",
   is_active: true,
-};
-
-const keLokal = (nilai) => {
-  if (!nilai) return "";
-  const teks = String(nilai).replace(" ", "T");
-  return teks.slice(0, 16);
-};
-
-const keTampilan = (nilai) => {
-  if (!nilai) return "Tanpa batas waktu";
-  return String(nilai).replace("T", " ").slice(0, 16);
 };
 
 export default function EventSessionsPage() {
@@ -131,8 +121,8 @@ export default function EventSessionsPage() {
     simpan.mutate({
       nama: form.nama.trim(),
       keterangan: form.keterangan.trim() || null,
-      mulai: form.mulai || null,
-      selesai: form.selesai || null,
+      mulai: keIso(form.mulai),
+      selesai: keIso(form.selesai),
       is_active: form.is_active,
     });
   };
@@ -142,8 +132,8 @@ export default function EventSessionsPage() {
     setForm({
       nama: item.nama || "",
       keterangan: item.keterangan || "",
-      mulai: keLokal(item.mulai),
-      selesai: keLokal(item.selesai),
+      mulai: keWib(item.mulai),
+      selesai: keWib(item.selesai),
       is_active: Boolean(item.is_active),
     });
   };

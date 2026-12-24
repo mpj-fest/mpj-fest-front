@@ -4,11 +4,12 @@ import { QRCode } from "react-qr-code";
 import JsBarcode from "jsbarcode";
 import { Sparkles, Ticket, Check, Bus, Users, MessageCircle } from "lucide-react";
 import HalaqahGroupLinks from "../HalaqahGroupLinks";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { labelTitikTransport, namaTitikTransport } from "@/lib/transport";
 
 import { roomDisplay, roomPendingMessage } from "@/features/halaqah/roomView";
+import { evaluationApi } from "@/features/halaqah/api";
 import { ticketApi } from "../api/ticketApi";
 import { useTicket } from "../hooks/useTicket";
 import LoadingState from "@/components/shared/LoadingState";
@@ -32,6 +33,16 @@ export default function TicketPage() {
   });
 
   const ticket = data?.data;
+
+  // Kuesioner evaluasi Halaqah (pasca-acara) — tidak mengunci tiket.
+  const { data: evaluation } = useQuery({
+    queryKey: ["halaqah-evaluation-form", registrationId],
+    queryFn: () => evaluationApi.participant(registrationId),
+    enabled: Boolean(registrationId) && ticket?.status_pembayaran !== undefined,
+    retry: false,
+  });
+  const evaluationData = evaluation;
+  const evaluationPending = evaluationData?.open && !evaluationData?.completed;
 
 const isUsed = ticket?.is_scanned === true || ticket?.is_scanned === 1 || ticket?.is_scanned === "1";
 
@@ -332,6 +343,29 @@ const isSettled =
     </div>
   </div>
 </div>
+      {/* KUESIONER EVALUASI HALAQAH (pasca-acara) */}
+      {evaluationPending && (
+        <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-6">
+          <p className="text-sm font-semibold text-emerald-800">Evaluasi Halaqah</p>
+          <h3 className="mt-1 text-lg font-bold text-slate-900">Bagaimana Halaqah tahun ini?</h3>
+          <p className="mt-2 text-sm text-slate-700">
+            Isi kuesioner singkat agar panitia bisa memperbaiki Halaqah berikutnya. Jawaban tidak memengaruhi tiket Anda.
+          </p>
+          <Link
+            to={`/participant/registrations/${registrationId}/halaqah/evaluation`}
+            className="mt-4 inline-flex rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            Isi Kuesioner Evaluasi
+          </Link>
+        </div>
+      )}
+
+      {evaluationData?.completed && (
+        <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+          Terima kasih — jawaban evaluasi Halaqah Anda sudah tersimpan.
+        </div>
+      )}
+
       {/* TIKET TRANSPORTASI — satu QR per arah (PP = dua QR) */}
       {ticket?.transport?.length > 0 && (
         <div className="space-y-4">

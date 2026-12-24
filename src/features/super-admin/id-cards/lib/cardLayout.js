@@ -221,7 +221,14 @@ export function gayaCetak(desainMentah) {
 
   return `
   @page { size: ${ukuranHalaman}; margin: 10mm; }
-  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+  * {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+    /* Wajib: tanpa ini Chrome membuang warna latar saat cetak/simpan PDF
+       sehingga kepala kartu & barcode tampil putih semua. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   body {
     margin: 0;
     display: grid;
@@ -252,10 +259,31 @@ export function cetakKartu(htmlKartu, desain) {
 </html>`);
 
   jendela.document.close();
-  jendela.focus();
-  jendela.onload = () => jendela.print();
-  // Fallback bila onload tidak terpicu (dokumen sudah siap).
-  setTimeout(() => jendela.print(), 400);
+
+  // Cetak tepat satu kali, dan hanya setelah semua gambar (foto peserta,
+  // latar kartu) selesai dimuat — kalau dicetak lebih cepat hasilnya bisa
+  // putih / kehilangan gambar.
+  let sudahCetak = false;
+  const cetakSekali = () => {
+    if (sudahCetak || jendela.closed) return;
+    sudahCetak = true;
+    jendela.focus();
+    jendela.print();
+  };
+
+  const gambarSiap = Promise.all(
+    Array.from(jendela.document.images).map((img) =>
+      img.complete
+        ? Promise.resolve()
+        : new Promise((selesai) => {
+            img.onload = img.onerror = selesai;
+          }),
+    ),
+  );
+
+  gambarSiap.then(() => setTimeout(cetakSekali, 200));
+  // Cadangan bila ada gambar yang macet: jangan biarkan jendela diam.
+  setTimeout(cetakSekali, 4000);
 
   return true;
 }

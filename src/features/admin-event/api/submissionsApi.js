@@ -70,6 +70,15 @@ export const uploadSubmissionCover = async (id, formData) => {
   return response.data;
 };
 
+/** Unduh berkas sampul karya (blob, lewat endpoint API ber-CORS). */
+export const downloadSubmissionCover = async (id) => {
+  const response = await axiosClient.get(`/admin/submissions/${id}/cover/download`, {
+    responseType: "blob",
+  });
+
+  return response;
+};
+
 /** Batalkan verifikasi → karya kembali ke antrean (pending). */
 export const unverifySubmission = async (id) => {
   const response = await axiosClient.put(`/admin/submissions/${id}/unverify`);

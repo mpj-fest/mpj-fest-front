@@ -30,6 +30,7 @@ import { useMe } from "../hooks/useMe";
 import { useVoteVoters } from "../hooks/useVoteVoters";
 import { publishVoting } from "../api/votingService";
 import { publicationState } from "../publicationState";
+import { keIso, keWib } from "@/utils/waktuWib";
 
 export default function VotingSetupPage() {
   const { eventId } = useParams();
@@ -126,9 +127,10 @@ export default function VotingSetupPage() {
   useEffect(() => {
     if (data?.data) {
       setForm({
-        waktu_buka: data.data.waktu_buka?.slice(0, 16) || "",
+        // API mengirim ISO UTC; tampilkan & edit dalam WIB.
+        waktu_buka: keWib(data.data.waktu_buka) || "",
 
-        waktu_tutup: data.data.waktu_tutup?.slice(0, 16) || "",
+        waktu_tutup: keWib(data.data.waktu_tutup) || "",
 
         batas_voting: data.data.batas_voting || 1,
         harga_vote: data.data.harga_vote ?? "",
@@ -156,7 +158,12 @@ export default function VotingSetupPage() {
 
     mutation.mutate({
       eventId,
-      payload: form,
+      payload: {
+        ...form,
+        // Formulir memakai WIB; kirim ISO UTC agar tersimpan dengan zona benar.
+        waktu_buka: keIso(form.waktu_buka),
+        waktu_tutup: keIso(form.waktu_tutup),
+      },
     });
   };
 

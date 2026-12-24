@@ -256,7 +256,7 @@ export default function BundlingRegistrationPage() {
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-slate-700">
-              Anggota perwakilan (PIC) <span className="font-normal text-slate-400">— kosongkan bila Anda sendiri</span>
+              Anggota perwakilan <span className="font-normal text-slate-400">— kosongkan bila Anda sendiri</span>
             </span>
             <select
               value={picRef}
@@ -284,7 +284,7 @@ export default function BundlingRegistrationPage() {
             {anggota.length > 0 && !anggota.some((m) => kunciAnggota(m)) && (
               <span className="mt-1 block text-xs text-rose-600">
                 Data anggota belum lengkap (nama/NIAM kosong) sehingga belum
-                bisa dipilih sebagai PIC.
+                bisa dipilih sebagai anggota perwakilan.
               </span>
             )}
           </label>

@@ -22,3 +22,10 @@ test("participant answer validation rejects missing, excessive and exclusive com
   assert.equal(answerError(question, ["B1", "B3"]), null);
   assert.equal(answerError(defaultDraft.questions[2], ""), null);
 });
+
+test("pertanyaan kotak centang opsional boleh dikosongkan tapi tetap dibatasi saat diisi", () => {
+  const opsional = { ...defaultDraft.questions[1], required: false, minimum: 1 };
+  assert.equal(answerError(opsional, []), null);
+  assert.equal(answerError(opsional, undefined), null);
+  assert.match(answerError({ ...opsional, minimum: 2 }, ["B1"]), /lebih banyak/);
+});

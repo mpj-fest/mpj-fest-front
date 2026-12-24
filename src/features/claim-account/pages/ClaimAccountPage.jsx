@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { ExternalLink, ShieldAlert, SearchX } from "lucide-react";
+import { useRef, useState } from "react";
+import { ExternalLink, RefreshCw, ShieldAlert, SearchX } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 
 import AccountEntryLayout from "@/features/auth/components/AccountEntryLayout";
+import { Skeleton } from "@/components/shared/Skeleton";
 import NipSearchForm from "../components/NipSearchForm";
 import PesantrenCard from "../components/PesantrenCard";
 import PesantrenClaimForm from "../components/PesantrenClaimForm";
@@ -20,19 +21,39 @@ export default function ClaimAccountPage() {
   const [pesantren, setPesantren] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [pesanError, setPesanError] = useState(null);
+  const [nipTerakhir, setNipTerakhir] = useState("");
+  const [bisaDiulang, setBisaDiulang] = useState(false);
 
   const checkNip = useCheckNip();
 
+  // Nomor urut permintaan: bila pengguna mencari NIP lain sebelum jawaban
+  // pertama datang, jawaban lama tidak boleh menimpa hasil yang baru.
+  const urutan = useRef(0);
+
   const handleSearch = async (nip) => {
+    const urutanIni = ++urutan.current;
+
+    setNipTerakhir(nip);
     setPesantren(null);
     setNotFound(false);
     setPesanError(null);
+    setBisaDiulang(false);
+
+    if (!navigator.onLine) {
+      setPesanError("Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.");
+      setBisaDiulang(true);
+      return;
+    }
 
     try {
       const result = await checkNip.mutateAsync(nip);
 
+      if (urutanIni !== urutan.current) return;
+
       setPesantren(result.data);
     } catch (error) {
+      if (urutanIni !== urutan.current) return;
+
       const status = error.response?.status;
 
       if (status === 404) {
@@ -45,12 +66,16 @@ export default function ClaimAccountPage() {
           "Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.",
           { duration: 6000 },
         );
+        setBisaDiulang(true);
         return;
       }
 
+      // 503 / jaringan putus / server error: layanan luar sedang bermasalah,
+      // bukan NIP-nya salah — tawarkan tombol "Coba lagi".
+      setBisaDiulang(status === 503 || !status || status >= 500);
       setPesanError(
         error.response?.data?.message ||
-          "Terjadi kesalahan. Silakan coba lagi.",
+          "Terjadi kesalahan saat menghubungi layanan. Silakan coba lagi.",
       );
     }
   };
@@ -67,6 +92,19 @@ export default function ClaimAccountPage() {
     }>
         <NipSearchForm onSearch={handleSearch} loading={checkNip.isPending} />
 
+        {/* Sedang mencari — skeleton menyerupai kartu hasil supaya tata letak tidak melompat */}
+        {checkNip.isPending && (
+          <div className="mt-6 space-y-3" aria-live="polite" aria-busy="true">
+            <span className="sr-only">Mencari data pesantren…</span>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="mt-3 h-6 w-2/3" />
+              <Skeleton className="mt-4 h-3 w-1/2" />
+              <Skeleton className="mt-2 h-3 w-2/5" />
+            </div>
+          </div>
+        )}
+
         {/* NIP tidak ditemukan */}
         {notFound && (
           <div role="alert" className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
@@ -77,16 +115,39 @@ export default function ClaimAccountPage() {
             </p>
 
             <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-500">
-              Pastikan NIP sudah benar dan pesantren sudah terdaftar di MPJApps.
-              Bila pesantren baru didaftarkan, minta panitia MPJ menyinkronkan
-              data pesantren terlebih dahulu.
+              Pastikan NIP sudah benar dan pesantren sudah terdaftar di MPJ Apps.
+              Data diambil langsung dari MPJ Apps, jadi bila pesantren baru saja
+              didaftarkan, coba lagi beberapa saat lagi.
             </p>
+
+            {nipTerakhir && (
+              <button
+                type="button"
+                onClick={() => handleSearch(nipTerakhir)}
+                disabled={checkNip.isPending}
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-green-900/15 bg-white px-4 text-sm font-semibold text-green-900 transition hover:bg-green-50 disabled:opacity-60"
+              >
+                <RefreshCw size={15} aria-hidden="true" /> Coba lagi
+              </button>
+            )}
           </div>
         )}
 
         {pesanError && (
           <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {pesanError}
+            <p>{pesanError}</p>
+
+            {bisaDiulang && nipTerakhir && (
+              <button
+                type="button"
+                onClick={() => handleSearch(nipTerakhir)}
+                disabled={checkNip.isPending}
+                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-red-300 bg-white px-4 text-sm font-semibold text-red-800 transition hover:bg-red-100 disabled:opacity-60"
+              >
+                <RefreshCw size={15} aria-hidden="true" />
+                {checkNip.isPending ? "Mencoba…" : "Coba lagi"}
+              </button>
+            )}
           </div>
         )}
 

@@ -57,6 +57,7 @@ export default function IdCardPage() {
   const [eventId, setEventId] = useState("");
   const [cari, setCari] = useState("");
   const [region, setRegion] = useState("");
+  const [statusBayar, setStatusBayar] = useState("lunas");
   const [dipilih, setDipilih] = useState([]);
   const inputFoto = useRef(null);
   const [targetFoto, setTargetFoto] = useState(null);
@@ -99,10 +100,14 @@ export default function IdCardPage() {
   });
 
   const { data: pesertaData, isLoading: loadingPeserta } = useQuery({
-    queryKey: ["id-card-peserta", eventId, cari],
+    queryKey: ["id-card-peserta", eventId, cari, statusBayar],
     queryFn: async () => {
       const res = await api.get("/admin/id-cards/peserta", {
-        params: { event_id: eventId, ...(cari ? { q: cari } : {}) },
+        params: {
+          event_id: eventId,
+          status: statusBayar,
+          ...(cari ? { q: cari } : {}),
+        },
       });
       return res.data;
     },
@@ -266,7 +271,7 @@ export default function IdCardPage() {
           ))}
         </div>
 
-        <div className="mt-5 grid gap-4 md:grid-cols-4">
+        <div className={`mt-5 grid gap-4 ${tab === "peserta" ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
           <label className="text-sm">
             <span className="mb-1 block font-medium text-slate-700">Festival</span>
             <select
@@ -328,6 +333,24 @@ export default function IdCardPage() {
                     {name === TANPA_REGION ? "Belum diisi" : name}
                   </option>
                 ))}
+              </select>
+            </label>
+          )}
+          {tab === "peserta" && (
+            <label className="text-sm">
+              <span className="mb-1 block font-medium text-slate-700">Status pembayaran</span>
+              <select
+                value={statusBayar}
+                onChange={(e) => {
+                  setStatusBayar(e.target.value);
+                  setDipilih([]);
+                }}
+                disabled={!eventId}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm disabled:opacity-50"
+              >
+                <option value="lunas">Lunas</option>
+                <option value="belum">Belum lunas</option>
+                <option value="semua">Semua</option>
               </select>
             </label>
           )}
@@ -395,7 +418,11 @@ export default function IdCardPage() {
           <p className="p-8 text-center text-sm text-slate-500">
             {tab === "panitia"
               ? "Belum ada panitia yang ditugaskan pada filter ini."
-              : "Belum ada peserta lunas pada event ini."}
+              : statusBayar === "belum"
+                ? "Tidak ada peserta belum lunas pada event ini."
+                : statusBayar === "semua"
+                  ? "Belum ada peserta pada event ini."
+                  : "Belum ada peserta lunas pada event ini."}
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -423,6 +450,7 @@ export default function IdCardPage() {
                       <th className="px-4 py-3">Asal pesantren</th>
                       <th className="px-4 py-3">Regional</th>
                       <th className="px-4 py-3">Event</th>
+                      <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">Barcode</th>
                     </>
                   )}
@@ -517,6 +545,19 @@ export default function IdCardPage() {
                           {namaRegion(row.region) || "Belum diisi"}
                         </td>
                         <td className="px-4 py-3 text-slate-500">{row.event}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              ["settlement", "success"].includes(row.status)
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            {["settlement", "success"].includes(row.status)
+                              ? "Lunas"
+                              : "Belum lunas"}
+                          </span>
+                        </td>
                         <td className="px-4 py-3">
                           <code className="rounded bg-slate-100 px-2 py-1 text-[11px] text-slate-600">
                             {esc(row.barcode_value)}

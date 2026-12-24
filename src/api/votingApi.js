@@ -60,9 +60,37 @@ export const cekVoteQris = async (slug, purchaseId) => {
 
 /** Admin: daftar pembelian vote tambahan */
 export const getAdminVotePurchases = async (params = {}) => {
-  const res = await axiosClient.get("/admin/vote-purchases", { params });
+  const perPage = Math.max(1, Number(params.per_page) || 50);
+  const first = await axiosClient.get("/admin/vote-purchases", {
+    params: { ...params, page: 1, per_page: perPage },
+  });
+  const payload = first.data;
+  const pagination = payload?.data;
+  const lastPage = Math.max(1, Number(pagination?.last_page) || 1);
 
-  return res.data;
+  if (!Array.isArray(pagination?.data) || lastPage === 1) return payload;
+
+  const pages = await Promise.all(
+    Array.from({ length: lastPage - 1 }, (_, index) =>
+      axiosClient.get("/admin/vote-purchases", {
+        params: { ...params, page: index + 2, per_page: perPage },
+      }),
+    ),
+  );
+  const rows = pages.flatMap((page) => page.data?.data?.data || []);
+
+  return {
+    ...payload,
+    data: {
+      ...pagination,
+      data: [...pagination.data, ...rows],
+      current_page: 1,
+      per_page: pagination.total,
+      last_page: 1,
+      from: pagination.total ? 1 : null,
+      to: pagination.total,
+    },
+  };
 };
 
 /** Admin: verifikasi pembelian vote (accept/reject) */

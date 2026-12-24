@@ -4,6 +4,7 @@ import { Globe } from "lucide-react";
 import { useAuthStore } from "@/app/store/authStore";
 import { sidebarMenu, flattenMenus } from "@/config/sidebarMenu";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
+import NotifikasiBell from "@/features/notifications/components/NotifikasiBell";
 import UserDropdown from "./UserDropdown";
 
 const roleSubtitles = {
@@ -66,6 +67,9 @@ export default function Header() {
 
         {/* Right - Aksi & User */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          {/* Lonceng notifikasi (pendaftaran baru, konfirmasi, lunas) */}
+          <NotifikasiBell />
+
           {/* Tombol ke halaman depan (landing page publik) */}
           <Link
             to="/"

@@ -110,6 +110,9 @@ export default function LembagaPage() {
   const [eventId, setEventId] = useState("");
   // Pendaftaran massal bisa ke beberapa kegiatan sekaligus (termasuk lomba).
   const [eventIds, setEventIds] = useState([]);
+  // Ikut sertakan akun Admin Pesantren sendiri ke pendaftaran kolektif
+  // (khusus kegiatan non-lomba) supaya tiket atas namanya juga terbit.
+  const [sertakanAdmin, setSertakanAdmin] = useState(true);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -341,6 +344,7 @@ export default function LembagaPage() {
         eventIds: eventIds.map(Number),
         institutionId: active.mpjapps_id,
         memberMpjappsIds: selected,
+        sertakanAdmin,
       });
 
       setResult(res?.data ? { ...res.data, jenis: "pendaftaran" } : null);
@@ -1045,6 +1049,19 @@ export default function LembagaPage() {
                   Kegiatan non-lomba (halaqoh, seminar, dll.) ditagih <strong>sekali</strong> untuk
                   semua anggota terpilih. Lomba tetap satu tagihan per anggota.
                 </p>
+
+                <label className="mt-2 flex items-start gap-2 rounded-xl bg-white/10 px-3 py-2 text-[11px] leading-relaxed text-white/90">
+                  <input
+                    type="checkbox"
+                    checked={sertakanAdmin}
+                    onChange={(e) => setSertakanAdmin(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-white/50"
+                  />
+                  <span>
+                    Sertakan saya (Admin Pesantren) sebagai peserta kegiatan non-lomba
+                    dalam tagihan ini.
+                  </span>
+                </label>
 
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {kegiatanDaftar.map((event) => {

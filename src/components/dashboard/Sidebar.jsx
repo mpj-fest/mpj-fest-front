@@ -93,8 +93,15 @@ export default function Sidebar() {
     (institutionData?.data || []).some((item) => item.is_admin_lembaga);
 
   const menus = useMemo(
-    () => filterMenus(sidebarMenu[user?.role] || [], isAdminPesantren),
-    [user?.role, isAdminPesantren],
+    () =>
+      filterMenus(
+        sidebarMenu[user?.role] || [],
+        isAdminPesantren,
+        Boolean(user?.is_panitia) ||
+          user?.role === "admin_event" ||
+          user?.role === "super_admin",
+      ),
+    [user?.role, isAdminPesantren, user?.is_panitia],
   );
 
   const flatMenus = useMemo(() => flattenMenus(menus), [menus]);

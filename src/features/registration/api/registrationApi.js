@@ -44,6 +44,7 @@ export const registrationApi = {
     eventIds,
     institutionId,
     memberMpjappsIds,
+    sertakanAdmin,
   }) => {
     const ids = Array.isArray(eventIds) && eventIds.length > 0
       ? eventIds.map(Number)
@@ -58,6 +59,7 @@ export const registrationApi = {
           event_ids: ids,
           institution_id: institutionId,
           member_mpjapps_ids: memberMpjappsIds,
+          ...(sertakanAdmin ? { sertakan_admin: true } : {}),
         }
       );
 

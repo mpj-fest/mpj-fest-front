@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 
 import api from "@/lib/axios";
-import { getEvents } from "../../events/api/eventApi";
 import StatusBadge from "@/features/payments/components/StatusBadge";
 import { arahLabel, downloadPesertaNonLomba, hangus, labelKategori, lunas } from "@/utils/pesertaNonLombaExcel";
 
@@ -76,7 +75,10 @@ export default function PesertaNonLombaPage() {
 
   const { data: eventData, isLoading: loadingEvents, isError: errorEvents, refetch: refetchEvents } = useQuery({
     queryKey: ["events-nonlomba"],
-    queryFn: getEvents,
+    // `/events?semua=1` hanya untuk super_admin; Admin Event ditolak 403
+    // (tercatat 7× di log). `/panel/events` terbuka untuk keduanya dan sudah
+    // dibatasi ke event yang ditugaskan bagi Admin Event.
+    queryFn: async () => (await api.get("/panel/events")).data,
   });
 
   const events = useMemo(
@@ -315,7 +317,7 @@ export default function PesertaNonLombaPage() {
       )}
 
       <Link
-        to={`/participant/tickets/${r.registration_id}`}
+        to={`${basis}/tickets/${r.registration_id}`}
         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
       >
         <QrCode size={12} /> Tiket

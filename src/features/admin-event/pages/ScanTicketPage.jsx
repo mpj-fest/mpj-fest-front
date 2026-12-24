@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { QrCode, Sparkles, Camera, ShieldCheck, CalendarClock } from "lucide-react";
 import { useScanTicket } from "../hooks/useScanTicket";
 import api from "@/lib/axios";
-import { scanSelection } from "../scanSelection";
+import { scanSelection, labelSesi } from "../scanSelection";
 
 export default function ScanTicketPage() {
   const { mutateAsync } = useScanTicket();
@@ -19,7 +19,7 @@ export default function ScanTicketPage() {
     refetchInterval: 30_000,
   });
   const acaraList = events.isError ? [] : events.data ?? [];
-  const { event, session, sessions, openSessions, canScan } = scanSelection(acaraList, eventId, sessionId);
+  const { event, session, sessions, openSessions, available, canScan } = scanSelection(acaraList, eventId, sessionId);
   const scanRef = useRef(null);
   useLayoutEffect(() => {
     scanRef.current = { acaraList, eventId, sessionId };
@@ -256,18 +256,18 @@ export default function ScanTicketPage() {
               id="scan-session"
               value={session?.id ?? ""}
               onChange={(e) => setSessionId(e.target.value)}
-              disabled={openSessions.length === 0}
+              disabled={available.length === 0}
               className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-sky-400 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
             >
               <option value="">
                 {!event ? "Pilih event terlebih dahulu"
                   : sessions.length === 0 ? "Tanpa sesi"
-                    : openSessions.length === 0 ? "Tidak ada sesi yang sedang dibuka" : "— Pilih sesi —"}
+                    : available.length === 0 ? "Tidak ada sesi yang bisa dipilih" : "— Pilih sesi —"}
               </option>
 
-              {openSessions.map((s) => (
+              {available.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.nama}
+                    {s.nama}{labelSesi(s)}
                   </option>
                 ))}
             </select>

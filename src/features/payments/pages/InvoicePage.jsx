@@ -68,9 +68,8 @@ function BatasBayar({ iso, lunas }) {
       <p>
         {lewat ? (
           <>
-            <b>Batas waktu pembayaran sudah lewat.</b> Segera unggah bukti
-            transfer atau hubungi panitia — pendaftaran yang tidak dilunasi
-            akan dihanguskan dan kuotanya dibebaskan.
+            <b>Batas waktu pembayaran sudah lewat.</b> Aktifkan kembali tagihan
+            ini untuk melanjutkan pembayaran dengan nominal yang sama.
           </>
         ) : (
           <>
@@ -89,7 +88,7 @@ export default function InvoicePage() {
   const [copiedAkun, setCopiedAkun] = useState(null);
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading } = useInvoice(orderId);
+  const { data, isLoading, isError } = useInvoice(orderId);
   const [memisah, setMemisah] = useState(null);
   const [mengaktifkan, setMengaktifkan] = useState(false);
   const queryClient = useQueryClient();
@@ -98,7 +97,25 @@ export default function InvoicePage() {
     return <LoadingState label="Memuat data…" />;
   }
 
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-2xl p-6 text-center" role="alert">
+        <h1 className="text-lg font-semibold">Gagal memuat tagihan</h1>
+        <p className="mt-2 text-slate-600">Terjadi kendala saat mengambil data tagihan. Coba muat ulang halaman.</p>
+      </div>
+    );
+  }
+
   const invoice = data?.data;
+
+  if (!invoice) {
+    return (
+      <div className="mx-auto max-w-2xl p-6 text-center" role="alert">
+        <h1 className="text-lg font-semibold">Tagihan tidak ditemukan</h1>
+        <p className="mt-2 text-slate-600">Periksa tautan tagihan atau hubungi panitia.</p>
+      </div>
+    );
+  }
 
   // QR akses acara hanya muncul saat pembayaran lunas & event NON-LOMBA
   // (server kirim qr_code_raw=null bila tidak memenuhi syarat)
@@ -107,6 +124,9 @@ export default function InvoicePage() {
   const isLunas =
     invoice?.status_pembayaran === "settlement" ||
     invoice?.status_pembayaran === "success";
+  // Pendaftaran "bayar di tempat" (khusus sarasehan umum): tanpa transfer,
+  // tanpa kode unik, tanpa unggah bukti.
+  const diTempat = invoice?.metode_bayar === "di_tempat";
 
   const ringkasan = invoice?.payment_summary || {};
   const items = invoice?.items ?? [];
@@ -465,7 +485,7 @@ const handleDownload = async () => {
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 to-white p-6 text-lg font-bold">
-                  <span>Total transfer</span>
+                  <span>{diTempat ? "Total bayar di tempat" : "Total transfer"}</span>
                   <span className="flex items-center gap-3 text-emerald-700">
                     Rp {totalTransfer.toLocaleString("id-ID")}
 
@@ -483,7 +503,7 @@ const handleDownload = async () => {
                 </div>
               </div>
 
-              {kodeUnik > 0 && (
+              {kodeUnik > 0 && !diTempat && (
                 <p className="mt-3 text-xs leading-relaxed text-slate-500">
                   Transfer <strong>tepat sampai 3 angka terakhir</strong>. Kode
                   unik membuat nominal Anda mudah dikenali panitia. Contoh: Rp
@@ -492,6 +512,14 @@ const handleDownload = async () => {
                 </p>
               )}
 
+              {diTempat ? (
+                <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">
+                  <strong>Bayar di tempat.</strong> Bayar tunai ke panitia saat
+                  acara. Tiket QR akan aktif setelah panitia mengonfirmasi
+                  pembayaran Anda.
+                </div>
+              ) : (
+                <>
               {/* TUJUAN TRANSFER — rekening dari pengaturan pembayaran panitia */}
                 <div className="mt-8">
                   <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
@@ -550,6 +578,8 @@ const handleDownload = async () => {
                 bukti={invoice?.bukti}
                 lunas={isLunas}
               />
+                </>
+              )}
             </div>
 
             {/* QR — hanya untuk pembayaran LUNAS & event NON-LOMBA */}

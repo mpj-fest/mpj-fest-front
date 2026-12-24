@@ -1,18 +1,26 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Building2, Globe2, Loader2, Search } from "lucide-react";
+import { toast } from "sonner";
+import { BarChart3, Building2, Download, Globe2, Loader2, Search } from "lucide-react";
 
 import api from "@/lib/axios";
+import { downloadRegionalReportXlsx } from "@/utils/regionalReportExcel";
 
 const rupiah = (nilai) => `Rp ${Number(nilai || 0).toLocaleString("id-ID")}`;
+
+const TANPA_REGION = "(tidak diisi)";
 
 /**
  * Rekap per regional dan per pesantren. Nominal diambil dari `total_amount`
  * (sudah memperhitungkan diskon bundling), bukan `lunas × htm`.
+ * Bisa diunduh sebagai Excel: ringkasan regional + daftar pondok beserta
+ * kegiatan/lomba yang diikuti.
  */
 export default function RegionalReportPage() {
   const [tab, setTab] = useState("regional");
   const [q, setQ] = useState("");
+  const [region, setRegion] = useState("");
+  const [mengunduh, setMengunduh] = useState(false);
 
   const regional = useQuery({
     queryKey: ["report-regional"],
@@ -20,14 +28,13 @@ export default function RegionalReportPage() {
       const res = await api.get("/reports/regional");
       return res.data;
     },
-    enabled: tab === "regional",
   });
 
   const pesantren = useQuery({
-    queryKey: ["report-institutions", q],
+    queryKey: ["report-institutions", q, region],
     queryFn: async () => {
       const res = await api.get("/reports/institutions", {
-        params: { per_page: 100, ...(q ? { q } : {}) },
+        params: { per_page: 200, ...(q ? { q } : {}), ...(region ? { region } : {}) },
       });
       return res.data;
     },
@@ -40,17 +47,56 @@ export default function RegionalReportPage() {
 
   const memuat = tab === "regional" ? regional.isLoading : pesantren.isLoading;
 
+  const ambilSemuaPesantren = async () => {
+    let halaman = 1;
+    let semua = [];
+
+    // Ambil seluruh halaman agar file Excel tidak terpotong 200 baris.
+    for (let putaran = 0; putaran < 50; putaran++) {
+      const res = await api.get("/reports/institutions", {
+        params: {
+          per_page: 500,
+          page: halaman,
+          ...(q ? { q } : {}),
+          ...(region ? { region } : {}),
+        },
+      });
+      semua = semua.concat(res.data?.data || []);
+      const meta = res.data?.meta;
+      if (!meta || halaman >= meta.last_page) break;
+      halaman += 1;
+    }
+
+    return semua;
+  };
+
+  const unduhExcel = async () => {
+    setMengunduh(true);
+    try {
+      const semuaPesantren = await ambilSemuaPesantren();
+      await downloadRegionalReportXlsx({
+        regions: barisRegional,
+        institutions: semuaPesantren,
+        region,
+        namaFestival: "MPJ Fest",
+      });
+      toast.success("Laporan regional diunduh sebagai Excel.");
+    } catch (err) {
+      toast.error("Gagal menyiapkan Excel: " + (err?.response?.data?.message || err?.message || "coba lagi"));
+    } finally {
+      setMengunduh(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <header className="space-y-1">
         <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
           <BarChart3 className="h-3.5 w-3.5" /> Rekap
         </div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Rekap regional &amp; pesantren
-        </h1>
+        <h1 className="text-2xl font-bold text-slate-900">Rekap regional &amp; pesantren</h1>
         <p className="text-sm text-slate-600">
-          Pendaftaran, lomba, dan pendapatan bersih setelah diskon bundling.
+          Pendaftaran, lomba, dan pendapatan bersih setelah diskon bundling. Klik regional untuk melihat daftar pondoknya.
         </p>
       </header>
 
@@ -81,16 +127,41 @@ export default function RegionalReportPage() {
         </button>
 
         {tab === "pesantren" && (
-          <div className="ml-auto flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
-            <Search className="h-4 w-4 text-slate-400" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari nama / NIP / kota"
-              className="w-56 bg-transparent text-sm outline-none"
-            />
-          </div>
+          <>
+            <select
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none"
+            >
+              <option value="">Semua regional</option>
+              {barisRegional.map((r) => (
+                <option key={r.region} value={r.region}>
+                  {r.region}
+                </option>
+              ))}
+            </select>
+
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+              <Search className="h-4 w-4 text-slate-400" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Cari nama / NIP / kota"
+                className="w-56 bg-transparent text-sm outline-none"
+              />
+            </div>
+          </>
         )}
+
+        <button
+          type="button"
+          onClick={unduhExcel}
+          disabled={mengunduh}
+          className="ml-auto inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+        >
+          <Download size={15} />
+          {mengunduh ? "Menyiapkan Excel…" : "Unduh Excel"}
+        </button>
       </div>
 
       {memuat ? (
@@ -119,14 +190,20 @@ export default function RegionalReportPage() {
                     </tr>
                   )}
                   {barisRegional.map((row) => (
-                    <tr key={row.region}>
-                      <td className="px-4 py-3 font-medium text-slate-800">
+                    <tr
+                      key={row.region}
+                      onClick={() => {
+                        setRegion(row.region === TANPA_REGION ? TANPA_REGION : row.region);
+                        setTab("pesantren");
+                      }}
+                      className="cursor-pointer transition hover:bg-emerald-50/40"
+                      title="Lihat daftar pondok di regional ini"
+                    >
+                      <td className="px-4 py-3 font-medium text-emerald-800 underline decoration-emerald-200 underline-offset-4">
                         {row.region}
                       </td>
                       <td className="px-4 py-3 text-slate-600">{row.lembaga}</td>
-                      <td className="px-4 py-3 text-slate-600">
-                        {row.pendaftaran}
-                      </td>
+                      <td className="px-4 py-3 text-slate-600">{row.pendaftaran}</td>
                       <td className="px-4 py-3 text-right font-semibold text-slate-900">
                         {rupiah(row.pendapatan)}
                       </td>
@@ -140,9 +217,7 @@ export default function RegionalReportPage() {
                         Total
                       </td>
                       <td className="px-4 py-3">{totalRegional.pendaftaran ?? "-"}</td>
-                      <td className="px-4 py-3 text-right">
-                        {rupiah(totalRegional.pendapatan ?? 0)}
-                      </td>
+                      <td className="px-4 py-3 text-right">{rupiah(totalRegional.pendapatan ?? 0)}</td>
                     </tr>
                   </tfoot>
                 )}
@@ -156,12 +231,13 @@ export default function RegionalReportPage() {
                     <th className="px-4 py-3">Lomba</th>
                     <th className="px-4 py-3">Lunas</th>
                     <th className="px-4 py-3 text-right">Pendapatan</th>
+                    <th className="px-4 py-3">Kegiatan / Lomba</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {barisPesantren.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                      <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
                         Tidak ada pesantren pada filter ini.
                       </td>
                     </tr>
@@ -174,13 +250,14 @@ export default function RegionalReportPage() {
                           {row.nip || "-"} · {row.kota || "-"}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-slate-600">
-                        {row.region || "(tidak diisi)"}
-                      </td>
+                      <td className="px-4 py-3 text-slate-600">{row.region || TANPA_REGION}</td>
                       <td className="px-4 py-3 text-slate-600">{row.lomba}</td>
                       <td className="px-4 py-3 text-slate-600">{row.lunas}</td>
                       <td className="px-4 py-3 text-right font-semibold text-slate-900">
                         {rupiah(row.pendapatan)}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-600">
+                        {(row.kegiatan || []).join(", ") || "-"}
                       </td>
                     </tr>
                   ))}

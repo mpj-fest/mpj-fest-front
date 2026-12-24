@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useAttendances } from "../hooks/useAttendances";
+import { useAuthStore } from "@/app/store/authStore";
 
 import { useState, useEffect } from "react";
 import { Skeleton, SkeletonTable } from "@/components/shared/Skeleton";
@@ -19,6 +20,7 @@ import { usePublicFestivals }
 from "../../payments/hooks/usePublicFestivals";
 
 export default function AttendancesPage() {
+const user = useAuthStore((state) => state.user);
 const {
   data: festivalData,
 } = usePublicFestivals();
@@ -46,15 +48,11 @@ useEffect(() => {
   ) {
 
     setSelectedFestival(
-
-      publishedFestival
-
-        ? String(
-            publishedFestival.id
-          )
-
-        : "all"
-
+      user?.role === "super_admin"
+        ? "all"
+        : publishedFestival
+          ? String(publishedFestival.id)
+          : "all"
     );
 
   }

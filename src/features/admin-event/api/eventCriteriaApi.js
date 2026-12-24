@@ -49,3 +49,19 @@ async (assessmentId) => {
   );
   return res.data;
 };
+// ── Diagnostik integritas nilai juri ─────────────────────────────────
+export const getAssessmentIntegrity =
+async (eventId) => {
+  const res = await api.get(
+    `/admin/events/${eventId}/assessment-integrity`
+  );
+  return res.data;
+};
+
+export const repairAssessmentIntegrity =
+async (eventId) => {
+  const res = await api.post(
+    `/admin/events/${eventId}/assessment-integrity/repair`
+  );
+  return res.data;
+};

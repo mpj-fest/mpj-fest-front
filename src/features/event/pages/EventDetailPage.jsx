@@ -11,6 +11,7 @@ import {
   Building2,
   UserRound,
   Lock,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { tanggalLokalYmd } from "@/lib/format";
@@ -798,6 +799,27 @@ export default function EventDetailPage() {
                     ? "Anda terdaftar sebagai peserta umum — keikutsertaan dibatasi pada event yang dibuka untuk umum."
                     : "Pendaftaran atas nama Anda sendiri sebagai peserta."}
                 </p>
+
+                {event?.permission_peserta === "umum" && (
+                  <Link
+                    to={`/participant/paket-sarasehan?event=${event.id}`}
+                    className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left transition hover:bg-emerald-100"
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-emerald-900">
+                        Paket Sarasehan — ikut 2 sarasehan Rp150.000
+                      </span>
+                      <span className="block text-xs text-emerald-700">
+                        1 sarasehan Rp100.000 · 2 sarasehan Rp150.000 · bisa
+                        bayar di tempat
+                      </span>
+                    </span>
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-emerald-700"
+                    />
+                  </Link>
+                )}
               </>
             ) : (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">

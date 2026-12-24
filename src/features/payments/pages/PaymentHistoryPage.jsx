@@ -59,9 +59,11 @@ export default function PaymentHistoryPage() {
     if (selectedFestival !== null || festivals.length === 0) return;
 
     setSelectedFestival(
-      publishedFestival
-        ? String(publishedFestival.id)
-        : "all"
+      user?.role === "super_admin"
+        ? "all"
+        : publishedFestival
+          ? String(publishedFestival.id)
+          : "all"
     );
   }, [
     selectedFestival,
@@ -276,16 +278,20 @@ export default function PaymentHistoryPage() {
     grup.jumlah += 1;
     grup.semua_status.push(payment.status_pembayaran);
 
-    // Status kartu = status paling maju; lunas hanya bila semua baris lunas.
-    const adaLunas = grup.semua_status.every((s) => ["settlement", "success"].includes(s));
+    // Status kartu mencerminkan baris terkuat: lunas menang atas hangus —
+    // dulu hangus dicek lebih dulu, sehingga invoice massal yang sebagian
+    // hangus dan sebagian sudah di-ACC tetap bertuliskan "Hangus" dan panitia
+    // mengira persetujuannya tidak masuk.
+    const adaLunas = grup.semua_status.some((s) => ["settlement", "success"].includes(s));
     const adaVerifikasi = grup.semua_status.includes("menunggu_verifikasi");
 
+    const adaHangus = grup.semua_status.some((s) => ["expired", "expire"].includes(s));
     grup.status_pembayaran = adaLunas
       ? "settlement"
-      : adaVerifikasi
-        ? "menunggu_verifikasi"
-        : grup.semua_status.some((s) => ["expired", "expire"].includes(s))
-          ? "expired"
+      : adaHangus
+        ? "expired"
+        : adaVerifikasi
+          ? "menunggu_verifikasi"
           : grup.semua_status.find((s) => urutStatus.includes(s)) || payment.status_pembayaran;
   });
 
@@ -339,6 +345,7 @@ export default function PaymentHistoryPage() {
               ["menunggu_verifikasi", "Menunggu Verifikasi"],
               ["settlement", "Lunas"],
               ["pending", "Menunggu Bayar"],
+              ["expired", "Hangus"],
             ].map(([value, label]) => (
               <button
                 key={value}
