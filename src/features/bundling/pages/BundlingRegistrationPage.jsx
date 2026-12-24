@@ -9,7 +9,6 @@ import {
   Check,
   Info,
   Loader2,
-  Sparkles,
   Trophy,
   Wallet,
 } from "lucide-react";
@@ -162,13 +161,14 @@ export default function BundlingRegistrationPage() {
   };
 
   if (myLoading || eventLoading) {
-    return <LoadingState label="Memuat data bundling…" />;
+    return <LoadingState bentuk="form" label="Memuat data bundling…" />;
   }
 
   if (myInstitutions.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <div className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
+      <div className="mx-auto max-w-3xl">
+        <div className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:p-6">
+          <h1 className="text-xl font-bold">Bundling lomba belum tersedia untuk akun ini</h1>
           <p>
             {semuaLembaga.length > 0
               ? "Pendaftaran lomba pesantren dikelola Admin Pesantren. Hubungi pengelola pesantren Anda langsung."
@@ -181,11 +181,8 @@ export default function BundlingRegistrationPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <div className="mx-auto max-w-5xl space-y-4 sm:space-y-6">
       <header className="space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-          <Sparkles className="h-3.5 w-3.5" /> Bundling lintas lomba
-        </div>
         <h1 className="text-2xl font-bold text-slate-900">
           Daftarkan pesantren ke beberapa lomba sekaligus
         </h1>
@@ -214,7 +211,7 @@ export default function BundlingRegistrationPage() {
             </span>
             <span
               className={
-                langkah >= tahap.nomor ? "text-slate-800" : "text-slate-400"
+                langkah >= tahap.nomor ? "text-slate-800" : "text-slate-500"
               }
             >
               {tahap.label}
@@ -235,7 +232,7 @@ export default function BundlingRegistrationPage() {
               Pesantren / lembaga
             </span>
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2">
-              <Building2 className="h-4 w-4 text-slate-400" />
+              <Building2 className="h-4 w-4 text-slate-500" />
               <select
                 value={institutionId}
                 onChange={(e) => {
@@ -256,14 +253,14 @@ export default function BundlingRegistrationPage() {
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-slate-700">
-              Anggota perwakilan <span className="font-normal text-slate-400">— kosongkan bila Anda sendiri</span>
+              Anggota perwakilan <span className="font-normal text-slate-500">(kosongkan bila Anda sendiri)</span>
             </span>
             <select
               value={picRef}
               onChange={(e) => setPicRef(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             >
-              <option value="">— tidak dipilih —</option>
+              <option value="">Tidak dipilih</option>
               {anggota.map((m) => {
                 const kunci = kunciAnggota(m);
 
@@ -303,7 +300,7 @@ export default function BundlingRegistrationPage() {
         </p>
 
         {lomba.length === 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-sm text-slate-500">
             Belum ada lomba yang dibuka.
           </div>
         )}

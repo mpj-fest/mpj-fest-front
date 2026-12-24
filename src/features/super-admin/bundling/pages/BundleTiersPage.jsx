@@ -172,7 +172,7 @@ export default function BundleTiersPage() {
           <div className="sm:col-span-2">
             <span className="mb-1 block text-sm font-medium text-slate-700">
               Cabang lomba dalam paket
-              <span className="ml-1 text-xs font-normal text-slate-400">
+              <span className="ml-1 text-xs font-normal text-slate-500">
                 {khususAdminEvent
                   ? "(wajib dipilih)"
                   : "(kosong = bebas cabang, cukup jumlah minimal)"}
@@ -181,7 +181,7 @@ export default function BundleTiersPage() {
 
             <div className="flex flex-wrap gap-2">
               {cabangList.length === 0 && (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   Belum ada cabang lomba untuk festival ini.
                 </span>
               )}
@@ -219,7 +219,7 @@ export default function BundleTiersPage() {
             </p>
           )}
 
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
               Paket dengan cabang tertentu berlaku bila semua lomba yang dipilih
               peserta termasuk dalam daftar ini. Isi Min. lomba sesuai aturan
               (mis. 3 untuk paket "3 dari 4 cabang"); satu cabang pun boleh
@@ -265,7 +265,7 @@ export default function BundleTiersPage() {
           </p>
         ) : tiers.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">
-            Belum ada aturan — pendaftaran bundling tetap jalan tanpa diskon.
+            Belum ada aturan, pendaftaran bundling tetap jalan tanpa diskon.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">

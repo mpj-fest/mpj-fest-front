@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { QrCode, Sparkles, Camera, ShieldCheck, CalendarClock } from "lucide-react";
+import { QrCode, Camera, ShieldCheck, CalendarClock } from "lucide-react";
 import { useScanTicket } from "../hooks/useScanTicket";
 import api from "@/lib/axios";
 import { scanSelection, labelSesi } from "../scanSelection";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function ScanTicketPage() {
   const { mutateAsync } = useScanTicket();
@@ -161,37 +162,15 @@ export default function ScanTicketPage() {
   // MAIN UI
   // =========================
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-emerald-100 blur-3xl opacity-70" />
-        <div className="absolute bottom-0 left-0 h-56 w-56 rounded-full bg-cyan-50 blur-3xl opacity-70" />
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative flex items-start justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <Sparkles size={12} />
-              Competition Hub
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold text-slate-900">
-              Scan Tiket Peserta
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Validasi kehadiran peserta dengan QR Code.
-            </p>
-          </div>
-
-          <div className="hidden md:flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
-            <QrCode size={30} />
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Scan Tiket Peserta"
+        description="Validasi kehadiran peserta dengan QR Code."
+      />
 
       {/* PILIH ACARA & SESI */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
             <CalendarClock size={18} />
@@ -216,7 +195,7 @@ export default function ScanTicketPage() {
         {events.isSuccess && acaraList.length === 0 && (
           <p role="status" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
             Akun ini belum diberi akses scan untuk event mana pun. Minta Admin Utama
-            menekan <strong>Beri akses Scan</strong> pada Kartu Panitia event — akses ini
+            menekan <strong>Beri akses Scan</strong> pada Kartu Panitia event, akses ini
             terpisah dari penugasan panitia.
           </p>
         )}
@@ -237,7 +216,7 @@ export default function ScanTicketPage() {
               }}
               className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-sky-400 focus:outline-none"
             >
-              <option value="">— Pilih event —</option>
+              <option value="">Pilih event</option>
 
               {acaraList.map((acara) => (
                 <option key={acara.id} value={acara.id}>
@@ -262,7 +241,7 @@ export default function ScanTicketPage() {
               <option value="">
                 {!event ? "Pilih event terlebih dahulu"
                   : sessions.length === 0 ? "Tanpa sesi"
-                    : available.length === 0 ? "Tidak ada sesi yang bisa dipilih" : "— Pilih sesi —"}
+                    : available.length === 0 ? "Tidak ada sesi yang bisa dipilih" : "Pilih sesi"}
               </option>
 
               {available.map((s) => (
@@ -283,7 +262,7 @@ export default function ScanTicketPage() {
       </div>
 
       {/* SCANNER */}
-      <div className="rounded-3xl border border-slate-200 bg-white overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50/70 px-6 py-5">
           <div className="flex flex-wrap gap-6">
             <div className="flex items-center gap-3">
@@ -319,7 +298,7 @@ export default function ScanTicketPage() {
             {!cameraReady && (
               <div className="absolute inset-0 flex items-center justify-center bg-slate-50 z-20">
                 <div className="text-center space-y-2">
-                  <Camera className="mx-auto text-slate-400" />
+                  <Camera className="mx-auto text-slate-500" />
 
                   {cameraError ? (
                     <>
@@ -335,7 +314,7 @@ export default function ScanTicketPage() {
                       <p className="font-medium text-slate-600">
                         Menunggu akses kamera...
                       </p>
-                      <p className="text-sm text-slate-400">
+                      <p className="text-sm text-slate-500">
                         Pastikan izin kamera diberikan
                       </p>
                     </>

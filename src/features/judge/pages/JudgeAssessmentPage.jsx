@@ -1,14 +1,16 @@
+import LoadingState from "@/components/shared/LoadingState";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useNavigate, useParams } from "react-router-dom";
 
-import { ArrowLeft, Check, Lock, LockOpen, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Lock, LockOpen, Loader2 } from "lucide-react";
 
 import api from "@/lib/axios";
 
 import { toast } from "sonner";
 
 import { useJudgeSubmissionDetail } from "../hooks/useJudgeSubmissions";
+import PageHeader from "@/components/shared/PageHeader";
 
 /**
  * Formulir penilaian juri — nilai diisi PER KRITERIA.
@@ -152,31 +154,38 @@ export default function JudgeAssessmentPage() {
     }
   };
 
-  if (isLoading || !submission) {
-    return null;
+  if (isLoading) {
+    return <LoadingState bentuk="form" label="Memuat penilaian…" />;
+  }
+
+  if (!submission) {
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          title="Karya tidak bisa dibuka"
+          description="Karya ini tidak ditemukan atau tidak ditugaskan kepada Anda. Periksa koneksi, lalu coba lagi."
+          onBack={() => navigate(-1)}
+          actions={
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="min-h-11 rounded-xl bg-green-700 px-4 text-sm font-semibold text-white transition hover:bg-green-800"
+            >
+              Coba lagi
+            </button>
+          }
+        />
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-8">
-      <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-slate-600">
-        <ArrowLeft size={18} />
-        Kembali
-      </button>
-
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Assessment Form
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">{submission.judul_karya}</h1>
-
-          <p className="mt-2 text-slate-500">{submission.participant}</p>
-        </div>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title={submission.judul_karya}
+        description={submission.participant}
+        onBack={() => navigate(-1)}
+      />
 
       {/* Banner nilai terkunci */}
       {terkunci && (
@@ -194,7 +203,7 @@ export default function JudgeAssessmentPage() {
         </div>
       )}
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         {criteria.length === 0 && (
           <div className="mb-2 rounded-2xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
             <p className="font-semibold text-slate-700">Kriteria penilaian belum tersedia</p>
@@ -214,7 +223,7 @@ export default function JudgeAssessmentPage() {
           <div className="inline-flex min-h-[24px] items-center gap-1.5 text-xs font-medium">
             {statusSimpan === "menyimpan" && (
               <>
-                <Loader2 size={14} className="animate-spin text-slate-400" />
+                <Loader2 size={14} className="animate-spin text-slate-500" />
                 <span className="text-slate-500">Menyimpan…</span>
               </>
             )}
@@ -230,12 +239,12 @@ export default function JudgeAssessmentPage() {
         <div className="space-y-5">
           {criteria.map((item) => (
             <div key={item.id}>
-              <label className="mb-2 block text-sm font-medium">
+              <label htmlFor={`kriteria-${item.id}`} className="mb-2 block text-sm font-medium">
                 {item.nama}
-                <span className="ml-2 text-slate-400">({item.bobot}%)</span>
+                <span className="ml-2 text-slate-500">({item.bobot}%)</span>
               </label>
 
-              <input
+              <input id={`kriteria-${item.id}`}
                 type="number"
                 min="0"
                 max="100"
@@ -256,21 +265,26 @@ export default function JudgeAssessmentPage() {
         <div className="mt-6 rounded-2xl bg-slate-50 p-4">
           <div className="text-sm text-slate-500">Total Nilai</div>
 
-          <div className="text-3xl font-bold text-emerald-600">{totalNilai ?? "—"}</div>
+          <div className="text-3xl font-bold text-emerald-600">{totalNilai ?? "Belum lengkap"}</div>
 
           {criteria.length > 0 && totalNilai === null && (
             <p className="mt-1 text-xs text-slate-500">Isi semua kriteria untuk menghitung nilai akhir.</p>
           )}
         </div>
 
+        <label htmlFor="catatan-juri" className="mt-6 block text-sm font-medium text-slate-800">
+          Catatan untuk peserta (opsional)
+        </label>
+
         <textarea
+          id="catatan-juri"
           rows={4}
           disabled={terkunci}
           value={catatan}
           onChange={(e) => setCatatan(e.target.value)}
           onBlur={() => simpanKriteria()}
-          placeholder="Catatan"
-          className="mt-6 w-full rounded-xl border border-slate-200 px-4 py-3 disabled:bg-slate-50"
+          placeholder="Tulis masukan untuk karya ini"
+          className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 disabled:bg-slate-50"
         />
 
         <div className="mt-6 flex flex-wrap justify-end gap-3">

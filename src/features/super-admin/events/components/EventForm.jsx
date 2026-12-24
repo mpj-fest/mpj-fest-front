@@ -4,7 +4,6 @@ useState,
 } from "react";
 
 import {
-Sparkles,
 Trophy,
 CalendarDays,
 MapPin,
@@ -167,16 +166,8 @@ mode === "edit";
 
 return ( <form
    onSubmit={handleSubmit}
-   className="space-y-8"
- > <div> <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700"> <Sparkles size={16} />
-
-
-      {isEdit
-        ? "Edit Event"
-        : "Event Baru"}
-    </div>
-
-    <h2 className="mt-4 text-2xl font-bold text-slate-900">
+   className="space-y-4 sm:space-y-6"
+ > <div> <h2 className="text-lg font-bold text-slate-900">
       Informasi Event
     </h2>
 
@@ -188,12 +179,12 @@ return ( <form
   <div className="grid gap-5 md:grid-cols-2">
 
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="event-form-festival-id" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <Landmark size={16} />
         Festival
       </label>
 
-      <select
+      <select id="event-form-festival-id"
         name="festival_id"
         value={
           form.festival_id
@@ -225,12 +216,12 @@ return ( <form
     </div>
 
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="event-form-nama" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <Trophy size={16} />
         Nama Event
       </label>
 
-      <input
+      <input id="event-form-nama"
         name="nama"
         value={form.nama}
         onChange={
@@ -244,7 +235,7 @@ return ( <form
 
   <div className="grid gap-5 md:grid-cols-2">
 
-    <input
+    <input aria-label="Contoh : Fotografi, Sinematografi, Jurnal"
       name="kategori"
       value={
         form.kategori
@@ -256,7 +247,7 @@ return ( <form
       className="h-12 rounded-xl border border-slate-200 px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
     />
 
-    <select
+    <select aria-label="Jenis event"
       name="jenis"
       value={form.jenis}
       onChange={
@@ -276,7 +267,7 @@ return ( <form
   </div>
 
   <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-    <label className="text-sm font-semibold text-slate-700">
+    <label htmlFor="event-form-status" className="text-sm font-semibold text-slate-700">
       Status Tayang
     </label>
 
@@ -285,7 +276,7 @@ return ( <form
       Berlaku untuk lomba maupun acara.
     </p>
 
-    <select
+    <select id="event-form-status"
       name="status"
       value={form.status}
       onChange={handleChange}
@@ -299,12 +290,12 @@ return ( <form
   <div className="grid gap-5 md:grid-cols-2">
 
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="event-form-kuota" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <Users size={16} />
         Kuota
       </label>
 
-      <input
+      <input id="event-form-kuota"
         type="number"
         name="kuota"
         value={form.kuota}
@@ -316,12 +307,12 @@ return ( <form
     </div>
 
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="event-form-htm-umum" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <Ticket size={16} />
         HTM Umum
       </label>
 
-      <input
+      <input id="event-form-htm-umum"
         type="number"
         name="htm_umum"
         value={form.htm_umum}
@@ -337,12 +328,12 @@ return ( <form
     </div>
 
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="event-form-htm-anggota" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <Ticket size={16} />
         HTM Anggota
       </label>
 
-      <input
+      <input id="event-form-htm-anggota"
         type="number"
         name="htm_anggota"
         value={form.htm_anggota}
@@ -358,12 +349,12 @@ return ( <form
     </div>
 
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="event-form-htm-panitia" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <BadgePercent size={16} />
         Tarif Panitia
       </label>
 
-      <input
+      <input id="event-form-htm-panitia"
         type="number"
         name="htm_panitia"
         value={form.htm_panitia}
@@ -375,7 +366,7 @@ return ( <form
       />
       <p className="mt-1 text-xs text-slate-500">
         Dipakai otomatis untuk akun yang ditugaskan sebagai panitia event ini.
-        Tarif ini final — tidak ditambah potongan acara.
+        Tarif ini final, tidak ditambah potongan acara.
       </p>
     </div>
 
@@ -383,7 +374,7 @@ return ( <form
 
   <div className="grid gap-5 md:grid-cols-2">
 
-    <input
+    <input aria-label="Waktu mulai"
       type="datetime-local"
       name="waktu_mulai"
       value={
@@ -395,7 +386,7 @@ return ( <form
       className="h-12 rounded-xl border border-slate-200 px-4 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
     />
 
-    <input
+    <input aria-label="Waktu selesai"
       type="datetime-local"
       name="waktu_selesai"
       value={
@@ -410,12 +401,12 @@ return ( <form
   </div>
 
   <div>
-    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+    <label htmlFor="event-form-lokasi" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
       <MapPin size={16} />
       Lokasi
     </label>
 
-    <input
+    <input id="event-form-lokasi"
       name="lokasi"
       value={form.lokasi}
       onChange={
@@ -426,12 +417,12 @@ return ( <form
   </div>
 
   <div>
-    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+    <label htmlFor="event-form-deskripsi" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
       <FileText size={16} />
       Deskripsi
     </label>
 
-    <textarea
+    <textarea id="event-form-deskripsi"
       rows={6}
       name="deskripsi"
       value={
@@ -445,12 +436,12 @@ return ( <form
   </div>
 
   <div>
-    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+    <label htmlFor="event-form-wa-group-url" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
       <MessageCircle size={16} />
       Grup WhatsApp Peserta (setelah lunas)
     </label>
 
-    <input
+    <input id="event-form-wa-group-url"
       name="wa_group_url"
       value={form.wa_group_url}
       onChange={handleChange}
@@ -494,11 +485,11 @@ return ( <form
   </div>
 
   <div>
-    <label className="text-sm font-semibold text-slate-700">
+    <label htmlFor="event-form-permission-peserta" className="text-sm font-semibold text-slate-700">
       Permission Peserta
     </label>
 
-    <select
+    <select id="event-form-permission-peserta"
       name="permission_peserta"
       value={
         form.permission_peserta
@@ -528,16 +519,16 @@ return ( <form
 
     <p className="mt-1 text-xs leading-relaxed text-slate-500">
       Kosongkan bila pendaftaran dibuka sepanjang waktu. Kolom ini{" "}
-      <strong>terpisah</strong> dari waktu kegiatan — kegiatan yang baru
+      <strong>terpisah</strong> dari waktu kegiatan, kegiatan yang baru
       berlangsung bulan depan tetap bisa didaftari sekarang.
     </p>
 
     <div className="mt-3 grid gap-4 sm:grid-cols-2">
       <div>
-        <label className="text-xs font-semibold text-slate-600">
+        <label htmlFor="event-form-pendaftaran-mulai" className="text-xs font-semibold text-slate-600">
           Dibuka mulai
         </label>
-        <input
+        <input id="event-form-pendaftaran-mulai"
           type="datetime-local"
           name="pendaftaran_mulai"
           value={form.pendaftaran_mulai}
@@ -547,10 +538,10 @@ return ( <form
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-slate-600">
+        <label htmlFor="event-form-pendaftaran-tutup" className="text-xs font-semibold text-slate-600">
           Ditutup pada
         </label>
-        <input
+        <input id="event-form-pendaftaran-tutup"
           type="datetime-local"
           name="pendaftaran_tutup"
           value={form.pendaftaran_tutup}
@@ -565,21 +556,7 @@ return ( <form
     <button
       type="submit"
       disabled={loading}
-      className="
-        h-12
-        w-full
-        rounded-xl
-        bg-gradient-to-r
-        from-[#2a7d4b]
-        to-[#2a7d4bcc]
-        font-semibold
-        text-white
-        shadow-md
-        transition
-        hover:shadow-lg
-        hover:scale-[1.01]
-        disabled:opacity-60
-      "
+      className="min-h-12 w-full rounded-xl bg-green-700 font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
     >
       {loading
         ? "Menyimpan..."

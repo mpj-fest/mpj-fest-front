@@ -17,6 +17,7 @@ import { getReportParticipants } from "@/features/attendance/api/attendanceRepor
 import { Skeleton, SkeletonCardGrid } from "@/components/shared/Skeleton";
 import StatCard from "@/components/dashboard/StatCard";
 import { exportRekapXlsx, exportPesertaXlsx } from "@/utils/reportExportExcel";
+import PageHeader from "@/components/shared/PageHeader";
 
 const rupiah = (value) =>
   `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
@@ -151,28 +152,12 @@ export default function ReportsPage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HERO */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <BarChart3 size={12} />
-            Laporan
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Laporan Festival
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Rekap peserta, pembayaran, kehadiran, dan sertifikat per event —
-            dipisah antara peserta <strong>lomba (lembaga)</strong> dan{" "}
-            <strong>non-lomba (anggota)</strong>.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Laporan Festival"
+        description={<>Rekap peserta, pembayaran, kehadiran, dan sertifikat per event, dipisah antara peserta <strong>lomba (lembaga)</strong> dan{" "} <strong>non-lomba (anggota)</strong>.</>}
+      />
 
       {/* KARTU RINGKAS */}
       {isLoading ? (
@@ -181,7 +166,7 @@ export default function ReportsPage() {
             count={6}
             grid="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
           />
-          <Skeleton className="h-64 w-full rounded-3xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </>
       ) : (
         <>
@@ -195,7 +180,7 @@ export default function ReportsPage() {
             <button
               onClick={unduhRekap}
               disabled={busy !== null}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-2.5 text-sm font-semibold text-white transition hover:shadow-md disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-5 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
             >
               <FileSpreadsheet size={15} />
               {busy === "rekap" ? "Menyiapkan…" : "Unduh rekap (Excel)"}
@@ -214,7 +199,7 @@ export default function ReportsPage() {
           </div>
 
           {/* TABEL PER EVENT */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
             <h2 className="font-semibold text-slate-900">Rekap per Event</h2>
 
             {events.length === 0 ? (
@@ -226,7 +211,7 @@ export default function ReportsPage() {
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[1000px] text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">
+                    <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
                       <th className="py-2 pr-4">Event</th>
                       <th className="py-2 pr-4">Jenis</th>
                       <th className="py-2 pr-4 text-right">Peserta</th>
@@ -247,7 +232,7 @@ export default function ReportsPage() {
                       <tr key={event.event_id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/70">
                         <td className="py-3 pr-4">
                           <p className="font-medium text-slate-800">{event.event}</p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-slate-500">
                             {event.harga_min === event.harga_max
                               ? rupiah(event.harga_min ?? event.htm)
                               : `${rupiah(event.harga_min)} – ${rupiah(event.harga_max)}`}
@@ -290,7 +275,7 @@ export default function ReportsPage() {
                         <td className="py-3 pr-4 text-right">
                           {event.hadir}
                           {event.lunas > 0 && (
-                            <span className="ml-1 text-xs text-slate-400">({persen(event.hadir, event.lunas)}%)</span>
+                            <span className="ml-1 text-xs text-slate-500">({persen(event.hadir, event.lunas)}%)</span>
                           )}
                         </td>
                         <td className="py-3 pr-4 text-right">{event.sertifikat}</td>

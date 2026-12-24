@@ -1,6 +1,8 @@
+import PageHeader from "@/components/shared/PageHeader";
 import { Link } from "react-router-dom";
-import { Plus, Users, Sparkles } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { useJudges } from "../hooks/useJudges";
 import { useDeleteJudge } from "../hooks/useDeleteJudge";
@@ -39,56 +41,38 @@ export default function JudgesPage() {
 
     if (!confirmed) return;
 
-    deleteMutation.mutate(id);
+    deleteMutation.mutate(id, {
+      onSuccess: () => toast.success("Juri dihapus"),
+      onError: (error) =>
+        toast.error(error.response?.data?.message || "Gagal menghapus juri. Coba lagi."),
+    });
   };
 
   if (isLoading || selectedFestival === null) {
-    return <LoadingState label="Memuat juri…" />;
+    return <LoadingState bentuk="kartu" label="Memuat juri…" />;
   }
 
   return (
-    <div className="space-y-10">
-      {/* HEADER */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700 ring-1 ring-purple-200">
-              <Sparkles size={12} />
-              Management
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold text-slate-900">
-              Judge Event
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Kelola judge dan event yang mereka nilai
-            </p>
-          </div>
-
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Juri"
+        description="Kelola juri dan event yang mereka nilai."
+        actions={
           <Link
             to="create"
-            className="
-              flex items-center gap-2
-              rounded-2xl
-              bg-purple-50
-              px-5 py-3
-              font-semibold text-purple-700
-              ring-1 ring-purple-200
-              transition-all
-              hover:bg-purple-100
-            "
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-semibold text-white transition hover:bg-green-800"
           >
-            <Plus size={18} />
-            Tambah Judge
+            <Plus size={18} aria-hidden="true" />
+            Tambah Juri
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {/* FILTER FESTIVAL */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="flex justify-end">
           <select
+            aria-label="Saring menurut festival"
             value={selectedFestival}
             onChange={(e) => setSelectedFestival(e.target.value)}
             className="
@@ -115,18 +99,18 @@ export default function JudgesPage() {
 
       {/* EMPTY STATE */}
       {judges.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
           <Users
             size={40}
-            className="mx-auto text-slate-400"
+            className="mx-auto text-slate-500"
           />
 
           <h3 className="mt-4 text-lg font-semibold text-slate-900">
-            Belum ada judge
+            Belum ada juri
           </h3>
 
           <p className="mt-1 text-slate-500">
-            Tambahkan judge untuk mulai melakukan penilaian event
+            Tambahkan juri untuk mulai melakukan penilaian event
           </p>
 
           <Link
@@ -144,7 +128,7 @@ export default function JudgesPage() {
             "
           >
             <Plus size={18} />
-            Tambah Judge
+            Tambah Juri
           </Link>
         </div>
       ) : (

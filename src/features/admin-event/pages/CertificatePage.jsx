@@ -18,7 +18,7 @@ export default function AdminCertificatePage() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
         <Medal size={36} className="mx-auto text-red-400" />
         <p className="mt-4 font-semibold text-red-700">
           {error.response?.data?.message ||

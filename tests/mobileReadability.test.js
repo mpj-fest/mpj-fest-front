@@ -28,10 +28,13 @@ test("page headers with a primary action stack on phones", () => {
     "features/super-admin/admin-events/pages/AdminEventsPage.jsx",
     "features/super-admin/admin-events/pages/EditAdminEventPage.jsx",
   ]) {
-    const page = source(path);
-    assert.match(page, /flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between/, path);
-    assert.match(page, /<div className="min-w-0">/, path);
+    assert.match(source(path), /<PageHeader\s/, path);
   }
+
+  // Susunan bertumpuk di HP kini ada di satu tempat: PageHeader.
+  const header = source("components/shared/PageHeader.jsx");
+  assert.match(header, /flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between/);
+  assert.match(header, /<div className="min-w-0">/);
 });
 
 test("toggle rows give the description the flexible column", () => {

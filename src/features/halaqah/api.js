@@ -34,5 +34,5 @@ export const accommodationApi = {
 export function halaqahError(error) {
   const body = error?.response?.data;
   const details = body?.errors && Object.values(body.errors).flat().join(" ");
-  return [body?.message || error?.message || "Permintaan gagal.", details].filter(Boolean).join(" — ");
+  return [body?.message || error?.message || "Permintaan gagal.", details].filter(Boolean).join(", ");
 }

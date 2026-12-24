@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
+import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/dashboard/StatCard";
 import { FolderKanban, FileCheck, Clock, Trophy } from "lucide-react";
-import { Sparkles } from "lucide-react";
 
 import { useJudgeDashboard } from "../hooks/useJudgeDashboard";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
@@ -11,7 +12,7 @@ export default function JudgeDashboard() {
   const { data: activeFestival } = useActiveFestival();
 
   if (isLoading) {
-    return <LoadingState label="Memuat data…" />;
+    return <LoadingState bentuk="kartu" label="Memuat data…" />;
   }
 
   const stats = data?.data;
@@ -24,80 +25,15 @@ export default function JudgeDashboard() {
   const progress = total > 0 ? Math.round((dinilai / total) * 100) : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HERO */}
-      <div
-        className="
-          relative
-          overflow-hidden
-          rounded-[32px]
-          border
-          p-8
-          md:p-10
-        "
-        style={{
-          background: "linear-gradient(135deg,#ffffff,#eef7f0)",
-          borderColor: "rgba(37,106,74,.08)",
-        }}
-      >
-        <div
-          className="
-            absolute
-            top-0
-            right-0
-            h-56
-            w-56
-            rounded-full
-            blur-3xl
-          "
-          style={{
-            background: "rgba(42,125,75,.15)",
-          }}
-        />
-
-        <div
-          className="
-            absolute
-            bottom-0
-            left-0
-            h-40
-            w-40
-            rounded-full
-            blur-3xl
-          "
-          style={{
-            background: "rgba(228,185,58,.10)",
-          }}
-        />
-
-        <div className="relative z-10">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={15} />
-            {festival?.nama}
-          </span>
-
-          <h1
-            className="
-              mt-4
-              text-5xl
-              font-black
-            "
-            style={{
-              color: "#256a4a",
-            }}
-          >
-            Dashboard Juri
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-slate-600">
-            Pantau progres penilaian, karya yang sudah diperiksa, dan tugas yang
-            masih perlu diselesaikan.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Dashboard Juri"
+        description={`${festival?.nama ? `${festival.nama}. ` : ""}Pantau karya yang sudah dan belum Anda nilai.`}
+      />
 
       {/* STATS */}
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           title="Total Event"
           value={stats?.total_event ?? 0}
@@ -135,151 +71,33 @@ export default function JudgeDashboard() {
         />
       </div>
 
-      {/* PROGRESS CARD */}
-      <div
-        className="
-          rounded-[32px]
-          border
-          bg-white
-          p-8
-          shadow-sm
-        "
-        style={{
-          borderColor: "rgba(37,106,74,.08)",
-        }}
-      >
-        <div className="flex items-center justify-between">
+      {/* PROGRES */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">Persentase Penilaian</h2>
-
-            <p className="mt-1 text-slate-500">
-              Persentase karya yang telah dinilai
+            <h2 className="text-base font-bold text-slate-900">Progres penilaian</h2>
+            <p className="text-sm text-slate-600">
+              {total === 0
+                ? "Belum ada karya yang perlu dinilai."
+                : `${dinilai} dari ${total} karya sudah dinilai.`}
             </p>
           </div>
+          <p className="text-2xl font-extrabold tabular-nums text-green-700">{progress}%</p>
+        </div>
 
-          <div
-            className="
-              text-4xl
-              font-black
-            "
-            style={{
-              color: "#256a4a",
-            }}
+        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full rounded-full bg-green-600" style={{ width: `${progress}%` }} />
+        </div>
+
+        {total > dinilai && (
+          <Link
+            to="/judge/submission"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-green-600 px-4 text-sm font-semibold text-white transition hover:bg-green-700"
           >
-            {progress}%
-          </div>
-        </div>
-
-        <div
-          className="
-    mt-6
-    rounded-[24px]
-    border
-    bg-white
-    p-6
-    shadow-sm
-  "
-          style={{
-            borderColor: "rgba(37,106,74,.08)",
-          }}
-        >
-          {/* HEADER */}
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-slate-800">
-                Progress Penilaian
-              </h2>
-              <p className="text-sm text-slate-500">
-                Karya yang sudah dan belum dinilai
-              </p>
-            </div>
-
-            <div className="text-right">
-              <div className="text-3xl font-black text-[#256a4a]">
-                {progress}%
-              </div>
-              <p className="text-xs text-slate-500">
-                {dinilai} / {total} karya
-              </p>
-            </div>
-          </div>
-
-          {/* TRACK */}
-          <div className="mt-6 relative h-5 rounded-full bg-slate-100 overflow-hidden">
-            {/* background pattern */}
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle,_#256a4a_1px,_transparent_1px)] [background-size:10px_10px]" />
-
-            {/* progress fill */}
-            <div
-              className="relative h-full rounded-full transition-all duration-700"
-              style={{
-                width: `${progress}%`,
-                background: "linear-gradient(90deg,#256a4a,#22C55E,#86EFAC)",
-                boxShadow: "0 0 18px rgba(42,125,75,.35)",
-              }}
-            />
-          </div>
-
-          {/* LABELS */}
-          <div className="mt-4 flex justify-between text-xs text-slate-500">
-            <span>Belum dinilai</span>
-            <span className="font-medium text-slate-700">Target selesai</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PremiumStatCard({ label, value, icon, color, text }) {
-  return (
-    <div
-      className="
-        group
-        rounded-[28px]
-        border
-        bg-white
-        p-6
-        shadow-sm
-        transition-all
-        duration-300
-        hover:-translate-y-1
-        hover:shadow-xl
-      "
-      style={{
-        borderColor: "rgba(37,106,74,.08)",
-      }}
-    >
-      <div
-        className="
-          flex
-          h-14
-          w-14
-          items-center
-          justify-center
-          rounded-2xl
-        "
-        style={{
-          background: color,
-          color: text,
-        }}
-      >
-        {icon}
-      </div>
-
-      <div className="mt-5">
-        <p className="text-sm text-slate-500">{label}</p>
-
-        <h2
-          className="
-            mt-2
-            text-4xl
-            font-black
-          "
-        >
-          {value ?? 0}
-        </h2>
-      </div>
+            Nilai {total - dinilai} karya tersisa
+          </Link>
+        )}
+      </section>
     </div>
   );
 }

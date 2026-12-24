@@ -60,7 +60,7 @@ export default function AssessmentIntegrityPanel({ eventId }) {
   const bermasalah = Array.isArray(data?.penilaian) ? data.penilaian : [];
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
@@ -83,7 +83,7 @@ export default function AssessmentIntegrityPanel({ eventId }) {
         </button>
       </div>
 
-      {loading && <p className="mt-6 text-sm text-slate-400">Memeriksa penilaian…</p>}
+      {loading && <p className="mt-6 text-sm text-slate-500">Memeriksa penilaian…</p>}
 
       {!loading && error && (
         <p className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
@@ -144,10 +144,10 @@ export default function AssessmentIntegrityPanel({ eventId }) {
                           </td>
                           <td className="px-4 py-3 text-sm text-slate-700">{item.juri}</td>
                           <td className="px-4 py-3 text-right font-semibold text-slate-800">
-                            {item.nilai ?? "—"}
+                            {item.nilai ?? "-"}
                           </td>
                           <td className="px-4 py-3 text-right text-slate-600">
-                            {item.nilai_hitung ?? "—"}
+                            {item.nilai_hitung ?? "-"}
                           </td>
                           <td className="px-4 py-3 text-center text-sm text-slate-600">
                             {item.detail_terisi}/{item.kriteria_total}
@@ -163,8 +163,8 @@ export default function AssessmentIntegrityPanel({ eventId }) {
                               </span>
                             )}
                             {item.terkunci && (
-                              <span className="mt-1 block text-xs text-slate-400">
-                                Nilai terkunci — buka kunci dulu agar juri bisa menyimpan ulang.
+                              <span className="mt-1 block text-xs text-slate-500">
+                                Nilai terkunci, buka kunci dulu agar juri bisa menyimpan ulang.
                               </span>
                             )}
                           </td>

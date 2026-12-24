@@ -10,7 +10,6 @@ import {
   Trash2,
   Save,
   Percent,
-  Sparkles,
   ClipboardList,
 } from "lucide-react";
 
@@ -21,6 +20,7 @@ import { saveEventCriteria } from "../api/eventCriteriaApi";
 import LockedAssessmentsPanel from "../components/LockedAssessmentsPanel";
 import AssessmentIntegrityPanel from "../components/AssessmentIntegrityPanel";
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function EventCriteriaPage() {
   const { eventId } = useParams();
@@ -148,43 +148,28 @@ export default function EventCriteriaPage() {
     };
 
   if (isLoading) {
-    return <LoadingState label="Memuat data…" />;
+    return <LoadingState bentuk="form" label="Memuat data…" />;
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
 
       {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Event Assessment
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Kriteria Penilaian
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Atur komponen penilaian dan
-            bobot setiap kriteria
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Kriteria Penilaian"
+        description="Atur komponen penilaian dan bobot setiap kriteria"
+      />
 
       {/* Main Card */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
 
         {/* Fase D: formula agregasi multi-juri */}
         <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-          <label className="block text-sm font-medium text-slate-700">
+          <label htmlFor="event-criteria-formula" className="block text-sm font-medium text-slate-700">
             Formula Nilai Akhir (multi-juri)
           </label>
 
-          <select
+          <select id="event-criteria-formula"
             value={formula}
             onChange={(e) =>
               setFormula(e.target.value)
@@ -211,10 +196,10 @@ export default function EventCriteriaPage() {
         </div>
 
         {criteria.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center">
             <ClipboardList
               size={40}
-              className="mx-auto text-slate-400"
+              className="mx-auto text-slate-500"
             />
 
             <h3 className="mt-4 text-lg font-semibold text-slate-900">
@@ -245,7 +230,7 @@ export default function EventCriteriaPage() {
                   "
                 >
                   <div className="grid gap-4 lg:grid-cols-[1fr_200px_60px]">
-                    <input
+                    <input aria-label="Nama Kriteria"
                       type="text"
                       value={
                         item.nama
@@ -271,7 +256,7 @@ export default function EventCriteriaPage() {
                     />
 
                     <div className="relative">
-                      <input
+                      <input aria-label="Bobot (persen)"
                         type="number"
                         value={
                           item.bobot
@@ -304,12 +289,12 @@ export default function EventCriteriaPage() {
                           right-4
                           top-1/2
                           -translate-y-1/2
-                          text-slate-400
+                          text-slate-500
                         "
                       />
                     </div>
 
-                    <button
+                    <button aria-label="Hapus kriteria"
                       onClick={() =>
                         removeRow(
                           index
@@ -399,7 +384,7 @@ export default function EventCriteriaPage() {
               font-semibold
               text-white
               transition-all
-              hover:shadow-md
+             
               hover:from-[#2a7d4b]
               hover:to-[#2a7d4bcc]
             "

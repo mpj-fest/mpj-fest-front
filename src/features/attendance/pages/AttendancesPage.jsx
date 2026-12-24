@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   Users,
   CheckCircle,
-  Sparkles,
   CalendarDays,
   MapPin,
   Clock,
@@ -18,6 +17,7 @@ import ListEmpty from "@/components/shared/ListEmpty";
 
 import { usePublicFestivals }
 from "../../payments/hooks/usePublicFestivals";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function AttendancesPage() {
 const user = useAuthStore((state) => state.user);
@@ -77,11 +77,11 @@ const {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-32 w-full rounded-3xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
         <SkeletonTable
           rows={4}
           cols={3}
-          className="rounded-3xl bg-white/70 p-6 shadow-sm"
+          className="rounded-2xl bg-white/70 p-4 sm:p-6 shadow-sm"
         />
       </div>
     );
@@ -90,48 +90,19 @@ const {
   const events = data?.data || [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
 
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span
-            className="
-              inline-flex
-              items-center
-              gap-2
-              rounded-full
-              bg-emerald-50
-              px-3
-              py-1
-              text-xs
-              font-semibold
-              text-emerald-700
-              ring-1
-              ring-emerald-200
-            "
-          >
-            <Sparkles size={12} />
-            Attendance Management
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Absensi Event
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Kelola dan monitor kehadiran peserta pada setiap event festival
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Absensi Event"
+        description="Kelola dan monitor kehadiran peserta pada setiap event festival"
+      />
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
 
   <div className="flex justify-end">
 
-    <select
+    <select aria-label="Saring menurut festival"
 
       value={selectedFestival ?? ""}
 
@@ -222,8 +193,8 @@ const {
     bg-white
     p-5
     transition-all
-    hover:-translate-y-0.5
-    hover:shadow-md
+   
+   
   "
 >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">

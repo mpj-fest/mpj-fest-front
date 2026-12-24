@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { Sparkles, CalendarDays } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import { useFestivals } from "../hooks/useFestivals";
 import { useDeleteFestival } from "../hooks/useDeleteFestival";
 import FestivalList from "../components/FestivalList";
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function FestivalListPage() {
   const { data, isLoading } = useFestivals();
@@ -19,33 +20,17 @@ export default function FestivalListPage() {
   };
 
   if (isLoading) {
-    return <LoadingState label="Memuat festival…" />;
+    return <LoadingState bentuk="kartu" label="Memuat festival…" />;
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
 
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 ">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <Sparkles size={12} />
-              Festival Management
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-              Festival
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Kelola seluruh festival yang tersedia
-            </p>
-          </div>
-
-          <Link
+      <PageHeader
+        title="Festival"
+        description="Kelola seluruh festival yang tersedia"
+        actions={<>
+<Link
             to="/super-admin/festivals/create"
             className="
               inline-flex items-center gap-2
@@ -58,7 +43,7 @@ export default function FestivalListPage() {
               text-white
               
               transition-all
-              hover:shadow-md
+             
               hover:from-[#2a7d4b]
               hover:to-[#2a7d4bcc]
             "
@@ -66,9 +51,8 @@ export default function FestivalListPage() {
             <CalendarDays size={18} />
             Tambah Festival
           </Link>
-
-        </div>
-      </div>
+        </>}
+      />
 
       <FestivalList
         festivals={festivals}

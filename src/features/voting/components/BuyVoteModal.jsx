@@ -140,7 +140,7 @@ function BuyVoteCheckout({
               {submissionId ? "Tambah Vote untuk Karya Ini" : "Jatah Gratis Habis"}
             </h3>
             <p className="mt-1 text-sm text-slate-500">
-              {eventName} — setiap vote tambahan{" "}
+              {eventName}, setiap vote tambahan{" "}
               <b className="text-green-900">{formatRp(pricePerVote)}</b>.
             </p>
           </div>
@@ -183,7 +183,7 @@ function BuyVoteCheckout({
                 Total pembayaran
               </p>
               <p className="text-lg font-black text-green-900">
-                {qtyValid ? formatRp(total) : "—"}
+                {qtyValid ? formatRp(total) : "-"}
               </p>
             </div>
 
@@ -206,7 +206,7 @@ function BuyVoteCheckout({
                     Bayar online (QRIS)
                   </p>
                   <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
-                    Paling cepat — vote aktif otomatis setelah pembayaran
+                    Paling cepat, vote aktif otomatis setelah pembayaran
                     diterima. Tanpa unggah bukti.
                   </p>
                 </div>

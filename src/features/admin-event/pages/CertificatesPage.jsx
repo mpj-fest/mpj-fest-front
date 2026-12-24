@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import {
-  Sparkles,
   Medal,
   Ticket,
   ArrowRight,
@@ -9,36 +8,25 @@ import {
 
 import { useAdminCertificates } from "../hooks/useAdminCertificates";
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function CertificatesPage() {
   const { data, loading } = useAdminCertificates();
 
   if (loading) {
-    return <LoadingState label="Menyiapkan sertifikat…" />;
+    return <LoadingState bentuk="kartu" label="Menyiapkan sertifikat…" />;
   }
 
   if (!data?.length) {
     return (
-      <div className="space-y-8">
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
+      <div className="space-y-4 sm:space-y-6">
+        <PageHeader
+          title="Sertifikat Event"
+          description="Kelola sertifikat untuk seluruh event Anda."
+        />
 
-          <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <Sparkles size={12} />
-              Certificate Management
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold">Sertifikat Event</h1>
-
-            <p className="mt-2 text-slate-500">
-              Kelola sertifikat untuk seluruh event Anda.
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-          <Ticket size={40} className="mx-auto text-slate-400" />
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
+          <Ticket size={40} className="mx-auto text-slate-500" />
 
           <h3 className="mt-4 text-lg font-semibold text-slate-900">
             Belum ada sertifikat
@@ -53,24 +41,12 @@ export default function CertificatesPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Certificate Management
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold">Sertifikat Event</h1>
-
-          <p className="mt-2 text-slate-500">
-            Kelola sertifikat untuk seluruh event Anda.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Sertifikat Event"
+        description="Kelola sertifikat untuk seluruh event Anda."
+      />
 
       {/* List */}
       <div className="space-y-4">
@@ -140,7 +116,7 @@ export default function CertificatesPage() {
                     font-semibold
                     text-white
                     transition-all
-                    hover:shadow-md
+                   
                     hover:from-[#2a7d4b]
                     hover:to-[#2a7d4bcc]
                   "

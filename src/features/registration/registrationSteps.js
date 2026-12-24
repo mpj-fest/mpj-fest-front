@@ -12,7 +12,7 @@ export const REGISTRATION_STEPS = [
   {
     icon: UserPlus,
     title: "Akun Admin Pesantren",
-    desc: "Hanya Admin Pesantren yang klaim akun (NIAM). Akun anggota dibuatkan otomatis oleh Admin Pesantren.",
+    desc: "Hanya Admin Pesantren yang mengklaim akun, memakai NIP. Akun anggota dibuatkan otomatis oleh Admin Pesantren.",
   },
   {
     icon: Ticket,
@@ -22,7 +22,7 @@ export const REGISTRATION_STEPS = [
   {
     icon: CreditCard,
     title: "Bayar Biaya",
-    desc: "Bayar per anggota (non-lomba) atau per entry lembaga (lomba) — Midtrans atau transfer manual.",
+    desc: "Bayar per anggota (non-lomba) atau per entry lembaga (lomba) lewat transfer.",
   },
   {
     icon: FileUp,

@@ -35,8 +35,8 @@ export default function HalaqahQuestion({ question, value, onChange, error }) {
           <span className="ml-1 text-xs text-slate-500">1 = sangat kurang · {question.maximum ?? 5} = sangat baik</span>
         </div>
       ) : question.type === "paragraph" ? (
-        <textarea rows={4} maxLength={5000} className={base} value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Jangan cantumkan identitas pihak yang terlibat dalam persoalan sensitif." />
-      ) : <input type="text" maxLength={500} className={base} value={value || ""} onChange={(e) => onChange(e.target.value)} />}
+        <textarea aria-label={question.label} rows={4} maxLength={5000} className={base} value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Jangan cantumkan identitas pihak yang terlibat dalam persoalan sensitif." />
+      ) : <input aria-label={question.label} type="text" maxLength={500} className={base} value={value || ""} onChange={(e) => onChange(e.target.value)} />}
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
     </fieldset>
   );

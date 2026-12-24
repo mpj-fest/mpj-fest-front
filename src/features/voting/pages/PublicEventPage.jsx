@@ -65,7 +65,7 @@ export default function PublicEventPage() {
   );
 
   if (loading) {
-    return <LoadingState label="Memuat data…" />;
+    return <LoadingState bentuk="kartu" label="Memuat data…" />;
   }
 
   if (error && !activeEvents.length) {
@@ -105,7 +105,7 @@ export default function PublicEventPage() {
       <EmptyState
         icon={CalendarX2}
         title="Belum Ada Event Voting"
-        description="Belum ada lomba voting yang dipublikasikan. Pantau terus — lomba baru akan segera hadir!"
+        description="Belum ada lomba voting yang dipublikasikan. Pantau terus, lomba baru akan segera hadir!"
         backTo="/"
         backLabel="Kembali ke Beranda"
       />
@@ -209,7 +209,7 @@ export default function PublicEventPage() {
                 <div className="mx-auto mt-8 max-w-md rounded-xl border border-dashed border-green-900/15 bg-fest-canvas p-8 text-center">
                   <Sparkles size={26} className="mx-auto text-green-600" aria-hidden="true" />
                   <p className="mt-3 text-sm font-semibold text-slate-600">
-                    Belum ada suara — jadilah yang pertama!
+                    Belum ada suara, jadilah yang pertama!
                   </p>
                 </div>
               ) : (

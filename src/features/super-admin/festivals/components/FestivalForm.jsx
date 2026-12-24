@@ -3,7 +3,6 @@ import {
 CalendarDays,
 MapPin,
 FileText,
-Sparkles,
 } from "lucide-react";
 
 export default function FestivalForm({
@@ -37,17 +36,9 @@ const isEdit = mode === "edit";
 
 return ( <form
    onSubmit={handleSubmit}
-   className="space-y-8"
+   className="space-y-4 sm:space-y-6"
  >
-{/* HEADER */} <div className="space-y-3"> <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700"> <Sparkles size={16} />
-
-
-      {isEdit
-        ? "Edit Festival"
-        : "Festival Baru"}
-    </div>
-
-    <h2 className="text-2xl font-bold text-slate-900">
+{/* HEADER */} <div className="space-y-3"> <h2 className="text-lg font-bold text-slate-900">
       {isEdit
         ? "Perbarui Informasi Festival"
         : "Informasi Festival"}
@@ -62,11 +53,11 @@ return ( <form
 
   {/* NAMA */}
   <div>
-    <label className="text-sm font-semibold text-slate-700">
+    <label htmlFor="festival-form-nama" className="text-sm font-semibold text-slate-700">
       Nama Festival
     </label>
 
-    <input
+    <input id="festival-form-nama"
       type="text"
       name="nama"
       value={form.nama}
@@ -90,12 +81,12 @@ return ( <form
 
   {/* LOKASI */}
   <div>
-    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+    <label htmlFor="festival-form-lokasi" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
       <MapPin size={16} />
       Lokasi Festival
     </label>
 
-    <input
+    <input id="festival-form-lokasi"
       type="text"
       name="lokasi"
       value={form.lokasi}
@@ -120,12 +111,12 @@ return ( <form
   {/* TANGGAL */}
   <div className="grid gap-5 md:grid-cols-2">
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="festival-form-tanggal-mulai" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <CalendarDays size={16} />
         Tanggal Mulai
       </label>
 
-      <input
+      <input id="festival-form-tanggal-mulai"
         type="date"
         name="tanggal_mulai"
         value={form.tanggal_mulai}
@@ -147,12 +138,12 @@ return ( <form
     </div>
 
     <div>
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <label htmlFor="festival-form-tanggal-selesai" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <CalendarDays size={16} />
         Tanggal Selesai
       </label>
 
-      <input
+      <input id="festival-form-tanggal-selesai"
         type="date"
         name="tanggal_selesai"
         value={form.tanggal_selesai}
@@ -176,12 +167,12 @@ return ( <form
 
   {/* DESKRIPSI */}
   <div>
-    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+    <label htmlFor="festival-form-deskripsi" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
       <FileText size={16} />
       Deskripsi Festival
     </label>
 
-    <textarea
+    <textarea id="festival-form-deskripsi"
       rows={6}
       name="deskripsi"
       value={form.deskripsi}
@@ -209,23 +200,7 @@ return ( <form
     <button
       type="submit"
       disabled={loading}
-      className="
-        h-12
-        w-full
-        rounded-xl
-        bg-gradient-to-r
-        from-[#2a7d4b]
-        to-[#2a7d4bcc]
-        font-semibold
-        text-white
-        shadow-md
-        transition
-        hover:scale-[1.01]
-        hover:shadow-lg
-        active:scale-[0.99]
-        disabled:cursor-not-allowed
-        disabled:opacity-60
-      "
+      className="min-h-12 w-full rounded-xl bg-green-700 font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
     >
       {loading
         ? "Menyimpan..."
@@ -234,7 +209,7 @@ return ( <form
         : "Simpan Festival"}
     </button>
 
-    <p className="mt-3 text-center text-xs text-slate-400">
+    <p className="mt-3 text-center text-xs text-slate-500">
       {isEdit
         ? "Pastikan seluruh perubahan sudah sesuai sebelum disimpan."
         : "Festival yang dibuat masih dapat diperbarui sebelum dipublikasikan."}

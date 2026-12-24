@@ -128,7 +128,7 @@ export default function RegionalReportPage() {
 
         {tab === "pesantren" && (
           <>
-            <select
+            <select aria-label="Saring menurut wilayah"
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none"
@@ -142,8 +142,8 @@ export default function RegionalReportPage() {
             </select>
 
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
-              <Search className="h-4 w-4 text-slate-400" />
-              <input
+              <Search className="h-4 w-4 text-slate-500" />
+              <input aria-label="Cari nama / NIP / kota"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Cari nama / NIP / kota"

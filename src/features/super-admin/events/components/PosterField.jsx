@@ -60,7 +60,7 @@ export default function PosterField({ eventId, posterUrl }) {
   };
 
   return (
-    <div className="min-w-0 rounded-3xl border border-slate-200 bg-white p-4 sm:p-6">
+    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
         <div className="min-w-0 w-full sm:w-auto">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
@@ -116,7 +116,7 @@ export default function PosterField({ eventId, posterUrl }) {
           className="mt-5 aspect-[16/9] w-full max-w-md rounded-2xl border border-slate-200 object-cover"
         />
       ) : (
-        <div className="mt-5 flex aspect-[16/9] w-full max-w-md items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-400">
+        <div className="mt-5 flex aspect-[16/9] w-full max-w-md items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
           Belum ada poster
         </div>
       )}

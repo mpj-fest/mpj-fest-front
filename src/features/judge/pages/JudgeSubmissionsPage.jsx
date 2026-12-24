@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, LayoutGrid, Search, Sparkles, Table2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, Search, Table2 } from "lucide-react";
 
 import { useJudgeSubmissions } from "../hooks/useJudgeSubmissions";
 import SubmissionCard from "../components/SubmissionCard";
 import JudgeScoreTable from "../components/JudgeScoreTable";
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 
 const PER_HALAMAN = 12;
 
@@ -47,36 +48,24 @@ export default function JudgeSubmissionsPage() {
   const total = meta?.total ?? submissions.length;
 
   if (isLoading) {
-    return <LoadingState label="Memuat karya…" />;
+    return <LoadingState bentuk="tabel" label="Memuat karya…" />;
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HERO */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Judge Dashboard
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Penilaian Karya</h1>
-
-          <p className="mt-2 text-slate-500">
-            Isi nilai per kriteria dalam satu tabel — nilai akhir dihitung otomatis
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Penilaian Karya"
+        description="Isi nilai per kriteria dalam satu tabel, nilai akhir dihitung otomatis"
+      />
 
       {/* FILTER */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="flex flex-col gap-3 md:flex-row">
           <div className="relative flex-1">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
 
-            <input
+            <input aria-label="Cari karya, peserta, atau event"
               type="text"
               placeholder="Cari karya, peserta, atau event..."
               value={search}
@@ -85,7 +74,7 @@ export default function JudgeSubmissionsPage() {
             />
           </div>
 
-          <select
+          <select aria-label="Saring menurut status"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-500"
@@ -125,8 +114,8 @@ export default function JudgeSubmissionsPage() {
 
       {/* EMPTY */}
       {submissions.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-          <Sparkles size={40} className="mx-auto text-slate-400" />
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
+          <Search size={40} aria-hidden="true" className="mx-auto text-slate-500" />
 
           <h3 className="mt-4 text-lg font-semibold text-slate-900">Tidak ada data</h3>
 

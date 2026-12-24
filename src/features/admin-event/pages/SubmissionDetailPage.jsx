@@ -17,7 +17,6 @@ import LoadingState from "@/components/shared/LoadingState";
 import {
   FileText,
   User,
-  Sparkles,
   ExternalLink,
   CheckCircle2,
   XCircle,
@@ -28,6 +27,7 @@ import {
   ImagePlus,
   Download,
 } from "lucide-react";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function SubmissionDetailPage() {
 const { id } = useParams();
@@ -91,7 +91,7 @@ const {
   const navigate = useNavigate();
 
   if (isLoading) {
-    return <LoadingState label="Memuat karya…" />;
+    return <LoadingState bentuk="detail" label="Memuat karya…" />;
   }
 
   const submission = data?.data;
@@ -177,7 +177,7 @@ const {
     try {
       await unverifyMutation.mutateAsync(id);
 
-      toast.success("Verifikasi dibatalkan — karya kembali ke antrean");
+      toast.success("Verifikasi dibatalkan, karya kembali ke antrean");
 
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["submissions"] });
@@ -232,43 +232,26 @@ const {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
 
       {/* HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 ">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative flex items-start justify-between gap-6">
-
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <Sparkles size={12} />
-              Submission Review
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-              Detail Karya Peserta
-            </h1>
-
-            <p className="mt-2 text-slate-500 text-sm">
-              Review, validasi, dan keputusan final submission
-            </p>
-          </div>
-
-          <div className="flex flex-col items-end gap-2">
+      <PageHeader
+        title="Detail Karya Peserta"
+        description="Review, validasi, dan keputusan final submission"
+        actions={<>
+<div className="flex flex-col items-end gap-2">
             <span
               className={`px-4 py-1 rounded-full text-xs font-semibold ring-1 ${statusConfig[statusLabel]}`}
             >
               {statusLabel}
             </span>
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Submission ID: {id}
             </p>
           </div>
-
-        </div>
-      </div>
+        </>}
+      />
 
       {/* GRID */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -277,7 +260,7 @@ const {
         <div className="xl:col-span-2 space-y-6">
 
           {/* USER INFO */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 ">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 ">
             <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <User size={16} />
               Informasi Peserta
@@ -286,28 +269,28 @@ const {
             <div className="mt-5 grid sm:grid-cols-2 gap-6 text-sm">
 
               <div>
-                <p className="text-slate-400 text-xs">Nama</p>
+                <p className="text-slate-500 text-xs">Nama</p>
                 <p className="font-semibold text-slate-900">
                   {submission?.registration?.user?.nama}
                 </p>
               </div>
 
               <div>
-                <p className="text-slate-400 text-xs">Email</p>
+                <p className="text-slate-500 text-xs">Email</p>
                 <p className="font-semibold text-slate-900">
                   {submission?.registration?.user?.email}
                 </p>
               </div>
 
               <div className="sm:col-span-2">
-                <p className="text-slate-400 text-xs">Event</p>
+                <p className="text-slate-500 text-xs">Event</p>
                 <p className="font-semibold text-slate-900">
                   {submission?.registration?.event?.nama}
                 </p>
               </div>
 
               <div className="sm:col-span-2">
-                <p className="text-slate-400 text-xs">Link Drive</p>
+                <p className="text-slate-500 text-xs">Link Drive</p>
 
                 {submission?.link_drive ? (
                   <a
@@ -320,7 +303,7 @@ const {
                     Buka Google Drive
                   </a>
                 ) : (
-                  <p className="text-slate-400 text-sm">
+                  <p className="text-slate-500 text-sm">
                     Tidak tersedia
                   </p>
                 )}
@@ -330,21 +313,21 @@ const {
           </div>
 
           {/* WORK */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6  space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6  space-y-4">
             <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <FileText size={16} />
               Detail Karya
             </h2>
 
             <div>
-              <p className="text-slate-400 text-xs">Judul</p>
+              <p className="text-slate-500 text-xs">Judul</p>
               <p className="font-semibold text-slate-900 text-lg">
                 {submission?.judul_karya}
               </p>
             </div>
 
             <div>
-              <p className="text-slate-400 text-xs">Deskripsi</p>
+              <p className="text-slate-500 text-xs">Deskripsi</p>
               <p className="text-slate-600 leading-relaxed text-sm">
                 {submission?.deskripsi_karya}
               </p>
@@ -352,7 +335,7 @@ const {
           </div>
 
           {/* FILE VIEWER (UPGRADED FEEL) */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6  space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6  space-y-5">
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-900">
@@ -430,7 +413,7 @@ const {
         {/* RIGHT ACTION PANEL */}
         <div className="space-y-6">
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6  space-y-4 sticky top-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6  space-y-4 sticky top-6">
 
             <h3 className="font-semibold text-slate-900">
               Decision Panel
@@ -504,7 +487,7 @@ const {
                   {deleteMutation.isPending ? "Menghapus…" : "Hapus Karya"}
                 </button>
 
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Batalkan Verifikasi = karya kembali ke antrean Menunggu.
                   Reject = karya dinyatakan ditolak.
                   Hapus Karya = data karya dan suaranya dibuang permanen

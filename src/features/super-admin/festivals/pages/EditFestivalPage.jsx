@@ -1,3 +1,6 @@
+import { toast } from "sonner";
+import PageHeader from "@/components/shared/PageHeader";
+import LoadingState from "@/components/shared/LoadingState";
 import { useParams, useNavigate } from "react-router-dom";
 
 import FestivalForm from "../components/FestivalForm";
@@ -14,28 +17,7 @@ export default function EditFestivalPage() {
   const mutation = useUpdateFestival();
 
   if (isLoading) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl p-8 animate-pulse">
-          <div className="h-8 w-52 bg-slate-200 rounded-lg mb-4" />
-          <div className="h-4 w-80 bg-slate-100 rounded mb-8" />
-
-          <div className="space-y-4">
-            <div className="h-12 bg-slate-100 rounded-xl" />
-            <div className="h-12 bg-slate-100 rounded-xl" />
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="h-12 bg-slate-100 rounded-xl" />
-              <div className="h-12 bg-slate-100 rounded-xl" />
-            </div>
-
-            <div className="h-40 bg-slate-100 rounded-xl" />
-
-            <div className="h-12 bg-slate-100 rounded-xl" />
-          </div>
-        </div>
-      </div>
-    );
+    return <LoadingState bentuk="form" label="Memuat festival…" />;
   }
 
   const festival = data?.data;
@@ -48,30 +30,30 @@ export default function EditFestivalPage() {
       },
       {
         onSuccess: () => {
+        toast.success("Festival disimpan");
           navigate("/super-admin/festivals");
+        },
+        onError: (error) => {
+          const detail = Object.values(error.response?.data?.errors || {})[0]?.[0];
+          toast.error(
+            detail || error.response?.data?.message || "Gagal menyimpan. Periksa koneksi lalu coba lagi."
+          );
         },
       }
     );
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <div className="bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+    <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Ubah Festival"
+        description="Perbarui informasi festival. Perubahan langsung tampil untuk peserta."
+        backTo="/super-admin/festivals"
+        backLabel="Daftar festival"
+      />
 
-        {/* HEADER */}
-        <div className="p-8 border-b border-slate-100">
-          <h1 className="text-3xl font-bold text-slate-900">
-            Edit Festival
-          </h1>
-
-          <p className="mt-2 text-slate-500 leading-relaxed">
-            Perbarui informasi festival dan pastikan seluruh data tetap
-            akurat sebelum dipublikasikan kepada peserta.
-          </p>
-        </div>
-
-        {/* FORM */}
-        <div className="p-8">
+      <div className="rounded-2xl border border-slate-200 bg-white">
+        <div className="p-4 sm:p-6">
           <FestivalForm
   mode="edit"
   defaultValues={festival}

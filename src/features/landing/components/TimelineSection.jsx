@@ -40,7 +40,7 @@ export default function TimelineSection() {
           </h2>
 
           <p className="mt-4 text-lg text-slate-600">
-            Catat tanggal pentingnya — dari pendaftaran lomba hingga malam
+            Catat tanggal pentingnya, dari pendaftaran lomba hingga malam
             penganugerahan.
           </p>
         </div>

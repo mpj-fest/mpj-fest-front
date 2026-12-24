@@ -2,7 +2,6 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
-  Sparkles,
   Award,
   Palette,
   ImageIcon,
@@ -21,6 +20,7 @@ import {
   useIssuePanitia,
   useUploadCertificateBackground,
 } from "../hooks/useCertificate";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function CertificateSetupPage() {
   const { eventId, jenis: jenisParam } = useParams();
@@ -184,30 +184,17 @@ export default function CertificateSetupPage() {
   };
 
   if (isLoading) {
-    return <LoadingState label="Memuat data…" />;
+    return <LoadingState bentuk="form" label="Memuat data…" />;
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Certificate Setup
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Pengaturan Sertifikat
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Atur tampilan sertifikat, logo, warna, dan penandatangan acara.
-          </p>
-
-          {/* Pemisah template: Peserta dan Panitia punya desain sendiri-sendiri. */}
+      <PageHeader
+        title="Pengaturan Sertifikat"
+        description="Atur tampilan sertifikat, logo, warna, dan penandatangan acara."
+      >
+{/* Pemisah template: Peserta dan Panitia punya desain sendiri-sendiri. */}
           <div className="mt-5 flex flex-wrap gap-2">
             {[
               { id: "peserta", label: "Template Peserta" },
@@ -246,16 +233,15 @@ export default function CertificateSetupPage() {
             ))}
           </div>
 
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-slate-500">
             Setiap jenis punya pengaturan sendiri untuk event ini. Simpan salah
             satu template tanpa mengubah template lainnya.
           </p>
-        </div>
-      </div>
+      </PageHeader>
 
       {/* ── TERBITKAN SERTIFIKAT PANITIA (khusus super-admin, jenis panitia) ── */}
       {jenis === "panitia" && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50 p-6">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e4b93a] to-[#c88f1e] text-white shadow-lg shadow-amber-400/30">
               <UserCog size={22} />
@@ -297,7 +283,7 @@ export default function CertificateSetupPage() {
       {/* Main Card */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-slate-200 bg-white p-6 space-y-8"
+        className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4 sm:space-y-6"
       >
         {/* Nomor Sertifikat */}
         <div>
@@ -308,7 +294,8 @@ export default function CertificateSetupPage() {
 
           <input
             type="text"
-            placeholder="CERT/EVENT-A/[NOMOR]/VI/2026"
+            aria-label="Format nomor sertifikat"
+              placeholder="CERT/EVENT-A/[NOMOR]/VI/2026"
             value={form.format_nomor}
             onChange={(e) =>
               setForm({
@@ -353,21 +340,17 @@ export default function CertificateSetupPage() {
                 key: "secondary_color",
               },
               {
-                label: "Text Color",
+                label: "Warna Teks",
                 value: form.text_color,
                 key: "text_color",
               },
             ].map((item) => (
-              <div key={item.key} className="rounded-2xl border-slate-200 p-4">
-                <label className="block text-sm font-medium text-slate-600 mb-3">
-                  {item.label}
-                </label>
-
+              <div key={item.key} className="">
                 <div
                   key={item.key}
                   className="rounded-2xl border border-slate-200 p-4"
                 >
-                  <label className="block text-sm font-medium text-slate-600 mb-3">
+                  <label htmlFor={`sertifikat-${item.key}`} className="block text-sm font-medium text-slate-600 mb-3">
                     {item.label}
                   </label>
 
@@ -381,7 +364,7 @@ export default function CertificateSetupPage() {
                     }
                   />
 
-                  <input
+                  <input id={`sertifikat-${item.key}`}
                     type="text"
                     value={item.value}
                     onChange={(e) =>
@@ -405,7 +388,7 @@ export default function CertificateSetupPage() {
             <h3 className="font-semibold text-slate-900">Logo Sertifikat</h3>
           </div>
 
-          <input
+          <input aria-label="Logo sertifikat"
             type="file"
             multiple
             accept="image/*"
@@ -470,7 +453,7 @@ export default function CertificateSetupPage() {
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
-            <input
+            <input aria-label="Nama Penandatangan"
               type="text"
               placeholder="Nama Penandatangan"
               value={form.signer_name}
@@ -491,7 +474,7 @@ export default function CertificateSetupPage() {
             "
             />
 
-            <input
+            <input aria-label="Jabatan Penandatangan"
               type="text"
               placeholder="Jabatan Penandatangan"
               value={form.signer_position}
@@ -514,7 +497,7 @@ export default function CertificateSetupPage() {
           </div>
 
           <div className="mt-4">
-            <input
+            <input aria-label="Gambar tanda tangan"
               type="file"
               accept="image/*"
               onChange={(e) =>
@@ -559,11 +542,11 @@ export default function CertificateSetupPage() {
 
         {/* Custom Text */}
         <div>
-          <label className="mb-3 block font-semibold text-slate-900">
+          <label htmlFor="certificate-setup-custom-text" className="mb-3 block font-semibold text-slate-900">
             Teks Tambahan
           </label>
 
-          <textarea
+          <textarea id="certificate-setup-custom-text"
             rows={5}
             value={form.custom_text}
             onChange={(e) =>
@@ -586,7 +569,7 @@ export default function CertificateSetupPage() {
         </div>
 
         {/* Desain latar (template gambar) — dipakai sebagai dasar sertifikat. */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-2">
             <ImageIcon size={18} className="text-emerald-600" />
             <h3 className="font-semibold text-slate-900">Desain Latar Sertifikat</h3>
@@ -598,7 +581,7 @@ export default function CertificateSetupPage() {
             Maksimal 4 MB.
           </p>
 
-          <input
+          <input aria-label="Gambar latar sertifikat"
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => handleBackground(e.target.files?.[0])}
@@ -692,7 +675,7 @@ export default function CertificateSetupPage() {
             </div>
           </div>
 
-          <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+          <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
             Pratinjau ini mengikuti warna, teks tambahan, dan penanda tangan yang
             sedang diisi. Simpan untuk menerapkan ke sertifikat yang diterbitkan.
           </p>
@@ -717,7 +700,7 @@ export default function CertificateSetupPage() {
             font-semibold
             text-white
             transition-all
-            hover:shadow-md
+           
             hover:from-[#2a7d4b]
             hover:to-[#2a7d4bcc]
           "

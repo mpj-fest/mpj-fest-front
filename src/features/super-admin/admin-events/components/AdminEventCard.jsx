@@ -18,14 +18,14 @@ const totalEvents =
     <div
       className="
         group
-        rounded-3xl
+        rounded-2xl
         border
         border-slate-200
         bg-white
         p-6
         transition-all
         duration-300
-        hover:-translate-y-1
+       
       "
     >
       {/* Header */}
@@ -91,7 +91,7 @@ const totalEvents =
       >
         <Mail
           size={16}
-          className="text-slate-400"
+          className="text-slate-500"
         />
 
         <span>{admin.email}</span>
@@ -140,7 +140,7 @@ const totalEvents =
               text-slate-600
             "
           >
-            Managed Events
+            Event dikelola
           </span>
         </div>
 
@@ -202,7 +202,7 @@ const totalEvents =
           "
         >
           <span>
-            Assign Event
+            Tugaskan event
           </span>
 
           <ChevronRight size={18} />

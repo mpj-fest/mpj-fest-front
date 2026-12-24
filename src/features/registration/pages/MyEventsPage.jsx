@@ -1,11 +1,12 @@
 import { useMyRegistrations } from "../hooks/useMyRegistrations";
 import RegistrationCard from "../components/RegistrationCard";
-import { Sparkles } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import { useState, useEffect } from "react";
 
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function MyEventsPage() {
   const { data: festivalData } = usePublicFestivals();
@@ -33,7 +34,7 @@ export default function MyEventsPage() {
   } = useMyRegistrations(selectedFestival);
 
   if (isLoading) {
-    return <LoadingState label="Memuat event…" />;
+    return <LoadingState bentuk="kartu" label="Memuat event…" />;
   }
 
   /*
@@ -58,35 +59,22 @@ export default function MyEventsPage() {
     return [...terbaru.values()];
   })();
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 ">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            My Events
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Event Saya
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Daftar event yang sudah kamu ikuti
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Event Saya"
+        description="Daftar event yang sudah Anda ikuti"
+      />
 
       {/* FILTER */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4">
-        <div className="flex justify-end">
+      <div>
+        <div className="sm:flex sm:justify-end">
           <select
+            aria-label="Pilih festival"
             value={selectedFestival}
             onChange={(e) => setSelectedFestival(e.target.value)}
             className="
-            rounded-xl
+             sm:w-64! rounded-xl
             border
             border-slate-200
             px-4
@@ -109,22 +97,22 @@ export default function MyEventsPage() {
       {/* CONTENT */}
 
       {!registrations.length ? (
-        <div className="space-y-8">
+        <div className="space-y-4 sm:space-y-6">
           {/* EMPTY */}
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-            <Sparkles size={40} className="mx-auto text-slate-400" />
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
+            <CalendarDays size={40} className="mx-auto text-slate-500" />
 
             <h3 className="mt-4 text-lg font-semibold text-slate-900">
               Belum ada event
             </h3>
 
             <p className="mt-1 text-slate-500">
-              Kamu belum mendaftar ke event apa pun
+              Anda belum mendaftar ke event apa pun
             </p>
           </div>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {registrations.map((registration) => (
             <RegistrationCard
               key={registration.id}

@@ -212,7 +212,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
     );
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex items-start gap-3">
         <div className="rounded-2xl bg-emerald-50 p-2 text-emerald-600">
           <CalendarClock size={20} />
@@ -252,7 +252,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
               : "bg-slate-200 text-slate-700 hover:bg-slate-300"
           } disabled:opacity-60`}
         >
-          {transportBuka ? "Dibuka — tutup" : "Ditutup — buka"}
+          {transportBuka ? "Dibuka, tutup sekarang" : "Ditutup, buka sekarang"}
         </button>
       </div>
 
@@ -279,7 +279,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
 
             {jenisEvent === "lomba" && (
               <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
-                Event ini bertanda lomba — harga lomba tetap memakai HTM/bundling.
+                Event ini bertanda lomba, harga lomba tetap memakai HTM/bundling.
                 Gelombang hanya dipakai event acara seperti Multaqo atau Malam
                 Puncak.
               </p>
@@ -317,7 +317,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                           placeholder="100000"
                           className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
                         />
-                        <span className="mt-1 block text-[11px] text-slate-400">
+                        <span className="mt-1 block text-[11px] text-slate-500">
                           {rupiah(row.harga)}
                         </span>
                       </label>
@@ -333,7 +333,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                           className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
                         />
                         {row.id && (
-                          <span className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
+                          <span className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
                             <Users size={12} /> terpakai {row.terpakai}
                           </span>
                         )}
@@ -398,7 +398,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                             className="h-4 w-4 rounded border-slate-300 text-emerald-600"
                           />
                           Khusus anggota
-                          <span className="text-[11px] font-normal text-slate-400">
+                          <span className="text-[11px] font-normal text-slate-500">
                             (peserta umum tetap tarif normal)
                           </span>
                         </label>
@@ -481,7 +481,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                           placeholder="30000"
                           className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
                         />
-                        <span className="mt-1 block text-[11px] text-slate-400">
+                        <span className="mt-1 block text-[11px] text-slate-500">
                           {rupiah(row.harga)}
                         </span>
                       </label>
@@ -540,7 +540,7 @@ export default function EventPricingPanel({ eventId, jenisEvent = "lomba" }) {
                             }
                             className="h-9 rounded-lg border border-slate-200 px-2 text-xs"
                           >
-                            <option value="">— add-on biasa —</option>
+                            <option value="">Add-on biasa</option>
                             <option value="jemput">Jemput (1 QR)</option>
                             <option value="pulang">Pulang (1 QR)</option>
                             <option value="pp">Pulang Pergi / PP (2 QR)</option>
@@ -753,25 +753,25 @@ function TitikTransport({ eventId }) {
       )}
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <input
+        <input aria-label="Nama titik (mis. Stasiun Kota)"
           value={form.nama}
           onChange={(e) => setForm((f) => ({ ...f, nama: e.target.value }))}
           placeholder="Nama titik (mis. Stasiun Kota)"
           className={KELAS_INPUT}
         />
-        <input
+        <input aria-label="Alamat / patokan"
           value={form.alamat}
           onChange={(e) => setForm((f) => ({ ...f, alamat: e.target.value }))}
           placeholder="Alamat / patokan"
           className={KELAS_INPUT}
         />
-        <input
+        <input aria-label="Tautan Google Maps (opsional)"
           value={form.maps_url}
           onChange={(e) => setForm((f) => ({ ...f, maps_url: e.target.value }))}
           placeholder="Tautan Google Maps (opsional)"
           className={KELAS_INPUT}
         />
-        <input
+        <input aria-label="Tarif khusus titik (opsional)"
           type="number"
           value={form.harga}
           onChange={(e) => setForm((f) => ({ ...f, harga: e.target.value }))}
@@ -886,7 +886,7 @@ function SlotEditor({ eventId, addon }) {
 
         <div className="flex items-center gap-2">
           {addon.arah_transport === "pp" && (
-            <select
+            <select aria-label="Arah perjalanan"
               value={arahBaru}
               onChange={(e) => setArahBaru(e.target.value)}
               className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs"
@@ -978,14 +978,14 @@ function SlotEditor({ eventId, addon }) {
                     }}
                     className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm"
                   >
-                    <option value="">— pilih titik —</option>
+                    <option value="">Pilih titik</option>
                     {titikList.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.nama}
                       </option>
                     ))}
                   </select>
-                  <p className="mt-1 text-[10px] text-slate-400">
+                  <p className="mt-1 text-[10px] text-slate-500">
                     Tambahkan titik di panel Master Titik Penjemputan di atas.
                   </p>
                 </label>

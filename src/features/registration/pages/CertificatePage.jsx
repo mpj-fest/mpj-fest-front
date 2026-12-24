@@ -17,11 +17,11 @@ export default function CertificatePage() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
         <Medal size={36} className="mx-auto text-red-400" />
-        <p className="mt-4 font-semibold text-red-700">
+        <h1 className="mt-4 text-lg font-semibold text-red-700">
           {error.response?.data?.message || "Sertifikat belum dapat diakses."}
-        </p>
+        </h1>
         <Link
           to="/participant/certificates"
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-red-600 ring-1 ring-red-200 transition hover:bg-red-100"

@@ -77,7 +77,7 @@ export default function RekapEvaluasiPage() {
               onChange={(e) => setEventId(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
             >
-              <option value="">— pilih event —</option>
+              <option value="">Pilih event</option>
               {events.map((ev) => (
                 <option key={ev.id} value={String(ev.id)}>
                   {ev.nama}

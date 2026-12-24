@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Sparkles } from "lucide-react";
+import { CalendarSearch } from "lucide-react";
 
 import EventCard from "../components/EventCard";
 import EventFilter from "../components/EventFilter";
@@ -8,6 +8,7 @@ import { useEvents } from "../hooks/useEvents";
 import { usePublicFestivals } from "../../payments/hooks/usePublicFestivals";
 
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 export default function EventsPage() {
   const { data: festivalsData, isLoading: isLoadingFestivals } =
     usePublicFestivals();
@@ -34,7 +35,7 @@ useEffect(() => {
     useEvents(selectedFestival);
 
   if (isLoadingFestivals || isLoadingEvents) {
-    return <LoadingState label="Memuat event…" />;
+    return <LoadingState bentuk="kartu" label="Memuat event…" />;
   }
 
   const events = eventsData?.data ?? [];
@@ -44,36 +45,23 @@ useEffect(() => {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
 
       {/* HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Events Page
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Event dan Kegiatan
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Lihat daftar kegiatan - pendaftaran dilakukan oleh Admin Pesantren
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Event dan Kegiatan"
+        description="Lihat daftar kegiatan - pendaftaran dilakukan oleh Admin Pesantren"
+      />
 
       {/* FILTER */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4">
-        <div className="flex justify-end">
+      <div>
+        <div className="sm:flex sm:justify-end">
           <select
+            aria-label="Pilih festival"
             value={selectedFestival}
             onChange={(e) => setSelectedFestival(e.target.value)}
             className="
-              rounded-xl
+               sm:w-64! rounded-xl
               border
               border-slate-200
               px-4
@@ -94,7 +82,7 @@ useEffect(() => {
       </div>
 
       {/* GRID */}
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filteredEvents.map((event) => (
           <EventCard key={event.id} event={event} />
         ))}
@@ -102,10 +90,10 @@ useEffect(() => {
 
 {/* EMPTY */}
 {filteredEvents.length === 0 && (
-  <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-    <Sparkles
+  <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
+    <CalendarSearch
       size={40}
-      className="mx-auto text-slate-400"
+      className="mx-auto text-slate-500"
     />
 
     <h3 className="mt-4 text-lg font-semibold text-slate-900">

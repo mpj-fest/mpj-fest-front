@@ -1,6 +1,7 @@
+import PageHeader from "@/components/shared/PageHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Users, Sparkles } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 
 import { useFestivals } from "../../festivals/hooks/useFestivals";
 import { useAdminEvents } from "../hooks/useAdminEvents";
@@ -31,52 +32,30 @@ export default function AdminEventsPage() {
   const admins = data?.data || [];
 
   if (selectedFestival === null || isLoading) {
-    return <LoadingState label="Memuat data admin…" />;
+    return <LoadingState bentuk="tabel" label="Memuat data admin…" />;
   }
 
   return (
-    <div className="space-y-10">
-      {/* HEADER */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-200">
-              <Sparkles size={12} />
-              Management
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold text-slate-900">
-              Admin Event
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Kelola admin dan event yang mereka tangani
-            </p>
-          </div>
-
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Admin Event"
+        description="Kelola admin dan event yang mereka tangani."
+        actions={
           <Link
             to="create"
-            className="
-              flex items-center gap-2
-              rounded-2xl
-              bg-emerald-50
-              px-5 py-3
-              font-semibold text-emerald-700
-              ring-1 ring-emerald-200
-              transition-all
-              hover:bg-emerald-100
-            "
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-semibold text-white transition hover:bg-green-800"
           >
-            <Plus size={18} />
+            <Plus size={18} aria-hidden="true" />
             Tambah Admin
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {/* FILTER FESTIVAL */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="flex justify-end">
           <select
+            aria-label="Saring menurut festival"
             value={selectedFestival}
             onChange={(e) => setSelectedFestival(e.target.value)}
             className="
@@ -103,10 +82,10 @@ export default function AdminEventsPage() {
 
       {/* EMPTY STATE */}
       {admins.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
           <Users
             size={40}
-            className="mx-auto text-slate-400"
+            className="mx-auto text-slate-500"
           />
 
           <h3 className="mt-4 text-lg font-semibold text-slate-900">

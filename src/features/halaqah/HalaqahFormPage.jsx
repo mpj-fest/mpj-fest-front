@@ -27,8 +27,8 @@ export default function HalaqahFormPage() {
     },
     onError: (err) => toast.error(halaqahError(err)),
   });
-  if (isPending) return <LoadingState label="Memuat formulir Halaqah…" />;
-  if (error) return <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-white p-6"><p role="alert" className="text-red-700">{halaqahError(error)}</p><button className="mt-4 text-emerald-700 underline" onClick={() => refetch()}>Coba lagi</button></div>;
+  if (isPending) return <LoadingState bentuk="form" label="Memuat formulir Halaqah…" />;
+  if (error) return <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-white p-6"><h1 className="mb-2 text-xl font-bold text-slate-900">Formulir Halaqah belum bisa dibuka</h1><p role="alert" className="text-red-700">{halaqahError(error)}</p><button className="mt-4 text-emerald-700 underline" onClick={() => refetch()}>Coba lagi</button></div>;
   const questions = data?.form?.questions || [];
   const ready = data?.required && data?.eligible && !data?.completed && data?.form_version && questions.length;
   function send(event) {

@@ -1,3 +1,4 @@
+import PageHeader from "@/components/shared/PageHeader";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/app/store/authStore";
 
@@ -6,7 +7,7 @@ import QuickAction from "../components/QuickAction";
 import RegistrationProgress from "../components/RegistrationProgress";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
-import { Sparkles, Info } from "lucide-react";
+import { Info } from "lucide-react";
 
 import { useMyRegistrations } from "@/features/registration/hooks/useMyRegistrations";
 import TotalTagihanCard from "@/features/payments/components/TotalTagihanCard";
@@ -42,84 +43,16 @@ export default function DashboardPage() {
   ).length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HEADER (SAMAKAN STYLE SUPER ADMIN) */}
-      <div
-        className="
-          relative
-          overflow-hidden
-
-          rounded-[32px]
-
-          border
-
-          p-8
-          md:p-10
-        "
-        style={{
-          background: "linear-gradient(135deg,#ffffff,#eef7f0)",
-          borderColor: "rgba(37,106,74,.08)",
-        }}
-      >
-        {/* glow */}
-        <div
-          className="
-            absolute
-            right-0
-            top-0
-            h-48
-            w-48
-            rounded-full
-            blur-3xl
-          "
-          style={{
-            background: "rgba(42,125,75,.15)",
-          }}
-        />
-
-        <div
-          className="
-            absolute
-            bottom-0
-            left-0
-            h-40
-            w-40
-            rounded-full
-            blur-3xl
-          "
-          style={{
-            background: "rgba(228,185,58,.12)",
-          }}
-        />
-
-        <div className="relative z-10">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={15} />
-            {festival?.nama}
-          </span>
-
-          <h1
-            className="
-              mt-4
-              text-4xl
-              md:text-5xl
-              font-black
-            "
-            style={{
-              color: "#256a4a",
-            }}
-          >
-            {isAdminPesantren ? "Dashboard Pesantren" : "Dashboard Saya"}
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-slate-600">
-            Selamat datang, {user?.nama}.{" "}
-            {isAdminPesantren
-              ? "Kelola anggota pesantren Anda lewat menu Kelola Anggota, lalu pantau tiket & sertifikat anggota di sini."
-              : "Tiket dan sertifikat Anda dapat dilihat di menu Tiket Saya dan Sertifikat."}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={`Assalamu'alaikum, ${user?.nama || "Peserta"}`}
+        description={`${festival?.nama ? `${festival.nama}. ` : ""}${
+          isAdminPesantren
+            ? "Daftarkan anggota, bayar tagihan, dan pantau tiket pesantren Anda di sini."
+            : "Tiket, tagihan, dan sertifikat Anda ada di sini."
+        }`}
+      />
 
       {/* INFO RINGKAS — pengguna awam tahu harus apa */}
       {!isLoading && (
@@ -139,7 +72,7 @@ export default function DashboardPage() {
               </strong>{" "}
               Akun ini Anda daftarkan sendiri, jadi belum terhubung ke
               lembaga/pesantren mana pun. Karena itu Anda hanya dapat mengikuti{" "}
-              <strong>event yang dibuka untuk umum</strong> — untuk kegiatan
+              <strong>event yang dibuka untuk umum</strong>, untuk kegiatan
               lembaga atau lomba, pendaftarannya dilakukan Admin Pesantren.
             </p>
           ) : (

@@ -1,3 +1,4 @@
+import PageHeader from "@/components/shared/PageHeader";
 import { useEffect, useMemo, useState } from "react";
 import {
   useMutation,
@@ -150,35 +151,18 @@ export default function EventSessionsPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-sky-50 via-white to-white" />
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Sesi Acara"
+        description="Pecah absensi acara per sesi. Peserta tercatat satu kali di tiap sesi. Acara tanpa sesi memakai absensi sekali scan, dan cabang lomba tidak memakai sesi."
+      />
 
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">
-            <CalendarClock size={12} />
-            Sesi Absensi
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Sesi Acara / Multaqo
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-sm text-slate-500">
-            Absensi acara bisa dipecah per sesi. Peserta boleh hadir di semua
-            sesi, tetapi hanya tercatat satu kali di sesi yang sama. Acara tanpa
-            sesi tetap memakai absensi sekali scan. Cabang lomba tidak memakai
-            sesi.
-          </p>
-        </div>
-      </div>
-
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <label htmlFor="event-sessions-eventid" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Pilih acara
         </label>
 
-        <select
+        <select id="event-sessions-eventid"
           value={eventId}
           onChange={(e) => {
             setEventId(e.target.value);
@@ -200,20 +184,20 @@ export default function EventSessionsPage() {
         </select>
 
         {eventTerpilih && (
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-slate-500">
             {sesi.length} sesi terdaftar · absensi peserta tercatat per sesi
           </p>
         )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-6 py-4">
             <h2 className="font-semibold text-slate-900">Daftar sesi</h2>
           </div>
 
           {loadingSesi ? (
-            <LoadingState label="Memuat sesi…" />
+            <LoadingState bentuk="daftar" compact label="Memuat sesi…" />
           ) : sesi.length === 0 ? (
             <div className="p-12 text-center">
               <CalendarClock size={36} className="mx-auto text-slate-300" />
@@ -234,7 +218,7 @@ export default function EventSessionsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-400">
+                        <span className="text-xs font-semibold text-slate-500">
                           #{index + 1}
                         </span>
 
@@ -256,7 +240,7 @@ export default function EventSessionsPage() {
                       )}
 
                       <p className="mt-2 text-xs text-slate-500">
-                        {keTampilan(item.mulai)} — {keTampilan(item.selesai)}
+                        {keTampilan(item.mulai)} – {keTampilan(item.selesai)}
                       </p>
                     </div>
 
@@ -343,7 +327,7 @@ export default function EventSessionsPage() {
 
             kirim(e);
           }}
-          className="h-fit rounded-3xl border border-slate-200 bg-white p-6"
+          className="h-fit rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
         >
           <h2 className="font-semibold text-slate-900">
             {editId ? "Ubah sesi" : "Tambah sesi"}
@@ -351,25 +335,25 @@ export default function EventSessionsPage() {
 
           <div className="mt-4 space-y-4">
             <div>
-              <label className="text-xs font-semibold text-slate-500">
+              <label htmlFor="event-sessions-nama" className="text-xs font-semibold text-slate-500">
                 Nama sesi
               </label>
 
-              <input
+              <input id="event-sessions-nama"
                 value={form.nama}
                 onChange={(e) => setForm({ ...form, nama: e.target.value })}
-                placeholder="Sesi 1 — Pembukaan"
+                placeholder="Sesi 1: Pembukaan"
                 required
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-500">
+              <label htmlFor="event-sessions-keterangan" className="text-xs font-semibold text-slate-500">
                 Keterangan (opsional)
               </label>
 
-              <input
+              <input id="event-sessions-keterangan"
                 value={form.keterangan}
                 onChange={(e) =>
                   setForm({ ...form, keterangan: e.target.value })
@@ -380,11 +364,11 @@ export default function EventSessionsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-500">
+              <label htmlFor="event-sessions-mulai" className="text-xs font-semibold text-slate-500">
                 Mulai
               </label>
 
-              <input
+              <input id="event-sessions-mulai"
                 type="datetime-local"
                 value={form.mulai}
                 onChange={(e) => setForm({ ...form, mulai: e.target.value })}
@@ -393,11 +377,11 @@ export default function EventSessionsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-500">
+              <label htmlFor="event-sessions-selesai" className="text-xs font-semibold text-slate-500">
                 Selesai
               </label>
 
-              <input
+              <input id="event-sessions-selesai"
                 type="datetime-local"
                 value={form.selesai}
                 onChange={(e) => setForm({ ...form, selesai: e.target.value })}

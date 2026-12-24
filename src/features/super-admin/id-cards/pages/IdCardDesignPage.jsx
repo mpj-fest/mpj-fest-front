@@ -1,3 +1,4 @@
+import PageHeader from "@/components/shared/PageHeader";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,7 +11,6 @@ import {
   LayoutTemplate,
   Loader2,
   Save,
-  Sparkles,
 } from "lucide-react";
 
 import api from "@/lib/axios";
@@ -164,37 +164,25 @@ export default function IdCardDesignPage() {
   const ringkasMm = `${form.card_width_mm} × ${form.card_height_mm} mm`;
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8">
-        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-          <Sparkles size={12} />
-          ID Card Design
-        </span>
-
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-          Desain ID Card
-        </h1>
-
-        <p className="mt-2 text-slate-500">
-          Atur bentuk kartu, ukuran, jumlah kolom, foto, barcode, dan elemen yang
-          tampil. Semua pengaturan langsung dipakai saat mencetak kartu peserta
-          maupun panitia.
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Desain ID Card"
+        description="Atur bentuk, ukuran, dan isi kartu. Pengaturan ini dipakai saat mencetak kartu peserta maupun panitia."
+      />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label htmlFor="id-card-design-eventid" className="mb-2 block text-sm font-semibold text-slate-700">
               Pilih Event
             </label>
 
-            <select
+            <select id="id-card-design-eventid"
               value={eventId}
               onChange={(e) => setEventId(e.target.value)}
               className="h-12 w-full rounded-xl border border-slate-200 px-4"
             >
-              <option value="">— Pilih event —</option>
+              <option value="">Pilih event</option>
               {events.map((event) => (
                 <option key={event.id} value={event.id}>
                   {event.nama}
@@ -357,11 +345,11 @@ export default function IdCardDesignPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label htmlFor="id-card-design-custom-text" className="mb-2 block text-sm font-semibold text-slate-700">
                 Teks tambahan
               </label>
 
-              <textarea
+              <textarea id="id-card-design-custom-text"
                 rows={2}
                 value={form.custom_text || ""}
                 onChange={(e) => ubah("custom_text", e.target.value)}
@@ -406,7 +394,7 @@ export default function IdCardDesignPage() {
               <h3 className="font-semibold text-slate-900">Gambar latar (opsional)</h3>
             </div>
 
-            <input
+            <input aria-label="Gambar latar kartu"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => pilihFile(e.target.files?.[0])}
@@ -426,11 +414,11 @@ export default function IdCardDesignPage() {
               { key: "text_color", label: "Warna Teks" },
             ].map((item) => (
               <div key={item.key}>
-                <label className="mb-2 block text-xs font-semibold text-slate-600">
+                <label htmlFor={`id-card-${item.key}`} className="mb-2 block text-xs font-semibold text-slate-600">
                   {item.label}
                 </label>
 
-                <input
+                <input id={`id-card-${item.key}`}
                   type="color"
                   value={form[item.key]}
                   onChange={(e) => ubah(item.key, e.target.value)}

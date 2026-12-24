@@ -180,8 +180,8 @@ export default function ActivityDiscountPage() {
   });
 
   return (
-    <div className="space-y-8">
-      <header className="rounded-3xl border border-emerald-100 bg-white p-6 shadow-sm">
+    <div className="space-y-4 sm:space-y-6">
+      <header className="rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6 shadow-sm">
         <div className="flex items-start gap-4">
           <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
             <BadgePercent size={22} />
@@ -193,7 +193,7 @@ export default function ActivityDiscountPage() {
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
               Keringanan untuk tiket acara/Multaqo bagi peserta yang sudah
               terdaftar di cabang lomba dan pembayarannya sudah diverifikasi.
-              Potongan dihitung otomatis saat checkout — tanpa kode promo dan
+              Potongan dihitung otomatis saat checkout, tanpa kode promo dan
               tanpa pengajuan manual.
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function ActivityDiscountPage() {
 
         <ul className="mt-5 grid gap-2 text-xs leading-relaxed text-slate-600 sm:grid-cols-2">
           <li className="rounded-xl bg-slate-50 px-3 py-2">
-            Tidak berlaku untuk pembayaran cabang lomba — potongan lomba memakai
+            Tidak berlaku untuk pembayaran cabang lomba, potongan lomba memakai
             aturan Bundling.
           </li>
           <li className="rounded-xl bg-slate-50 px-3 py-2">
@@ -218,7 +218,7 @@ export default function ActivityDiscountPage() {
         </ul>
       </header>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Plus size={16} /> {editingId ? "Ubah aturan" : "Aturan baru"}
         </h2>
@@ -325,14 +325,14 @@ export default function ActivityDiscountPage() {
           <div className="md:col-span-2">
             <p className="text-xs font-medium text-slate-600">
               Acara yang harganya dipotong
-              <span className="ml-1 font-normal text-slate-400">
+              <span className="ml-1 font-normal text-slate-500">
                 {khususAdminEvent ? "(wajib dipilih)" : "(kosong = semua acara)"}
               </span>
             </p>
 
             <div className="mt-2 flex flex-wrap gap-2">
               {acaraList.length === 0 && (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   Belum ada acara pada festival ini.
                 </span>
               )}
@@ -374,14 +374,14 @@ export default function ActivityDiscountPage() {
           <div className="md:col-span-2">
             <p className="text-xs font-medium text-slate-600">
               Syarat kombinasi cabang lomba sudah lunas
-              <span className="ml-1 font-normal text-slate-400">
+              <span className="ml-1 font-normal text-slate-500">
                 (kosong = cukup jumlah minimal di atas)
               </span>
             </p>
 
             <div className="mt-2 flex flex-wrap gap-2">
               {lombaList.length === 0 && (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   Belum ada cabang lomba pada festival ini.
                 </span>
               )}
@@ -413,7 +413,7 @@ export default function ActivityDiscountPage() {
               })}
             </div>
 
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
               Potongan tidak ditumpuk: sistem memakai satu aturan terbaik yang
               syaratnya terpenuhi.
             </p>
@@ -472,7 +472,7 @@ export default function ActivityDiscountPage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Ticket size={16} /> Daftar aturan
         </h2>

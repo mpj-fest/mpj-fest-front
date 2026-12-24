@@ -99,7 +99,7 @@ export default function SubmissionForm({
   };
 
   return (
-    <form className="space-y-8" onSubmit={handleSubmit}>
+    <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
       {/* HEADER */}{" "}
       <div className="space-y-2">
         {" "}
@@ -121,11 +121,11 @@ export default function SubmissionForm({
       <div className="space-y-6">
         {/* JUDUL */}
         <div>
-          <label className="text-sm font-semibold text-slate-700">
+          <label htmlFor="submission-form-judul" className="text-sm font-semibold text-slate-700">
             Judul Karya
           </label>
 
-          <input
+          <input id="submission-form-judul"
             value={judul}
             onChange={(e) => setJudul(e.target.value)}
             disabled={isLocked}
@@ -136,11 +136,11 @@ export default function SubmissionForm({
 
         {/* DESKRIPSI */}
         <div>
-          <label className="text-sm font-semibold text-slate-700">
+          <label htmlFor="submission-form-deskripsi" className="text-sm font-semibold text-slate-700">
             Deskripsi Karya
           </label>
 
-          <textarea
+          <textarea id="submission-form-deskripsi"
             rows={5}
             value={deskripsi}
             onChange={(e) => setDeskripsi(e.target.value)}
@@ -152,11 +152,11 @@ export default function SubmissionForm({
 
         {/* LINK DRIVE */}
         <div>
-          <label className="text-sm font-semibold text-slate-700">
+          <label htmlFor="submission-form-linkdrive" className="text-sm font-semibold text-slate-700">
             Link Google Drive
           </label>
 
-          <input
+          <input id="submission-form-linkdrive"
             type="url"
             value={linkDrive}
             onChange={(e) => setLinkDrive(e.target.value)}
@@ -167,20 +167,20 @@ export default function SubmissionForm({
 
           <p className="mt-2 text-xs text-slate-500">
             Pastikan file sudah diatur ke{" "}
-            <span className="font-medium">Anyone with the link</span>
+            <span className="font-medium">Siapa saja yang memiliki link</span>
           </p>
         </div>
 
         {/* COVER SAAT INI */}
         {currentCover && (
           <div>
-            <label className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-slate-700">
               Sampul Saat Ini
-            </label>
+            </p>
 
             <img
               src={currentCover}
-              alt="Cover karya"
+              alt="Sampul karya"
               className="mt-3 w-full max-w-xs rounded-xl shadow-sm"
             />
           </div>
@@ -188,9 +188,9 @@ export default function SubmissionForm({
 
         {/* UPLOAD COVER */}
         <div className={isLocked ? "opacity-60 pointer-events-none" : ""}>
-          <label className="text-sm font-semibold text-slate-700">
+          <p className="text-sm font-semibold text-slate-700">
             Sampul Karya
-          </label>
+          </p>
 
           <label className="mt-3 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 py-8 cursor-pointer hover:bg-emerald-50/40 hover:border-emerald-400 transition">
             <UploadCloud className="text-emerald-600" size={32} />
@@ -221,7 +221,7 @@ export default function SubmissionForm({
           {previewUrl && (
             <div className="mt-4">
               <p className="text-sm font-semibold text-slate-700 mb-2">
-                Preview Sampul Baru
+                Pratinjau sampul baru
               </p>
 
               <img
@@ -260,7 +260,7 @@ export default function SubmissionForm({
           </button>
         )}
 
-        <p className="mt-3 text-center text-xs text-slate-400">
+        <p className="mt-3 text-center text-xs text-slate-500">
           Dengan mengirimkan karya, kamu menyetujui ketentuan yang berlaku.
         </p>
       </div>

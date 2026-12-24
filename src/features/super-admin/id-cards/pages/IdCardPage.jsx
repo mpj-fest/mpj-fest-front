@@ -218,7 +218,7 @@ export default function IdCardPage() {
 
   return (
     <div className="space-y-6">
-      <input
+      <input aria-label="Berkas gambar kartu"
         ref={inputFoto}
         type="file"
         accept="image/jpeg,image/png,image/webp"
@@ -430,7 +430,7 @@ export default function IdCardPage() {
               <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-3">
-                    <input
+                    <input aria-label="Pilih semua peserta"
                       type="checkbox"
                       checked={dipilih.length === rows.length && rows.length > 0}
                       onChange={(e) => pilihSemua(e.target.checked)}
@@ -460,7 +460,7 @@ export default function IdCardPage() {
                 {rows.map((row) => (
                   <tr key={row.id}>
                     <td className="px-4 py-3">
-                      <input
+                      <input aria-label={`Pilih ${row.nama || row.name || "peserta"}`}
                         type="checkbox"
                         checked={dipilih.includes(row.id)}
                         onChange={(e) =>
@@ -507,7 +507,7 @@ export default function IdCardPage() {
                     {tab === "panitia" ? (
                       <>
                         <td className="px-4 py-3">
-                          <input
+                          <input aria-label="Acara"
                             defaultValue={row.divisi || ""}
                             onBlur={(e) =>
                               simpanPanitia.mutate({
@@ -521,7 +521,7 @@ export default function IdCardPage() {
                           />
                         </td>
                         <td className="px-4 py-3">
-                          <input
+                          <input aria-label="Koordinator"
                             defaultValue={row.jabatan || ""}
                             onBlur={(e) =>
                               simpanPanitia.mutate({

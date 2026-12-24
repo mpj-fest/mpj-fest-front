@@ -28,8 +28,8 @@ export default function EvaluationFormPage() {
     onError: (err) => toast.error(halaqahError(err)),
   });
 
-  if (isPending) return <LoadingState label="Memuat kuesioner evaluasi…" />;
-  if (error) return <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-white p-6"><p role="alert" className="text-red-700">{halaqahError(error)}</p><button className="mt-4 text-emerald-700 underline" onClick={() => refetch()}>Coba lagi</button></div>;
+  if (isPending) return <LoadingState bentuk="form" label="Memuat kuesioner evaluasi…" />;
+  if (error) return <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-white p-6"><h1 className="mb-2 text-xl font-bold text-slate-900">Evaluasi belum bisa dibuka</h1><p role="alert" className="text-red-700">{halaqahError(error)}</p><button className="mt-4 text-emerald-700 underline" onClick={() => refetch()}>Coba lagi</button></div>;
 
   const questions = data?.form?.questions || [];
   const ready = data?.open && data?.form_version && questions.length;
@@ -54,7 +54,7 @@ export default function EvaluationFormPage() {
     </div>
 
     {data?.completed ? <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
-      <p className="font-bold">Terima kasih — jawaban evaluasi Anda sudah tersimpan.</p>
+      <p className="font-bold">Terima kasih, jawaban evaluasi Anda sudah tersimpan.</p>
       <Link className="mt-4 inline-block font-semibold underline" to={`/participant/tickets/${registrationId}`}>Kembali ke tiket</Link>
     </div>
       : !data?.required ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">Kuesioner evaluasi belum dibuka untuk kegiatan ini.</div>

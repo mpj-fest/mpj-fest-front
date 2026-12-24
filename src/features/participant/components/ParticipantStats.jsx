@@ -12,13 +12,13 @@ export default function ParticipantStats({
 
   const stats = [
     {
-      title: "Event Saya",
+      title: "Event",
       value: totalEvents,
       icon: Calendar,
       tone: "emerald",
     },
     {
-      title: "Pembayaran",
+      title: "Lunas",
       value: paidCount,
       icon: CreditCard,
       tone: "amber",
@@ -36,7 +36,7 @@ export default function ParticipantStats({
   ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
+    <div className="grid grid-cols-3 gap-2 sm:gap-4">
       {stats.map((item) => (
         <StatCard
           key={item.title}
@@ -44,7 +44,7 @@ export default function ParticipantStats({
           value={item.value}
           icon={item.icon}
           tone={item.tone}
-          description={`Total ${item.title.toLowerCase()}`}
+          variant="compact"
           progress={item.progress}
           progressLabel={item.progressLabel}
         />

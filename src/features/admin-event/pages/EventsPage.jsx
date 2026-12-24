@@ -6,6 +6,7 @@ import { useEvents } from "../hooks/useEvents";
 import EventTable from "../components/EventTable";
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function EventsPage() {
   const { data, isLoading } = useEvents();
@@ -45,30 +46,22 @@ export default function EventsPage() {
   }, [events, activeFestivalId]);
 
   if (isLoading) {
-    return <LoadingState label="Memuat event…" />;
+    return <LoadingState bentuk="kartu" label="Memuat event…" />;
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Event Management
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold">Event Saya</h1>
-          <p className="mt-2 text-slate-500">Kelola event yang Anda miliki</p>
-        </div>
-      </div>
+      <PageHeader
+        title="Event Saya"
+        description="Kelola event yang Anda miliki"
+      />
 
       {/* Festival Filter */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4">
-        <div className="flex justify-end">
+      <div>
+        <div className="sm:flex sm:justify-end">
           <select
+            aria-label="Pilih festival"
             value={activeFestivalId || "all"}
             onChange={(e) => {
               setSearchParams({
@@ -76,7 +69,7 @@ export default function EventsPage() {
               });
             }}
             className="
-              rounded-xl
+               sm:w-64! rounded-xl
               border
               border-slate-200
               px-4

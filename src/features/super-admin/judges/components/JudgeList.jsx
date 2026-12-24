@@ -4,13 +4,13 @@ import { Mail, Gavel, FolderKanban, Calendar, Pencil, Trash2 } from "lucide-reac
 export default function JudgeList({ judges, onDelete }) {
   if (judges.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
         <h3 className="text-lg font-semibold text-slate-900">
-          Belum ada judge
+          Belum ada juri
         </h3>
 
         <p className="mt-2 text-slate-500">
-          Tambahkan judge untuk mulai melakukan penilaian event
+          Tambahkan juri untuk mulai melakukan penilaian event
         </p>
       </div>
     );
@@ -32,8 +32,8 @@ export default function JudgeList({ judges, onDelete }) {
               bg-white
               p-5
               transition-all
-              hover:-translate-y-0.5
-              hover:shadow-md
+             
+             
             "
           >
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -51,7 +51,7 @@ export default function JudgeList({ judges, onDelete }) {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-5 text-sm text-slate-500">
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                   
                   <div className="flex items-center gap-2">
                     <Mail size={16} />
@@ -79,19 +79,20 @@ export default function JudgeList({ judges, onDelete }) {
                     inline-flex items-center gap-2
                     rounded-xl
                     bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc]
-                    px-4 py-2.5
+                    min-h-11 px-4
                     text-sm font-semibold text-white
                     hover:from-[#2a7d4b] hover:to-[#2a7d4bcc]
                   "
                 >
                   <Gavel size={16} />
-                  Assign
+                  Tugaskan event
                 </Link>
 
                 <Link
                   to={`/super-admin/judges/${judge.id}/edit`}
+                  aria-label={`Ubah ${judge.nama}`}
                   className="
-                    p-2.5
+                    grid h-11 w-11 place-items-center
                     rounded-xl
                     border border-slate-200
                     text-slate-600
@@ -104,11 +105,12 @@ export default function JudgeList({ judges, onDelete }) {
 
                 <button
                   onClick={() => onDelete(judge.id)}
+                  aria-label={`Hapus ${judge.nama}`}
                   className="
-                    p-2.5
+                    grid h-11 w-11 place-items-center
                     rounded-xl
                     border border-red-100
-                    text-red-500
+                    text-red-600
                     hover:bg-red-50
                   "
                 >

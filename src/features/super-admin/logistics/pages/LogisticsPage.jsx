@@ -165,7 +165,7 @@ export default function LogisticsPage() {
               onChange={(e) => setForm({ ...form, event_id: e.target.value })}
               className={`mt-1 ${KELAS}`}
             >
-              <option value="">— Pilih event —</option>
+              <option value="">Pilih event</option>
               {events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
                   {ev.nama}
@@ -181,7 +181,7 @@ export default function LogisticsPage() {
               onChange={(e) => setForm({ ...form, divisi: e.target.value })}
               className={`mt-1 ${KELAS}`}
             >
-              <option value="">— Pilih divisi —</option>
+              <option value="">Pilih divisi</option>
               {pilihanDivisi.map((d) => (
                 <option key={d} value={d}>
                   {d}
@@ -200,7 +200,7 @@ export default function LogisticsPage() {
               placeholder="08123456789"
               className={`mt-1 ${KELAS}`}
             />
-            <span className="mt-1 block text-[11px] font-normal text-slate-400">
+            <span className="mt-1 block text-[11px] font-normal text-slate-500">
               Dipakai PJ Transport untuk menghubungi penanggung jawab saat barang dijemput.
             </span>
           </label>
@@ -249,7 +249,7 @@ export default function LogisticsPage() {
               placeholder="https://maps.app.goo.gl/..."
               className={`mt-1 ${KELAS}`}
             />
-            <span className="mt-1 block text-[11px] font-normal text-slate-400">
+            <span className="mt-1 block text-[11px] font-normal text-slate-500">
               Tempel tautan lokasi dari Google Maps (bukan nama tempat).
             </span>
           </label>

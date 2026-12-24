@@ -85,7 +85,7 @@ export default function JudgeScoreTable({ rows = [], onSaved }) {
             {kolomKriteria.map((k) => (
               <th key={k.id} className="px-3 py-3 text-center">
                 {k.nama}
-                <span className="block font-normal normal-case text-slate-400">{k.bobot}%</span>
+                <span className="block font-normal normal-case text-slate-500">{k.bobot}%</span>
               </th>
             ))}
             <th className="px-3 py-3 text-center">Nilai Akhir</th>
@@ -103,7 +103,7 @@ export default function JudgeScoreTable({ rows = [], onSaved }) {
                 <td className="px-4 py-3 text-slate-500">{index + 1}</td>
                 <td className="px-4 py-3">
                   <p className="font-medium text-slate-800">{row.participant}</p>
-                  <p className="text-xs text-slate-400">{row.event}</p>
+                  <p className="text-xs text-slate-500">{row.event}</p>
                 </td>
                 <td className="px-4 py-3">
                   <p className="max-w-[240px] font-medium text-slate-800">{row.judul_karya}</p>
@@ -111,7 +111,7 @@ export default function JudgeScoreTable({ rows = [], onSaved }) {
 
                 {row.criteria?.map((k) => (
                   <td key={k.id} className="px-2 py-2">
-                    <input
+                    <input aria-label={`${k.nama}, ${row.judul_karya}`}
                       type="number"
                       min="0"
                       max="100"
@@ -131,7 +131,7 @@ export default function JudgeScoreTable({ rows = [], onSaved }) {
 
                 <td className="px-3 py-3 text-center">
                   <span className="inline-flex min-w-[56px] justify-center rounded-lg bg-emerald-50 px-2 py-1 font-bold text-emerald-700">
-                    {akhir !== null && akhir !== undefined ? Number(akhir).toFixed(2) : total ?? "—"}
+                    {akhir !== null && akhir !== undefined ? Number(akhir).toFixed(2) : total ?? "-"}
                   </span>
                 </td>
 
@@ -141,7 +141,7 @@ export default function JudgeScoreTable({ rows = [], onSaved }) {
                       <Lock size={12} /> Terkunci
                     </span>
                   ) : status[row.id] === "menyimpan" ? (
-                    <Loader2 size={14} className="mx-auto animate-spin text-slate-400" />
+                    <Loader2 size={14} className="mx-auto animate-spin text-slate-500" />
                   ) : status[row.id] === "tersimpan" ? (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                       <Check size={12} /> Tersimpan
@@ -151,7 +151,7 @@ export default function JudgeScoreTable({ rows = [], onSaved }) {
                   ) : row.criteria?.some((k) => nilaiSel(row, k) !== "") ? (
                     <span className="text-xs font-semibold text-slate-500">Draft</span>
                   ) : (
-                    <span className="text-xs text-slate-400">Belum</span>
+                    <span className="text-xs text-slate-500">Belum</span>
                   )}
                 </td>
               </tr>

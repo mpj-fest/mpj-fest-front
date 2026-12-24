@@ -57,9 +57,9 @@ export default function EventTable({ events }) {
 
   if (events.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
         {" "}
-        <Ticket size={40} className="mx-auto text-slate-400" />
+        <Ticket size={40} className="mx-auto text-slate-500" />
         <h3 className="mt-4 text-lg font-semibold text-slate-900">
           Belum ada event
         </h3>
@@ -173,12 +173,12 @@ export default function EventTable({ events }) {
               font-semibold
               text-white
               transition-all
-              hover:shadow-md
+             
               hover:from-[#2a7d4b]
               hover:to-[#2a7d4bcc]
             "
               >
-                Manage
+                Kelola
                 <MoreVertical size={16} />
               </button>
 
@@ -200,7 +200,7 @@ export default function EventTable({ events }) {
                 shadow-xl
               "
                 >
-                  <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Pengaturan Event
                   </div>
 

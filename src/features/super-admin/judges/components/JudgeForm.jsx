@@ -7,10 +7,15 @@ export default function JudgeForm({
   defaultValues = {},
   onSubmit,
   loading,
+  submitLabel = "Simpan",
+  onCancel,
 }) {
   const { data: festivalData } = useFestivals();
 
   const festivals = festivalData?.data || [];
+
+  // Saat mengubah juri, sandi boleh dikosongkan: backend mempertahankan sandi lama.
+  const sedangUbah = Boolean(defaultValues.id);
 
   const [form, setForm] = useState({
     nama: defaultValues.nama || "",
@@ -37,17 +42,17 @@ export default function JudgeForm({
    <form
   onSubmit={handleSubmit}
   className="
-    rounded-3xl
+    rounded-2xl
     border border-slate-200
     bg-white
-    p-8
+    p-4 sm:p-6
     shadow-sm
   "
 >
   <div className="grid gap-6 md:grid-cols-2">
     {/* NAMA */}
     <div>
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="judge-form-nama" className="mb-2 block text-sm font-medium text-slate-700">
         Nama Juri
       </label>
 
@@ -59,11 +64,11 @@ export default function JudgeForm({
             left-4
             top-1/2
             -translate-y-1/2
-            text-slate-400
+            text-slate-500
           "
         />
 
-        <input
+        <input id="judge-form-nama"
           type="text"
           name="nama"
           value={form.nama}
@@ -89,7 +94,7 @@ export default function JudgeForm({
 
     {/* EMAIL */}
     <div>
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="judge-form-email" className="mb-2 block text-sm font-medium text-slate-700">
         Email
       </label>
 
@@ -101,11 +106,11 @@ export default function JudgeForm({
             left-4
             top-1/2
             -translate-y-1/2
-            text-slate-400
+            text-slate-500
           "
         />
 
-        <input
+        <input id="judge-form-email"
           type="email"
           name="email"
           value={form.email}
@@ -131,11 +136,11 @@ export default function JudgeForm({
 
     {/* FESTIVAL */}
     <div className="md:col-span-2">
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="judge-form-festival-id" className="mb-2 block text-sm font-medium text-slate-700">
         Festival
       </label>
 
-      <select
+      <select id="judge-form-festival-id"
         name="festival_id"
         value={form.festival_id}
         onChange={handleChange}
@@ -168,7 +173,7 @@ export default function JudgeForm({
 
     {/* PASSWORD */}
     <div className="md:col-span-2">
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="judge-form-password" className="mb-2 block text-sm font-medium text-slate-700">
         Password
       </label>
 
@@ -180,17 +185,19 @@ export default function JudgeForm({
             left-4
             top-1/2
             -translate-y-1/2
-            text-slate-400
+            text-slate-500
           "
         />
 
-        <input
+        <input id="judge-form-password"
           type="password"
           name="password"
           value={form.password}
           onChange={handleChange}
-          placeholder="••••••••"
-          required
+          placeholder={sedangUbah ? "Kosongkan bila tidak diganti" : "Minimal 6 karakter"}
+          minLength={6}
+          autoComplete="new-password"
+          required={!sedangUbah}
           className="
             w-full
             rounded-2xl
@@ -209,25 +216,23 @@ export default function JudgeForm({
     </div>
   </div>
 
-  <div className="mt-8 flex justify-end border-t border-slate-100 pt-6">
+  <div className="mt-6 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+    {onCancel ? (
+      <button
+        type="button"
+        onClick={onCancel}
+        className="min-h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+      >
+        Batal
+      </button>
+    ) : null}
+
     <button
       type="submit"
       disabled={loading}
-      className="
-        rounded-2xl
-        bg-gradient-to-r
-        from-[#2a7d4b]
-        to-[#2a7d4bcc]
-        px-8 py-3
-        font-semibold
-        text-white
-        shadow-lg
-        transition-all
-        hover:shadow-xl
-        disabled:opacity-60
-      "
+      className="min-h-11 rounded-xl bg-green-700 px-6 text-sm font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
     >
-      {loading ? "Menyimpan..." : "Simpan"}
+      {loading ? "Menyimpan…" : submitLabel}
     </button>
   </div>
 </form>

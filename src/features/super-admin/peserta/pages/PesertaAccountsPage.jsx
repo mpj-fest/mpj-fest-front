@@ -124,7 +124,7 @@ export default function PesertaAccountsPage() {
   return (
     <div className="space-y-6">
       {/* Kepala halaman */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
@@ -133,7 +133,7 @@ export default function PesertaAccountsPage() {
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-500">
               Daftar akun peserta umum & anggota MPJ. Hapus permanen bila peserta
-              salah jalur atau emailnya tertahan akun lama — email bisa langsung
+              salah jalur atau emailnya tertahan akun lama, email bisa langsung
               dipakai mendaftar ulang.
             </p>
           </div>
@@ -171,9 +171,9 @@ export default function PesertaAccountsPage() {
           <div className="relative min-w-[220px] flex-1">
             <Search
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
             />
-            <input
+            <input aria-label="Cari nama, email, NIP, WhatsApp, atau pesantren"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -184,7 +184,7 @@ export default function PesertaAccountsPage() {
             />
           </div>
 
-          <select
+          <select aria-label="Saring menurut status"
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
@@ -200,7 +200,7 @@ export default function PesertaAccountsPage() {
       </div>
 
       {/* Data table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {isLoading ? (
           <div className="p-6">
             <SkeletonTable rows={6} />
@@ -296,11 +296,11 @@ export default function PesertaAccountsPage() {
 
                   <div className="space-y-1 text-xs text-slate-600">
                     <p className="flex items-center gap-1.5 break-all">
-                      <Mail size={12} className="shrink-0 text-slate-400" />
+                      <Mail size={12} className="shrink-0 text-slate-500" />
                       {row.email}
                     </p>
                     <p className="flex items-center gap-1.5">
-                      <Phone size={12} className="shrink-0 text-slate-400" />
+                      <Phone size={12} className="shrink-0 text-slate-500" />
                       {row.whatsapp || "-"}
                     </p>
                   </div>

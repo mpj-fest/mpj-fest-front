@@ -50,7 +50,7 @@ export default function LockedAssessmentsPanel({ eventId }) {
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex items-center gap-2">
         <Lock size={16} className="text-amber-600" />
         <h2 className="font-semibold text-slate-900">
@@ -64,7 +64,7 @@ export default function LockedAssessmentsPanel({ eventId }) {
       </p>
 
       {loading ? (
-        <LoadingState compact label="Memuat…" />
+        <LoadingState bentuk="daftar" compact label="Memuat…" />
       ) : items.length === 0 ? (
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">
           <Inbox size={18} />

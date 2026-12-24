@@ -102,8 +102,8 @@ export default function WinnerArchivePage() {
   });
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
             <Crown size={22} />
@@ -193,7 +193,7 @@ export default function WinnerArchivePage() {
               onChange={(e) => setForm({ ...form, festival_id: e.target.value })}
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
             >
-              <option value="">— Tidak ditautkan —</option>
+              <option value="">Tidak ditautkan</option>
               {festivals.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.nama}
@@ -259,9 +259,9 @@ export default function WinnerArchivePage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {isLoading ? (
-          <div className="flex items-center justify-center p-10 text-slate-400">
+          <div className="flex items-center justify-center p-10 text-slate-500">
             <Loader2 className="animate-spin" />
           </div>
         ) : (
@@ -281,7 +281,7 @@ export default function WinnerArchivePage() {
               <tbody className="divide-y divide-slate-100">
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
                       Belum ada arsip juara.
                     </td>
                   </tr>

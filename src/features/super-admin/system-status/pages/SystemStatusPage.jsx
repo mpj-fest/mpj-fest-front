@@ -20,7 +20,7 @@ import { useSystemStatus } from "../hooks/useSystemStatus";
 import LoadingState from "@/components/shared/LoadingState";
 
 /** Ukuran teks kecil yang dipakai berulang di kartu. */
-const label = "text-[11px] uppercase tracking-wide text-slate-400";
+const label = "text-[11px] uppercase tracking-wide text-slate-500";
 
 const AMBANG_DEFAULT = { peringatan: 75, bahaya: 90 };
 
@@ -45,7 +45,7 @@ const warnaAngka = (persen, ambang) => {
 
 function Kartu({ judul, ikon, aksi, children }) {
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-bold text-slate-800">
           <span className="text-[#2a7d4b]">{ikon}</span>
@@ -69,7 +69,7 @@ function Baris({ kunci, nilai: isi, judul }) {
         className={`text-right text-xs font-semibold text-slate-800 ${judul ? "max-w-[60%] break-all" : ""}`}
         title={typeof isi === "string" ? isi : undefined}
       >
-        {isi ?? "—"}
+        {isi ?? "-"}
       </span>
     </div>
   );
@@ -83,7 +83,7 @@ function Meter({ judul, persen, keterangan, ambang }) {
       <div className="flex items-end justify-between gap-2">
         <span className={label}>{judul}</span>
         <span className={`text-sm font-bold ${warnaAngka(persen, ambang)}`}>
-          {persen === null || persen === undefined ? "—" : `${persen}%`}
+          {persen === null || persen === undefined ? "-" : `${persen}%`}
         </span>
       </div>
 
@@ -94,7 +94,7 @@ function Meter({ judul, persen, keterangan, ambang }) {
         />
       </div>
 
-      {keterangan ? <p className="mt-1 text-[11px] text-slate-400">{keterangan}</p> : null}
+      {keterangan ? <p className="mt-1 text-[11px] text-slate-500">{keterangan}</p> : null}
     </div>
   );
 }
@@ -134,12 +134,12 @@ export default function SystemStatusPage() {
   });
 
   if (isLoading) {
-    return <LoadingState label="Memuat status server…" />;
+    return <LoadingState bentuk="kartu" label="Memuat status server…" />;
   }
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-red-500 ring-1 ring-red-100">
           <XCircle size={26} />
         </div>
@@ -184,18 +184,18 @@ export default function SystemStatusPage() {
   }
 
   if (db.terhubung === false) {
-    masalah.push("Koneksi database gagal — aplikasi tidak dapat melayani permintaan.");
+    masalah.push("Koneksi database gagal, aplikasi tidak dapat melayani permintaan.");
   }
 
   if (apl.storage_bisa_ditulis === false) {
-    masalah.push("Folder storage tidak bisa ditulis — unggahan bukti bayar dan karya akan gagal.");
+    masalah.push("Folder storage tidak bisa ditulis, unggahan bukti bayar dan karya akan gagal.");
   }
 
   if ((memori.persen_terpakai ?? 0) >= (ambang?.bahaya ?? AMBANG_DEFAULT.bahaya)) {
-    masalah.push(`Pemakaian memori ${memori.persen_terpakai}% — mendekati penuh.`);
+    masalah.push(`Pemakaian memori ${memori.persen_terpakai}%, mendekati penuh.`);
   }
 
-  const diperbarui = data?.data?.waktu_lokal || "—";
+  const diperbarui = data?.data?.waktu_lokal || "-";
 
   return (
     <div className="space-y-6">
@@ -236,14 +236,14 @@ export default function SystemStatusPage() {
         </div>
       </div>
 
-      <p className="-mt-3 text-xs text-slate-400">
+      <p className="-mt-3 text-xs text-slate-500">
         Terakhir diperbarui: <strong className="text-slate-500">{diperbarui}</strong>
         {isFetching ? " · menyegarkan…" : ""}
       </p>
 
       {/* ── Peringatan ── */}
       {masalah.length > 0 && (
-        <div className="rounded-3xl border border-red-200 bg-red-50 p-5">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
           <p className="flex items-center gap-2 text-sm font-bold text-red-700">
             <AlertTriangle size={16} />
             {masalah.length} hal perlu ditindaklanjuti
@@ -266,7 +266,7 @@ export default function SystemStatusPage() {
           <Meter
             judul="Beban 1 menit"
             persen={host.load_persen}
-            keterangan={`${host.cpu_core ?? "?"} core · load 1/5/15 = ${host.load_1 ?? "—"} / ${host.load_5 ?? "—"} / ${host.load_15 ?? "—"}`}
+            keterangan={`${host.cpu_core ?? "?"} core · load 1/5/15 = ${host.load_1 ?? "-"} / ${host.load_5 ?? "-"} / ${host.load_15 ?? "-"}`}
             ambang={ambang}
           />
 
@@ -280,7 +280,7 @@ export default function SystemStatusPage() {
           <Meter
             judul="RAM terpakai"
             persen={memori.persen_terpakai}
-            keterangan={`${memori.terpakai_manusia ?? "—"} terpakai dari ${memori.total_manusia ?? "—"} · tersedia ${memori.tersedia_manusia ?? "—"}`}
+            keterangan={`${memori.terpakai_manusia ?? "-"} terpakai dari ${memori.total_manusia ?? "-"} · tersedia ${memori.tersedia_manusia ?? "-"}`}
             ambang={ambang}
           />
 
@@ -289,7 +289,7 @@ export default function SystemStatusPage() {
               <Meter
                 judul="Swap terpakai"
                 persen={swap.persen_terpakai}
-                keterangan={`${swap.terpakai_manusia ?? "—"} dari ${swap.total_manusia ?? "—"}`}
+                keterangan={`${swap.terpakai_manusia ?? "-"} dari ${swap.total_manusia ?? "-"}`}
                 ambang={ambang}
               />
             ) : (
@@ -298,8 +298,8 @@ export default function SystemStatusPage() {
 
                 <p className="mt-1 text-sm font-semibold text-[#c88f1e]">Tidak ada swap aktif</p>
 
-                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
-                  VPS berjalan tanpa file/partisi swap — proses yang kehabisan RAM akan
+                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                  VPS berjalan tanpa file/partisi swap, proses yang kehabisan RAM akan
                   langsung dibunuh (OOM), tidak dipindah ke disk.
                 </p>
               </div>
@@ -309,7 +309,7 @@ export default function SystemStatusPage() {
 
         {/* ── Uptime ── */}
         <Kartu judul="Uptime" ikon={<Clock size={16} />}>
-          <p className="text-2xl font-bold text-slate-900">{host.uptime_manusia ?? "—"}</p>
+          <p className="text-2xl font-bold text-slate-900">{host.uptime_manusia ?? "-"}</p>
 
           <p className={label + " mt-1"}>Sejak VPS terakhir hidup</p>
 
@@ -324,7 +324,7 @@ export default function SystemStatusPage() {
           <Meter
             judul="Storage unggahan"
             persen={storageApp.persen_terpakai}
-            keterangan={`${storageApp.bebas_manusia ?? "—"} bebas dari ${storageApp.total_manusia ?? "—"} · ${storageApp.keterangan ?? ""}`}
+            keterangan={`${storageApp.bebas_manusia ?? "-"} bebas dari ${storageApp.total_manusia ?? "-"} · ${storageApp.keterangan ?? ""}`}
             ambang={ambang}
           />
 
@@ -332,7 +332,7 @@ export default function SystemStatusPage() {
             <Meter
               judul="Ruang aplikasi"
               persen={storageApl.persen_terpakai}
-              keterangan={`${storageApl.bebas_manusia ?? "—"} bebas dari ${storageApl.total_manusia ?? "—"}`}
+              keterangan={`${storageApl.bebas_manusia ?? "-"} bebas dari ${storageApl.total_manusia ?? "-"}`}
               ambang={ambang}
             />
           </div>
@@ -367,14 +367,14 @@ export default function SystemStatusPage() {
                 ? "aktif (indeks unik)"
                 : db.guard_admin_unik === false
                   ? "TIDAK AKTIF"
-                  : "—"
+                  : "-"
             }
           />
 
           {db.guard_admin_pelanggaran > 0 && (
             <p className="mt-2 rounded-2xl border border-[#e4b93a]/50 bg-[#fdf8ea] p-3 text-[11px] leading-relaxed text-slate-600">
               Ada <strong>{db.guard_admin_pelanggaran} pesantren</strong> dengan lebih dari
-              satu Admin Pesantren. Indeks unik dilewati sampai data ini dirapikan — cabut
+              satu Admin Pesantren. Indeks unik dilewati sampai data ini dirapikan, cabut
               admin berlebih di menu Admin Pesantren, lalu jalankan ulang migrasi.
             </p>
           )}
@@ -403,14 +403,14 @@ export default function SystemStatusPage() {
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-slate-50 p-4 text-center">
               <p className="text-2xl font-bold text-slate-900">
-                {antrean.pembayaran_menunggu ?? "—"}
+                {antrean.pembayaran_menunggu ?? "-"}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">Pembayaran menunggu verifikasi</p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4 text-center">
               <p className="text-2xl font-bold text-slate-900">
-                {antrean.karya_menunggu_verifikasi ?? "—"}
+                {antrean.karya_menunggu_verifikasi ?? "-"}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">Karya menunggu verifikasi</p>
             </div>
@@ -428,7 +428,7 @@ export default function SystemStatusPage() {
       </div>
 
       {/* ── Catatan cakupan ── */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-bold text-slate-800">Apa yang belum tercakup</h2>
 
         <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-500">
@@ -436,7 +436,7 @@ export default function SystemStatusPage() {
             <span>•</span>
             <span>
               <strong>Status kontainer Docker</strong> (jalan/berhenti, restart) belum
-              terpantau — butuh socket Docker di-mount ke kontainer API, dan itu keputusan
+              terpantau, butuh socket Docker di-mount ke kontainer API, dan itu keputusan
               keamanan tersendiri.
             </span>
           </li>

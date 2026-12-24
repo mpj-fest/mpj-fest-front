@@ -18,6 +18,7 @@ import CountBadge from "@/components/shared/CountBadge";
 import ListEmpty from "@/components/shared/ListEmpty";
 import { SkeletonList } from "@/components/shared/Skeleton";
 import { inputClass } from "@/lib/formStyles";
+import PageHeader from "@/components/shared/PageHeader";
 
 const KOSONG = { label: "", note: "", wa_number: "", is_active: true };
 
@@ -142,39 +143,17 @@ export default function ContactSettingsPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <Link
-            to="/super-admin"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-green-700"
-          >
-            <ArrowLeft size={16} />
-            Kembali ke Dashboard
-          </Link>
-
-          <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <MessageCircle size={12} />
-            WhatsApp Contacts
-          </span>
-
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-            Kontak WhatsApp Admin
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Nomor yang muncul pada tombol melayang &quot;Hubungi Admin&quot;
-            (kanan-bawah dashboard). Perubahan langsung berlaku untuk semua
-            pengguna.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/super-admin"
+        backLabel="Kembali ke Dashboard"
+        title="Kontak WhatsApp Admin"
+        description="Nomor yang muncul pada tombol melayang &quot;Hubungi Admin&quot; (kanan-bawah dashboard). Perubahan langsung berlaku untuk semua pengguna."
+      />
 
       {/* DAFTAR */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/25">
@@ -187,7 +166,7 @@ export default function ContactSettingsPage() {
                 <CountBadge value={jumlah} satuan="nomor" />
               </h2>
               <p className="mt-0.5 text-sm text-slate-500">
-                Klik <strong>Edit</strong> untuk mengubah satu nomor — nomor lain
+                Klik <strong>Ubah</strong> untuk mengubah satu nomor, nomor lain
                 tetap tampil rapi.
               </p>
             </div>

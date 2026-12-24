@@ -1,15 +1,18 @@
+import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/dashboard/StatCard";
 import { Helmet } from "react-helmet-async";
-import { Calendar, Users, Vote, CalendarDays, Sparkles } from "lucide-react";
+import { Calendar, Users, Vote, CalendarDays } from "lucide-react";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { useRecentActivities } from "../hooks/useRecentActivities";
 import { useDashboardStats } from "../hooks/useDashboardStats";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import "dayjs/locale/id";
 
 import { SkeletonList } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
 dayjs.extend(relativeTime);
+dayjs.locale("id");
 
 export default function DashboardPage() {
   const { data } = useActiveFestival();
@@ -94,47 +97,15 @@ export default function DashboardPage() {
         <title>Super Admin Dashboard | MPJ Fest</title>
       </Helmet>
 
-      <div className="space-y-8">
+      <div className="space-y-4 sm:space-y-6">
         {/* Header */}
-        <div
-          className="relative overflow-hidden rounded-[32px] border p-8 md:p-10"
-          style={{
-            background: "linear-gradient(135deg,#ffffff,#eef7f0)",
-            borderColor: "rgba(37,106,74,.08)",
-          }}
-        >
-          <div
-            className="absolute right-0 top-0 h-48 w-48 rounded-full blur-3xl"
-            style={{ background: "rgba(42,125,75,.15)" }}
-          />
-
-          <div
-            className="absolute bottom-0 left-0 h-40 w-40 rounded-full blur-3xl"
-            style={{ background: "rgba(228,185,58,.12)" }}
-          />
-
-          <div className="relative z-10">
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <Sparkles size={15} />
-              {festival?.nama}
-            </span>
-
-            <h1
-              className="mt-4 text-5xl font-black"
-              style={{ color: "#256a4a" }}
-            >
-              Dashboard
-            </h1>
-
-            <p className="mt-3 max-w-2xl text-slate-600">
-              Ringkasan statistik festival, peserta, voting, dan aktivitas
-              sistem secara real-time.
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title="Dashboard"
+          description={`${festival?.nama ? `${festival.nama}. ` : ""}Ringkasan peserta, pembayaran, voting, dan aktivitas terbaru.`}
+        />
 
         {/* Stats */}
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {stats.map((item, i) => (
             <StatCard
               key={i}
@@ -186,17 +157,17 @@ export default function DashboardPage() {
                         {/* user + badge */}
                         <div className="flex items-center gap-2">
                           <p className="font-bold" style={{ color: "#256a4a" }}>
-                            {activity.user ?? "System"}
+                            {activity.user ?? "Sistem"}
                           </p>
 
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                            className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
                               isSystem
                                 ? "bg-slate-100 text-slate-600"
                                 : "bg-emerald-100 text-emerald-700"
                             }`}
                           >
-                            {isSystem ? "system" : "user"}
+                            {isSystem ? "sistem" : "pengguna"}
                           </span>
                         </div>
 
@@ -206,7 +177,7 @@ export default function DashboardPage() {
                         </p>
 
                         {/* time */}
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-slate-500">
                           {dayjs(activity.created_at).fromNow()}
                         </p>
                       </div>

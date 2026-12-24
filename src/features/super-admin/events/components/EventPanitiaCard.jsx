@@ -148,7 +148,7 @@ export default function EventPanitiaCard({ eventId }) {
       setNama(hasil.nama ?? "");
       setKandidat([]);
       toast.success(
-        `Ditemukan: ${hasil.nama || "anggota"} — ${hasil.pesantren || "-"}`,
+        `Ditemukan: ${hasil.nama || "anggota"}: ${hasil.pesantren || "-"}`,
       );
     },
     onError: (err, nomor) => {
@@ -210,7 +210,7 @@ export default function EventPanitiaCard({ eventId }) {
   const panitia = data?.panitia ?? [];
 
   return (
-    <div className="rounded-3xl border border-emerald-100 bg-emerald-50/40 p-6">
+    <div className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6">
       <div className="flex items-start gap-3">
         <span className="rounded-2xl bg-white p-2 text-emerald-700 ring-1 ring-emerald-100">
           <Users size={18} />
@@ -219,7 +219,7 @@ export default function EventPanitiaCard({ eventId }) {
           <h2 className="text-lg font-bold text-slate-900">Panitia Event</h2>
           <p className="mt-1 text-sm text-slate-600">
             Panitia utama mengelola event. Panitia lapangan (dari NIAM) hanya
-            dipakai untuk ID Card — beri akses Scan bila perlu memindai tiket.
+            dipakai untuk ID Card, beri akses Scan bila perlu memindai tiket.
           </p>
         </div>
       </div>
@@ -323,7 +323,7 @@ export default function EventPanitiaCard({ eventId }) {
         <form onSubmit={kirim} className="mt-3 space-y-2">
           {mode === MODE.email ? (
             <>
-              <input
+              <input aria-label="Email panitia (akun terdaftar)"
                 type="email"
                 required
                 placeholder="Email panitia (akun terdaftar)"
@@ -333,17 +333,17 @@ export default function EventPanitiaCard({ eventId }) {
               />
               <p className="text-xs text-slate-500">
                 Email yang sudah punya akun langsung ditugaskan. Bila belum, isi
-                nama & sandi untuk membuat akun baru — panitia utama dengan
+                nama & sandi untuk membuat akun baru, panitia utama dengan
                 kewenangan penuh.
               </p>
-              <input
+              <input aria-label="Nama panitia (hanya bila akun baru)"
                 type="text"
                 placeholder="Nama panitia (hanya bila akun baru)"
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
                 className={KELAS_INPUT}
               />
-              <input
+              <input aria-label="Sandi awal (hanya bila akun baru, min. 6)"
                 type="password"
                 minLength={6}
                 placeholder="Sandi awal (hanya bila akun baru, min. 6)"
@@ -355,7 +355,7 @@ export default function EventPanitiaCard({ eventId }) {
           ) : (
             <>
               <div className="flex gap-2">
-                <input
+                <input aria-label="NIAM anggota atau nama akun"
                   type="text"
                   placeholder="NIAM anggota atau nama akun"
                   value={niam}
@@ -387,7 +387,7 @@ export default function EventPanitiaCard({ eventId }) {
               </div>
 
               <p className="text-[11px] leading-snug text-slate-500">
-                Satu orang bisa punya dua akun — <b>Admin Pesantren (NIP)</b> dan{" "}
+                Satu orang bisa punya dua akun, <b>Admin Pesantren (NIP)</b> dan{" "}
                 <b>Anggota (NIAM)</b>. Tambahkan akun yang benar-benar dipakai
                 login, supaya menu panitia (Angkut Barang, Scan Tiket) muncul di
                 akun itu.
@@ -396,7 +396,7 @@ export default function EventPanitiaCard({ eventId }) {
               {kandidat.length > 0 && !anggotaNiam && (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
                   <p className="text-xs font-semibold text-amber-900">
-                    Pilih akun yang dimaksud — ditambahkan sebagai panitia
+                    Pilih akun yang dimaksud, ditambahkan sebagai panitia
                     lapangan (tanpa akses Admin Event):
                   </p>
                   <ul className="mt-2 space-y-1.5">
@@ -446,7 +446,7 @@ export default function EventPanitiaCard({ eventId }) {
                   <p className="font-semibold">{anggotaNiam.nama}</p>
                   <p>{anggotaNiam.pesantren || "-"}</p>
                   <p className="mt-1 text-emerald-700">
-                    Memakai akun MPJ Fest yang sudah dibuat Admin Pesantren —
+                    Memakai akun MPJ Fest yang sudah dibuat Admin Pesantren,
                     tidak perlu email/sandi baru. Panitia tinggal mendaftar
                     Halaqah lewat akun itu untuk mendapat tarif panitia.
                   </p>
@@ -454,7 +454,7 @@ export default function EventPanitiaCard({ eventId }) {
               )}
 
               <label className="block text-[11px] font-semibold text-slate-600">
-                Tugas panitia — divisi sesuai SK
+                Tugas panitia: divisi sesuai SK
                 <input
                   type="text"
                   placeholder="mis. Divisi Acara / Divisi Konsumsi / Humas"

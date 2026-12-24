@@ -21,6 +21,7 @@ import LoadingState from "@/components/shared/LoadingState";
 import { selCsv } from "@/lib/selCsv";
 import { SkeletonList } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
+import PageHeader from "@/components/shared/PageHeader";
 
 const tanggal = (value) => {
   if (!value) return "-";
@@ -63,27 +64,12 @@ export default function MyAttendancePage() {
   const hadir = rows.filter((r) => r.hadir).length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HERO */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <CalendarCheck size={12} />
-            Kehadiran
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Kehadiran Saya
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Riwayat absen kegiatan yang Anda ikuti. Absen dilakukan dengan
-            menunjukkan <strong>QR tiket</strong> ke petugas saat datang.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Kehadiran Saya"
+        description={<>Riwayat absen kegiatan yang Anda ikuti. Absen dilakukan dengan menunjukkan <strong>QR tiket</strong> ke petugas saat datang.</>}
+      />
 
       {/* RINGKASAN */}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -106,7 +92,7 @@ export default function MyAttendancePage() {
       </div>
 
       {/* DAFTAR KEHADIRAN */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="font-semibold text-slate-900">Riwayat Kehadiran</h2>
 
         {isLoading ? (
@@ -177,14 +163,14 @@ export default function MyAttendancePage() {
 
       {/* REKAP ANGGOTA (KHUSUS ADMIN PESANTREN) */}
       {active && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-semibold text-slate-900">
               <Users size={16} className="text-[#2a7d4b]" />
               Kehadiran Anggota {active.nama}
             </h2>
 
-            <select
+            <select aria-label="Pilih event"
               value={eventId}
               onChange={(e) => setEventId(e.target.value)}
               className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
@@ -244,7 +230,7 @@ export default function MyAttendancePage() {
           )}
 
           {memberLoading ? (
-            <LoadingState compact label="Memuat kehadiran anggota…" />
+            <LoadingState bentuk="daftar" compact label="Memuat kehadiran anggota…" />
           ) : (memberData?.data || []).length === 0 ? (
             <p className="mt-4 flex items-start gap-2 rounded-2xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
               <Info size={14} className="mt-0.5 shrink-0" />
@@ -254,7 +240,7 @@ export default function MyAttendancePage() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">
+                  <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
                     <th className="py-2 pr-4">Peserta</th>
                     <th className="py-2 pr-4">NIAM</th>
                     <th className="py-2 pr-4">Kegiatan</th>
@@ -276,7 +262,7 @@ export default function MyAttendancePage() {
                         {row.hadir ? (
                           <span className="font-semibold text-[#2a7d4b]">Hadir</span>
                         ) : (
-                          <span className="text-slate-400">Belum</span>
+                          <span className="text-slate-500">Belum</span>
                         )}
                       </td>
                     </tr>

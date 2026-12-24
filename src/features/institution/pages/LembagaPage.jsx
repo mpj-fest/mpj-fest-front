@@ -35,6 +35,7 @@ import StatCard from "@/components/dashboard/StatCard";
 import CountBadge from "@/components/shared/CountBadge";
 import ListEmpty from "@/components/shared/ListEmpty";
 import { SkeletonList } from "@/components/shared/Skeleton";
+import PageHeader from "@/components/shared/PageHeader";
 
 /**
  * Panel Admin Pesantren — "Kelola Anggota".
@@ -246,7 +247,7 @@ export default function LembagaPage() {
         const belum = payload?.ringkasan?.belum_lunas ?? 0;
         toast.error(
           belum > 0
-            ? `Belum ada tiket yang bisa dicetak — ${belum} anggota masih menunggu verifikasi pembayaran.`
+            ? `Belum ada tiket yang bisa dicetak, ${belum} anggota masih menunggu verifikasi pembayaran.`
             : "Belum ada anggota yang terdaftar pada kegiatan ini."
         );
         return;
@@ -368,7 +369,7 @@ export default function LembagaPage() {
 
   const credentialsText = (list = []) =>
     list
-      .map((c) => `${c.nama} — login: ${c.login || c.niam} — sandi: ${c.password}`)
+      .map((c) => `${c.nama} Login: ${c.login || c.niam} sandi: ${c.password}`)
       .join("\n");
 
   const handleCopy = async () => {
@@ -378,22 +379,22 @@ export default function LembagaPage() {
       toast.success("Kredensial disalin");
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast.error("Gagal menyalin — salin manual ya");
+      toast.error("Gagal menyalin, salin manual ya");
     }
   };
 
   if (isLoading) {
     return (
-      <div className="space-y-8">
-        <div className="h-40 rounded-3xl bg-white/70 shadow-sm" />
-        <SkeletonList rows={5} className="rounded-3xl bg-white/70 p-6" />
+      <div className="space-y-4 sm:space-y-6">
+        <div className="h-40 rounded-2xl bg-white/70 shadow-sm" />
+        <SkeletonList rows={5} className="rounded-2xl bg-white/70 p-4 sm:p-6" />
       </div>
     );
   }
 
   if (myError) {
     return (
-      <div role="alert" className="rounded-3xl border border-amber-300 bg-amber-50 p-6 text-amber-950">
+      <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-950">
         <h1 className="text-xl font-bold">Data pesantren sementara tidak bisa dimuat</h1>
         <p className="mt-2 text-sm">Layanan MPJApps sedang terganggu; daftar kosong bukan bukti data terhapus. Jangan buat akun atau pendaftaran ulang.</p>
         <button type="button" onClick={() => retryInstitutions()} className="mt-4 min-h-11 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white">Coba lagi</button>
@@ -405,8 +406,8 @@ export default function LembagaPage() {
   if (institutions.length === 0) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="w-full max-w-lg rounded-[32px] border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white p-8 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-100 text-amber-600">
+        <div className="w-full max-w-lg rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white p-8 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
             <Building2 size={30} />
           </div>
 
@@ -422,7 +423,7 @@ export default function LembagaPage() {
 
           <Link
             to="/klaim-akun"
-            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition hover:-translate-y-0.5"
+            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-500/25 transition"
           >
             Klaim akun Admin Pesantren
             <ArrowRight size={16} />
@@ -433,30 +434,16 @@ export default function LembagaPage() {
   }
 
   return (
-    <div className="space-y-8 pb-28">
+    <div className="space-y-4 sm:space-y-6 pb-28">
       {/* ── HERO ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Building2 size={12} />
-            Admin Pesantren
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Kelola Anggota
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Semua pendaftaran anggota dilakukan dari sini — anggota tidak
-            mendaftar sendiri.
-          </p>
-
-          <div className="mt-4 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm leading-relaxed text-amber-900">
+      <PageHeader
+        title="Kelola Anggota"
+        description="Semua pendaftaran anggota dilakukan dari sini, anggota tidak mendaftar sendiri."
+      >
+<div className="mt-4 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm leading-relaxed text-amber-900">
             <strong>Cara masuk anggota: memakai NIAM.</strong> NIAM diambil dari
             data MPJApps pesantren. Anggota yang belum punya NIAM tidak bisa
-            dibuatkan akun — lengkapi dulu datanya di MPJApps, lalu muat ulang
+            dibuatkan akun, lengkapi dulu datanya di MPJApps, lalu muat ulang
             halaman ini.
           </div>
 
@@ -487,11 +474,11 @@ export default function LembagaPage() {
 
           {institutions.length > 1 && (
             <div className="mt-6 max-w-md">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="lembaga-active" className="text-sm font-medium text-slate-700">
                 Pesantren yang dikelola
               </label>
 
-              <select
+              <select id="lembaga-active"
                 value={active?.mpjapps_id || ""}
                 onChange={(e) => {
                   setInstitutionId(e.target.value);
@@ -508,8 +495,7 @@ export default function LembagaPage() {
               </select>
             </div>
           )}
-        </div>
-      </div>
+      </PageHeader>
 
       {/* ── RINGKASAN ANGGOTA ── */}
       {!memberError && !memberLoading && (
@@ -551,7 +537,7 @@ export default function LembagaPage() {
       )}
 
       {/* ── DAFTAR ANGGOTA ── */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="flex flex-wrap items-center gap-2 font-black text-slate-900">
@@ -584,9 +570,9 @@ export default function LembagaPage() {
           <div className="relative flex-1">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
             />
-            <input
+            <input aria-label="Cari nama anggota"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama anggota…"
@@ -729,7 +715,7 @@ export default function LembagaPage() {
 
       {/* ── HASIL AKSI ── */}
       {result && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-black text-slate-900">
               <ClipboardList size={17} className="text-[#2a7d4b]" />
@@ -795,7 +781,7 @@ export default function LembagaPage() {
                   <ul className="mt-2 space-y-1 text-xs">
                     {result.gagal.map((item, i) => (
                       <li key={i}>
-                        <strong>{item.nama || item.mpjapps_id}</strong> — {item.alasan}
+                        <strong>{item.nama || item.mpjapps_id}</strong>: {item.alasan}
                       </li>
                     ))}
                   </ul>
@@ -918,7 +904,7 @@ export default function LembagaPage() {
                   <ul className="mt-2 space-y-1 text-xs">
                     {result.dilewati.map((item, i) => (
                       <li key={i}>
-                        {item.nama || item.mpjapps_id} — {item.alasan}
+                        {item.nama || item.mpjapps_id}: {item.alasan}
                       </li>
                     ))}
                   </ul>
@@ -939,7 +925,7 @@ export default function LembagaPage() {
                     {result.belum_punya_akun.map((item, i) => (
                       <li key={i}>
                         {item.nama || item.mpjapps_id} {item.niam ? `(NIAM ${item.niam})` : ""}
-                        {item.alasan ? ` — ${item.alasan}` : ""}
+                        {item.alasan ? `: ${item.alasan}` : ""}
                       </li>
                     ))}
                   </ul>
@@ -954,7 +940,7 @@ export default function LembagaPage() {
                     <p className="mb-3 flex items-start gap-2 text-xs text-slate-500">
                       <Info size={13} className="mt-0.5 shrink-0" />
                       Bagikan kredensial ini ke anggota. Sandi hanya tampil sekali
-                      — simpan sekarang.
+                     , simpan sekarang.
                     </p>
 
                     <div className="space-y-2">
@@ -1010,7 +996,7 @@ export default function LembagaPage() {
                   <ul className="mt-2 space-y-1 text-xs">
                     {result.gagal.map((item, i) => (
                       <li key={i}>
-                        {item.nama || item.mpjapps_id} — {item.alasan}
+                        {item.nama || item.mpjapps_id}: {item.alasan}
                       </li>
                     ))}
                   </ul>
@@ -1034,7 +1020,7 @@ export default function LembagaPage() {
         <>
         {/* Di HP bar ini menempel di atas bottom-nav; di desktop tetap sticky. */}
         <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] z-40 px-4 max-lg:mb-0! lg:sticky lg:bottom-4 lg:z-30 lg:px-0">
-          <div className="mx-auto flex max-h-[calc(100dvh-5.75rem-env(safe-area-inset-bottom))] max-w-4xl flex-col overflow-hidden rounded-3xl border border-emerald-500/20 lg:max-h-[75dvh] bg-gradient-to-br from-[#2a7d4b] to-[#1c5039] text-white shadow-[0_20px_50px_rgba(42,125,75,0.4)]">
+          <div className="mx-auto flex max-h-[calc(100dvh-5.75rem-env(safe-area-inset-bottom))] max-w-4xl flex-col overflow-hidden rounded-2xl border border-emerald-500/20 lg:max-h-[75dvh] bg-gradient-to-br from-[#2a7d4b] to-[#1c5039] text-white shadow-[0_20px_50px_rgba(42,125,75,0.4)]">
             {/* Panel pilih kegiatan */}
             {panelDaftar && (
               <div className="min-h-0 overflow-y-auto overscroll-contain border-b border-white/15 p-4 sm:p-5" role="region" aria-label="Pilih kegiatan untuk anggota" tabIndex={0}>
@@ -1130,13 +1116,13 @@ export default function LembagaPage() {
                   </button>
 
                   <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-                    <select
+                    <select aria-label="Pilih event"
                       value={eventId}
                       onChange={(e) => setEventId(e.target.value)}
                       className="rounded-xl border-0 bg-white/15 px-3 py-2 text-xs text-white outline-none sm:max-w-[240px]"
                     >
                       <option value="" className="text-slate-800">
-                        — Cetak tiket kegiatan —
+                        Cetak tiket kegiatan
                       </option>
                       {events.map((event) => (
                         <option key={event.id} value={event.id} className="text-slate-800">

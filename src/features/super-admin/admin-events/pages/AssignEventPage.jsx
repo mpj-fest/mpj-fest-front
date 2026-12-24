@@ -1,3 +1,4 @@
+import PageHeader from "@/components/shared/PageHeader";
 import {
   useEffect,
   useState,
@@ -11,8 +12,7 @@ import {
 import {
   CalendarDays,
   CheckCircle2,
-  ArrowLeft,
-  Sparkles,
+  ArrowLeft
 } from "lucide-react";
 
 import { useAdminEvent } from "../hooks/useAdminEvent";
@@ -88,46 +88,33 @@ useEffect(() => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
-      {/* HEADER */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 ">
-        <div className="flex items-start justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-200">
-              <Sparkles size={12} />
-              Assign Event
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold text-slate-900">
-              {admin?.nama}
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Pilih event yang bisa dikelola oleh admin ini
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+    <PageHeader
+      title={admin?.nama || "Tugaskan event"}
+      description="Pilih event yang bisa dikelola oleh admin ini."
+      backTo="/super-admin/admin-events"
+      backLabel="Admin Event"
+    />
 
       {/* GRID EVENTS */}
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {events.map((event) => {
           const selected =
             selectedEvents.includes(event.id);
 
           return (
-            <button
+            <button aria-pressed={selected}
               key={event.id}
               type="button"
               onClick={() => toggleEvent(event.id)}
               className={`
-                group relative rounded-3xl border p-5 text-left
+                group relative min-w-0 rounded-2xl border p-5 text-left
                 transition-all duration-300
 
                 ${
                   selected
-                    ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200 hover:-translate-y-1"
-                    : "border-slate-200 bg-white hover:-translate-y-1"
+                    ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200"
+                    : "border-slate-200 bg-white"
                 }
               `}
             >
@@ -156,7 +143,7 @@ useEffect(() => {
 
               {/* HOVER / SELECT GLOW */}
               {selected && (
-                <div className="absolute inset-0 rounded-3xl ring-1 ring-emerald-200 pointer-events-none" />
+                <div className="absolute inset-0 rounded-2xl ring-1 ring-emerald-200 pointer-events-none" />
               )}
             </button>
           );
@@ -179,7 +166,7 @@ useEffect(() => {
         <button
           onClick={save}
           disabled={assignMutation.isPending}
-          className="rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-3 font-semibold text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-60"
+          className="rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-3 font-semibold text-white shadow-lg transition-all disabled:opacity-60"
         >
           {assignMutation.isPending
             ? "Menyimpan..."

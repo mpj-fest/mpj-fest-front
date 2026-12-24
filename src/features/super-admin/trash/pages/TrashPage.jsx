@@ -3,7 +3,6 @@ import { toast } from "sonner";
 import {
   Trash2,
   RotateCcw,
-  Sparkles,
   Trophy,
   CalendarDays,
   CalendarClock,
@@ -20,6 +19,7 @@ import {
   useRestoreTrashItem,
   useForceDeleteTrashItem,
 } from "../hooks/useTrash";
+import PageHeader from "@/components/shared/PageHeader";
 
 const TABS = [
   { key: "", label: "Semua" },
@@ -123,21 +123,11 @@ export default function TrashPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Pembersihan Data
-          </span>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Sampah</h1>
-          <p className="mt-2 text-slate-500">
-            Data yang dihapus masuk ke sini lebih dulu. Pulihkan bila keliru, atau hapus permanen untuk
-            membersihkan data seed/dummy.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Sampah"
+        description="Data yang dihapus masuk ke sini lebih dulu. Pulihkan bila keliru, atau hapus permanen untuk membersihkan data seed/dummy."
+      />
 
       <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
         <AlertTriangle size={18} className="mt-0.5 shrink-0" />
@@ -164,7 +154,7 @@ export default function TrashPage() {
       </div>
 
       {isLoading ? (
-        <LoadingState label="Memuat sampah…" />
+        <LoadingState bentuk="daftar" compact label="Memuat sampah…" />
       ) : items.length === 0 ? (
         <ListEmpty
           icon={Trash2}
@@ -172,7 +162,7 @@ export default function TrashPage() {
           description="Belum ada data yang dihapus untuk kategori ini."
         />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <ul className="divide-y divide-slate-100">
             {items.map((item) => {
               const meta = TYPE_META[item.type] || { label: item.type, icon: Trash2 };
@@ -195,7 +185,7 @@ export default function TrashPage() {
                         <span className="font-semibold text-slate-600">{meta.label}</span>
                         {detailText(item) ? ` · ${detailText(item)}` : ""}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-slate-500">
                         Dihapus {formatTanggal(item.deleted_at)}
                       </p>
                     </div>

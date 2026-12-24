@@ -28,7 +28,7 @@ export default function AccommodationPage() {
   const removeRoom = useMutation({ mutationFn: (id) => accommodationApi.deleteRoom(eventId, id), onSuccess: () => { refresh(); toast.success("Kamar dihapus."); }, onError: (err) => toast.error(halaqahError(err)) });
   const move = useMutation({ mutationFn: ({ id, roomId, reason }) => accommodationApi.assignRoom(eventId, id, { room_id: roomId ? Number(roomId) : null, reason: reason.trim() }), onSuccess: () => { refresh(); toast.success("Penempatan diperbarui."); }, onError: (err) => toast.error(halaqahError(err)) });
 
-  if (isPending) return <LoadingState label="Memuat penginapan…" />;
+  if (isPending) return <LoadingState bentuk="tabel" label="Memuat penginapan…" />;
   if (error) return <div role="alert" className="rounded-xl bg-red-50 p-5 text-red-800">{halaqahError(error)} <button className="underline" onClick={() => refetch()}>Coba lagi</button></div>;
   const active = settingChanged ? enabled : Boolean(data?.enabled);
   const selectedSession = settingChanged ? sessionId : String(data?.checkin_session_id ?? "");

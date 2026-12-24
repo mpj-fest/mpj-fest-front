@@ -302,7 +302,7 @@ export default function EventDetailPage() {
   };
 
   if (isLoading || isLoadingRegistrations) {
-    return <LoadingState label="Memuat event…" />;
+    return <LoadingState bentuk="detail" label="Memuat event…" />;
   }
 
   if (!event) {
@@ -315,7 +315,7 @@ export default function EventDetailPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
-      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         {/* Header */}
         <div className="p-6 md:p-8 border-b border-slate-100">
           <div className="flex items-center gap-2 flex-wrap">
@@ -398,7 +398,7 @@ export default function EventDetailPage() {
               value={
                 <span className="flex flex-wrap items-baseline gap-2">
                   {hargaCoret(event) && (
-                    <span className="text-xs font-medium text-slate-400 line-through">
+                    <span className="text-xs font-medium text-slate-500 line-through">
                       {rupiah(hargaCoret(event))}
                     </span>
                   )}
@@ -433,7 +433,7 @@ export default function EventDetailPage() {
           {event?.jenis === "lomba" && (
             <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
               <strong>Event ini adalah lomba.</strong> Jalur utamanya{" "}
-              <strong>lembaga/pesantren</strong> — didaftarkan{" "}
+              <strong>lembaga/pesantren</strong>, didaftarkan{" "}
               <strong>Admin Pesantren</strong> (pengurus pesantren) dan karya
               dikirim atas nama lembaga. Bila akun Anda belum terhubung ke
               pesantren mana pun, Anda tetap bisa ikut sebagai{" "}
@@ -578,7 +578,7 @@ export default function EventDetailPage() {
                                             className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                                           >
                                             <option value="">
-                                              — pilih jadwal {arah} —
+                                              Pilih jadwal {arah}
                                             </option>
 
                                             {opsi.map((slot) => (
@@ -675,7 +675,7 @@ export default function EventDetailPage() {
                           : grup.menunggu
                             ? "Menunggu verifikasi"
                             : grup.hangus
-                              ? "Hangus — belum dibayar"
+                              ? "Hangus: belum dibayar"
                               : "Menunggu pembayaran"}
                       </p>
                     </div>
@@ -713,12 +713,12 @@ export default function EventDetailPage() {
                 to={`/participant/payments/${tagihanHangus.order_id}`}
                 className="flex h-12 items-center justify-center gap-2 rounded-xl bg-rose-600 font-semibold text-white hover:bg-rose-700"
               >
-                Tagihan hangus — aktifkan &amp; bayar
+                Tagihan hangus, aktifkan &amp; bayar
               </Link>
             ) : alasanTutup ? (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
                 <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
-                  <Lock size={16} className="text-slate-400" />
+                  <Lock size={16} className="text-slate-500" />
                   Pendaftaran sedang ditutup
                 </p>
 
@@ -772,14 +772,14 @@ export default function EventDetailPage() {
               ) : (
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
                   <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
-                    <Lock size={16} className="text-slate-400" />
+                    <Lock size={16} className="text-slate-500" />
                     Pendaftaran lembaga tidak berlaku
                   </p>
 
                   <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
                     Event ini bertanda{" "}
                     <strong>{labelPermission(event?.permission_peserta)}</strong>,
-                    jadi hanya dibuka untuk peserta umum secara perorangan —
+                    jadi hanya dibuka untuk peserta umum secara perorangan,
                     bukan pendaftaran lembaga/pesantren.
                   </p>
                 </div>
@@ -796,7 +796,7 @@ export default function EventDetailPage() {
 
                 <p className="mt-3 text-center text-xs text-slate-500">
                   {statusAnggota === "umum"
-                    ? "Anda terdaftar sebagai peserta umum — keikutsertaan dibatasi pada event yang dibuka untuk umum."
+                    ? "Anda terdaftar sebagai peserta umum, keikutsertaan dibatasi pada event yang dibuka untuk umum."
                     : "Pendaftaran atas nama Anda sendiri sebagai peserta."}
                 </p>
 
@@ -807,7 +807,7 @@ export default function EventDetailPage() {
                   >
                     <span>
                       <span className="block text-sm font-semibold text-emerald-900">
-                        Paket Sarasehan — ikut 2 sarasehan Rp150.000
+                        Paket Sarasehan: ikut 2 sarasehan Rp150.000
                       </span>
                       <span className="block text-xs text-emerald-700">
                         1 sarasehan Rp100.000 · 2 sarasehan Rp150.000 · bisa
@@ -824,7 +824,7 @@ export default function EventDetailPage() {
             ) : (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
                 <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
-                  <Lock size={16} className="text-slate-400" />
+                  <Lock size={16} className="text-slate-500" />
                   Belum memenuhi syarat
                 </p>
 
@@ -832,7 +832,7 @@ export default function EventDetailPage() {
                   Event ini bertanda{" "}
                   <strong>{labelPermission(event?.permission_peserta)}</strong>.{" "}
                   {event?.permission_peserta === "aktif"
-                    ? "Hanya anggota MPJ — akun yang dibuatkan Admin Pesantren — yang dapat mengikutinya."
+                    ? "Hanya anggota MPJ Akun yang dibuatkan Admin Pesantren yang dapat mengikutinya."
                     : "Hanya akun Peserta Umum yang dapat mengikutinya."}
                 </p>
               </div>
@@ -852,7 +852,7 @@ function Info({ icon, label, value }) {
       </div>
 
       <div>
-        <p className="text-xs uppercase tracking-wide text-slate-400">
+        <p className="text-xs uppercase tracking-wide text-slate-500">
           {label}
         </p>
         <p className="mt-1 font-medium text-slate-800">{value || "-"}</p>

@@ -10,7 +10,7 @@ import {
 export default function AdminEventList({ admins }) {
   if (admins.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
         <h3 className="text-lg font-semibold text-slate-900">
           Belum ada admin event
         </h3>
@@ -39,8 +39,8 @@ export default function AdminEventList({ admins }) {
               bg-white
               p-5
               transition-all
-              hover:-translate-y-0.5
-              hover:shadow-md
+             
+             
             "
           >
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -67,7 +67,7 @@ export default function AdminEventList({ admins }) {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-5 text-sm text-slate-500">
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                   <div className="flex items-center gap-2">
                     <Mail size={16} />
                     {admin.email}
@@ -90,8 +90,9 @@ export default function AdminEventList({ admins }) {
               <div className="flex items-center gap-2">
                 <Link
                   to={`${admin.id}/edit`}
+                  aria-label={`Ubah ${admin.nama}`}
                   className="
-                    p-2.5
+                    grid h-11 w-11 place-items-center
                     rounded-xl
                     border
                     border-slate-200
@@ -114,8 +115,8 @@ export default function AdminEventList({ admins }) {
                     bg-gradient-to-r
                     from-[#2a7d4b]
                     to-[#2a7d4bcc]
+                    min-h-11
                     px-4
-                    py-2.5
                     text-sm
                     font-semibold
                     text-white
@@ -124,7 +125,7 @@ export default function AdminEventList({ admins }) {
                     hover:to-[#2a7d4bcc]
                   "
                 >
-                  Assign Event
+                  Tugaskan event
                   <ChevronRight size={16} />
                 </Link>
               </div>

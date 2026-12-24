@@ -1,3 +1,4 @@
+import PageHeader from "@/components/shared/PageHeader";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -6,9 +7,7 @@ import {
   User,
   Mail,
   Lock,
-  ShieldCheck,
-  ArrowLeft,
-  Sparkles,
+  ArrowLeft
 } from "lucide-react";
 
 import { useCreateAdminEvent } from "../hooks/useCreateAdminEvent";
@@ -69,50 +68,33 @@ const submit = async (e) => {
 };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      {/* HEADER */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex items-start justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-200">
-              <Sparkles size={12} />
-              Admin Event
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold text-slate-900">
-              Tambah Admin Event
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Buat akun admin untuk mengelola event festival
-            </p>
-          </div>
-
-          <div className="flex h-14 w-14 items-center justify-center rounded-3xl bg-blue-50">
-            <ShieldCheck size={24} className="text-blue-600" />
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-4 sm:space-y-6">
+    <PageHeader
+      title="Tambah Admin Event"
+      description="Buat akun admin untuk mengelola event festival."
+      backTo="/super-admin/admin-events"
+      backLabel="Admin Event"
+    />
 
       {/* FORM */}
       <form
   onSubmit={submit}
-  className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm"
+  className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm"
 >
   <div className="grid gap-6 md:grid-cols-2">
     {/* NAME */}
     <div>
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="create-admin-event-nama" className="mb-2 block text-sm font-medium text-slate-700">
         Nama Lengkap
       </label>
 
       <div className="relative">
         <User
           size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
         />
 
-        <input
+        <input id="create-admin-event-nama"
           value={form.nama}
           onChange={(e) =>
             handleChange("nama", e.target.value)
@@ -138,17 +120,17 @@ const submit = async (e) => {
 
     {/* EMAIL */}
     <div>
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="create-admin-event-email" className="mb-2 block text-sm font-medium text-slate-700">
         Email
       </label>
 
       <div className="relative">
         <Mail
           size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
         />
 
-        <input
+        <input id="create-admin-event-email"
           type="email"
           value={form.email}
           onChange={(e) =>
@@ -174,11 +156,11 @@ const submit = async (e) => {
 
     {/* FESTIVAL */}
     <div className="md:col-span-2">
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="create-admin-event-festival-id" className="mb-2 block text-sm font-medium text-slate-700">
         Festival
       </label>
 
-      <select
+      <select id="create-admin-event-festival-id"
         value={form.festival_id}
         onChange={(e) =>
           handleChange("festival_id", e.target.value)
@@ -212,17 +194,17 @@ const submit = async (e) => {
 
     {/* PASSWORD */}
     <div>
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="create-admin-event-password" className="mb-2 block text-sm font-medium text-slate-700">
         Password
       </label>
 
       <div className="relative">
         <Lock
           size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
         />
 
-        <input
+        <input id="create-admin-event-password"
           type="password"
           value={form.password}
           onChange={(e) =>
@@ -248,17 +230,17 @@ const submit = async (e) => {
 
     {/* CONFIRM PASSWORD */}
     <div>
-      <label className="mb-2 block text-sm font-medium text-slate-700">
+      <label htmlFor="create-admin-event-password-confirmation" className="mb-2 block text-sm font-medium text-slate-700">
         Konfirmasi Password
       </label>
 
       <div className="relative">
         <Lock
           size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
         />
 
-        <input
+        <input id="create-admin-event-password-confirmation"
           type="password"
           value={form.password_confirmation}
           onChange={(e) =>
@@ -319,7 +301,7 @@ const submit = async (e) => {
         text-white
         shadow-lg
         transition-all
-        hover:shadow-xl
+       
         disabled:opacity-60
       "
     >

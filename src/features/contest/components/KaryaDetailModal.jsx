@@ -53,7 +53,7 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
         {/* Header Modal */}
         <div className="relative border-b border-slate-100 bg-gradient-to-br from-emerald-50 via-white to-white px-6 py-5">
           <div className="flex items-start justify-between gap-4">
@@ -71,7 +71,7 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
             </div>
             <button
               onClick={onClose}
-              className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+              className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-600 transition"
               aria-label="Tutup"
             >
               <X size={20} />
@@ -96,7 +96,7 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
                 </span>
               </div>
               {participant.karya_kirim && (
-                <p className="mt-2 text-xs text-slate-400 flex items-center gap-1">
+                <p className="mt-2 text-xs text-slate-500 flex items-center gap-1">
                   <Calendar size={12} /> Dikirim: {new Date(participant.karya_kirim).toLocaleString("id-ID")}
                 </p>
               )}
@@ -167,7 +167,7 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
               )}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400">
+            <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
               Belum ada tautan atau file karya yang dilampirkan.
             </div>
           )}
@@ -187,17 +187,17 @@ export default function KaryaDetailModal({ isOpen, onClose, participant, eventNa
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
               <div className="flex items-center gap-2">
-                <Building2 size={14} className="text-slate-400 shrink-0" />
+                <Building2 size={14} className="text-slate-500 shrink-0" />
                 <span className="truncate">
                   {participant.lembaga || "-"} {participant.nip ? `(${participant.nip})` : ""}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail size={14} className="text-slate-400 shrink-0" />
+                <Mail size={14} className="text-slate-500 shrink-0" />
                 <span className="truncate">{participant.email || "-"}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone size={14} className="text-slate-400 shrink-0" />
+                <Phone size={14} className="text-slate-500 shrink-0" />
                 <span>{participant.whatsapp || "-"}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -272,7 +272,7 @@ function LinkVoteEditor({ submissionId, awal }) {
           belum siap ditampilkan.
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
-          <input
+          <input aria-label="Tautan karya"
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}

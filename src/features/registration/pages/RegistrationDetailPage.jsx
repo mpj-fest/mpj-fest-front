@@ -53,7 +53,7 @@ export default function RegistrationDetailPage() {
   });
 
   if (isLoading) {
-    return <LoadingState label="Memuat detail registrasi…" />;
+    return <LoadingState bentuk="detail" label="Memuat detail registrasi…" />;
   }
 
   if (isError || !data) {
@@ -139,7 +139,7 @@ export default function RegistrationDetailPage() {
       {/* Muat Midtrans hanya bila mode midtrans aktif (cadangan) */}
       {midtransEnabled && <MidtransLoader />}
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {/* HEADER */}
         <div className="border-b border-slate-100 p-6 md:p-8">
           <div className="flex flex-wrap items-center gap-2">
@@ -182,7 +182,7 @@ export default function RegistrationDetailPage() {
 
             {/* MANUAL: instruksi + upload bukti */}
             {!midtransEnabled && status !== "settlement" && (
-              <div className="overflow-hidden rounded-3xl border border-slate-200">
+              <div className="overflow-hidden rounded-2xl border border-slate-200">
                 <div className="bg-gradient-to-r from-emerald-50 to-green-50 px-6 py-4">
                   <h3 className="flex items-center gap-2 font-bold text-slate-900">
                     <CreditCard size={18} className="text-emerald-600" />
@@ -246,10 +246,10 @@ export default function RegistrationDetailPage() {
                       )}
                       <p className="mt-2 text-xs text-emerald-800/80">
                         {tagihan?.kode_unik > 0
-                          ? `Sudah termasuk kode unik ${formatRupiah(tagihan.kode_unik)} — transfer tepat sampai 3 angka terakhir agar mudah diverifikasi.`
+                          ? `Sudah termasuk kode unik ${formatRupiah(tagihan.kode_unik)}, transfer tepat sampai 3 angka terakhir agar mudah diverifikasi.`
                           : "Transfer tepat sejumlah nominal di atas."}
                         {tagihan?.jumlah > 1
-                          ? ` Nominal ini untuk ${tagihan.jumlah} kegiatan dalam satu invoice — cukup satu kali transfer.`
+                          ? ` Nominal ini untuk ${tagihan.jumlah} kegiatan dalam satu invoice, cukup satu kali transfer.`
                           : ""}
                       </p>
                     </div>
@@ -267,7 +267,7 @@ export default function RegistrationDetailPage() {
                             <Landmark size={20} />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                               {b.bank_name}
                             </p>
                             <p className="truncate font-black text-slate-900">
@@ -283,8 +283,8 @@ export default function RegistrationDetailPage() {
                   )}
 
                   {banks.length === 0 && (
-                    <p className="text-sm text-slate-400">
-                      Metode pembayaran belum diatur panitia — hubungi panitia
+                    <p className="text-sm text-slate-500">
+                      Metode pembayaran belum diatur panitia, hubungi panitia
                       untuk info pembayaran.
                     </p>
                   )}
@@ -293,7 +293,7 @@ export default function RegistrationDetailPage() {
                   {status === "menunggu_verifikasi" && (
                     <div className="flex items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-4 py-3 text-sm text-indigo-700">
                       <Loader2 size={17} className="shrink-0 animate-spin" />
-                      Bukti sedang diverifikasi admin — pantau status ini ya.
+                      Bukti sedang diverifikasi admin, pantau status ini ya.
                     </div>
                   )}
 
@@ -309,7 +309,7 @@ export default function RegistrationDetailPage() {
                         <p className="text-sm font-semibold text-slate-700">
                           Bukti yang sudah dikirim
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-500">
                           {status === "menunggu_verifikasi"
                             ? "Menunggu verifikasi admin."
                             : "Kamu dapat mengirim ulang bukti."}
@@ -430,7 +430,7 @@ function Info({ icon, label, value }) {
       </div>
 
       <div>
-        <p className="text-xs uppercase tracking-wide text-slate-400">
+        <p className="text-xs uppercase tracking-wide text-slate-500">
           {label}
         </p>
         <p className="mt-1 font-medium text-slate-800">{value || "-"}</p>

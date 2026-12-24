@@ -19,10 +19,10 @@ onDelete,
 }) {
 if (events.length === 0) {
   return (
-    <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+    <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
       <Ticket
         size={40}
-        className="mx-auto text-slate-400"
+        className="mx-auto text-slate-500"
       />
 
       <h3 className="mt-4 text-lg font-semibold text-slate-900">
@@ -50,8 +50,8 @@ return ( <div className="space-y-4">
         bg-white
         p-5
         transition-all
-        hover:-translate-y-0.5
-        hover:shadow-md
+       
+       
       "
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -115,7 +115,7 @@ return ( <div className="space-y-4">
               rounded-xl
               border
               border-amber-100
-              p-2.5
+              grid h-11 w-11 place-items-center
               text-amber-600
               transition
               hover:bg-amber-50
@@ -125,23 +125,23 @@ return ( <div className="space-y-4">
             <Medal size={18} />
           </Link>
 
-          <Link
+          <Link aria-label={`Ubah ${event.nama}`}
             to={`/super-admin/events/${event.id}/edit`}
             className="
               rounded-xl
               border
               border-slate-200
-              p-2.5
+              grid h-11 w-11 place-items-center
               text-slate-600
               transition
               hover:bg-slate-50
               hover:text-emerald-600
             "
           >
-            <Pencil size={18} />
+            <Pencil size={18} aria-hidden="true" />
           </Link>
 
-          <button
+          <button type="button" aria-label={`Hapus ${event.nama}`}
             onClick={() =>
               onDelete(event.id)
             }
@@ -149,7 +149,7 @@ return ( <div className="space-y-4">
               rounded-xl
               border
               border-red-100
-              p-2.5
+              grid h-11 w-11 place-items-center
               text-red-500
               transition
               hover:bg-red-50

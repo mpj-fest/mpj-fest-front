@@ -50,7 +50,7 @@ export default function PasswordResetsPage() {
       await navigator.clipboard.writeText(sandiBaru.sandi_baru);
       setTersalin(true);
     } catch {
-      toast.error("Gagal menyalin — catat sandinya secara manual.");
+      toast.error("Gagal menyalin, catat sandinya secara manual.");
     }
   };
 
@@ -74,7 +74,7 @@ export default function PasswordResetsPage() {
         </div>
 
         <div className="flex gap-2">
-          <select
+          <select aria-label="Saring menurut status"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="h-11 rounded-2xl border border-slate-200 bg-white px-3 text-sm"
@@ -99,7 +99,7 @@ export default function PasswordResetsPage() {
 
       {/* Sandi baru — ditampilkan sekali */}
       {sandiBaru && (
-        <div className="rounded-3xl border border-[#e4b93a]/50 bg-[#fdf8ea] p-5">
+        <div className="rounded-2xl border border-[#e4b93a]/50 bg-[#fdf8ea] p-5">
           <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
             <ShieldAlert size={16} className="text-[#c88f1e]" />
             Sandi baru untuk {sandiBaru.nama}
@@ -150,7 +150,7 @@ export default function PasswordResetsPage() {
 
       {/* Daftar */}
       {isLoading ? (
-        <LoadingState label="Memuat permintaan…" />
+        <LoadingState bentuk="daftar" compact label="Memuat permintaan…" />
       ) : daftar.length === 0 ? (
         <ListEmpty
           title="Tidak ada permintaan"
@@ -161,7 +161,7 @@ export default function PasswordResetsPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <ul className="divide-y divide-slate-100">
             {daftar.map((r) => (
               <li key={r.id} className="p-4">
@@ -177,7 +177,7 @@ export default function PasswordResetsPage() {
                       </p>
                     ) : (
                       <p className="mt-0.5 text-xs font-medium text-[#c88f1e]">
-                        Tidak ada akun yang cocok dengan email/NIP/NIAM ini — minta peserta
+                        Tidak ada akun yang cocok dengan email/NIP/NIAM ini, minta peserta
                         memperbaikinya.
                       </p>
                     )}
@@ -186,7 +186,7 @@ export default function PasswordResetsPage() {
                       <p className="mt-1 text-xs italic text-slate-500">“{r.catatan}”</p>
                     )}
 
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-[11px] text-slate-500">
                       Diajukan {r.dibuat_lokal}
                       {r.ditangani_oleh ? ` · ditangani ${r.ditangani_oleh}` : ""}
                     </p>

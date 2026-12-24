@@ -16,6 +16,7 @@ import {
 import LoadingState from "@/components/shared/LoadingState";
 import { useVotingDetail } from "../hooks/useVotingDetail";
 import { buildVotingDetailCsv, formatWaktu } from "../votingDetailCsv";
+import PageHeader from "@/components/shared/PageHeader";
 
 const TAB = [
   { kunci: "karya", label: "Karya" },
@@ -107,12 +108,12 @@ export default function VotingDetailPage() {
   };
 
   if (isLoading) {
-    return <LoadingState label="Memuat detail voting…" />;
+    return <LoadingState bentuk="tabel" label="Memuat detail voting…" />;
   }
 
   if (isError) {
     return (
-      <div className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center">
+      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
         <AlertTriangle size={32} className="mx-auto text-rose-500" />
         <h1 className="mt-3 text-xl font-bold text-rose-900">Detail voting gagal dimuat</h1>
         <p className="mt-2 text-sm text-rose-800">
@@ -134,38 +135,24 @@ export default function VotingDetailPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-        <div className="relative">
-          <Link
-            to={`/admin-event/events/${eventId}/voting`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline"
-          >
-            <ArrowLeft size={16} /> Pengaturan voting
-          </Link>
-
-          <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <BarChart3 size={12} /> Pengecekan voting
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Detail Voting</h1>
-          <p className="mt-2 text-slate-500">
-            {detail?.event?.nama || "Lomba"} — rekap suara, pemilih, dan aktivitas terbaru untuk diperiksa panitia.
-          </p>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        backTo={`/admin-event/events/${eventId}/voting`}
+        backLabel="Pengaturan voting"
+        title="Detail Voting"
+        description={<>{detail?.event?.nama || "Lomba"}, rekap suara, pemilih, dan aktivitas terbaru untuk diperiksa panitia.</>}
+      >
+<div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
             <Lencana warna={voting.is_published ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
               {voting.is_published ? "Dipublikasikan" : "Belum dipublikasikan"}
             </Lencana>
-            <Lencana>Jatah gratis: {voting.batas_voting ?? "—"} suara/akun</Lencana>
+            <Lencana>Jatah gratis: {voting.batas_voting ?? "-"} suara/akun</Lencana>
             <Lencana>{voting.harga_vote ? `${rupiah(voting.harga_vote)} / suara` : "Tanpa suara berbayar"}</Lencana>
             <Lencana>
               Jendela: {formatWaktu(voting.waktu_buka)} – {formatWaktu(voting.waktu_tutup)}
             </Lencana>
           </div>
-        </div>
-      </div>
+      </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Kartu ikon={Vote} label="Total suara" nilai={ringkasan.total_suara ?? 0} keterangan="Seluruh suara yang tercatat" />
@@ -207,7 +194,7 @@ export default function VotingDetailPage() {
       </div>
 
       {indikasi.length > 0 && (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
           <h2 className="flex items-center gap-2 text-base font-bold text-amber-900">
             <AlertTriangle size={18} /> Perlu diperiksa ({indikasi.length})
           </h2>
@@ -227,7 +214,7 @@ export default function VotingDetailPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2">
             {TAB.map((item) => {
@@ -252,7 +239,7 @@ export default function VotingDetailPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <label className="relative">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 value={cari}
                 onChange={(e) => setCari(e.target.value)}
@@ -271,7 +258,7 @@ export default function VotingDetailPage() {
           </div>
         </div>
 
-        {isFetching && !isLoading && <p className="px-6 pt-3 text-xs text-slate-400">Menyegarkan data…</p>}
+        {isFetching && !isLoading && <p className="px-6 pt-3 text-xs text-slate-500">Menyegarkan data…</p>}
 
         {tab === "karya" && (
           <div className="overflow-x-auto">
@@ -301,7 +288,7 @@ export default function VotingDetailPage() {
                       <td className="px-6 py-3 font-medium text-slate-900">{k.judul_karya}</td>
                       <td className="px-6 py-3 text-sm text-slate-600">
                         <span className="block">{k.peserta}</span>
-                        {k.pesantren ? <span className="block text-xs text-slate-400">{k.pesantren}</span> : null}
+                        {k.pesantren ? <span className="block text-xs text-slate-500">{k.pesantren}</span> : null}
                       </td>
                       <td className="px-6 py-3 text-right font-bold text-emerald-700">{k.votes_count}</td>
                       <td className="px-6 py-3 text-right text-slate-600">{k.pemilih}</td>
@@ -342,7 +329,7 @@ export default function VotingDetailPage() {
                       <td className="px-6 py-3">
                         <span className="block font-medium text-slate-900">{p.nama}</span>
                         <span className="block text-xs text-slate-500">{p.email || "email tidak tersedia"}</span>
-                        {p.ip_address ? <span className="block text-[11px] text-slate-400">IP {p.ip_address}</span> : null}
+                        {p.ip_address ? <span className="block text-[11px] text-slate-500">IP {p.ip_address}</span> : null}
                       </td>
                       <td className="px-6 py-3">
                         <Lencana warna={p.voter_type === "google" ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"}>
@@ -402,7 +389,7 @@ export default function VotingDetailPage() {
                       <td className="px-6 py-3 text-xs text-slate-500">{formatWaktu(a.waktu)}</td>
                       <td className="px-6 py-3 text-sm">
                         <span className="block font-medium text-slate-900">{a.nama}</span>
-                        <span className="block text-xs text-slate-500">{a.email || "—"}</span>
+                        <span className="block text-xs text-slate-500">{a.email || "-"}</span>
                       </td>
                       <td className="px-6 py-3 text-sm text-slate-700">{a.judul_karya}</td>
                       <td className="px-6 py-3 text-right font-semibold text-slate-800">{a.qty}</td>
@@ -411,7 +398,7 @@ export default function VotingDetailPage() {
                           {a.terarah ? "Berbayar terarah" : "Bebas"}
                         </Lencana>
                       </td>
-                      <td className="px-6 py-3 text-xs text-slate-500">{a.ip_address || "—"}</td>
+                      <td className="px-6 py-3 text-xs text-slate-500">{a.ip_address || "-"}</td>
                     </tr>
                   ))
                 )}
@@ -421,8 +408,8 @@ export default function VotingDetailPage() {
         )}
       </div>
 
-      <p className="text-xs text-slate-400">
-        Waktu suara lama (sebelum pencatatan waktu diaktifkan) tampil sebagai “—”. Data aktivitas menampilkan maksimal
+      <p className="text-xs text-slate-500">
+        Waktu suara lama (sebelum pencatatan waktu diaktifkan) tampil sebagai “-”. Data aktivitas menampilkan maksimal
         200 suara terbaru.
       </p>
     </div>

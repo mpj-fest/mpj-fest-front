@@ -142,7 +142,7 @@ export default function MyRefundClaimsPage() {
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             >
               <option value="">
-                {regLoading ? "Memuat…" : "— pilih pendaftaran —"}
+                {regLoading ? "Memuat…" : "Pilih pendaftaran"}
               </option>
               {registrations.map((reg) => (
                 <option key={reg.id} value={reg.id}>

@@ -5,7 +5,7 @@ const formatTahun = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone
 export default function FestivalSection({ festival }) {
   const events = festival?.events || [];
   const start = festival?.tanggal_mulai ? Date.parse(festival.tanggal_mulai) : NaN;
-  const year = Number.isFinite(start) ? formatTahun.format(start) : "—";
+  const year = Number.isFinite(start) ? formatTahun.format(start) : "-";
   const stats = [
     { icon: Layers, label: "Event", value: festival && events.length },
     { icon: Trophy, label: "Kategori", value: festival && new Set(events.map((e) => e.kategori || e.jenis || "Umum")).size },
@@ -20,7 +20,7 @@ export default function FestivalSection({ festival }) {
         <p id="festival-identity" className="text-xs font-bold uppercase tracking-[0.25em]">Komunitas MPJ</p>
         <p className="mt-3 text-4xl font-black leading-tight sm:text-5xl">{year}</p>
         <p className="mt-2 max-w-sm text-sm font-medium leading-relaxed">
-          Festival media pondok pesantren se-Jawa Timur — gelar karya, kompetisi, dan kolaborasi lintas pesantren dalam satu panggung kreativitas.
+          Festival media pondok pesantren se-Jawa Timur, gelar karya, kompetisi, dan kolaborasi lintas pesantren dalam satu panggung kreativitas.
         </p>
         <dl className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
           {stats.map(({ icon: Icon, label, value }) => (
@@ -28,7 +28,7 @@ export default function FestivalSection({ festival }) {
               <dt className="text-xs font-medium">{label}</dt>
               <dd className="order-first mb-1 w-full min-w-0 font-black tabular-nums leading-none whitespace-nowrap" style={{ fontSize: `min(2.25rem, ${132 / Math.max(4, String(value ?? "").length)}cqw)` }}>
                 <Icon aria-hidden="true" size={20} className="mx-auto mb-2 text-fest-gold-light" />
-                {value ?? <span aria-label="Data belum tersedia">—</span>}
+                {value ?? <span aria-label="Data belum tersedia">-</span>}
               </dd>
             </div>
           ))}

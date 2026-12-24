@@ -3,7 +3,7 @@ export default function EventFilter({
   setSearch,
 }) {
   return (
-    <input
+    <input aria-label="Cari event"
       type="text"
       placeholder="Cari event..."
       value={search}

@@ -27,8 +27,8 @@ export default function SubmissionCard({
         bg-white
         p-5
         transition-all
-        hover:-translate-y-0.5
-        hover:shadow-md
+       
+       
       "
     >
       <div className="flex items-start justify-between">
@@ -84,7 +84,7 @@ export default function SubmissionCard({
               text-amber-700
             "
           >
-            Pending
+            Belum dinilai
           </span>
         )}
       </div>
@@ -177,7 +177,7 @@ export default function SubmissionCard({
         ) : submission.sudah_dinilai ? (
           <>
             <CheckCircle2 size={16} />
-            Edit Penilaian
+            Ubah penilaian
           </>
         ) : (
           <>

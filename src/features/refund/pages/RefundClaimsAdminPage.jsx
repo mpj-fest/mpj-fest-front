@@ -112,7 +112,7 @@ export default function RefundClaimsAdminPage() {
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           {programTutup
             ? "Program klaim dana sedang tertutup. Peserta belum bisa mengajukan klaim."
-            : `Program terbuka — refund ${refundOpen ? "aktif" : "mati"}, cashback ${
+            : `Program terbuka, refund ${refundOpen ? "aktif" : "mati"}, cashback ${
                 cashbackOpen ? "aktif" : "mati"
               }.`}
         </span>
@@ -129,8 +129,8 @@ export default function RefundClaimsAdminPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
-          <Search className="h-4 w-4 text-slate-400" />
-          <input
+          <Search className="h-4 w-4 text-slate-500" />
+          <input aria-label="Cari nama / pesantren"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Cari nama / pesantren"
@@ -138,7 +138,7 @@ export default function RefundClaimsAdminPage() {
           />
         </div>
 
-        <select
+        <select aria-label="Saring menurut status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
@@ -168,7 +168,7 @@ export default function RefundClaimsAdminPage() {
           <Loader2 className="h-4 w-4 animate-spin" /> Memuat klaim…
         </p>
       ) : klaim.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-sm text-slate-500">
           Tidak ada klaim pada filter ini.
         </div>
       ) : (
@@ -218,7 +218,7 @@ export default function RefundClaimsAdminPage() {
 
               {claim.status !== "dicairkan" && claim.status !== "ditolak" && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <textarea
+                  <textarea aria-label="Catatan panitia (wajib saat menolak)"
                     rows={2}
                     value={catatan[claim.id] || ""}
                     onChange={(e) =>
@@ -254,7 +254,7 @@ export default function RefundClaimsAdminPage() {
 
               {claim.status === "diverifikasi" && (
                 <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50/60 p-3">
-                  <input
+                  <input aria-label="Foto bukti transfer"
                     type="file"
                     accept="image/*"
                     onChange={(e) =>

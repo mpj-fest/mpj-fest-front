@@ -23,6 +23,7 @@ import KaryaDetailModal from "../components/KaryaDetailModal";
 import DataTablePagination from "@/components/shared/DataTablePagination";
 import { Skeleton, SkeletonTable } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
+import PageHeader from "@/components/shared/PageHeader";
 
 const KARYA = {
   verified: { label: "Terverifikasi", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
@@ -189,8 +190,8 @@ export default function ContestDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-36 w-full rounded-3xl" />
-        <SkeletonTable rows={6} cols={6} className="rounded-3xl bg-white/70 p-6 shadow-sm" />
+        <Skeleton className="h-36 w-full rounded-2xl" />
+        <SkeletonTable rows={6} cols={6} className="rounded-2xl bg-white/70 p-4 sm:p-6 shadow-sm" />
       </div>
     );
   }
@@ -208,23 +209,17 @@ export default function ContestDetailPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-        <div className="relative">
-          <Link
-            to={`..${festivalId ? `?festival_id=${festivalId}` : ""}`}
-            relative="path"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-emerald-700"
-          >
-            <ArrowLeft size={16} /> Kembali ke daftar lomba
-          </Link>
-          <h1 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{event.nama}</h1>
-          <div className="mt-3 flex flex-wrap gap-5 text-sm text-slate-500">
+      <PageHeader
+        backTo={`..${festivalId ? `?festival_id=${festivalId}` : ""}`}
+        backRelative="path"
+        backLabel="Kembali ke daftar lomba"
+        title={event.nama}
+      >
+<div className="mt-3 flex flex-wrap gap-5 text-sm text-slate-500">
             <span className="flex items-center gap-2"><MapPin size={16} /> {event.lokasi || "-"}</span>
             <span className="flex items-center gap-2"><CalendarDays size={16} /> {fmtTanggal(event.waktu_mulai)} – {fmtTanggal(event.waktu_selesai)}</span>
           </div>
-        </div>
-      </div>
+      </PageHeader>
 
       {/* Ringkasan */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -244,11 +239,11 @@ export default function ContestDetailPage() {
       </div>
 
       {/* Tabel */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input aria-label="Cari peserta, judul karya, lembaga, email"
               value={search}
               onChange={resetPage(setSearch)}
               placeholder="Cari peserta, judul karya, lembaga, email…"
@@ -322,19 +317,19 @@ export default function ContestDetailPage() {
                         <td className="px-4 py-3 text-slate-500">{(currentPage - 1) * perPage + i + 1}</td>
                         <td className="px-4 py-3 font-medium text-slate-900">{r.peserta}</td>
                         <td className="px-4 py-3 text-xs text-slate-600 space-y-1">
-                          <div className="flex items-center gap-1.5"><Mail size={12} className="text-slate-400" /> {r.email || "-"}</div>
-                          <div className="flex items-center gap-1.5"><Phone size={12} className="text-slate-400" /> {r.whatsapp || "-"}</div>
+                          <div className="flex items-center gap-1.5"><Mail size={12} className="text-slate-500" /> {r.email || "-"}</div>
+                          <div className="flex items-center gap-1.5"><Phone size={12} className="text-slate-500" /> {r.whatsapp || "-"}</div>
                         </td>
                         <td className="px-4 py-3 text-slate-700">
                           {r.lembaga || "-"}
-                          {r.kota && <div className="text-xs text-slate-400">{r.kota}</div>}
+                          {r.kota && <div className="text-xs text-slate-500">{r.kota}</div>}
                         </td>
                         <td className="px-4 py-3">
                           <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${b.cls}`}>{b.label}</span>
                         </td>
                         <td className="px-4 py-3 max-w-72">
                           {karyaDari(r).length === 0 ? (
-                            <span className="text-xs italic text-slate-400">Belum kirim karya</span>
+                            <span className="text-xs italic text-slate-500">Belum kirim karya</span>
                           ) : (
                             <div className="space-y-2">
                               {karyaDari(r).map((item) => {
@@ -380,7 +375,7 @@ export default function ContestDetailPage() {
                         <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">{fmtTanggal(r.karya_kirim)}</td>
                         <td className="px-4 py-3 text-center">
                           {karyaDari(r).length === 0 ? (
-                            <span className="text-xs text-slate-400">-</span>
+                            <span className="text-xs text-slate-500">-</span>
                           ) : (
                             <div className="space-y-1.5">
                               {karyaDari(r).map((item) => (
@@ -399,7 +394,7 @@ export default function ContestDetailPage() {
                                       Sementara {item.nilai_sementara} ({item.jumlah_juri ?? 0}/{item.juri_total ?? 0} juri)
                                     </span>
                                   ) : (
-                                    <span className="text-xs text-slate-400">-</span>
+                                    <span className="text-xs text-slate-500">-</span>
                                   )}
                                 </div>
                               ))}

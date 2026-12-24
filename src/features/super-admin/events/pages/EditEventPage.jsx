@@ -1,3 +1,4 @@
+import PageHeader from "@/components/shared/PageHeader";
 import {
 useParams,
 useNavigate,
@@ -31,7 +32,7 @@ const mutation =
 useUpdateEvent();
 
 if (isLoading) {
-return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="animate-pulse rounded-3xl border border-slate-200 bg-white p-8"> <div className="mb-4 h-8 w-48 rounded bg-slate-200" /> <div className="mb-8 h-4 w-72 rounded bg-slate-100" />
+return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="animate-pulse rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"> <div className="mb-4 h-8 w-48 rounded bg-slate-200" /> <div className="mb-8 h-4 w-72 rounded bg-slate-100" />
 
 
       <div className="space-y-4">
@@ -81,19 +82,15 @@ detail ? `${message} (${detail})` : message
 );
 };
 
-return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white/80 backdrop-blur-xl">
+return ( <div className="mx-auto max-w-5xl space-y-4 sm:space-y-6">
+  <PageHeader
+    title={data?.data?.nama ? `Ubah ${data.data.nama}` : "Ubah Event"}
+    description="Perbarui informasi, poster, panitia, dan tarif event."
+    backTo="/super-admin/events"
+    backLabel="Daftar event"
+  />
 
-
-    <div className="border-b border-slate-100 p-8">
-      <h1 className="text-3xl font-bold text-slate-900">
-        Edit Event
-      </h1>
-
-      <p className="mt-2 text-slate-500">
-        Perbarui informasi event dan pastikan data tetap akurat.
-      </p>
-    </div>
-
+  <div className="rounded-2xl border border-slate-200 bg-white">
     <div className="space-y-6 p-4 sm:p-8">
       <PosterField
         eventId={id}
@@ -109,19 +106,19 @@ return ( <div className="max-w-5xl mx-auto px-4 py-8"> <div className="overflow-
 
       {data?.data?.jenis === "non_lomba" && (
         <Link to={`/super-admin/events/${id}/halaqah`} className="block rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 hover:bg-emerald-100">
-          <span className="font-bold">Pengaturan Pemetaan Halaqah →</span>
+          <span className="font-bold">Pengaturan Pemetaan Halaqah</span>
           <span className="mt-1 block text-sm">Form dinamis, komisi, dan grup WhatsApp. Fitur baru berlaku setelah diaktifkan dan sebuah versi diterbitkan.</span>
         </Link>
       )}
       {data?.data?.jenis === "non_lomba" && (
         <Link to={`/super-admin/events/${id}/halaqah/accommodation`} className="block rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 hover:bg-emerald-100">
-          <span className="font-bold">Penginapan Halaqah →</span>
+          <span className="font-bold">Penginapan Halaqah</span>
           <span className="mt-1 block text-sm">Master kamar, sesi check-in pemicu, dan antrean pelayanan. Aktifkan hanya setelah kamar dan sesi siap.</span>
         </Link>
       )}
       {data?.data?.jenis === "non_lomba" && (
         <Link to={`/super-admin/events/${id}/halaqah/evaluation`} className="block rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 hover:bg-emerald-100">
-          <span className="font-bold">Kuesioner Evaluasi Halaqah →</span>
+          <span className="font-bold">Kuesioner Evaluasi Halaqah</span>
           <span className="mt-1 block text-sm">Pertanyaan evaluasi pasca-acara, skala nilai, dan rekap jawaban peserta. Tidak mengunci tiket.</span>
         </Link>
       )}

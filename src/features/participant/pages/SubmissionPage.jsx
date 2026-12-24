@@ -50,7 +50,7 @@ export default function SubmissionPage() {
   const [adding, setAdding] = useState(false);
 
   if (isLoading) {
-    return <LoadingState label="Memuat karya…" />;
+    return <LoadingState bentuk="kartu" label="Memuat karya…" />;
   }
 
   if (isError || !data) {
@@ -83,7 +83,7 @@ export default function SubmissionPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
-      <div className="bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl overflow-hidden">
+      <div className="bg-white/80 backdrop-blur-xl border border-slate-200 rounded-2xl overflow-hidden">
         {/* HEADER */}
         <div className="p-6 md:p-8 border-b border-slate-100">
           <h1 className="text-xl md:text-2xl font-bold text-slate-900">
@@ -139,7 +139,7 @@ export default function SubmissionPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs uppercase tracking-wide text-slate-400">
+                        <p className="text-xs uppercase tracking-wide text-slate-500">
                           Karya {index + 1}
                         </p>
                         <h2 className="mt-1 text-lg font-semibold text-slate-900">

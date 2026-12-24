@@ -55,7 +55,7 @@ const tanggalIndo = (nilai) => {
 const LABEL_STATUS = {
   settlement: "Lunas",
   success: "Lunas",
-  pending: "Pending",
+  pending: "Belum dibayar",
   menunggu_verifikasi: "Menunggu verifikasi",
   rejected: "Ditolak",
   expired: "Kedaluwarsa",
@@ -224,7 +224,7 @@ function TabVote() {
         />
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-slate-900">Data Vote per Pemilih</h2>
@@ -243,7 +243,7 @@ function TabVote() {
         </div>
 
         <form onSubmit={kirimCari} className="mt-4 grid gap-3 md:grid-cols-4">
-          <select
+          <select aria-label="Pilih event"
             value={eventId}
             onChange={(e) => {
               setEventId(e.target.value);
@@ -259,7 +259,7 @@ function TabVote() {
             ))}
           </select>
 
-          <select
+          <select aria-label="Saring menurut jenis"
             value={jenis}
             onChange={(e) => {
               setJenis(e.target.value);
@@ -273,8 +273,8 @@ function TabVote() {
           </select>
 
           <div className="relative md:col-span-2">
-            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
+            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input aria-label="Cari nama atau email pemilih"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cari nama atau email pemilih…"
@@ -285,7 +285,7 @@ function TabVote() {
 
         <div className="mt-4 overflow-x-auto">
           {voteQuery.isLoading ? (
-            <LoadingState label="Memuat data vote…" />
+            <LoadingState bentuk="daftar" compact label="Memuat data vote…" />
           ) : (
             <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
@@ -318,7 +318,7 @@ function TabVote() {
                       <td className="py-3 pr-4 text-slate-700">{r.event}</td>
                       <td className="py-3 pr-4">
                         {(r.karya || []).length === 0 ? (
-                          <span className="text-xs text-slate-400">-</span>
+                          <span className="text-xs text-slate-500">-</span>
                         ) : (
                           <div className="flex max-w-64 flex-wrap gap-1">
                             {r.karya.map((k) => (
@@ -347,7 +347,7 @@ function TabVote() {
         <Pagination meta={d.meta} onPage={setHalaman} />
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-slate-900">Pembelian Vote Berbayar</h2>
@@ -367,7 +367,7 @@ function TabVote() {
         </div>
 
         <form onSubmit={kirimCariBeli} className="mt-3 grid gap-3 md:grid-cols-4">
-          <select
+          <select aria-label="Saring menurut event"
             value={eventBeli}
             onChange={(e) => {
               setEventBeli(e.target.value);
@@ -383,7 +383,7 @@ function TabVote() {
             ))}
           </select>
 
-          <select
+          <select aria-label="Saring menurut status"
             value={statusBeli}
             onChange={(e) => {
               setStatusBeli(e.target.value);
@@ -393,15 +393,15 @@ function TabVote() {
           >
             <option value="">Semua status</option>
             <option value="settlement">Lunas</option>
-            <option value="pending">Pending</option>
+            <option value="pending">Belum dibayar</option>
             <option value="menunggu_verifikasi">Menunggu verifikasi</option>
             <option value="rejected">Ditolak</option>
             <option value="expired">Kedaluwarsa</option>
           </select>
 
           <div className="relative md:col-span-2">
-            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
+            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input aria-label="Cari nama, email, atau order ref"
               value={qBeli}
               onChange={(e) => setQBeli(e.target.value)}
               placeholder="Cari nama, email, atau order ref…"
@@ -412,7 +412,7 @@ function TabVote() {
 
         <div className="mt-4 overflow-x-auto">
           {beliQuery.isLoading ? (
-            <LoadingState label="Memuat pembelian vote…" />
+            <LoadingState bentuk="daftar" compact label="Memuat pembelian vote…" />
           ) : (
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
@@ -540,7 +540,7 @@ function TabTransport() {
         />
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-slate-900">Data Peserta Transportasi</h2>
@@ -559,7 +559,7 @@ function TabTransport() {
         </div>
 
         <form onSubmit={kirimCari} className="mt-4 grid gap-3 md:grid-cols-5">
-          <select
+          <select aria-label="Pilih event"
             value={eventId}
             onChange={(e) => {
               setEventId(e.target.value);
@@ -576,7 +576,7 @@ function TabTransport() {
             ))}
           </select>
 
-          <select
+          <select aria-label="Saring menurut layanan"
             value={addonId}
             onChange={(e) => {
               setAddonId(e.target.value);
@@ -587,12 +587,12 @@ function TabTransport() {
             <option value="">Semua add-on</option>
             {addons.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.event ? `${a.event} — ${a.nama}` : a.nama}
+                {a.event ? `${a.event}: ${a.nama}` : a.nama}
               </option>
             ))}
           </select>
 
-          <select
+          <select aria-label="Saring menurut status"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
@@ -606,8 +606,8 @@ function TabTransport() {
           </select>
 
           <div className="relative md:col-span-2">
-            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
+            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input aria-label="Cari nama, NIAM, email, kode tiket"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cari nama, NIAM, email, kode tiket…"
@@ -618,7 +618,7 @@ function TabTransport() {
 
         <div className="mt-4 overflow-x-auto">
           {isLoading ? (
-            <LoadingState label="Memuat peserta transportasi…" />
+            <LoadingState bentuk="daftar" compact label="Memuat peserta transportasi…" />
           ) : (
             <table className="w-full min-w-[1040px] text-left text-sm">
               <thead>
@@ -649,7 +649,7 @@ function TabTransport() {
                           {r.niam ? `NIAM ${r.niam}` : "-"}
                           {r.institusi ? ` · ${r.institusi}` : ""}
                         </div>
-                        <div className="font-mono text-[10px] text-slate-400">{r.kode}</div>
+                        <div className="font-mono text-[10px] text-slate-500">{r.kode}</div>
                       </td>
                       <td className="py-3 pr-4 text-slate-700">{r.event || "-"}</td>
                       <td className="py-3 pr-4 text-slate-700">{r.addon || "-"}</td>
@@ -685,7 +685,7 @@ function TabTransport() {
                                 (j) => j.arah === r.arah
                               );
                               return opsi.length > 0 ? (
-                                <select
+                                <select aria-label="Tetapkan jadwal"
                                   value=""
                                   disabled={pilihJadwal.isPending}
                                   onChange={(e) =>
@@ -697,7 +697,7 @@ function TabTransport() {
                                   }
                                   className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px]"
                                 >
-                                  <option value="">— Pilihkan jadwal —</option>
+                                  <option value="">Pilihkan jadwal</option>
                                   {opsi.map((j) => (
                                     <option key={j.id} value={j.id} disabled={j.penuh}>
                                       {tanggalIndo(j.tanggal)} · {j.jam} ·{" "}
@@ -707,7 +707,7 @@ function TabTransport() {
                                   ))}
                                 </select>
                               ) : (
-                                <p className="text-[10px] text-slate-400">
+                                <p className="text-[10px] text-slate-500">
                                   Belum ada jadwal aktif untuk layanan ini.
                                 </p>
                               );
@@ -736,7 +736,7 @@ function TabTransport() {
                             <div className="mt-0.5 text-[10px] text-slate-500">{waktu(r.naik_at)}</div>
                           </div>
                         ) : (
-                          <span className="text-[11px] font-semibold text-slate-400">Belum</span>
+                          <span className="text-[11px] font-semibold text-slate-500">Belum</span>
                         )}
                       </td>
                     </tr>
@@ -769,11 +769,11 @@ export default function MasterDataPage() {
         </div>
       </div>
 
-      <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1">
+      <div className="flex max-w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1 sm:inline-flex">
         <button
           type="button"
           onClick={() => setTab("vote")}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition ${
+          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition ${
             tab === "vote" ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-50"
           }`}
         >
@@ -782,7 +782,7 @@ export default function MasterDataPage() {
         <button
           type="button"
           onClick={() => setTab("transport")}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition ${
+          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition ${
             tab === "transport"
               ? "bg-emerald-600 text-white"
               : "text-slate-600 hover:bg-slate-50"
@@ -793,7 +793,7 @@ export default function MasterDataPage() {
         <button
           type="button"
           onClick={() => setTab("keuangan")}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition ${
+          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition ${
             tab === "keuangan"
               ? "bg-emerald-600 text-white"
               : "text-slate-600 hover:bg-slate-50"

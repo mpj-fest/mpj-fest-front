@@ -49,7 +49,7 @@ const tanggalIndo = (nilai) => {
 const LABEL_STATUS = {
   settlement: "Lunas",
   success: "Lunas",
-  pending: "Pending",
+  pending: "Belum dibayar",
   menunggu_verifikasi: "Menunggu verifikasi",
   rejected: "Ditolak",
   expired: "Kedaluwarsa",
@@ -320,7 +320,7 @@ export default function TabKeuangan() {
       </div>
 
       {sub === "pendaftaran" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold text-slate-900">
@@ -344,7 +344,7 @@ export default function TabKeuangan() {
           </div>
 
           <form onSubmit={kirimCari} className="mt-4 grid gap-3 md:grid-cols-4">
-            <select
+            <select aria-label="Pilih event"
               value={eventId}
               onChange={(e) => {
                 setEventId(e.target.value);
@@ -359,7 +359,7 @@ export default function TabKeuangan() {
                 </option>
               ))}
             </select>
-            <select
+            <select aria-label="Saring menurut status"
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value);
@@ -369,13 +369,13 @@ export default function TabKeuangan() {
             >
               <option value="">Semua status</option>
               <option value="settlement">Lunas</option>
-              <option value="pending">Pending</option>
+              <option value="pending">Belum dibayar</option>
               <option value="menunggu_verifikasi">Menunggu verifikasi</option>
               <option value="expired">Kedaluwarsa</option>
             </select>
             <div className="relative md:col-span-2">
-              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input aria-label="Cari order ID, nama, NIAM, email"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Cari order ID, nama, NIAM, email…"
@@ -386,7 +386,7 @@ export default function TabKeuangan() {
 
           <div className="mt-4 overflow-x-auto">
             {financeQuery.isLoading ? (
-              <LoadingState label="Memuat data keuangan…" />
+              <LoadingState bentuk="daftar" compact label="Memuat data keuangan…" />
             ) : (
               <table className="w-full min-w-[900px] text-left text-sm">
                 <thead>
@@ -411,7 +411,7 @@ export default function TabKeuangan() {
                       <tr key={r.id}>
                         <td className="py-3 pr-4">
                           <div className="font-mono text-[11px] text-slate-700">{r.order_id || "-"}</div>
-                          <div className="text-[10px] text-slate-400">{waktu(r.dibuat)}</div>
+                          <div className="text-[10px] text-slate-500">{waktu(r.dibuat)}</div>
                         </td>
                         <td className="py-3 pr-4">
                           <div className="font-semibold text-slate-900">{r.peserta_nama || "-"}</div>
@@ -445,7 +445,7 @@ export default function TabKeuangan() {
       )}
 
       {sub === "vote" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold text-slate-900">Vote Berbayar</h2>
@@ -473,7 +473,7 @@ export default function TabKeuangan() {
             }}
             className="mt-4 grid gap-3 md:grid-cols-4"
           >
-            <select
+            <select aria-label="Saring menurut event"
               value={eventVote}
               onChange={(e) => {
                 setEventVote(e.target.value);
@@ -488,7 +488,7 @@ export default function TabKeuangan() {
                 </option>
               ))}
             </select>
-            <select
+            <select aria-label="Saring menurut status"
               value={statusVote}
               onChange={(e) => {
                 setStatusVote(e.target.value);
@@ -498,14 +498,14 @@ export default function TabKeuangan() {
             >
               <option value="">Semua status</option>
               <option value="settlement">Lunas</option>
-              <option value="pending">Pending</option>
+              <option value="pending">Belum dibayar</option>
               <option value="menunggu_verifikasi">Menunggu verifikasi</option>
               <option value="rejected">Ditolak</option>
               <option value="expired">Kedaluwarsa</option>
             </select>
             <div className="relative md:col-span-2">
-              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input aria-label="Cari nama, email, order ref"
                 value={qVote}
                 onChange={(e) => setQVote(e.target.value)}
                 placeholder="Cari nama, email, order ref…"
@@ -516,7 +516,7 @@ export default function TabKeuangan() {
 
           <div className="mt-4 overflow-x-auto">
             {voteQuery.isLoading ? (
-              <LoadingState label="Memuat vote berbayar…" />
+              <LoadingState bentuk="daftar" compact label="Memuat vote berbayar…" />
             ) : (
               <table className="w-full min-w-[820px] text-left text-sm">
                 <thead>
@@ -568,7 +568,7 @@ export default function TabKeuangan() {
       )}
 
       {sub === "refund" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold text-slate-900">Klaim Dana (Refund & Cashback)</h2>
@@ -597,7 +597,7 @@ export default function TabKeuangan() {
             }}
             className="mt-4 grid gap-3 md:grid-cols-5"
           >
-            <select
+            <select aria-label="Saring menurut event"
               value={eventRef}
               onChange={(e) => {
                 setEventRef(e.target.value);
@@ -612,7 +612,7 @@ export default function TabKeuangan() {
                 </option>
               ))}
             </select>
-            <select
+            <select aria-label="Saring menurut jenis"
               value={jenisRef}
               onChange={(e) => {
                 setJenisRef(e.target.value);
@@ -624,7 +624,7 @@ export default function TabKeuangan() {
               <option value="refund">Refund</option>
               <option value="cashback">Cashback</option>
             </select>
-            <select
+            <select aria-label="Saring menurut status"
               value={statusRef}
               onChange={(e) => {
                 setStatusRef(e.target.value);
@@ -639,8 +639,8 @@ export default function TabKeuangan() {
               <option value="ditolak">Ditolak</option>
             </select>
             <div className="relative md:col-span-2">
-              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input aria-label="Cari nama, email, order ID, alasan"
                 value={qRef}
                 onChange={(e) => setQRef(e.target.value)}
                 placeholder="Cari nama, email, order ID, alasan…"
@@ -651,7 +651,7 @@ export default function TabKeuangan() {
 
           <div className="mt-4 overflow-x-auto">
             {refundQuery.isLoading ? (
-              <LoadingState label="Memuat klaim dana…" />
+              <LoadingState bentuk="daftar" compact label="Memuat klaim dana…" />
             ) : (
               <table className="w-full min-w-[860px] text-left text-sm">
                 <thead>
@@ -700,7 +700,7 @@ export default function TabKeuangan() {
 
       {sub === "buka-kas" && (
         <div className="space-y-4">
-          <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             <h2 className="text-base font-extrabold text-slate-900">Catat Buka Kas (Saldo Awal)</h2>
             <p className="mt-0.5 text-xs text-slate-500">
               Total saldo awal tercatat: <strong>{rupiah(totalOpening)}</strong>. Saldo ini menjadi dasar
@@ -751,7 +751,7 @@ export default function TabKeuangan() {
             </button>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-extrabold text-slate-900">Daftar Buka Kas</h2>
               <button

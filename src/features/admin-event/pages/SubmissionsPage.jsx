@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 
-import { FileText, Sparkles, ArrowRight } from "lucide-react";
+import { FileText, ArrowRight } from "lucide-react";
 
 import { useEffect, useRef } from "react";
 
@@ -9,6 +9,7 @@ import { useEvents } from "../hooks/useEvents";
 
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
 import ListEmpty from "@/components/shared/ListEmpty";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function SubmissionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -90,44 +91,13 @@ export default function SubmissionsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HEADER */}
 
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative flex items-start justify-between">
-          <div>
-            <span
-              className="
-                inline-flex
-                items-center
-                gap-2
-                rounded-full
-                bg-emerald-50
-                px-3
-                py-1
-                text-xs
-                font-semibold
-                text-emerald-700
-                ring-1
-                ring-emerald-200
-              "
-            >
-              <Sparkles size={12} />
-              Competition Hub
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-              Submission Karya
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Kelola dan pantau seluruh karya peserta yang masuk
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Karya Peserta"
+        description="Kelola dan pantau seluruh karya peserta yang masuk"
+      />
 
       {/* FILTER */}
 
@@ -136,7 +106,7 @@ export default function SubmissionsPage() {
           <div className="flex flex-1 flex-col gap-3 sm:flex-row">
             {/* Filter festival */}
             <label className="flex-1">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Festival
               </span>
 
@@ -167,7 +137,7 @@ export default function SubmissionsPage() {
 
             {/* Filter event/lomba */}
             <label className="flex-1">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Event / Lomba
               </span>
 
@@ -230,8 +200,8 @@ export default function SubmissionsPage() {
 
                   transition-all
 
-                  hover:shadow-md
-                  hover:-translate-y-0.5
+                 
+                 
                 "
             >
               <div className="flex items-center justify-between gap-4">
@@ -275,7 +245,7 @@ export default function SubmissionsPage() {
 
                 <div className="flex items-center gap-3">
                   <div className="hidden sm:block text-right">
-                    <p className="text-xs text-slate-400">Event</p>
+                    <p className="text-xs text-slate-500">Event</p>
 
                     <p className="text-sm font-medium text-slate-700">
                       {submission?.registration?.event?.nama}
@@ -314,7 +284,7 @@ export default function SubmissionsPage() {
                         hover:from-[#2a7d4b]
                         hover:to-[#2a7d4bcc]
 
-                        hover:shadow-md
+                       
 
                         active:scale-[0.98]
                       "

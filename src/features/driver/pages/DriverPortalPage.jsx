@@ -16,7 +16,6 @@ import {
   RefreshCw,
   ScanLine,
   Search,
-  Sparkles,
   Ticket,
   Truck,
   UserCheck,
@@ -37,7 +36,7 @@ const arahLabel = (arah) =>
   arah === "pulang" ? "Pulang (Hari akhir)" : "Jemput (Hari pertama)";
 
 const TABS = [
-  { id: "ringkasan", label: "Ringkasan", icon: Sparkles },
+  { id: "ringkasan", label: "Ringkasan", icon: CalendarDays },
   { id: "pindai", label: "Pindai QR", icon: ScanLine },
   { id: "tiket", label: "Tiket Dadakan", icon: Ticket },
   { id: "manifest", label: "Manifest", icon: Users },
@@ -489,7 +488,7 @@ export default function DriverPortalPage() {
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-16 wrap-anywhere">
         {/* HERO */}
         <div
-          className="relative overflow-hidden rounded-[32px] border p-6 sm:p-8 md:p-10"
+          className="relative overflow-hidden rounded-2xl border p-6 sm:p-8 md:p-10"
           style={{
             background: "linear-gradient(135deg,#ffffff,#eef7f0)",
             borderColor: "rgba(37,106,74,.08)",
@@ -506,7 +505,7 @@ export default function DriverPortalPage() {
 
           <div className="relative z-10">
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 sm:text-sm">
-              <Sparkles size={15} /> {slots.length} jadwal tugas
+              <CalendarDays size={15} aria-hidden="true" /> {slots.length} jadwal tugas
             </span>
 
             <h1 className="mt-4 text-3xl font-black leading-tight text-emerald-800 sm:text-4xl md:text-5xl">
@@ -548,7 +547,7 @@ export default function DriverPortalPage() {
         {manifestGagal && (
           <div
             role="alert"
-            className="flex flex-wrap items-start justify-between gap-3 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800"
+            className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800"
           >
             <div className="min-w-0">
               <p className="font-bold">Manifest gagal dimuat.</p>
@@ -568,11 +567,11 @@ export default function DriverPortalPage() {
         )}
 
         {isLoading ? (
-          <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-center text-sm text-slate-500">
             Memuat jadwal tugas…
           </div>
         ) : slots.length === 0 ? (
-          <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
             <p className="font-bold">Belum ada jadwal yang ditugaskan.</p>
             <p className="mt-1">
               Hubungi Admin Utama event untuk penugasan titik &amp; gelombang.
@@ -663,7 +662,7 @@ export default function DriverPortalPage() {
 
             {tab === "ringkasan" && (
               <div className="space-y-4">
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="text-lg font-extrabold text-slate-900">
@@ -712,7 +711,7 @@ export default function DriverPortalPage() {
                     <button
                       type="button"
                       onClick={() => setTab("pindai")}
-                      className="group flex items-center gap-3 rounded-2xl bg-emerald-600 p-4 text-left text-white shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:bg-emerald-700"
+                      className="group flex items-center gap-3 rounded-2xl bg-emerald-600 p-4 text-left text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700"
                     >
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
                         <ScanLine size={20} />
@@ -728,7 +727,7 @@ export default function DriverPortalPage() {
                     <button
                       type="button"
                       onClick={() => setTab("manifest")}
-                      className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-emerald-300"
+                      className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300"
                     >
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                         <Users size={20} />
@@ -745,7 +744,7 @@ export default function DriverPortalPage() {
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <h2 className="text-lg font-extrabold text-slate-900">
                     Jadwal tugas Anda
                   </h2>
@@ -810,7 +809,7 @@ export default function DriverPortalPage() {
 
             {tab === "pindai" && (
               <div className="space-y-4">
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="text-lg font-extrabold text-slate-900">
@@ -934,7 +933,7 @@ export default function DriverPortalPage() {
                   )}
                 </div>
 
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <h2 className="text-sm font-extrabold uppercase tracking-[0.14em] text-slate-500">
                     Pindai terakhir
                   </h2>
@@ -965,7 +964,7 @@ export default function DriverPortalPage() {
             )}
 
             {tab === "manifest" && (
-              <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-5">
                   <div>
                     <h2 className="text-lg font-extrabold text-slate-900">
@@ -998,9 +997,9 @@ export default function DriverPortalPage() {
                   <div className="relative">
                     <Search
                       size={16}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                     />
-                    <input
+                    <input aria-label="Cari nama, NIAM, atau nomor tagihan"
                       value={cari}
                       onChange={(e) => setCari(e.target.value)}
                       placeholder="Cari nama, NIAM, atau nomor tagihan"
@@ -1128,7 +1127,7 @@ export default function DriverPortalPage() {
             )}
 
             {tab === "angkut" && (
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-lg font-extrabold text-slate-900">
@@ -1264,7 +1263,7 @@ export default function DriverPortalPage() {
 
             {tab === "tiket" && (
               <div className="space-y-4">
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <div className="flex items-start gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                       <Ticket size={18} />
@@ -1294,7 +1293,7 @@ export default function DriverPortalPage() {
                           onChange={(e) => setEventTiketId(e.target.value)}
                           className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                         >
-                          <option value="">— Pilih event —</option>
+                          <option value="">Pilih event</option>
                           {eventsTiket.map((ev) => (
                             <option key={ev.id} value={ev.id}>
                               {ev.nama}
@@ -1310,7 +1309,7 @@ export default function DriverPortalPage() {
                           onChange={(e) => setAddonTiketId(e.target.value)}
                           className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                         >
-                          <option value="">— Pilih layanan —</option>
+                          <option value="">Pilih layanan</option>
                           {addonsTiket.map((a) => (
                             <option key={a.id} value={a.id}>
                               {a.nama} · Rp{Number(a.harga || 0).toLocaleString("id-ID")}
@@ -1336,7 +1335,7 @@ export default function DriverPortalPage() {
                               }
                               className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                             >
-                              <option value="">— Pilih jadwal —</option>
+                              <option value="">Pilih jadwal</option>
                               {(slotTersedia[arah] || []).map((s) => (
                                 <option key={s.id} value={s.id} disabled={s.penuh}>
                                   {s.tanggal} · {s.jam} WIB ·{" "}
@@ -1365,17 +1364,17 @@ export default function DriverPortalPage() {
                           Belum punya akun MPJ Fest? (rombongan liar / ROMLI)
                         </p>
                         <p className="mt-0.5 text-[11px] text-slate-500">
-                          Isi nama di bawah — akun dadakan dibuat otomatis beserta email dan sandi.
+                          Isi nama di bawah, akun dadakan dibuat otomatis beserta email dan sandi.
                         </p>
                         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                          <input
+                          <input aria-label="Nama peserta"
                             value={namaTiket}
                             onChange={(e) => setNamaTiket(e.target.value)}
                             placeholder="Nama peserta"
                             autoComplete="off"
                             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                           />
-                          <input
+                          <input aria-label="Email (opsional, kosong = otomatis)"
                             value={emailTiket}
                             onChange={(e) => setEmailTiket(e.target.value)}
                             placeholder="Email (opsional, kosong = otomatis)"
@@ -1429,7 +1428,7 @@ export default function DriverPortalPage() {
                           )}
                           <p className="mt-1 text-xs">
                             {hasilTiket.lunas
-                              ? "Tiket transport sudah lunas — siap dipindai di manifest."
+                              ? "Tiket transport sudah lunas, siap dipindai di manifest."
                               : "Minta peserta login ke akun MPJ Fest → menu Pembayaran untuk membayar tagihan ini, lalu pindai tiketnya setelah lunas."}
                           </p>
                           {hasilTiket.akun_dadakan && (
@@ -1460,7 +1459,7 @@ export default function DriverPortalPage() {
                   )}
                 </div>
 
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-lg font-extrabold text-slate-900">
                       Daftar tiket dadakan

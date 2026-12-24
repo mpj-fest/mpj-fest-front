@@ -9,7 +9,6 @@ import {
   MapPin,
   CalendarDays,
   Users,
-  Sparkles,
   FileText,
 } from "lucide-react";
 
@@ -17,6 +16,7 @@ import { useContests } from "../hooks/useContests";
 import { usePublicFestivals } from "@/features/payments/hooks/usePublicFestivals";
 import { Skeleton, SkeletonTable } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function ContestsPage() {
   const { data: festivalData } = usePublicFestivals();
@@ -37,8 +37,8 @@ export default function ContestsPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-32 w-full rounded-3xl" />
-        <SkeletonTable rows={4} cols={3} className="rounded-3xl bg-white/70 p-6 shadow-sm" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <SkeletonTable rows={4} cols={3} className="rounded-2xl bg-white/70 p-4 sm:p-6 shadow-sm" />
       </div>
     );
   }
@@ -46,29 +46,18 @@ export default function ContestsPage() {
   const contests = data?.data || [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Manajemen Karya Lomba
-          </span>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Peserta &amp; Karya Lomba
-          </h1>
-          <p className="mt-2 text-slate-500">
-            Pantau daftar peserta setiap cabang lomba beserta karya yang telah dikirimkan dan penilaian juri.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Peserta & Karya Lomba"
+        description="Pantau daftar peserta setiap cabang lomba beserta karya yang telah dikirimkan dan penilaian juri."
+      />
 
       {/* Filter Festival */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap gap-3 justify-between items-center">
           <span className="text-sm font-medium text-slate-600">Filter Festival</span>
-          <select
+          <select aria-label="Saring menurut festival"
             value={selectedFestival ?? ""}
             onChange={(e) => setSelectedFestival(e.target.value)}
             className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-emerald-500 bg-white"
@@ -104,7 +93,7 @@ export default function ContestsPage() {
               <Link
                 key={ev.id}
                 to={`${ev.id}?festival_id=${selectedFestival}`}
-                className="group block rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="group block rounded-2xl border border-slate-200 bg-white p-5 transition-all"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1.5">
@@ -134,13 +123,13 @@ export default function ContestsPage() {
                   <div className="rounded-xl bg-slate-50 px-3 py-2">
                     <span className="text-slate-500">Peserta</span>
                     <p className="font-semibold text-slate-900 mt-0.5 flex items-center gap-1">
-                      <Users size={13} className="text-slate-400" /> {totalPeserta}
+                      <Users size={13} className="text-slate-500" /> {totalPeserta}
                     </p>
                   </div>
                   <div className="rounded-xl bg-slate-50 px-3 py-2">
                     <span className="text-slate-500">Karya Masuk</span>
                     <p className="font-semibold text-slate-900 mt-0.5 flex items-center gap-1">
-                      <Upload size={13} className="text-slate-400" /> {totalKarya}
+                      <Upload size={13} className="text-slate-500" /> {totalKarya}
                     </p>
                   </div>
                 </div>

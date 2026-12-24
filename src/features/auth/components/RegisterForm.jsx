@@ -97,7 +97,7 @@ export default function RegisterForm() {
           Asal Pondok (opsional)
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Ketik minimal 3 huruf nama pondokmu, lalu pilih dari daftar — alamat
+          Ketik minimal 3 huruf nama pondokmu, lalu pilih dari daftar, alamat
           & wilayah terisi otomatis.
         </p>
 

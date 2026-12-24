@@ -72,7 +72,7 @@ export default function VotingTeaserSection() {
 
                   <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white/90">
                     <Sparkles size={12} />
-                    Voting dibuka — beri suara
+                    Voting dibuka, beri suara
                   </span>
                 </Link>
               ))}

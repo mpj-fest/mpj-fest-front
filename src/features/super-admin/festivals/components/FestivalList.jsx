@@ -21,7 +21,7 @@ export default function FestivalList({
 
   if (festivals.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
         <h3 className="text-lg font-semibold text-slate-900">
           Belum ada festival
         </h3>
@@ -54,8 +54,8 @@ export default function FestivalList({
             bg-white
             p-5
             transition-all
-            hover:-translate-y-0.5
-            hover:shadow-md
+           
+           
           "
         >
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -129,10 +129,10 @@ export default function FestivalList({
 
             <div className="flex items-center gap-2">
 
-              <Link
+              <Link aria-label={`Ubah ${festival.nama}`}
                 to={`/super-admin/festivals/${festival.id}/edit`}
                 className="
-                  p-2.5
+                  grid h-11 w-11 place-items-center
                   rounded-xl
                   border
                   border-slate-200
@@ -145,10 +145,10 @@ export default function FestivalList({
                 <Pencil size={18} />
               </Link>
 
-              <button
+              <button type="button" aria-label={`Hapus ${festival.nama}`}
                 onClick={() => onDelete(festival.id)}
                 className="
-                  p-2.5
+                  grid h-11 w-11 place-items-center
                   rounded-xl
                   border
                   border-red-100

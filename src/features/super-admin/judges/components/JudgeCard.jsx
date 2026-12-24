@@ -23,14 +23,14 @@ export default function JudgeCard({
     <div
       className="
         group
-        rounded-3xl
+        rounded-2xl
         border
         border-slate-200
         bg-white
         p-6
         transition-all
         duration-300
-        hover:-translate-y-1
+       
       "
     >
       {/* Header */}
@@ -96,7 +96,7 @@ export default function JudgeCard({
       >
         <Mail
           size={16}
-          className="text-slate-400"
+          className="text-slate-500"
         />
 
         <span>
@@ -135,7 +135,7 @@ export default function JudgeCard({
               text-slate-600
             "
           >
-            Assigned Events
+            Event ditugaskan
           </span>
         </div>
 
@@ -199,7 +199,7 @@ export default function JudgeCard({
           "
         >
           <span>
-            Assign Event
+            Tugaskan event
           </span>
 
           <ChevronRight size={18} />
@@ -225,7 +225,7 @@ export default function JudgeCard({
             "
           >
             <Pencil size={16} />
-            Edit
+            Ubah
           </Link>
 
           <button
@@ -251,7 +251,7 @@ export default function JudgeCard({
             "
           >
             <Trash2 size={16} />
-            Delete
+            Hapus
           </button>
         </div>
       </div>

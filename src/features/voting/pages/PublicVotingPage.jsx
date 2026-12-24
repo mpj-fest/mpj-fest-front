@@ -206,7 +206,7 @@ export default function PublicVotingPage() {
   const detailKarya = sortedSubmissions.find((item) => item.id === detailId);
 
   if (loading) {
-    return <LoadingState label="Memuat karya…" />;
+    return <LoadingState bentuk="kartu" label="Memuat karya…" />;
   }
 
   if (error) {
@@ -341,7 +341,7 @@ export default function PublicVotingPage() {
                   <div>
                     <p className="font-extrabold text-green-900">Akun terverifikasi</p>
                     <p className="text-sm text-slate-600">
-                      Kamu sudah masuk — pilih karya favoritmu.
+                      Kamu sudah masuk, pilih karya favoritmu.
                     </p>
                   </div>
                 </div>
@@ -363,7 +363,7 @@ export default function PublicVotingPage() {
                   <div>
                     <p className="font-extrabold text-green-900">Masuk untuk memberi suara</p>
                     <p className="text-sm text-slate-600">
-                      Gunakan akun Google — cepat, tanpa isi formulir.
+                      Gunakan akun Google, cepat, tanpa isi formulir.
                     </p>
                   </div>
                 </div>
@@ -392,13 +392,13 @@ export default function PublicVotingPage() {
           {!isOpen && (
             <p className="mt-4 flex items-start gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-800">
               <Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              {voting_status === "upcoming" ? "Voting belum dibuka" : "Voting sudah ditutup"} — kamu tetap bisa melihat karya.
+              {voting_status === "upcoming" ? "Voting belum dibuka" : "Voting sudah ditutup"}, kamu tetap bisa melihat karya.
             </p>
           )}
 
           {pendingQris && (
             <button type="button" onClick={() => bukaTopUp(pendingQris.submission_id, harga_vote)} className="mt-4 min-h-11 rounded-xl bg-amber-100 px-4 text-sm font-bold text-amber-900">
-              Pembayaran QRIS menunggu konfirmasi — lihat kembali QRIS dan cek status
+              Pembayaran QRIS menunggu konfirmasi: lihat kembali QRIS dan cek status
             </button>
           )}
 

@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
-  Sparkles,
   Save,
   Link,
   Calendar,
@@ -31,6 +30,7 @@ import { useVoteVoters } from "../hooks/useVoteVoters";
 import { publishVoting } from "../api/votingService";
 import { publicationState } from "../publicationState";
 import { keIso, keWib } from "@/utils/waktuWib";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function VotingSetupPage() {
   const { eventId } = useParams();
@@ -90,7 +90,7 @@ export default function VotingSetupPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      toast.error("Gagal menyalin — salin manual ya.");
+      toast.error("Gagal menyalin, salin manual ya.");
     }
   };
 
@@ -178,26 +178,13 @@ export default function VotingSetupPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Sparkles size={12} />
-            Voting Configuration
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-            Pengaturan Voting
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Atur periode voting dan jumlah suara yang dapat diberikan peserta.
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-2">
+      <PageHeader
+        title="Pengaturan Voting"
+        description="Atur periode voting dan jumlah suara yang dapat diberikan peserta."
+      >
+<div className="mt-4 flex flex-wrap gap-2">
             {publicVotingUrl && publication.published && (
               <a
                 href={publicVotingUrl}
@@ -229,23 +216,22 @@ export default function VotingSetupPage() {
               </a>
             )}
           </div>
-        </div>
-      </div>
+      </PageHeader>
 
       {/* Main Card */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-slate-200 bg-white p-6"
+        className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
       >
         <div className="space-y-5">
           {/* Waktu Buka */}
           <div>
-            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
+            <label htmlFor="voting-setup-waktu-buka" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
               <Calendar size={16} />
               Waktu Buka
             </label>
 
-            <input
+            <input id="voting-setup-waktu-buka"
               type="datetime-local"
               value={form.waktu_buka}
               onChange={(e) =>
@@ -269,12 +255,12 @@ export default function VotingSetupPage() {
 
           {/* Waktu Tutup */}
           <div>
-            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
+            <label htmlFor="voting-setup-waktu-tutup" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
               <Calendar size={16} />
               Waktu Tutup
             </label>
 
-            <input
+            <input id="voting-setup-waktu-tutup"
               type="datetime-local"
               value={form.waktu_tutup}
               onChange={(e) =>
@@ -298,12 +284,12 @@ export default function VotingSetupPage() {
 
           {/* Batas Voting */}
           <div>
-            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
+            <label htmlFor="voting-setup-batas-voting" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
               <Vote size={16} />
               Batas Voting
             </label>
 
-            <input
+            <input id="voting-setup-batas-voting"
               type="number"
               min="1"
               value={form.batas_voting}
@@ -338,7 +324,7 @@ export default function VotingSetupPage() {
               </span>
             </div>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Jatah gratis ini berlaku per akun Google untuk lomba ini saja;
               lomba lain memiliki jatah masing-masing. Vote ke-
               {Number(form.batas_voting) + 1} dan seterusnya berbayar (jika
@@ -348,16 +334,16 @@ export default function VotingSetupPage() {
 
           {/* Harga Vote Tambahan */}
           <div>
-            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
+            <label htmlFor="voting-setup-harga-vote" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
               <CreditCard size={16} />
               Harga Vote Tambahan (Rp)
             </label>
 
-            <input
+            <input id="voting-setup-harga-vote"
               type="number"
               min="0"
               step="500"
-              placeholder="cth: 5000 — kosongkan untuk menonaktifkan vote berbayar"
+              placeholder="cth: 5000, kosongkan untuk menonaktifkan vote berbayar"
               value={form.harga_vote}
               onChange={(e) =>
                 setForm({
@@ -377,7 +363,7 @@ export default function VotingSetupPage() {
               "
             />
 
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-slate-500">
               Vote tambahan dibayar melalui QRIS online dan dikonfirmasi otomatis
               setelah pembayaran berhasil.
             </p>
@@ -400,7 +386,7 @@ export default function VotingSetupPage() {
 
                 <p className="mt-1 text-xs text-slate-500">
                   Saat mati, jumlah suara dan papan peringkat disembunyikan dari
-                  halaman publik — voter tetap bisa memberi suara. Nyalakan
+                  halaman publik, voter tetap bisa memberi suara. Nyalakan
                   hanya setelah voting ditutup dan pemenang siap diumumkan.
                 </p>
               </div>
@@ -408,6 +394,7 @@ export default function VotingSetupPage() {
               <button
                 type="button"
                 role="switch"
+                aria-label="Tampilkan hasil dan peringkat"
                 aria-checked={form.tampil_hasil}
                 onClick={() =>
                   setForm({ ...form, tampil_hasil: !form.tampil_hasil })
@@ -444,7 +431,7 @@ export default function VotingSetupPage() {
                 font-semibold
                 text-white
                 transition-all
-                hover:shadow-md
+               
                 hover:from-[#2a7d4b]
                 hover:to-[#2a7d4bcc]
               "
@@ -457,7 +444,7 @@ export default function VotingSetupPage() {
         </div>
       </form>
 
-      <section className={`rounded-3xl border p-6 ${publication.published ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
+      <section className={`rounded-2xl border p-6 ${publication.published ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900">Publikasi Voting</h2>
@@ -483,7 +470,7 @@ export default function VotingSetupPage() {
 
       {/* Public Link — dibangun dari domain yang sedang dibuka agar tidak pernah localhost */}
       {publicVotingUrl && publication.published && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-2 text-emerald-600 font-semibold">
             <Link size={18} />
             Public Voting Link
@@ -509,7 +496,7 @@ export default function VotingSetupPage() {
             </button>
           </div>
 
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-slate-500">
             Bagikan tautan ini ke peserta. Halaman voting bisa dibuka tanpa
             login; login Google hanya diperlukan saat memberi suara.
           </p>
@@ -517,7 +504,7 @@ export default function VotingSetupPage() {
       )}
 
       {/* Data Peserta Vote */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="mb-1 flex items-center gap-2 font-semibold text-emerald-700">
           <Users size={18} />
           Data Peserta Vote
@@ -554,9 +541,9 @@ export default function VotingSetupPage() {
         <div className="relative mt-4">
           <Search
             size={16}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
           />
-          <input
+          <input aria-label="Cari nama atau email peserta"
             type="search"
             value={cariPeserta}
             onChange={(e) => setCariPeserta(e.target.value)}
@@ -566,7 +553,7 @@ export default function VotingSetupPage() {
         </div>
 
         {votersLoading ? (
-          <p className="mt-6 text-sm text-slate-400">Memuat data peserta…</p>
+          <p className="mt-6 text-sm text-slate-500">Memuat data peserta…</p>
         ) : pesertaTampil.length === 0 ? (
           <p className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
             {pesertaVote.length === 0
@@ -601,7 +588,7 @@ export default function VotingSetupPage() {
                     </td>
 
                     <td className="py-3 pr-3 text-slate-600">
-                      {p.email || "—"}
+                      {p.email || "-"}
                     </td>
 
                     <td className="py-3 pr-3 font-black text-emerald-700">
@@ -611,7 +598,7 @@ export default function VotingSetupPage() {
                     <td className="py-3 text-slate-600">
                       {(p.karya || [])
                         .map((k) => k.judul_karya || `Karya #${k.id}`)
-                        .join(", ") || "—"}
+                        .join(", ") || "-"}
                     </td>
                   </tr>
                 ))}
@@ -623,7 +610,7 @@ export default function VotingSetupPage() {
 
       {/* Reset suara — khusus Super Admin */}
       {isSuperAdmin && (
-        <div id="reset-suara" className="scroll-mt-24 rounded-3xl border border-rose-200 bg-white p-6">
+        <div id="reset-suara" className="scroll-mt-24 rounded-2xl border border-rose-200 bg-white p-4 sm:p-6">
           <div className="mb-1 flex items-center gap-2 font-semibold text-rose-600">
             <RotateCcw size={18} />
             Reset Suara
@@ -635,7 +622,7 @@ export default function VotingSetupPage() {
           </p>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <input
+            <input aria-label="email voter (opsional)"
               type="email"
               value={resetEmail}
               onChange={(e) => setResetEmail(e.target.value)}

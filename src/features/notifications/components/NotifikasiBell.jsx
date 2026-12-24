@@ -9,18 +9,18 @@ const pesan = (n) => {
   const isi = n.isi || {};
   if (n.tipe === "lunas")
     return `Pembayaran lunas untuk ${isi.event || "kegiatan"}${
-      isi.peserta ? ` — ${isi.peserta}` : ""
+      isi.peserta ? `: ${isi.peserta}` : ""
     }${isi.verifikator ? ` · diverifikasi ${isi.verifikator}` : ""}`;
   if (n.tipe === "menunggu_konfirmasi")
-    return `Bukti pembayaran menunggu konfirmasi — ${isi.lembaga || isi.peserta || "peserta"} (${
+    return `Bukti pembayaran menunggu konfirmasi: ${isi.lembaga || isi.peserta || "peserta"} (${
       isi.event || "kegiatan"
     })`;
   if (n.tipe === "pendaftaran_baru")
     return `Pendaftaran baru ${isi.lembaga || isi.peserta || ""} pada ${
       isi.event || "kegiatan"
-    } — menunggu pembayaran`;
+    }, menunggu pembayaran`;
   if (n.tipe === "bukti_ditolak")
-    return `Bukti pembayaran ditolak${isi.verifikator ? ` oleh ${isi.verifikator}` : ""} — silakan unggah ulang`;
+    return `Bukti pembayaran ditolak${isi.verifikator ? ` oleh ${isi.verifikator}` : ""}, silakan unggah ulang`;
   return isi.judul || "Notifikasi";
 };
 
@@ -122,7 +122,7 @@ export default function NotifikasiBell() {
                     <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
                       {pesan(n)}
                     </span>
-                    <span className="mt-1 block text-[10px] text-slate-400">
+                    <span className="mt-1 block text-[10px] text-slate-500">
                       {waktu(n.waktu)}
                     </span>
                   </span>

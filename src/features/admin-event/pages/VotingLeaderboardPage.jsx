@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { BarChart3, Trophy } from "lucide-react";
 import { useLeaderboard } from "../hooks/useLeaderboard";
 import LoadingState from "@/components/shared/LoadingState";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function VotingLeaderboardPage() {
   const { eventId } = useParams();
@@ -11,7 +12,7 @@ export default function VotingLeaderboardPage() {
   const { data, isLoading } = useLeaderboard(eventId, sort);
 
   if (isLoading) {
-    return <LoadingState label="Memuat data…" />;
+    return <LoadingState bentuk="tabel" label="Memuat data…" />;
   }
 
   const submissions = Array.isArray(data?.data?.submissions)
@@ -19,39 +20,24 @@ export default function VotingLeaderboardPage() {
     : [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <Trophy size={12} />
-              Voting Leaderboard
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-              Leaderboard Voting
-            </h1>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Ranking peserta berdasarkan jumlah vote
-            </p>
-          </div>
-
-          <Link
+      <PageHeader
+        title="Leaderboard Voting"
+        description="Ranking peserta berdasarkan jumlah vote"
+        actions={<>
+<Link
             to={`/admin-event/events/${eventId}/voting-detail`}
             className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
           >
             <BarChart3 size={16} />
             Detail voting
           </Link>
-        </div>
-      </div>
+        </>}
+      />
 
       {/* Table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-6 py-4">
           <h2 className="font-semibold text-slate-900">Leaderboard</h2>
           <p className="text-sm text-slate-500 mt-1">
@@ -60,7 +46,7 @@ export default function VotingLeaderboardPage() {
         </div>
 
         {submissions.length === 0 ? (
-          <div className="p-16 text-center">
+          <div className="px-4 py-12 text-center">
             <Trophy size={40} className="mx-auto text-slate-300" />
             <h3 className="mt-4 font-semibold text-slate-900">
               Belum ada data voting

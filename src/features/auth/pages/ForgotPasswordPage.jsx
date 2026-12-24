@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
           <>
             <p className="mt-2 text-center text-sm leading-relaxed text-slate-500">
               Masukkan email, NIP, atau NIAM yang Anda pakai untuk masuk. Panitia akan
-              menyetel sandi baru — aplikasi ini belum mengirim email otomatis.
+              menyetel sandi baru, aplikasi ini belum mengirim email otomatis.
             </p>
 
             <form onSubmit={kirim} className="mt-6 space-y-4">
@@ -94,10 +94,10 @@ export default function ForgotPasswordPage() {
               )}
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label htmlFor="forgot-password-identifier" className="mb-2 block text-sm font-medium text-slate-700">
                   Email, NIP, atau NIAM
                 </label>
-                <input
+                <input id="forgot-password-identifier"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="nama@email.com / 2601008"
@@ -106,10 +106,10 @@ export default function ForgotPasswordPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label htmlFor="forgot-password-catatan" className="mb-2 block text-sm font-medium text-slate-700">
                   Keterangan
                 </label>
-                <textarea
+                <textarea id="forgot-password-catatan"
                   value={catatan}
                   onChange={(e) => setCatatan(e.target.value)}
                   rows={3}

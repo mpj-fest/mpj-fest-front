@@ -76,7 +76,7 @@ export default function TransportPage() {
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Pilih tanggal, titik jemput, gelombang, dan jam WIB. Tidak perlu
-            daftar atau bayar ulang — tiket QR per arah terbit otomatis.
+            daftar atau bayar ulang, tiket QR per arah terbit otomatis.
           </p>
         </div>
       </div>
@@ -84,7 +84,7 @@ export default function TransportPage() {
       {isLoading ? (
         <p className="text-sm text-slate-500">Memuat jadwal transportasi…</p>
       ) : registrations.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-sm text-slate-600">
           Belum ada add-on transportasi di pendaftaran Anda.
         </div>
       ) : (
@@ -147,7 +147,7 @@ export default function TransportPage() {
                             key={`${tiket.arah}-${tiket.kode}`}
                             className="flex flex-wrap items-center gap-2 text-xs text-slate-600"
                           >
-                            <Ticket size={14} className="text-slate-400" />
+                            <Ticket size={14} className="text-slate-500" />
                             <span className="font-semibold text-slate-800">
                               {labelArah(tiket.arah)}
                             </span>
@@ -197,7 +197,7 @@ export default function TransportPage() {
                                 }
                                 className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm disabled:bg-slate-100"
                               >
-                                <option value="">— pilih jadwal —</option>
+                                <option value="">Pilih jadwal</option>
 
                                 {opsi.map((slot) => (
                                   <option

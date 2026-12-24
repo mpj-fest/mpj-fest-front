@@ -1,3 +1,4 @@
+import PageHeader from "@/components/shared/PageHeader";
 import {
   useEffect,
   useState,
@@ -11,10 +12,10 @@ import {
 import {
   CalendarDays,
   CheckCircle2,
-  ArrowLeft,
-  Sparkles,
+  ArrowLeft
 } from "lucide-react";
 
+import { toast } from "sonner";
 import { useJudge } from "../hooks/useJudge";
 import { useEvents } from "../hooks/useEvents";
 import { useAssignJudgeEvents } from "../hooks/useAssignJudgeEvents";
@@ -90,46 +91,36 @@ export default function AssignJudgePage() {
           }
         );
 
+        toast.success("Penugasan juri disimpan");
+
         navigate(
           "/super-admin/judges"
         );
       } catch (
         error
       ) {
-        console.error(
-          error
+        toast.error(
+          error.response?.data?.message ||
+            "Gagal menyimpan penugasan juri. Coba lagi."
         );
       }
     };
 
   if (!judge) {
-    return <LoadingState label="Memuat data juri…" />;
+    return <LoadingState bentuk="form" label="Memuat data juri…" />;
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
-      {/* HEADER */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="flex items-start justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700 ring-1 ring-purple-200">
-              <Sparkles size={12} />
-              Assign Event
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold text-slate-900">
-              {judge.nama}
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Pilih event yang dapat dinilai oleh juri ini
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+    <PageHeader
+      title={judge.nama}
+      description="Pilih event yang dapat dinilai oleh juri ini."
+      backTo="/super-admin/judges"
+      backLabel="Daftar juri"
+    />
 
       {/* EVENTS */}
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {events.map(
           (event) => {
             const selected =
@@ -138,7 +129,7 @@ export default function AssignJudgePage() {
               );
 
             return (
-              <button
+              <button aria-pressed={selected}
                 key={
                   event.id
                 }
@@ -149,12 +140,12 @@ export default function AssignJudgePage() {
                   )
                 }
                 className={`
-                  group relative rounded-3xl border p-5 text-left
+                  group relative min-w-0 rounded-2xl border p-5 text-left
                   transition-all duration-300
                   ${
                     selected
-                      ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200 hover:-translate-y-1"
-                      : "border-slate-200 bg-white hover:-translate-y-1"
+                      ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200"
+                      : "border-slate-200 bg-white"
                   }
                 `}
               >
@@ -185,7 +176,7 @@ export default function AssignJudgePage() {
                 </p>
 
                 {selected && (
-                  <div className="absolute inset-0 rounded-3xl ring-1 ring-emerald-200 pointer-events-none" />
+                  <div className="absolute inset-0 rounded-2xl ring-1 ring-emerald-200 pointer-events-none" />
                 )}
               </button>
             );
@@ -213,7 +204,7 @@ export default function AssignJudgePage() {
           disabled={
             assignMutation.isPending
           }
-          className="rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-3 font-semibold text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-60"
+          className="rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#2a7d4bcc] px-8 py-3 font-semibold text-white shadow-lg transition-all disabled:opacity-60"
         >
           {assignMutation.isPending
             ? "Menyimpan..."

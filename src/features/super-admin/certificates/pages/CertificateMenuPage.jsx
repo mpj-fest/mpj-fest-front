@@ -1,5 +1,6 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Medal, Users, UserCog, Award } from "lucide-react";
+import PageHeader from "@/components/shared/PageHeader";
 
 const JENIS_MENU = [
   {
@@ -31,29 +32,13 @@ export default function CertificateMenuPage() {
   const eventName = location.state?.eventName || `Event #${eventId}`;
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <Link
-            to="/super-admin/events"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-green-700"
-          >
-            <ArrowLeft size={16} />
-            Kembali ke Event
-          </Link>
-
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-            Pengaturan Sertifikat
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Pilih jenis sertifikat yang ingin diatur untuk{" "}
-            <b className="text-slate-700">{eventName}</b>.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        backTo="/super-admin/events"
+        backLabel="Kembali ke Event"
+        title="Pengaturan Sertifikat"
+        description={<>Pilih jenis sertifikat yang ingin diatur untuk{" "} <b className="text-slate-700">{eventName}</b>.</>}
+      />
 
       <div className="grid gap-5 md:grid-cols-3">
         {JENIS_MENU.map((item) => {
@@ -63,7 +48,7 @@ export default function CertificateMenuPage() {
             <Link
               key={item.jenis}
               to={`/super-admin/events/${eventId}/certificates/${item.jenis}`}
-              className="group relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-green-300 hover:shadow-xl"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-6 transition-all duration-300 hover:border-green-300"
             >
               <div className="flex items-start justify-between">
                 <div

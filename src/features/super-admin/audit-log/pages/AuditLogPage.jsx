@@ -74,13 +74,13 @@ export default function AuditLogPage() {
       </div>
 
       {/* Filter */}
-      <form onSubmit={terapkan} className="rounded-3xl border border-slate-200 bg-white p-5">
+      <form onSubmit={terapkan} className="rounded-2xl border border-slate-200 bg-white p-5">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <div>
-            <label className="text-xs font-semibold text-slate-600">Kata kunci</label>
+            <label htmlFor="audit-log-q" className="text-xs font-semibold text-slate-600">Kata kunci</label>
             <div className="relative">
-              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input id="audit-log-q"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="mis. verifikasi, klaim, login"
@@ -90,8 +90,8 @@ export default function AuditLogPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-600">Jenis</label>
-            <select value={logName} onChange={(e) => { setLogName(e.target.value); setHalaman(1); }} className={kolom}>
+            <label htmlFor="audit-log-logname" className="text-xs font-semibold text-slate-600">Jenis</label>
+            <select id="audit-log-logname" value={logName} onChange={(e) => { setLogName(e.target.value); setHalaman(1); }} className={kolom}>
               <option value="">Semua</option>
               {(pilihan.log_name || []).map((n) => (
                 <option key={n} value={n}>{n}</option>
@@ -100,13 +100,13 @@ export default function AuditLogPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-600">Dari tanggal</label>
-            <input type="date" value={dari} onChange={(e) => { setDari(e.target.value); setHalaman(1); }} className={kolom} />
+            <label htmlFor="audit-log-dari" className="text-xs font-semibold text-slate-600">Dari tanggal</label>
+            <input id="audit-log-dari" type="date" value={dari} onChange={(e) => { setDari(e.target.value); setHalaman(1); }} className={kolom} />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-600">Sampai tanggal</label>
-            <input type="date" value={sampai} onChange={(e) => { setSampai(e.target.value); setHalaman(1); }} className={kolom} />
+            <label htmlFor="audit-log-sampai" className="text-xs font-semibold text-slate-600">Sampai tanggal</label>
+            <input id="audit-log-sampai" type="date" value={sampai} onChange={(e) => { setSampai(e.target.value); setHalaman(1); }} className={kolom} />
           </div>
         </div>
 
@@ -131,20 +131,20 @@ export default function AuditLogPage() {
 
       {/* Hasil */}
       {isLoading ? (
-        <LoadingState label="Memuat jejak audit…" />
+        <LoadingState bentuk="daftar" compact label="Memuat jejak audit…" />
       ) : entri.length === 0 ? (
         <ListEmpty
           title="Tidak ada catatan"
           description="Coba ubah kata kunci atau rentang tanggal."
         />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <ul className="divide-y divide-slate-100">
             {entri.map((e) => (
               <li key={e.id} className="p-4 hover:bg-slate-50/60">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-800">{e.description}</p>
-                  <span className="text-xs text-slate-400">{e.waktu_lokal}</span>
+                  <span className="text-xs text-slate-500">{e.waktu_lokal}</span>
                 </div>
 
                 <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">

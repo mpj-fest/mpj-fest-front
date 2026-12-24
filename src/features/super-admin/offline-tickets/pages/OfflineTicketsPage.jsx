@@ -88,7 +88,7 @@ export default function OfflineTicketsPage() {
           Pembeli Tiket Offline
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Catatan nama pembeli tiket di lokasi (tanpa akun MPJ Fest) — hanya mendata nama agar tercatat.
+          Catatan nama pembeli tiket di lokasi (tanpa akun MPJ Fest), hanya mendata nama agar tercatat.
         </p>
       </div>
 
@@ -104,7 +104,7 @@ export default function OfflineTicketsPage() {
               onChange={(e) => setForm({ ...form, event_id: e.target.value })}
               className={`mt-1 ${KELAS}`}
             >
-              <option value="">— Pilih event —</option>
+              <option value="">Pilih event</option>
               {events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
                   {ev.nama}
@@ -187,7 +187,7 @@ export default function OfflineTicketsPage() {
             Daftar nama ({rows.length} catatan · {total} tiket)
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <select aria-label="Pilih event"
               value={eventId}
               onChange={(e) => setEventId(e.target.value)}
               className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs"
@@ -206,15 +206,15 @@ export default function OfflineTicketsPage() {
               }}
               className="flex items-center gap-1.5"
             >
-              <input
+              <input aria-label="Cari nama"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Cari nama…"
                 className="h-10 rounded-xl border border-slate-200 px-3 text-xs"
               />
-              <button
+              <button aria-label="Cari tiket"
                 type="submit"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
               >
                 <Search size={14} />
               </button>

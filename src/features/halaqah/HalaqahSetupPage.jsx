@@ -35,9 +35,9 @@ export default function HalaqahSetupPage() {
   const updateQuestion = (id, changes) => setDraft((s) => ({ ...s, questions: s.questions.map((q) => q.id === id ? { ...q, ...changes } : q) }));
   const updateOption = (q, id, changes) => updateQuestion(q.id, { options: q.options.map((o) => o.id === id ? { ...o, ...changes } : o) });
   const move = (index, direction) => setDraft((s) => { const questions = [...s.questions]; [questions[index], questions[index + direction]] = [questions[index + direction], questions[index]]; return { ...s, questions }; });
-  if (isPending) return <LoadingState label="Memuat pengaturan Halaqah…" />;
+  if (isPending) return <LoadingState bentuk="form" label="Memuat pengaturan Halaqah…" />;
   if (error) return <div role="alert" className="p-6 text-red-700">{halaqahError(error)} <button onClick={() => refetch()} className="underline">Coba lagi</button></div>;
-  if (!settings || !draft) return <LoadingState label="Menyiapkan draf…" />;
+  if (!settings || !draft) return <LoadingState bentuk="form" label="Menyiapkan draf…" />;
   return <main className="mx-auto max-w-5xl space-y-6 pb-16">
     <header className="rounded-3xl bg-gradient-to-br from-emerald-900 to-green-700 p-7 text-white">
       <Link to={`/super-admin/events/${eventId}/edit`} className="text-sm text-emerald-100 underline">← Kembali ke event</Link>

@@ -1,234 +1,84 @@
-import {
-  Calendar,
-  Receipt,
-  ChevronRight,
-  MapPin,
-  Building2,
-  MessageCircle,
-} from "lucide-react";
 import { Link } from "react-router-dom";
+import { Calendar, MapPin, MessageCircle, QrCode } from "lucide-react";
 
-export default function RegistrationCard({
-  registration,
-}) {
-  const status =
-    registration?.status_pembayaran;
+import StatusBadge from "@/features/payments/components/StatusBadge";
 
-  const statusColor = {
-    pending:
-      "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
-    settlement:
-      "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
-    expire:
-      "bg-red-50 text-red-700 ring-1 ring-red-200",
-    cancel:
-      "bg-red-50 text-red-700 ring-1 ring-red-200",
-  };
+const waktuEvent = (iso) =>
+  iso
+    ? new Date(iso).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })
+    : "Jadwal menyusul";
 
-  const capitalizeWords = (text) =>
-    text
-      ?.split("_")
-      .map(
-        (word) =>
-          word.charAt(0).toUpperCase() +
-          word.slice(1).toLowerCase()
-      )
-      .join(" ");
+export default function RegistrationCard({ registration }) {
+  const { event } = registration;
+  const lomba = event?.jenis === "lomba";
+  const lunas = ["settlement", "success"].includes(registration.status_pembayaran);
+  const nama =
+    registration.pic?.nama || registration.peserta_nama || registration.user?.nama;
+  const peserta = [registration.institution?.nama, nama].filter(Boolean).join(" · ");
+
+  const utama =
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 text-sm font-semibold text-white transition hover:bg-green-700";
+  const kedua =
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:border-green-300 hover:text-green-700";
 
   return (
-    <div
-      className="
-        group
-        rounded-3xl
-        border border-slate-200/70
-        bg-white
-        p-6
-        transition-all
-        duration-300
-        hover:-translate-y-1
-        hover:shadow-xl
-      "
-    >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          <span
-            className={`
-              rounded-full
-              px-3
-              py-1
-              text-xs
-              font-semibold
-              ${
-                statusColor[status] ||
-                "bg-slate-100 text-slate-700"
-              }
-            `}
-          >
-            {capitalizeWords(status)}
-          </span>
-
-          <span
-            className={`
-              rounded-full
-              px-3
-              py-1
-              text-xs
-              font-semibold
-              ${
-                registration.event.jenis ===
-                "lomba"
-                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                  : "bg-green-50 text-green-700 ring-1 ring-green-200"
-              }
-            `}
-          >
-            {capitalizeWords(
-              registration.event.jenis
-            )}
-          </span>
-        </div>
-
-        <span
-          className="
-            text-xs
-            font-medium
-            uppercase
-            tracking-wider
-            text-slate-400
-          "
-        >
-          Registrasi
+    <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium text-slate-600">
+          {lomba ? "Lomba" : "Kegiatan"}
         </span>
+        <StatusBadge status={registration.status_pembayaran} />
       </div>
 
-      {/* Title */}
-      <h3
-        className="
-          mt-5
-          text-xl
-          font-bold
-          text-slate-900
-          leading-snug
-        "
-      >
-        {registration.event.nama}
-      </h3>
+      <h2 className="mt-2 text-lg font-bold leading-snug text-slate-900">{event?.nama}</h2>
+      {peserta && <p className="mt-0.5 text-sm text-slate-700">{peserta}</p>}
 
-      {/* Peserta: LEMBAGA (lomba) atau anggota (non-lomba) */}
-      {registration.institution?.nama ? (
-        <p className="mt-2 inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
-          <Building2 size={13} />
-          Peserta: {registration.institution.nama}
-          {(() => {
-            const wakil =
-              registration.pic?.nama ||
-              registration.peserta_nama ||
-              registration.user?.nama;
-
-            return wakil ? ` · Anggota: ${wakil}` : "";
-          })()}
-        </p>
-      ) : (
-        <p className="mt-2 text-xs text-slate-500">Peserta: anggota individu</p>
-      )}
-
-      {/* Info */}
-      <div
-        className="
-          mt-6
-          space-y-4
-          text-sm
-          text-slate-600
-        "
-      >
-        <div className="flex items-center gap-3">
-          <Receipt
-            size={16}
-            className="text-slate-400"
-          />
-          <span>{registration.order_id}</span>
+      <dl className="mt-3 space-y-2 text-sm text-slate-600">
+        <div className="flex items-start gap-2">
+          <dt className="mt-0.5 shrink-0">
+            <Calendar size={16} className="text-slate-500" aria-hidden="true" />
+            <span className="sr-only">Waktu</span>
+          </dt>
+          <dd>{waktuEvent(event?.waktu_mulai)}</dd>
         </div>
-
-        <div className="flex items-center gap-3">
-          <MapPin
-            size={16}
-            className="text-slate-400"
-          />
-          <span>
-            {registration.event.lokasi}
-          </span>
+        <div className="flex items-start gap-2">
+          <dt className="mt-0.5 shrink-0">
+            <MapPin size={16} className="text-slate-500" aria-hidden="true" />
+            <span className="sr-only">Lokasi</span>
+          </dt>
+          <dd className="min-w-0">{event?.lokasi || "Lokasi menyusul"}</dd>
         </div>
+      </dl>
 
-        <div className="flex items-center gap-3">
-          <Calendar
-            size={16}
-            className="text-slate-400"
-          />
-          <span>
-            {new Date(
-              registration.event.waktu_mulai
-            ).toLocaleString("id-ID", {
-              dateStyle: "long",
-              timeStyle: "short",
-            })}
-          </span>
-        </div>
-      </div>
+      <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        {lunas && !lomba && (
+          <Link to={`/participant/tickets/${registration.id}`} className={utama}>
+            <QrCode size={16} aria-hidden="true" /> Buka QR tiket
+          </Link>
+        )}
 
-      
+        {!lunas && registration.order_id && (
+          <Link to={`/participant/payments/${registration.order_id}`} className={utama}>
+            {registration.status_pembayaran === "menunggu_verifikasi"
+              ? "Lihat tagihan"
+              : "Bayar tagihan"}
+          </Link>
+        )}
 
-      {/* Tindak lanjut setelah bayar: grup WhatsApp lomba */}
-      {registration.grup_wa_url && (
-        <a
-          href={registration.grup_wa_url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-        >
-          <MessageCircle size={16} />
-          Gabung Grup WhatsApp
-        </a>
-      )}
-
-      {/* Footer */}
-      <div
-        className="
-          mt-6
-          border-t
-          border-slate-100
-          pt-4
-          flex
-          items-center
-          justify-between
-        "
-      >
-        <span
-          className="
-            text-xs
-            tracking-wider
-            text-slate-400
-          "
-        >
-          ID Registrasi : #{registration.id}
-        </span>
-
-        <Link
-to={`/participant/registrations/${registration.id}`}
-          className="
-            flex
-            items-center
-            gap-1
-            text-sm
-            font-semibold
-            text-slate-700
-            hover:text-slate-900
-          "
-        >
-          Detail
-          <ChevronRight size={16} />
+        <Link to={`/participant/registrations/${registration.id}`} className={kedua}>
+          Lihat detail
         </Link>
+
+        {registration.grup_wa_url && (
+          <a href={registration.grup_wa_url} target="_blank" rel="noreferrer" className={kedua}>
+            <MessageCircle size={16} aria-hidden="true" /> Grup WhatsApp
+          </a>
+        )}
       </div>
-    </div>
+
+      <p className="mt-3 text-xs text-slate-600 wrap-anywhere">
+        No. pesanan {registration.order_id || "-"}
+      </p>
+    </article>
   );
 }

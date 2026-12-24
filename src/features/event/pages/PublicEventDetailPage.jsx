@@ -40,7 +40,7 @@ export default function PublicEventDetailPage() {
   if (isLoading) {
     return (
       <div className="pt-32">
-        <LoadingState label="Memuat detail event…" />
+        <LoadingState bentuk="detail" label="Memuat detail event…" />
       </div>
     );
   }

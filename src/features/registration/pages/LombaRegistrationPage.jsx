@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Info,
   ShieldCheck,
-  Sparkles,
   Ticket,
   Trophy,
   UserCheck,
@@ -146,7 +145,7 @@ export default function LombaRegistrationPage() {
   };
 
   if (eventLoading || myLoading) {
-    return <LoadingState label="Memuat data lomba…" />;
+    return <LoadingState bentuk="form" label="Memuat data lomba…" />;
   }
 
   const langkah = [
@@ -166,7 +165,7 @@ export default function LombaRegistrationPage() {
       </button>
 
       {/* ── HERO ── */}
-      <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] px-6 py-9 text-white shadow-[0_24px_60px_rgba(42,125,75,0.28)] sm:px-10 sm:py-11">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] px-6 py-9 text-white shadow-[0_24px_60px_rgba(42,125,75,0.28)] sm:px-10 sm:py-11">
         <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-[#e4b93a]/15 blur-3xl" />
         <div
@@ -257,7 +256,7 @@ export default function LombaRegistrationPage() {
 
       {/* Belum tertaut lembaga / bukan admin */}
       {myInstitutions.length === 0 ? (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
           <div className="flex items-start gap-3">
             <Building2 size={20} className="mt-0.5 shrink-0 text-amber-600" />
 
@@ -279,7 +278,7 @@ export default function LombaRegistrationPage() {
           {/* ── KIRI: pilihan ── */}
           <div className="space-y-5">
             {/* 1. Lembaga */}
-            <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
+            <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
               <header className="flex items-center gap-3 border-b border-slate-100 px-6 py-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-[#2a7d4b]">
                   <Building2 size={17} />
@@ -361,7 +360,7 @@ export default function LombaRegistrationPage() {
             </section>
 
             {/* 2. Anggota perwakilan */}
-            <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
+            <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
               <header className="flex items-center gap-3 border-b border-slate-100 px-6 py-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-[#2a7d4b]">
                   <UserCheck size={17} />
@@ -379,7 +378,7 @@ export default function LombaRegistrationPage() {
 
               <div className="p-5">
                 {memberLoading ? (
-                  <LoadingState compact label="Memuat anggota lembaga…" />
+                  <LoadingState bentuk="daftar" compact label="Memuat anggota lembaga…" />
                 ) : (
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <button
@@ -391,7 +390,7 @@ export default function LombaRegistrationPage() {
                           : "border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-50/60"
                       }`}
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
                         <Ticket size={15} />
                       </span>
 
@@ -460,7 +459,7 @@ export default function LombaRegistrationPage() {
 
           {/* ── KANAN: ringkasan ── */}
           <aside className="lg:sticky lg:top-6">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
               <div className="bg-gradient-to-br from-[#2a7d4b] via-[#256a4a] to-[#1c5039] px-6 py-5 text-white">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-200/80">
                   Ringkasan pendaftaran
@@ -481,7 +480,7 @@ export default function LombaRegistrationPage() {
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-slate-500">Lembaga</span>
                   <span className="max-w-[60%] text-right font-semibold text-slate-800">
-                    {selected?.nama || "—"}
+                    {selected?.nama || "-"}
                   </span>
                 </div>
 
@@ -529,9 +528,8 @@ export default function LombaRegistrationPage() {
                     !institutionId ||
                     (!isPanitia && !selected?.is_admin_lembaga)
                   }
-                  className="group mt-1 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#1f6139] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60"
+                  className="group mt-1 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2a7d4b] to-[#1f6139] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition disabled:translate-y-0 disabled:opacity-60"
                 >
-                  <Sparkles size={16} />
                   {registerLembaga.isPending ? "Memproses…" : "Daftar sebagai lembaga"}
                   <ChevronRight
                     size={16}
@@ -539,7 +537,7 @@ export default function LombaRegistrationPage() {
                   />
                 </button>
 
-                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
+                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
                   <ShieldCheck size={13} className="mt-0.5 shrink-0 text-[#2a7d4b]" />
                   Akun anggota perwakilan dibuat otomatis. Sandi dikirim lewat
                   halaman pendaftaran setelah pembayaran diverifikasi.

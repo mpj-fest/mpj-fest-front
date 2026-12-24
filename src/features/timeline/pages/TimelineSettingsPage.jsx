@@ -19,6 +19,7 @@ import ListEmpty from "@/components/shared/ListEmpty";
 import { SkeletonList } from "@/components/shared/Skeleton";
 import { inputClass } from "@/lib/formStyles";
 import { formatTanggal, tanggalLokalYmd } from "@/lib/format";
+import PageHeader from "@/components/shared/PageHeader";
 
 const KOSONG = {
   judul: "",
@@ -36,7 +37,7 @@ const rentang = (mulai, selesai) => {
   if (!mulai && !selesai) return "Tanggal belum diisi";
   if (!selesai) return formatTanggal(mulai);
   if (!mulai) return formatTanggal(selesai);
-  return `${formatTanggal(mulai)} — ${formatTanggal(selesai)}`;
+  return `${formatTanggal(mulai)} – ${formatTanggal(selesai)}`;
 };
 
 /**
@@ -184,45 +185,17 @@ export default function TimelineSettingsPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <Link
-            to="/super-admin"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-green-700"
-          >
-            <ArrowLeft size={16} />
-            Kembali ke Dashboard
-          </Link>
-
-          <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <CalendarClock size={12} />
-            Timeline Kegiatan
-          </span>
-
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-            Timeline Kegiatan Festival
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Rundown yang tampil pada section <strong>Timeline Kegiatan</strong>{" "}
-            di halaman beranda. Urutkan dengan kolom <strong>Urutan</strong>{" "}
-            (kecil di atas). Perubahan langsung berlaku tanpa perlu deploy.
-            {festival?.nama ? (
-              <>
-                {" "}
-                Sedang dikelola: <strong>{festival.nama}</strong>.
-              </>
-            ) : null}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/super-admin"
+        backLabel="Kembali ke Dashboard"
+        title="Timeline Kegiatan Festival"
+        description={<>Rundown yang tampil pada section <strong>Timeline Kegiatan</strong>{" "} di halaman beranda. Urutkan dengan kolom <strong>Urutan</strong>{" "} (kecil di atas). Perubahan langsung berlaku tanpa perlu deploy. {festival?.nama ? ( <> {" "} Sedang dikelola: <strong>{festival.nama}</strong>. </> ) : null}</>}
+      />
 
       {/* DAFTAR */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/25">
@@ -235,7 +208,7 @@ export default function TimelineSettingsPage() {
                 <CountBadge value={jumlah} satuan="kegiatan" />
               </h2>
               <p className="mt-0.5 text-sm text-slate-500">
-                Klik <strong>Edit</strong> untuk mengubah satu kegiatan.
+                Klik <strong>Ubah</strong> untuk mengubah satu kegiatan.
               </p>
             </div>
           </div>
@@ -271,7 +244,7 @@ export default function TimelineSettingsPage() {
                 subtitle={item.keterangan}
                 chips={
                   <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-500">
-                    Urutan {item.urutan ?? "—"}
+                    Urutan {item.urutan ?? "-"}
                   </span>
                 }
                 meta={

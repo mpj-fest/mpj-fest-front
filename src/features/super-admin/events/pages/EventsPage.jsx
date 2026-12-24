@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import {
-  Sparkles,
   CalendarDays,
 } from "lucide-react";
 import {
@@ -16,6 +15,7 @@ import { useDeleteEvent } from "../hooks/useDeleteEvent";
 import { useFestivals } from "../../festivals/hooks/useFestivals";
 import LoadingState from "@/components/shared/LoadingState";
 import { toast } from "sonner";
+import PageHeader from "@/components/shared/PageHeader";
 
 export default function EventsPage() {
   const { data, isLoading } =
@@ -128,32 +128,16 @@ export default function EventsPage() {
   };
 
   if (isLoading) {
-    return <LoadingState label="Memuat event…" />;
+    return <LoadingState bentuk="kartu" label="Memuat event…" />;
   }
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <Sparkles size={12} />
-              Event Management
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-              Event
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Kelola seluruh event
-              festival
-            </p>
-          </div>
-
-          <Link
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Event"
+        description="Kelola seluruh event festival"
+        actions={<>
+<Link
             to="/super-admin/events/create"
             className="
               inline-flex items-center gap-2
@@ -165,7 +149,7 @@ export default function EventsPage() {
               text-sm font-semibold
               text-white
               transition-all
-              hover:shadow-md
+             
               hover:from-[#2a7d4b]
               hover:to-[#2a7d4bcc]
             "
@@ -173,12 +157,12 @@ export default function EventsPage() {
             <CalendarDays size={18} />
             Tambah Event
           </Link>
-        </div>
-      </div>
+        </>}
+      />
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="flex justify-end">
-          <select
+          <select aria-label="Saring menurut festival"
             value={
               selectedFestival
             }

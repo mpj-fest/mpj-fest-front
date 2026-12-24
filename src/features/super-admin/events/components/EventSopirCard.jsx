@@ -110,7 +110,7 @@ export default function EventSopirCard({ eventId }) {
   };
 
   return (
-    <div className="rounded-3xl border border-sky-100 bg-sky-50/40 p-6">
+    <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-6">
       <div className="flex items-start gap-3">
         <span className="rounded-2xl bg-white p-2 text-sky-700 ring-1 ring-sky-100">
           <Bus size={18} />
@@ -188,7 +188,7 @@ export default function EventSopirCard({ eventId }) {
               </p>
 
               {slotPerArah[arah].length === 0 ? (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Belum ada jadwal {arah}. Tambahkan di Aturan Harga → add-on.
                 </p>
               ) : (
@@ -251,25 +251,25 @@ export default function EventSopirCard({ eventId }) {
         </p>
 
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <input
+          <input aria-label="Nama sopir"
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             placeholder="Nama sopir"
             className={KELAS}
           />
-          <input
+          <input aria-label="Email login"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email login"
             className={KELAS}
           />
-          <input
+          <input aria-label="Sandi (opsional)"
             value={sandi}
             onChange={(e) => setSandi(e.target.value)}
             placeholder="Sandi (opsional)"
             className={KELAS}
           />
-          <input
+          <input aria-label="WhatsApp (opsional)"
             value={wa}
             onChange={(e) => setWa(e.target.value)}
             placeholder="WhatsApp (opsional)"
