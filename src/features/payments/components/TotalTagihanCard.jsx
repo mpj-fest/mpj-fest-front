@@ -95,7 +95,7 @@ export default function TotalTagihanCard() {
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-emerald-200 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
       <div className="flex items-start justify-between gap-4 border-b border-emerald-100 bg-emerald-50/60 p-5">
         <div className="flex items-start gap-3">
           <span className="rounded-xl bg-emerald-600 p-2 text-white">

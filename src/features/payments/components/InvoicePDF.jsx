@@ -11,11 +11,6 @@ import {
 const formatIDR = (value) =>
   "Rp " + Number(value || 0).toLocaleString("id-ID");
 
-const getQrImage = (value) =>
-  `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-    value || ""
-  )}`;
-
 const styles = StyleSheet.create({
   // ✅ FULL WHITE PAGE (FIX REQUEST KAMU)
   page: {
@@ -148,7 +143,16 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function InvoicePDF({ invoice, orderId }) {
+const LABEL_STATUS = {
+  settlement: "Lunas",
+  success: "Lunas",
+  pending: "Menunggu Pembayaran",
+  menunggu_verifikasi: "Menunggu Verifikasi",
+  expired: "Hangus",
+  expire: "Hangus",
+};
+
+export default function InvoicePDF({ invoice, orderId, qrGambar }) {
   if (!invoice) return null;
 
   return (
@@ -170,14 +174,14 @@ export default function InvoicePDF({ invoice, orderId }) {
         <View style={styles.topBar}>
           <View style={styles.topRow}>
             <View>
-              <Text style={styles.title}>INVOICE</Text>
+              <Text style={styles.title}>TAGIHAN</Text>
               <Text style={styles.invoiceNo}>
                 {invoice.invoice_number}
               </Text>
             </View>
 
             <Text style={styles.status}>
-              {invoice.status_pembayaran || "PAID"}
+              {LABEL_STATUS[invoice.status_pembayaran] || "Menunggu Pembayaran"}
             </Text>
           </View>
         </View>
@@ -204,12 +208,12 @@ export default function InvoicePDF({ invoice, orderId }) {
             </View>
 
             <View style={styles.box}>
-              <Text style={styles.label}>Order ID</Text>
+              <Text style={styles.label}>No. pesanan</Text>
               <Text style={styles.value}>{orderId}</Text>
             </View>
 
             <View style={styles.box}>
-              <Text style={styles.label}>Invoice</Text>
+              <Text style={styles.label}>No. tagihan</Text>
               <Text style={styles.value}>
                 {invoice.invoice_number}
               </Text>
@@ -226,7 +230,7 @@ export default function InvoicePDF({ invoice, orderId }) {
               (invoice.items ?? []).map((row) => (
                 <View style={styles.row} key={row.registration_id}>
                   <Text>
-                    {row.peserta_nama ? `${row.peserta_nama} — ` : ""}
+                    {row.peserta_nama ? `${row.peserta_nama}: ` : ""}
                     {row.event_name}
                     {row.discount > 0
                       ? ` · potongan ${formatIDR(row.discount)}${row.discount_label ? ` (${row.discount_label})` : ""}`
@@ -282,18 +286,18 @@ export default function InvoicePDF({ invoice, orderId }) {
 
           {/* QR — hanya untuk pembayaran LUNAS & event NON-LOMBA.
               Server mengirim qr_code_raw=null bila belum memenuhi syarat. */}
-          {invoice.ticket?.qr_code_raw ? (
+          {invoice.ticket?.qr_code_raw && qrGambar ? (
             <View style={styles.qrWrap}>
               <Text style={{ fontWeight: 700 }}>
-                QR Ticket Access
+                QR tiket masuk
               </Text>
               <Text style={{ fontSize: 9, color: "#64748b" }}>
-                Tunjukkan QR ini saat check-in
+                Tunjukkan QR ini ke petugas saat datang
               </Text>
 
               <Image
                 style={styles.qrImg}
-                src={getQrImage(invoice.ticket.qr_code_raw)}
+                src={qrGambar}
               />
             </View>
           ) : (

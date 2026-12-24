@@ -8,7 +8,6 @@ import {
   QrCode,
   Save,
   Settings2,
-  Sparkles,
   Trash2,
   Wallet,
 } from "lucide-react";
@@ -22,6 +21,7 @@ import {
 import { Field } from "@/components/shared/ListItemCard";
 import CountBadge from "@/components/shared/CountBadge";
 import { inputClass } from "@/lib/formStyles";
+import PageHeader from "@/components/shared/PageHeader";
 
 const KOSONG = {
   bank_name: "",
@@ -113,53 +113,32 @@ export default function PaymentSettingsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {/* HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-white" />
-
-        <div className="relative">
-          <Link
-            to="/super-admin/payments"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-green-700"
-          >
-            <ArrowLeft size={16} />
-            Kembali ke Pembayaran
-          </Link>
-
-          <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <Settings2 size={12} />
-            Payment Settings
-          </span>
-
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-            Pengaturan Pembayaran Manual
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Kelola rekening transfer peserta dan QRIS khusus voting. Verifikasi
-            bukti transfer dilakukan secara manual di halaman Pembayaran.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/super-admin/payments"
+        backLabel="Kembali ke Pembayaran"
+        title="Pengaturan Pembayaran Manual"
+        description="Kelola rekening transfer peserta dan QRIS khusus voting. Verifikasi bukti transfer dilakukan secara manual di halaman Pembayaran."
+      />
 
       {/* INFO MIDTRANS DORMANT */}
-      <div className="flex items-start gap-3 rounded-3xl border border-sky-200 bg-sky-50/70 p-5 text-sm text-sky-800">
-        <Sparkles size={18} className="mt-0.5 shrink-0" />
+      <div className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50/70 p-5 text-sm text-sky-800">
+        <Wallet size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p>
-          <b>Mode manual aktif.</b> Midtrans tetap tersedia sebagai cadangan —
+          <b>Mode manual aktif.</b> Midtrans tetap tersedia sebagai cadangan,
           centang opsi di bawah untuk mengaktifkannya sewaktu-waktu (pembayaran
           otomatis via snap akan muncul di halaman peserta).
         </p>
       </div>
 
       {/* PEMBAYARAN ONLINE (QRIS) — saklar publikasi */}
-      <div className="rounded-3xl border-2 border-emerald-200 bg-emerald-50/50 p-6">
+      <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <QrCode size={18} className="text-emerald-700" />
             <h3 className="font-semibold text-emerald-900">
-              Pembayaran Online (QRIS) — Vote Berbayar
+              Pembayaran online (QRIS) untuk vote berbayar
             </h3>
           </div>
           <span
@@ -175,7 +154,7 @@ export default function PaymentSettingsPage() {
           </span>
         </div>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
           {[
             {
               value: "mati",
@@ -196,6 +175,7 @@ export default function PaymentSettingsPage() {
             <button
               key={opsi.value}
               type="button"
+              aria-pressed={paymenkuMode === opsi.value}
               onClick={() => setPaymenkuMode(opsi.value)}
               className={`rounded-2xl border-2 p-4 text-left transition ${
                 paymenkuMode === opsi.value
@@ -229,7 +209,7 @@ export default function PaymentSettingsPage() {
       </div>
 
       {/* FORM */}
-      <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
+      <div className="space-y-4 sm:space-y-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         {/* REKENING */}
         <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -254,8 +234,8 @@ export default function PaymentSettingsPage() {
           </div>
 
           {banks.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400">
-              Belum ada rekening — tambahkan minimal satu rekening tujuan.
+            <p className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+              Belum ada rekening, tambahkan minimal satu rekening tujuan.
             </p>
           ) : (
             <div className="space-y-3">
@@ -330,6 +310,7 @@ export default function PaymentSettingsPage() {
           <button
             type="button"
             role="switch"
+            aria-label="Aktifkan Midtrans"
             aria-checked={midtransEnabled}
             onClick={() => setMidtransEnabled((v) => !v)}
             className={`relative h-7 w-12 shrink-0 rounded-full transition ${
@@ -370,6 +351,7 @@ export default function PaymentSettingsPage() {
             <button
               type="button"
               role="switch"
+              aria-label="Buka pengajuan refund"
               aria-checked={refundEnabled}
               onClick={() => setRefundEnabled((v) => !v)}
               className={`relative h-7 w-12 shrink-0 rounded-full transition ${
@@ -384,7 +366,7 @@ export default function PaymentSettingsPage() {
             </button>
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
+          <label htmlFor="payment-settings-cashbackamount" className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-slate-800">
                 Buka pengajuan cashback
@@ -397,6 +379,7 @@ export default function PaymentSettingsPage() {
             <button
               type="button"
               role="switch"
+              aria-label="Buka pengajuan cashback"
               aria-checked={cashbackEnabled}
               onClick={() => setCashbackEnabled((v) => !v)}
               className={`relative h-7 w-12 shrink-0 rounded-full transition ${
@@ -412,7 +395,7 @@ export default function PaymentSettingsPage() {
           </label>
 
           <Field label="Nominal cashback per klaim (Rp)">
-            <input
+            <input id="payment-settings-cashbackamount"
               value={cashbackAmount}
               onChange={(e) =>
                 setCashbackAmount(e.target.value.replace(/[^0-9]/g, ""))
@@ -441,7 +424,7 @@ export default function PaymentSettingsPage() {
               type="button"
               onClick={terapkanKePendaftaranLama}
               disabled={menerapkan}
-              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 whitespace-normal text-left rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
             >
               {menerapkan ? (
                 <Loader2 size={14} className="animate-spin" />

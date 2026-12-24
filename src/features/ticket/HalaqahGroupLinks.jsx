@@ -6,7 +6,7 @@ export default function HalaqahGroupLinks({ ticket, registrationId }) {
   const [clickCount, setClickCount] = useState(0);
   const groups = halaqahGroups(ticket);
   const clicked = readGroupClicks(window.localStorage, registrationId);
-  return <section aria-label="Grup WhatsApp Halaqah" className="rounded-3xl border-2 border-emerald-400 bg-emerald-50 p-5 shadow-sm sm:p-7">
+  return <section aria-label="Grup WhatsApp Halaqah" className="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 shadow-sm sm:p-7">
     <h2 className="flex items-center gap-2 text-xl font-bold text-emerald-950"><MessageCircle size={24} /> Dua grup WhatsApp wajib</h2>
     <p className="mt-2 text-sm text-emerald-950">Buka kedua tautan di bawah lalu ajukan bergabung ke masing-masing grup. Menekan tautan hanya mencatat bahwa Anda membukanya di perangkat ini; keanggotaan grup WhatsApp tidak dapat diverifikasi di sini. QR tiket tetap dapat digunakan.</p>
     <div className="mt-5 grid gap-4 sm:grid-cols-2">

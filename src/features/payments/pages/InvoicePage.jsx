@@ -1,27 +1,28 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { QRCode } from "react-qr-code";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
+import { svgKePng } from "@/lib/svgKePng";
+import { getRoleBasePath } from "@/utils/rolePath";
+import { useAuthStore } from "@/app/store/authStore";
 
 import {
-Receipt,
-CalendarDays,
-MapPin,
-Ticket,
-Sparkles,
-Copy,
-Check,
-Landmark,
-MessageCircle,
-Clock,
-RotateCcw,
+  MapPin,
+  Copy,
+  Check,
+  Download,
+  Landmark,
+  MessageCircle,
+  Clock,
+  RotateCcw,
 } from "lucide-react";
 
 import { useInvoice } from "../hooks/useInvoice";
 import StatusBadge from "../components/StatusBadge";
 import BuktiTransferCard from "../components/BuktiTransferCard";
+import PageHeader from "@/components/shared/PageHeader";
 import LoadingState from "@/components/shared/LoadingState";
 
 const sisaWaktu = (iso) => {
@@ -58,7 +59,7 @@ function BatasBayar({ iso, lunas }) {
 
   return (
     <div
-      className={`mb-4 flex items-start gap-3 rounded-2xl border p-4 text-sm ${
+      className={`flex items-start gap-3 rounded-2xl border p-4 text-sm ${
         lewat
           ? "border-red-200 bg-red-50 text-red-700"
           : "border-amber-200 bg-amber-50 text-amber-800"
@@ -92,9 +93,11 @@ export default function InvoicePage() {
   const [memisah, setMemisah] = useState(null);
   const [mengaktifkan, setMengaktifkan] = useState(false);
   const queryClient = useQueryClient();
+  const basePath = getRoleBasePath(useAuthStore((state) => state.user?.role));
+  const qrRef = useRef(null);
 
   if (isLoading) {
-    return <LoadingState label="Memuat data…" />;
+    return <LoadingState bentuk="detail" label="Memuat data…" />;
   }
 
   if (isError) {
@@ -121,15 +124,19 @@ export default function InvoicePage() {
   // (server kirim qr_code_raw=null bila tidak memenuhi syarat)
   const qrAllowed = invoice?.ticket?.access_allowed && invoice?.ticket?.qr_code_raw;
   const isLomba = invoice?.ticket?.event_jenis === "lomba";
-  const isLunas =
-    invoice?.status_pembayaran === "settlement" ||
-    invoice?.status_pembayaran === "success";
   // Pendaftaran "bayar di tempat" (khusus sarasehan umum): tanpa transfer,
   // tanpa kode unik, tanpa unggah bukti.
   const diTempat = invoice?.metode_bayar === "di_tempat";
 
   const ringkasan = invoice?.payment_summary || {};
   const items = invoice?.items ?? [];
+  // Satu invoice bisa memuat beberapa pendaftaran dengan status berbeda;
+  // "lunas" hanya bila semua barisnya lunas.
+  const belumLunas = items.find((row) => !row.lunas);
+  const isLunas = items.length
+    ? !belumLunas
+    : ["settlement", "success"].includes(invoice.status_pembayaran);
+  const statusTagihan = belumLunas?.status_pembayaran || invoice.status_pembayaran;
   const subtotal = Number(ringkasan.subtotal ?? invoice?.item?.price ?? 0);
   const potongan = Number(ringkasan.discount ?? 0);
   const kodeUnik = Number(ringkasan.kode_unik ?? 0);
@@ -181,7 +188,7 @@ export default function InvoicePage() {
       const orderBaru = res?.data?.data?.order_id;
 
       toast.success(res?.data?.message || "Tagihan dipisah.");
-      if (orderBaru) navigate(`/participant/payments/${orderBaru}`);
+      if (orderBaru) navigate(`${basePath}/payments/${orderBaru}`);
     } catch (err) {
       toast.error(
         err?.response?.data?.message || "Gagal memisahkan tagihan.",
@@ -227,8 +234,11 @@ const handleDownload = async () => {
       import("../components/InvoicePDF"),
     ]);
 
+    // QR adalah kunci masuk acara, jadi digambar di perangkat sendiri.
+    const qrGambar = await svgKePng(qrRef.current?.querySelector("svg"));
+
     const blob = await pdf(
-      <InvoicePDF invoice={invoice} orderId={orderId} />
+      <InvoicePDF invoice={invoice} orderId={orderId} qrGambar={qrGambar} />
     ).toBlob();
 
     const url = URL.createObjectURL(blob);
@@ -241,395 +251,304 @@ const handleDownload = async () => {
     URL.revokeObjectURL(url);
   } catch (err) {
     console.error("Gagal membuat PDF invoice:", err);
+    toast.error("PDF tagihan gagal dibuat. Coba lagi.");
   } finally {
     setDownloading(false);
   }
 };
 
+  const judulSeksi = "text-base font-bold text-slate-900";
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 py-4 sm:px-4 sm:py-8">
-      <div className="mx-auto max-w-4xl space-y-5 sm:space-y-8">
+    <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
+      <PageHeader
+        backTo={`${basePath}/payments`}
+        backLabel="Pembayaran"
+        title={
+          items.length > 1
+            ? `Tagihan ${items.length} pendaftaran`
+            : invoice.item.event_name
+        }
+        description={`No. tagihan ${invoice.invoice_number}`}
+        actions={
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={downloading}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-green-300 hover:text-green-700 disabled:opacity-60"
+          >
+            <Download size={16} aria-hidden="true" />
+            {downloading ? "Menyiapkan PDF…" : "Unduh tagihan"}
+          </button>
+        }
+      >
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-slate-200 pt-4">
+          <div>
+            <p className="text-sm text-slate-600">
+              {isLunas ? "Total dibayar" : diTempat ? "Total bayar di tempat" : "Total transfer"}
+            </p>
+            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-green-700 sm:text-3xl">
+              Rp {totalTransfer.toLocaleString("id-ID")}
+            </p>
+          </div>
 
-        {/* HEADER */}
-        <div className="relative overflow-hidden rounded-3xl border-slate-200 bg-white/70 backdrop-blur-xl p-4 sm:p-8 border">
-          <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full  blur-3xl opacity-30" />
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={isLunas ? "settlement" : statusTagihan} />
 
-          <div className="flex flex-wrap items-start justify-between gap-3 relative">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                <Sparkles size={12} />
-                Pembayaran
-              </span>
-
-              <h1 className="text-lg font-semibold">
-                Tagihan Pembayaran
-              </h1>
-
-              <p className="mt-2 text-slate-500">
-                {invoice.invoice_number}
-              </p>
+            {!isLunas && !diTempat && totalTransfer > 0 && (
               <button
-  onClick={handleDownload}
-  disabled={downloading}
-  className="mt-3 min-h-11 rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
->
-  {downloading ? "Memproses PDF..." : "Unduh tagihan"}
-</button>
-            </div>
+                type="button"
+                onClick={salinTotal}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-green-300 bg-white px-3 text-sm font-semibold text-green-700 transition hover:bg-green-50"
+              >
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                {copied ? "Tersalin" : "Salin total"}
+              </button>
+            )}
           </div>
         </div>
+      </PageHeader>
 
-        {/* INVOICE CARD */}
-        <div className="overflow-hidden rounded-3xl border bg-white border-slate-200 print:w-[210mm] print:h-[297mm]"
->
+      {qrAllowed && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 text-center sm:p-6">
+          <h2 className={judulSeksi}>QR tiket masuk</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Tunjukkan QR ini ke petugas saat datang.
+          </p>
+          <div ref={qrRef} className="mt-4 inline-flex rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+            <QRCode size={220} value={invoice.ticket.qr_code_raw} className="h-auto w-full max-w-[220px]" />
+          </div>
+        </section>
+      )}
 
-          {/* TOP BAR */}
-          <div className="bg-gradient-to-r from-[#2a7d4b] via-[#2a7d4b] to-[#2a7d4bcc] p-6 text-white">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="text-lg font-semibold">INVOICE</h2>
-                <p className="text-white !text-white">{invoice.invoice_number}</p>
-              </div>
+      {adaHangus && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:p-5 print:hidden">
+          <p className="text-sm font-bold text-rose-800">
+            Tagihan ini sudah hangus karena melewati batas bayar
+          </p>
+          <p className="mt-1 text-sm text-rose-700">
+            Belum transfer? Tidak perlu daftar ulang. Aktifkan tagihan ini lalu
+            bayar dengan nominal yang sama.
+          </p>
 
-              <div className="scale-95">
-                <StatusBadge status={invoice.status_pembayaran} />
-              </div>
-            </div>
+          <button
+            type="button"
+            onClick={aktifkanTagihan}
+            disabled={mengaktifkan}
+            className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+          >
+            <RotateCcw size={16} />
+            {mengaktifkan ? "Mengaktifkan…" : "Aktifkan dan bayar sekarang"}
+          </button>
+        </div>
+      )}
+
+      {!adaHangus && <BatasBayar iso={invoice?.batas_bayar} lunas={isLunas} />}
+
+      {diTempat && !isLunas && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">
+          <strong>Bayar di tempat.</strong> Bayar tunai ke panitia saat acara.
+          Tiket QR aktif setelah panitia mengonfirmasi pembayaran Anda.
+        </div>
+      )}
+
+      {!diTempat && !isLunas && (
+        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <div>
+            <h2 className={judulSeksi}>Transfer ke rekening ini</h2>
+            {kodeUnik > 0 && (
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                Transfer <strong>tepat sampai 3 angka terakhir</strong>: Rp{" "}
+                {totalTransfer.toLocaleString("id-ID")}, bukan Rp{" "}
+                {(totalTransfer - kodeUnik).toLocaleString("id-ID")}. Tiga angka
+                itu membantu panitia mengenali transfer Anda.
+              </p>
+            )}
           </div>
 
-          <div className="space-y-6 p-4 sm:space-y-10 sm:p-8">
+          <div className="grid gap-3 md:grid-cols-2">
+            {rekening.map((akun, i) => {
+              const key = `${akun.bank}-${akun.account_number}-${i}`;
 
-            {adaHangus && (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 print:hidden">
-                <p className="text-sm font-bold text-rose-800">
-                  Tagihan ini sudah hangus karena melewati batas bayar
-                </p>
-                <p className="mt-1 text-sm text-rose-700">
-                  Anda belum melakukan transfer? Tidak perlu daftar ulang —
-                  aktifkan tagihan ini lalu bayar dengan nominal yang sama.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={aktifkanTagihan}
-                  disabled={mengaktifkan}
-                  className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              return (
+                <div
+                  key={key}
+                  className="rounded-2xl border border-slate-200 bg-white p-4"
                 >
-                  <RotateCcw size={16} />
-                  {mengaktifkan ? "Mengaktifkan…" : "Aktifkan & bayar sekarang"}
-                </button>
+                  <div className="flex items-center gap-3">
+                    <Landmark className="text-emerald-600" size={18} />
+                    <div>
+                      <p className="text-xs font-semibold text-slate-600">
+                        {akun.bank}
+                      </p>
+                      <p className="font-mono text-lg font-semibold tracking-wide text-slate-900">
+                        {akun.account_number}
+                      </p>
+                      {akun.account_name && (
+                        <p className="text-xs text-slate-500">
+                          a.n. {akun.account_name}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => salinRekening(akun.account_number, key)}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 min-h-11 px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                  >
+                    {copiedAkun === key ? <Check size={13} /> : <Copy size={13} />}
+                    {copiedAkun === key ? "Tersalin" : "Salin no. rekening"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {rekening.length === 0 && (
+            <p className="text-sm text-slate-600">
+              Rekening pembayaran belum diisi panitia. Hubungi admin sebelum
+              transfer.
+            </p>
+          )}
+        </section>
+      )}
+
+      {!diTempat && (
+        <BuktiTransferCard orderId={orderId} bukti={invoice?.bukti} lunas={isLunas} />
+      )}
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="border-b border-slate-100 p-4 sm:px-5">
+          <h2 className={judulSeksi}>Rincian tagihan</h2>
+          {invoice.item.location && invoice.item.location !== "-" && (
+            <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-600">
+              <MapPin size={16} className="mt-0.5 shrink-0 text-green-700" aria-hidden="true" />
+              {invoice.item.location}
+            </p>
+          )}
+        </div>
+
+            {items.length > 0 ? (
+              items.map((row) => {
+                const hargaAwal = Number(row.gross ?? row.price ?? 0);
+                const diskonBaris = Number(row.discount ?? 0);
+
+                return (
+                  <div
+                    key={row.registration_id}
+                    className="flex justify-between gap-4 border-b border-slate-100 p-4 text-sm text-slate-600 sm:px-5"
+                  >
+                    <span className="min-w-0">
+                      {row.peserta_nama && (
+                        <span className="block text-sm font-semibold text-slate-800">
+                          {row.peserta_nama}
+                        </span>
+                      )}
+                      <span
+                        className={
+                          row.peserta_nama
+                            ? "block text-xs text-slate-500"
+                            : undefined
+                        }
+                      >
+                        {row.event_name}
+                        {row.gelombang ? ` · ${row.gelombang}` : ""}
+                      </span>
+                      {diskonBaris > 0 && (
+                        <span className="ml-2 text-xs font-medium text-emerald-700">
+                          − Rp {diskonBaris.toLocaleString("id-ID")}
+                          {row.discount_label ? ` (${row.discount_label})` : ""}
+                        </span>
+                      )}
+                      {hargaAwal > 0 && diskonBaris > 0 && (
+                        <span className="ml-1 text-xs text-slate-500 line-through">
+                          Rp {hargaAwal.toLocaleString("id-ID")}
+                        </span>
+                      )}
+                      {items.length > 1 && (
+                        <span className="ml-2 inline-block align-middle">
+                          <StatusBadge status={row.lunas ? "settlement" : row.status_pembayaran} />
+                        </span>
+                      )}
+                      {row.kode_unik > 0 && (
+                        <span className="ml-2 text-xs text-slate-500">
+                          + kode unik {row.kode_unik}
+                        </span>
+                      )}
+
+                      {items.length > 1 && !row.lunas && !isLunas && (
+                        <button
+                          type="button"
+                          onClick={() => pisahTagihan(row.registration_id)}
+                          disabled={memisah === row.registration_id}
+                          className="mt-2 flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white min-h-11 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+                        >
+                          {memisah === row.registration_id
+                            ? "Memisahkan…"
+                            : "Bayar satu ini saja"}
+                        </button>
+                      )}
+
+                      {row.grup_wa_url && (
+                        <a
+                          href={row.grup_wa_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 flex w-fit items-center gap-2 rounded-xl bg-emerald-600 min-h-11 px-3 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                        >
+                          <MessageCircle size={14} />
+                          Gabung Grup WhatsApp
+                        </a>
+                      )}
+                    </span>
+                    <span className="whitespace-nowrap">
+                      Rp {Number(row.price).toLocaleString("id-ID")}
+                    </span>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="flex justify-between p-5 text-slate-600">
+                <span>Tiket Event</span>
+                <span>Rp {subtotal.toLocaleString("id-ID")}</span>
               </div>
             )}
 
-            {/* EVENT INFO */}
-            <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                Informasi Event
-              </h3>
-
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-
-                {[
-                  {
-                    icon: Ticket,
-                    label: "Nama Event",
-                    value: invoice.item.event_name,
-                  },
-                  {
-                    icon: MapPin,
-                    label: "Lokasi",
-                    value: invoice.item.location,
-                  },
-                  {
-                    icon: CalendarDays,
-                    label: "Order ID",
-                    value: orderId,
-                  },
-                  {
-                    icon: Receipt,
-                    label: "Invoice",
-                    value: invoice.invoice_number,
-                  },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5"
-                  >
-                    <div className="flex gap-3">
-                      <item.icon className="text-emerald-600" size={20} />
-
-                      <div>
-                        <p className="text-xs text-slate-400">{item.label}</p>
-                        <p className="mt-1 font-semibold text-slate-900">
-                          {item.value}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-              </div>
-            </div>
-
-            {/* PAYMENT */}
-            <div>
-              <BatasBayar iso={invoice?.batas_bayar} lunas={isLunas} />
-
-              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                Detail Pembayaran
-              </h3>
-
-              <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
-                {items.length > 0 ? (
-                  items.map((row) => {
-                    const hargaAwal = Number(row.gross ?? row.price ?? 0);
-                    const diskonBaris = Number(row.discount ?? 0);
-
-                    return (
-                      <div
-                        key={row.registration_id}
-                        className="flex justify-between gap-4 border-b border-slate-100 p-5 text-slate-600"
-                      >
-                        <span>
-                          {row.peserta_nama && (
-                            <span className="block text-sm font-semibold text-slate-800">
-                              {row.peserta_nama}
-                            </span>
-                          )}
-                          <span
-                            className={
-                              row.peserta_nama
-                                ? "block text-xs text-slate-500"
-                                : undefined
-                            }
-                          >
-                            {row.event_name}
-                            {row.gelombang ? ` · ${row.gelombang}` : ""}
-                          </span>
-                          {diskonBaris > 0 && (
-                            <span className="ml-2 text-xs font-medium text-emerald-700">
-                              − Rp {diskonBaris.toLocaleString("id-ID")}
-                              {row.discount_label ? ` (${row.discount_label})` : ""}
-                            </span>
-                          )}
-                          {hargaAwal > 0 && diskonBaris > 0 && (
-                            <span className="ml-1 text-xs text-slate-400 line-through">
-                              Rp {hargaAwal.toLocaleString("id-ID")}
-                            </span>
-                          )}
-                          {row.status_pembayaran === "expired" && (
-                            <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-xs font-semibold text-red-600">
-                              Hangus
-                            </span>
-                          )}
-                          {row.kode_unik > 0 && (
-                            <span className="ml-2 text-xs text-slate-400">
-                              + kode unik {row.kode_unik}
-                            </span>
-                          )}
-
-                          {items.length > 1 && !row.lunas && !isLunas && (
-                            <button
-                              type="button"
-                              onClick={() => pisahTagihan(row.registration_id)}
-                              disabled={memisah === row.registration_id}
-                              className="mt-2 flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
-                            >
-                              {memisah === row.registration_id
-                                ? "Memisahkan…"
-                                : "Bayar satu ini saja"}
-                            </button>
-                          )}
-
-                          {row.grup_wa_url && (
-                            <a
-                              href={row.grup_wa_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mt-2 flex w-fit items-center gap-2 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                            >
-                              <MessageCircle size={14} />
-                              Gabung Grup WhatsApp
-                            </a>
-                          )}
-                        </span>
-                        <span className="whitespace-nowrap">
-                          Rp {Number(row.price).toLocaleString("id-ID")}
-                        </span>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="flex justify-between p-5 text-slate-600">
-                    <span>Tiket Event</span>
-                    <span>Rp {subtotal.toLocaleString("id-ID")}</span>
-                  </div>
-                )}
-
-                {potongan > 0 && (
-                  <div className="flex justify-between border-t border-slate-100 p-5 text-emerald-700">
-                    <span>Potongan acara</span>
-                    <span className="font-semibold">
-                      − Rp {potongan.toLocaleString("id-ID")}
-                    </span>
-                  </div>
-                )}
-
-                {kodeUnik > 0 && (
-                  <div className="flex justify-between border-t border-slate-100 p-5 text-slate-600">
-                    <span>Kode unik transfer</span>
-                    <span className="font-semibold text-slate-800">
-                      {kodeUnik}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 to-white p-6 text-lg font-bold">
-                  <span>{diTempat ? "Total bayar di tempat" : "Total transfer"}</span>
-                  <span className="flex items-center gap-3 text-emerald-700">
-                    Rp {totalTransfer.toLocaleString("id-ID")}
-
-                    {totalTransfer > 0 && (
-                      <button
-                        type="button"
-                        onClick={salinTotal}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                      >
-                        {copied ? <Check size={13} /> : <Copy size={13} />}
-                        {copied ? "Tersalin" : "Salin total"}
-                      </button>
-                    )}
-                  </span>
-                </div>
-              </div>
-
-              {kodeUnik > 0 && !diTempat && (
-                <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                  Transfer <strong>tepat sampai 3 angka terakhir</strong>. Kode
-                  unik membuat nominal Anda mudah dikenali panitia. Contoh: Rp
-                  {totalTransfer.toLocaleString("id-ID")} (bukan Rp
-                  {subtotal.toLocaleString("id-ID")}).
-                </p>
-              )}
-
-              {diTempat ? (
-                <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">
-                  <strong>Bayar di tempat.</strong> Bayar tunai ke panitia saat
-                  acara. Tiket QR akan aktif setelah panitia mengonfirmasi
-                  pembayaran Anda.
-                </div>
-              ) : (
-                <>
-              {/* TUJUAN TRANSFER — rekening dari pengaturan pembayaran panitia */}
-                <div className="mt-8">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Rekening Pembayaran
-                  </h3>
-
-                  <div className="mt-4 grid gap-3 md:grid-cols-2">
-                    {rekening.map((akun, i) => {
-                      const key = `${akun.bank}-${akun.account_number}-${i}`;
-
-                      return (
-                        <div
-                          key={key}
-                          className="rounded-2xl border border-slate-200 bg-white p-5"
-                        >
-                          <div className="flex items-center gap-3">
-                            <Landmark className="text-emerald-600" size={18} />
-                            <div>
-                              <p className="text-xs uppercase tracking-wide text-slate-400">
-                                {akun.bank}
-                              </p>
-                              <p className="font-mono text-lg font-semibold tracking-wide text-slate-900">
-                                {akun.account_number}
-                              </p>
-                              {akun.account_name && (
-                                <p className="text-xs text-slate-500">
-                                  a.n. {akun.account_name}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => salinRekening(akun.account_number, key)}
-                            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
-                          >
-                            {copiedAkun === key ? <Check size={13} /> : <Copy size={13} />}
-                            {copiedAkun === key ? "Tersalin" : "Salin no. rekening"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {rekening.length === 0 && (
-                    <p className="mt-2 text-xs text-slate-500">
-                      Panitia belum mengunggah rekening pembayaran.
-                    </p>
-                  )}
-                </div>
-
-              {/* BUKTI TRANSFER — satu unggahan untuk seluruh tagihan invoice */}
-              <BuktiTransferCard
-                orderId={orderId}
-                bukti={invoice?.bukti}
-                lunas={isLunas}
-              />
-                </>
-              )}
-            </div>
-
-            {/* QR — hanya untuk pembayaran LUNAS & event NON-LOMBA */}
-            <div className="border-t border-dashed border-slate-200 pt-10 text-center">
-              {qrAllowed ? (
-                <>
-                  <h3 className="font-semibold text-slate-900">
-                    QR Ticket Access
-                  </h3>
-
-                  <p className="mt-1 text-sm text-slate-500">
-                    Tunjukkan QR ini saat check-in
-                  </p>
-
-                  <div className="mt-6 inline-flex rounded-3xl bg-white p-6 ring-1 ring-slate-200">
-                    <QRCode
-                      size={220}
-                      value={invoice.ticket.qr_code_raw}
-                    />
-                  </div>
-                </>
-              ) : isLomba ? (
-                <div className="mx-auto max-w-md">
-                  <p className="font-semibold text-slate-900">
-                    Event ini tidak menggunakan tiket QR
-                  </p>
-
-                  <p className="mt-1 text-sm text-slate-500">
-                    Lomba tidak memerlukan tiket akses — kehadiran cukup
-                    diverifikasi oleh panitia saat hari-H.
-                  </p>
-                </div>
-              ) : (
-                <div className="mx-auto max-w-md">
-                  <p className="font-semibold text-slate-900">
-                    QR tiket belum tersedia
-                  </p>
-
-                  <p className="mt-1 text-sm text-slate-500">
-                    {isLunas
-                      ? "QR akses akan tersedia setelah verifikasi pembayaran Anda."
-                      : "QR akses acara akan muncul setelah pembayaran Anda lunas."}
-                  </p>
-                </div>
-              )}
-            </div>
-
+        {potongan > 0 && (
+          <div className="flex justify-between gap-4 border-b border-slate-100 p-4 text-sm text-emerald-700 sm:px-5">
+            <span>Potongan acara</span>
+            <span className="font-semibold">− Rp {potongan.toLocaleString("id-ID")}</span>
           </div>
+        )}
+
+        {kodeUnik > 0 && (
+          <div className="flex justify-between gap-4 border-b border-slate-100 p-4 text-sm text-slate-600 sm:px-5">
+            <span>Kode unik transfer</span>
+            <span className="font-semibold text-slate-800">{kodeUnik}</span>
+          </div>
+        )}
+
+        <div className="flex justify-between gap-4 bg-emerald-50 p-4 font-bold text-slate-900 sm:px-5">
+          <span>Total</span>
+          <span className="whitespace-nowrap tabular-nums">
+            Rp {totalTransfer.toLocaleString("id-ID")}
+          </span>
         </div>
-      </div>
+      </section>
+
+      {!qrAllowed && (
+        <p className="px-1 text-sm text-slate-600">
+          {isLomba
+            ? "Lomba tidak memakai tiket QR. Kehadiran dicatat panitia saat hari pelaksanaan."
+            : isLunas
+              ? "QR tiket sedang disiapkan. Buka menu tiket di Event Saya untuk melengkapi data yang diminta."
+              : "QR tiket muncul di halaman ini setelah pembayaran lunas."}{" "}
+          <Link to={basePath} className="font-semibold text-green-700 underline">
+            Kembali ke dashboard
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

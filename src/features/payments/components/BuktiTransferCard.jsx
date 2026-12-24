@@ -90,7 +90,7 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
 
   if (lunas) {
     return (
-      <div className="mt-8 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-5">
+      <div className="flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-5">
         <CheckCircle2 className="mt-0.5 shrink-0 text-green-600" size={20} />
         <div>
           <p className="font-semibold text-green-800">Pembayaran lunas</p>
@@ -104,13 +104,13 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
   }
 
   return (
-    <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex items-start gap-3">
         <span className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
           <ShieldCheck size={18} />
         </span>
         <div className="min-w-0">
-          <h3 className="font-semibold text-slate-900">Upload Bukti Transfer</h3>
+          <h2 className="text-base font-bold text-slate-900">Unggah bukti transfer</h2>
           <p className="mt-1 text-sm text-slate-500">
             Sudah transfer{" "}
             <span className="font-semibold text-slate-700">
@@ -141,7 +141,7 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
       )}
 
       <label
-        className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-4 text-center text-sm font-semibold transition ${
+        className={`relative mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-4 text-center text-sm font-semibold transition focus-within:ring-2 focus-within:ring-green-600 ${
           file
             ? "border-green-400 bg-green-50 text-green-700"
             : "border-emerald-300 bg-emerald-50/40 text-emerald-700 hover:border-emerald-400 hover:bg-emerald-50"
@@ -153,7 +153,7 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
           ref={inputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          className="hidden"
+          className="sr-only"
           onChange={pilihBerkas}
           disabled={mutation.isPending}
         />
@@ -164,7 +164,7 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
           type="button"
           onClick={() => mutation.mutate()}
           disabled={mutation.isPending}
-          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow transition hover:bg-emerald-700 disabled:opacity-60"
+          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
         >
           {mutation.isPending ? (
             <>
