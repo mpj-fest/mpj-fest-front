@@ -32,6 +32,7 @@ import {
   Bus,
   Database,
   Truck,
+  MessageSquareText,
 } from "lucide-react";
 
 /**
@@ -212,6 +213,11 @@ export const sidebarMenu = {
           title: "Kontak WhatsApp",
           path: "/super-admin/contacts",
           icon: MessageCircle,
+        },
+        {
+          title: "Kritik & Saran",
+          path: "/super-admin/kritik-saran",
+          icon: MessageSquareText,
         },
       ],
     },

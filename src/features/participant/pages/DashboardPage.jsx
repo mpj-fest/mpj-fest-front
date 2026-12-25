@@ -5,6 +5,7 @@ import { useAuthStore } from "@/app/store/authStore";
 import ParticipantStats from "../components/ParticipantStats";
 import QuickAction from "../components/QuickAction";
 import RegistrationProgress from "../components/RegistrationProgress";
+import UlasanFestivalCard from "../components/UlasanFestivalCard";
 import { useActiveFestival } from "@/features/festival/hooks/useActiveFestival";
 import { useMyInstitutions } from "@/features/institution/hooks/useInstitutions";
 import { Info } from "lucide-react";
@@ -86,6 +87,9 @@ export default function DashboardPage() {
         </div>
       )}
 
+
+      {/* KRITIK & SARAN: muncul setelah tiket dipindai */}
+      <UlasanFestivalCard />
 
       {/* TOTAL TAGIHAN — satu kali transfer untuk semua lomba */}
       {!isLoading && <TotalTagihanCard />}

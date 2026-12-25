@@ -42,6 +42,7 @@ const PesertaAccountsPage = lazy(() => import("@/features/super-admin/peserta/pa
 const SystemStatusPage = lazy(() => import("@/features/super-admin/system-status/pages/SystemStatusPage"));
 const TrashPage = lazy(() => import("@/features/super-admin/trash/pages/TrashPage"));
 const AuditLogPage = lazy(() => import("@/features/super-admin/audit-log/pages/AuditLogPage"));
+const KritikSaranPage = lazy(() => import("@/features/super-admin/feedback/pages/KritikSaranPage"));
 const PasswordResetsPage = lazy(() => import("@/features/super-admin/password-resets/pages/PasswordResetsPage"));
 const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswordPage"));
 const SubmissionPage = lazy(() => import("@/features/participant/pages/SubmissionPage"));
@@ -215,6 +216,10 @@ export const routes = [
       {
         path: "password-resets",
         element: <PasswordResetsPage />,
+      },
+      {
+        path: "kritik-saran",
+        element: <KritikSaranPage />,
       },
       {
         path: "admin-events",

@@ -21,6 +21,8 @@ const pesan = (n) => {
     }, menunggu pembayaran`;
   if (n.tipe === "bukti_ditolak")
     return `Bukti pembayaran ditolak${isi.verifikator ? ` oleh ${isi.verifikator}` : ""}, silakan unggah ulang${isi.alasan ? `. Alasan: ${isi.alasan}` : ""}`;
+  if (n.tipe === "minta_ulasan")
+    return `Kehadiran Anda${isi.event ? ` di ${isi.event}` : ""} sudah tercatat. Beri bintang dan kritik atau saran untuk festival di dashboard.`;
   return isi.judul || "Notifikasi";
 };
 
