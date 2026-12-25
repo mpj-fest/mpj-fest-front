@@ -33,8 +33,8 @@ export function useVerifyPayment() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ registrationId, action }) =>
-      verifyPayment(registrationId, action),
+    mutationFn: ({ registrationId, action, alasan }) =>
+      verifyPayment(registrationId, action, alasan),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payments"] });
       queryClient.invalidateQueries({ queryKey: ["my-registrations"] });

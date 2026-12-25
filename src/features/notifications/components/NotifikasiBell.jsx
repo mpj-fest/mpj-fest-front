@@ -20,7 +20,7 @@ const pesan = (n) => {
       isi.event || "kegiatan"
     }, menunggu pembayaran`;
   if (n.tipe === "bukti_ditolak")
-    return `Bukti pembayaran ditolak${isi.verifikator ? ` oleh ${isi.verifikator}` : ""}, silakan unggah ulang`;
+    return `Bukti pembayaran ditolak${isi.verifikator ? ` oleh ${isi.verifikator}` : ""}, silakan unggah ulang${isi.alasan ? `. Alasan: ${isi.alasan}` : ""}`;
   return isi.judul || "Notifikasi";
 };
 
@@ -79,7 +79,7 @@ export default function NotifikasiBell() {
 
       {buka && (
         <div
-          className="absolute right-0 z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+          className="fixed inset-x-3 top-20 z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem] rounded-2xl border border-slate-200 bg-white shadow-xl"
           role="dialog"
           aria-label="Daftar notifikasi"
         >
@@ -119,7 +119,7 @@ export default function NotifikasiBell() {
                     <span className="block truncate text-sm font-semibold text-slate-800">
                       {n.judul || "Notifikasi"}
                     </span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
+                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-600 wrap-anywhere">
                       {pesan(n)}
                     </span>
                     <span className="mt-1 block text-[10px] text-slate-500">

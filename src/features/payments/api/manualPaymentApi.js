@@ -15,10 +15,10 @@ export const savePaymentConfig = async (payload) => {
 };
 
 /** Verifikasi manual: accept → lunas, reject → pending (Super/Admin Event) */
-export const verifyPayment = async (registrationId, action) => {
+export const verifyPayment = async (registrationId, action, alasan) => {
   const response = await axiosClient.post(
     `/registrations/${registrationId}/verify-payment`,
-    { action },
+    { action, alasan },
   );
 
   return response.data;

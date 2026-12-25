@@ -52,6 +52,12 @@ export default function RegistrationCard({ registration }) {
         </div>
       </dl>
 
+      {!lunas && registration.alasan_tolak && (
+        <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700 wrap-anywhere">
+          Bukti bayar ditolak, unggah ulang lewat tagihan. Alasan: {registration.alasan_tolak}
+        </p>
+      )}
+
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         {lunas && !lomba && (
           <Link to={`/participant/tickets/${registration.id}`} className={utama}>

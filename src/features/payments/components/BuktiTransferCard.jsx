@@ -125,8 +125,13 @@ export default function BuktiTransferCard({ orderId, bukti, lunas }) {
       {bukti?.url && (
         <div className={`mt-4 rounded-xl border p-4 ${keteranganBukti.kotak}`}>
           <p className={`text-sm font-semibold ${keteranganBukti.teks}`}>
-            {keteranganBukti.judul}
+            {bukti.alasan_tolak ? "Bukti ditolak panitia" : keteranganBukti.judul}
           </p>
+          {bukti.alasan_tolak && (
+            <p className={`mt-1 text-sm wrap-anywhere ${keteranganBukti.teks}`}>
+              Alasan: {bukti.alasan_tolak}
+            </p>
+          )}
           <a href={bukti.url} target="_blank" rel="noreferrer">
             <img
               src={bukti.url}

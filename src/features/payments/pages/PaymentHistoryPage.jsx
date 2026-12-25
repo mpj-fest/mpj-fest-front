@@ -194,15 +194,26 @@ export default function PaymentHistoryPage() {
   };
 
   const handleVerify = (registrationId, action) => {
-    const confirmMsg =
-      action === "accept"
-        ? "Setujui pembayaran ini? Status akan menjadi Lunas."
-        : "Tolak bukti pembayaran ini? Peserta dapat mengunggah ulang.";
+    let alasan;
 
-    if (!window.confirm(confirmMsg)) return;
+    if (action === "accept") {
+      if (!window.confirm("Setujui pembayaran ini? Status akan menjadi Lunas.")) return;
+    } else {
+      alasan = window.prompt(
+        "Tolak bukti pembayaran ini? Peserta dapat mengunggah ulang.\n\n" +
+          "Tulis alasannya, peserta akan membacanya (minimal 5 karakter):",
+      );
+
+      if (alasan === null) return;
+      alasan = alasan.trim();
+      if (alasan.length < 5 || alasan.length > 255) {
+        toast.error("Alasan harus 5 sampai 255 karakter.");
+        return;
+      }
+    }
 
     verifyMutation.mutate(
-      { registrationId, action },
+      { registrationId, action, alasan },
       {
         onSuccess: (res) => {
           toast.success(res?.message || "Berhasil.");
