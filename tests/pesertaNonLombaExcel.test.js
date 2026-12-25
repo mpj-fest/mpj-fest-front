@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import ExcelJS from "exceljs";
-import { buildPesertaNonLombaWorkbook } from "../src/utils/pesertaNonLombaExcel.js";
+import { buildPesertaNonLombaWorkbook, genderPeserta } from "../src/utils/pesertaNonLombaExcel.js";
 
 const rows = [
   {
@@ -57,4 +57,17 @@ test("transport sheet shows each direction separately without duplicating money"
   assert.match(entries[0]["Waktu Scan (WIB)"], /07[.:]05/);
   assert.ok(!("Tagihan" in entries[0]));
   assert.equal(readRows((await roundTrip([rows[1]])).getWorksheet("Transportasi")).length, 0);
+});
+
+test("filter putra/putri memakai nilai yang sama dengan kolom Excel", async () => {
+  const peserta = [
+    { ...rows[1], registration_id: 21, jenis_kelamin: "putra" },
+    { ...rows[1], registration_id: 22, jenis_kelamin: "putri" },
+    { ...rows[1], registration_id: 23, jenis_kelamin: null },
+  ];
+  const putri = peserta.filter((r) => genderPeserta(r) === "putri");
+  const isi = readRows((await roundTrip(putri)).getWorksheet("Peserta"));
+  assert.deepEqual(isi.map((r) => [r["ID Pendaftaran"], r["Jenis Kelamin"]]), [["22", "Putri"]]);
+  const semua = readRows((await roundTrip(peserta)).getWorksheet("Peserta"));
+  assert.deepEqual(semua.map((r) => r["Jenis Kelamin"]), ["Putra", "Putri", "Belum diisi"]);
 });

@@ -1,6 +1,11 @@
 import { buildSheet, downloadWorkbook, loadWorkbook, namaFile, TONE, wib } from "./excelExport.js";
 
 export const labelKategori = { panitia: "Panitia", anggota: "Anggota", umum: "Umum" };
+export const labelGender = { putra: "Putra", putri: "Putri", kosong: "Belum diisi" };
+export const genderPeserta = (r) => {
+  const nilai = String(r.jenis_kelamin || "").trim().toLowerCase();
+  return nilai === "putra" || nilai === "putri" ? nilai : "kosong";
+};
 export const arahLabel = (arah) => ({ jemput: "Jemput", pulang: "Pulang" }[arah] || arah || "—");
 export const lunas = (r) => ["settlement", "success"].includes(r.status_pembayaran);
 export const hangus = (r) => ["expired", "expire"].includes(r.status_pembayaran);
@@ -65,7 +70,7 @@ const participantIdentity = (r) => ({
 
 const participantRow = (r) => ({
   ...participantIdentity(r),
-  wa: text(r.whatsapp), gender: text(r.jenis_kelamin),
+  wa: text(r.whatsapp), gender: labelGender[genderPeserta(r)],
   kategori: labelKategori[r.tarif_kategori] || "Umum", status: statusBayar(r),
   gelombang: text(r.gelombang), harga: amount(r.harga_gelombang), potongan: amount(r.diskon),
   tagihan: amount(r.tagihan), dibayar: amount(r.nominal),

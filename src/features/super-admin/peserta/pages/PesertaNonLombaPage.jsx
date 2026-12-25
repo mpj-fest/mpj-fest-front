@@ -19,7 +19,7 @@ import {
 
 import api from "@/lib/axios";
 import StatusBadge from "@/features/payments/components/StatusBadge";
-import { arahLabel, downloadPesertaNonLomba, hangus, labelKategori, lunas } from "@/utils/pesertaNonLombaExcel";
+import { arahLabel, downloadPesertaNonLomba, genderPeserta, hangus, labelGender, labelKategori, lunas } from "@/utils/pesertaNonLombaExcel";
 
 const selectClass = "mt-1 block h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900";
 const statusOptions = {
@@ -35,7 +35,7 @@ const identitas = (r) => (
     <p className="font-semibold text-slate-900">{r.peserta || "Peserta tanpa nama"}</p>
     <p className="text-xs text-slate-600">{r.lembaga || "Tanpa lembaga"}</p>
     {(r.niam || r.jenis_kelamin) && (
-      <p className="text-xs text-slate-500">{[r.niam && `NIAM ${r.niam}`, r.jenis_kelamin].filter(Boolean).join(" · ")}</p>
+      <p className="text-xs text-slate-500">{[r.niam && `NIAM ${r.niam}`, r.jenis_kelamin && labelGender[genderPeserta(r)]].filter(Boolean).join(" · ")}</p>
     )}
     <div className="flex flex-wrap gap-1 pt-1">
       <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">{labelKategori[r.tarif_kategori] || "Umum"}</span>
@@ -68,6 +68,7 @@ export default function PesertaNonLombaPage() {
   const [eventId, setEventId] = useState("");
   const [cari, setCari] = useState("");
   const [filterKategori, setFilterKategori] = useState("semua");
+  const [filterGender, setFilterGender] = useState("semua");
   const [filterAddon, setFilterAddon] = useState("semua");
   const [filterStatus, setFilterStatus] = useState("semua");
   const [mengunduh, setMengunduh] = useState(false);
@@ -185,6 +186,8 @@ export default function PesertaNonLombaPage() {
         return false;
       }
 
+      if (filterGender !== "semua" && genderPeserta(r) !== filterGender) return false;
+
       if (filterStatus !== "semua") {
         if (filterStatus === "lunas" && !lunas(r)) return false;
         if (filterStatus === "hangus" && !hangus(r)) return false;
@@ -209,16 +212,17 @@ export default function PesertaNonLombaPage() {
 
       return true;
     });
-  }, [data, cari, filterKategori, filterAddon, filterStatus]);
+  }, [data, cari, filterKategori, filterGender, filterAddon, filterStatus]);
 
   const jumlahPanitia = baris.filter((r) => r.tarif_kategori === "panitia").length;
   const perluTinjauan = baris.filter((r) => r.perlu_tinjauan).length;
   const jumlahTransport = baris.filter((r) => (r.transport || []).length > 0).length;
   const jumlahPendaftar = data?.data?.length || 0;
-  const adaFilter = Boolean(cari.trim()) || [filterKategori, filterAddon, filterStatus].some((value) => value !== "semua");
+  const adaFilter = Boolean(cari.trim()) || [filterKategori, filterGender, filterAddon, filterStatus].some((value) => value !== "semua");
   const resetFilter = () => {
     setCari("");
     setFilterKategori("semua");
+    setFilterGender("semua");
     setFilterAddon("semua");
     setFilterStatus("semua");
   };
@@ -348,6 +352,7 @@ export default function PesertaNonLombaPage() {
         filters: [
           cari.trim() && `Pencarian: ${cari.trim()}`,
           filterKategori !== "semua" && `Kategori: ${labelKategori[filterKategori]}`,
+          filterGender !== "semua" && `Jenis kelamin: ${labelGender[filterGender]}`,
           filterAddon !== "semua" && `Add-on: ${opsiLayanan[filterAddon] || filterAddon}`,
           filterStatus !== "semua" && `Status: ${statusOptions[filterStatus]}`,
         ].filter(Boolean),
@@ -391,7 +396,14 @@ export default function PesertaNonLombaPage() {
             </div>
           </label>
         </div>
-        <div className="mt-4 grid gap-4 @xl:grid-cols-3">
+        <div className="mt-4 grid gap-4 @xl:grid-cols-2 @3xl:grid-cols-4">
+          <label className="min-w-0 text-xs font-semibold text-slate-700">
+            Jenis kelamin
+            <select value={filterGender} onChange={(e) => setFilterGender(e.target.value)} className={selectClass}>
+              <option value="semua">Putra dan putri</option>
+              {Object.entries(labelGender).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
           <label className="min-w-0 text-xs font-semibold text-slate-700">
             Kategori tarif
             <select value={filterKategori} onChange={(e) => setFilterKategori(e.target.value)} className={selectClass}>

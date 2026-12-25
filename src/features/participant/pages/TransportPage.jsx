@@ -151,7 +151,11 @@ export default function TransportPage() {
                             <span className="font-semibold text-slate-800">
                               {labelArah(tiket.arah)}
                             </span>
-                            <span className="font-mono">{tiket.kode}</span>
+                            {reg.lunas ? (
+                              <span className="font-mono">{tiket.kode}</span>
+                            ) : (
+                              <span>Kode tiket terbit setelah pembayaran lunas</span>
+                            )}
                             {tiket.sudah_naik ? (
                               <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
                                 Sudah Naik

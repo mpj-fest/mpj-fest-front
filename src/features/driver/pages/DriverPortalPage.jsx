@@ -485,7 +485,7 @@ export default function DriverPortalPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-16 wrap-anywhere">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 wrap-anywhere">
         {/* HERO */}
         <div
           className="relative overflow-hidden rounded-2xl border p-6 sm:p-8 md:p-10"
@@ -641,7 +641,7 @@ export default function DriverPortalPage() {
             <div
               role="tablist"
               aria-label="Bagian portal sopir"
-              className="flex gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
+              className="grid grid-cols-3 gap-1.5 sm:flex rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
             >
               {TABS.map(({ id, label, icon: Icon }) => (
                 <button
@@ -655,7 +655,7 @@ export default function DriverPortalPage() {
                       : "text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  <Icon size={15} /> {label}
+                  <Icon size={15} className="shrink-0" /> {label}
                 </button>
               ))}
             </div>
@@ -856,7 +856,7 @@ export default function DriverPortalPage() {
                       aria-label="Kode tiket transportasi"
                       placeholder="Kode tiket (TRP-…)"
                       autoComplete="off"
-                      className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 font-mono text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                      className="h-12 w-full min-w-0 shrink-0 rounded-xl border border-slate-300 px-3 font-mono sm:w-auto sm:flex-1 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
                     />
                     <button
                       type="button"
@@ -884,9 +884,9 @@ export default function DriverPortalPage() {
                         }`}
                       >
                         {hasil.ok ? (
-                          <CheckCircle2 size={18} />
+                          <CheckCircle2 size={18} className="shrink-0" />
                         ) : (
-                          <XCircle size={18} />
+                          <XCircle size={18} className="shrink-0" />
                         )}
                         {hasil.pesan}
                       </p>
@@ -896,6 +896,7 @@ export default function DriverPortalPage() {
                           {hasil.data.nama_peserta}
                           {hasil.data.slot ? ` · ${hasil.data.slot}` : ""}
                           {hasil.data.event ? ` · ${hasil.data.event}` : ""}
+                          {!hasil.ok && hasil.data.order_id ? ` · Tagihan ${hasil.data.order_id}` : ""}
                         </p>
                       )}
 
