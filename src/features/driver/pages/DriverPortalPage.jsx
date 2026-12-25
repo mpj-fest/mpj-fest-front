@@ -354,6 +354,7 @@ export default function DriverPortalPage() {
     let dibatalkan = false;
     let berjalan = false;
     let kodeTerakhir;
+    let waktuTerakhir = 0;
 
     const bersihkan = async () => {
       try {
@@ -409,8 +410,12 @@ export default function DriverPortalPage() {
                 aspectRatio: 1,
               },
               (teks) => {
-                if (dibatalkan || mengirim.current || teks === kodeTerakhir) return;
+                // Kode sama diabaikan 5 dtk saja, supaya tiket yang tadi gagal
+                // (jaringan, belum lunas) bisa dipindai ulang tanpa buka kamera lagi.
+                const kini = Date.now();
+                if (dibatalkan || mengirim.current || (teks === kodeTerakhir && kini - waktuTerakhir < 5000)) return;
                 kodeTerakhir = teks;
+                waktuTerakhir = kini;
                 void kirimDariKamera(teks);
               },
               () => {},

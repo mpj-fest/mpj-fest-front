@@ -193,10 +193,13 @@ export default function PaymentHistoryPage() {
     }
   };
 
-  const handleVerify = (registrationId, action) => {
+  const handleVerify = (registrationId, action, opsi = {}) => {
     let alasan;
 
-    if (action === "accept") {
+    if (action === "accept" && opsi.tunai) {
+      const isi = opsi.jumlah > 1 ? `seluruh ${opsi.jumlah} pendaftar di tagihan ini` : "tagihan ini";
+      if (!window.confirm(`Tandai ${isi} LUNAS karena sudah dibayar tunai? Pastikan uangnya sudah Anda terima.`)) return;
+    } else if (action === "accept") {
       if (!window.confirm("Setujui pembayaran ini? Status akan menjadi Lunas.")) return;
     } else {
       alasan = window.prompt(

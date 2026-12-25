@@ -20,7 +20,8 @@ export default function ScanTicketPage() {
     queryFn: async () => (await api.get("/my/scan-events")).data.data,
     refetchInterval: 30_000,
   });
-  const acaraList = events.isError ? [] : events.data ?? [];
+  // Wi-Fi venue sering putus: tetap pakai daftar terakhir bila refetch gagal.
+  const acaraList = events.data ?? [];
   const { event, session, sessions, available, canScan } = scanSelection(acaraList, eventId, sessionId);
   const scanRef = useRef(null);
   useLayoutEffect(() => {
@@ -30,6 +31,7 @@ export default function ScanTicketPage() {
   const qrRef = useRef(null);
   const isMountedRef = useRef(false);
   const isProcessingRef = useRef(false);
+  const peringatanRef = useRef(0);
   const cadanganRef = useRef(null);
 
   const [cameraReady, setCameraReady] = useState(false);
@@ -70,8 +72,12 @@ export default function ScanTicketPage() {
 
         // Detektor bawaan perangkat (Chrome Android) jauh lebih tangguh untuk
         // QR berkontras rendah/terbalik akibat mode gelap browser peserta.
+        // CODE_128 wajib: kartu ID cetak dan tiket transport memakai barcode.
         qr = new Html5Qrcode("reader", {
-          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.CODE_128,
+          ],
           experimentalFeatures: { useBarCodeDetectorIfSupported: true },
           verbose: false,
         });
@@ -81,7 +87,13 @@ export default function ScanTicketPage() {
             if (isProcessingRef.current) return;
             const current = scanRef.current;
             const target = scanSelection(current.acaraList, current.eventId, current.sessionId);
-            if (!target.canScan) return;
+            if (!target.canScan) {
+              if (Date.now() - peringatanRef.current > 4000) {
+                peringatanRef.current = Date.now();
+                toast.error(target.event ? "Pilih sesi dulu sebelum memindai." : "Pilih event dulu sebelum memindai.");
+              }
+              return;
+            }
 
             isProcessingRef.current = true;
 
@@ -224,7 +236,7 @@ export default function ScanTicketPage() {
         </div>
 
         {events.isPending && <p className="mt-3 text-sm text-slate-500">Memuat event…</p>}
-        {events.isError && (
+        {events.isError && !events.data && (
           <button type="button" onClick={() => events.refetch()} className="mt-3 text-sm text-red-700 underline">
             Gagal memuat event. Coba lagi
           </button>

@@ -5,7 +5,9 @@
  *  - `sessions` = semua sesi aktif event (ditampilkan di dropdown, supaya
  *    panitia melihat Sesi 1, 2, dst. meski jendela waktunya belum tiba).
  *  - `available` = sesi yang belum berakhir (boleh dipilih manual oleh panitia).
- *  - `openSessions` = sesi yang sedang dalam jendela waktu; dipilih otomatis.
+ *  - `openSessions` = sesi yang sedang dalam jendela waktu; dipilih otomatis
+ *    hanya bila tepat satu (sesi tanpa jam selalu "terbuka", jadi memilih
+ *    yang pertama bisa mencatat kehadiran ke sesi yang salah).
  *  - `session` = sesi yang dipilih manual (bila masih tersedia) atau sesi
  *    yang sedang terbuka.
  */
@@ -20,7 +22,7 @@ export function scanSelection(events, eventId, sessionId, now = Date.now()) {
   const available = sessions.filter(({ selesai }) => !selesai || Date.parse(selesai) >= now);
   const session =
     available.find((item) => String(item.id) === sessionId) ??
-    openSessions[0] ??
+    (openSessions.length === 1 ? openSessions[0] : null) ??
     null;
 
   return { event, sessions, openSessions, available, session, canScan: Boolean(event && (!sessions.length || session)) };

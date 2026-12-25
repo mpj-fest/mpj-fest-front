@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Check, Receipt, Trash2, UserCog, X } from "lucide-react";
+import { Banknote, Check, Receipt, Trash2, UserCog, X } from "lucide-react";
 
 import RowActionsMenu from "@/components/shared/RowActionsMenu";
 import { namaPendaftar } from "../namaPendaftar";
@@ -26,6 +26,10 @@ export default function PaymentCard({
   // Bukti berlaku untuk seluruh tagihan; ambil baris yang memang menunggu.
   const menunggu = anggota.find((a) => a.status_pembayaran === "menunggu_verifikasi");
   const berbukti = menunggu?.proof_path ? menunggu : anggota.find((a) => a.proof_path);
+  // Bayar tunai di meja panitia: tagihan belum dibayar atau sempat hangus.
+  const belumBayar = menunggu
+    ? null
+    : anggota.find((a) => ["pending", "expired"].includes(a.status_pembayaran));
 
   const aksi = (baris) => [
     {
@@ -146,6 +150,23 @@ export default function PaymentCard({
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {isAdminView && belumBayar && (
+        <div className="mt-3 rounded-xl bg-slate-50 p-3">
+          <p className="text-sm font-semibold text-slate-900">Belum ada bukti transfer</p>
+          <p className="text-xs text-slate-600">
+            Peserta membayar tunai di tempat? Tandai lunas setelah uang diterima.
+          </p>
+          <button
+            type="button"
+            onClick={() => onVerify(belumBayar.id, "accept", { tunai: true, jumlah: anggota.length })}
+            disabled={sibuk}
+            className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-green-600 px-4 text-sm font-bold text-white transition hover:bg-green-700 disabled:opacity-50"
+          >
+            <Banknote size={16} aria-hidden="true" /> Terima tunai
+          </button>
         </div>
       )}
 

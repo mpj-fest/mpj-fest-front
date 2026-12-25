@@ -46,6 +46,8 @@ export default function TicketPage() {
   const evaluationPending = evaluationData?.open && !evaluationData?.completed;
 
 const isUsed = ticket?.is_scanned === true || ticket?.is_scanned === 1 || ticket?.is_scanned === "1";
+// Acara bersesi: QR yang sama dipindai lagi di sesi berikutnya, jangan ditutup.
+const tutupQr = isUsed && !ticket?.multi_sesi;
 
 const isSettled =
   ticket?.status_pembayaran === "settlement" ||
@@ -134,7 +136,7 @@ const isSettled =
               <QrGambar
                 value={ticket.qr_code_content}
                 size={240}
-                className={isUsed ? "opacity-20" : ""}
+                className={tutupQr ? "opacity-20" : ""}
               />
             ) : (
               <div className="flex h-[220px] w-[220px] items-center justify-center p-4 text-center text-sm text-slate-600">
@@ -143,7 +145,7 @@ const isSettled =
               </div>
             )}
 
-            {isUsed && (
+            {tutupQr && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-green-600 text-white">
                   <Check size={26} aria-hidden="true" />
@@ -154,9 +156,13 @@ const isSettled =
           </div>
 
           <p className="text-center text-sm font-medium text-slate-700">
-            {isUsed ? "Tiket ini sudah dipakai" : "Tunjukkan QR ini ke petugas"}
+            {tutupQr
+              ? "Tiket ini sudah dipakai"
+              : isUsed
+                ? "Sudah hadir. Tunjukkan QR ini lagi di sesi berikutnya"
+                : "Tunjukkan QR ini ke petugas"}
           </p>
-          {!isUsed && ticket?.qr_code_content && (
+          {!tutupQr && ticket?.qr_code_content && (
             <p className="max-w-[16rem] text-center text-xs text-slate-600">
               Sulit terbaca? Naikkan kecerahan layar dan matikan mode gelap di
               pengaturan browser.
