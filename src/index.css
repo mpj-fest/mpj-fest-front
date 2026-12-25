@@ -123,6 +123,8 @@
 html {
   font-family: "Geist Variable", sans-serif;
   scroll-behavior: smooth;
+  /* Hanya tema terang: cegah mode gelap paksa browser membalik QR tiket. */
+  color-scheme: only light;
 }
 
 /* break-word, bukan anywhere: anywhere memotong kata pendek di badge ("Luna/s"). */

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import QRCode from "react-qr-code";
+import QrGambar from "@/features/ticket/components/QrGambar";
 import api from "@/lib/axios";
 import { Printer } from "lucide-react";
 import {
@@ -1226,7 +1226,7 @@ export default function LembagaPage() {
                 </p>
 
                 <div className="mx-auto my-2 w-[110px]">
-                  <QRCode value={t.qr_code_content || String(t.ticket_id)} size={110} />
+                  <QrGambar value={t.qr_code_content || String(t.ticket_id)} size={110} />
                 </div>
 
                 <p className="text-[11px] text-slate-500">

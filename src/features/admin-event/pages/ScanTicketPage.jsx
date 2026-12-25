@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { QrCode, Camera, ShieldCheck, CalendarClock } from "lucide-react";
+import { QrCode, Camera, ShieldCheck, CalendarClock, BedDouble } from "lucide-react";
 import { useScanTicket } from "../hooks/useScanTicket";
 import api from "@/lib/axios";
 import { scanSelection, labelSesi } from "../scanSelection";
+import { pindaiTerbalik } from "../qrTerbalik";
 import PageHeader from "@/components/shared/PageHeader";
 
 export default function ScanTicketPage() {
@@ -29,8 +30,11 @@ export default function ScanTicketPage() {
   const qrRef = useRef(null);
   const isMountedRef = useRef(false);
   const isProcessingRef = useRef(false);
+  const cadanganRef = useRef(null);
 
   const [cameraReady, setCameraReady] = useState(false);
+  // Hasil pindaian terakhir, termasuk kamar Halaqah bila ada.
+  const [hasil, setHasil] = useState(null);
   const [cameraError, setCameraError] = useState(null);
 
   const successAudioRef = useRef(
@@ -64,21 +68,16 @@ export default function ScanTicketPage() {
         setCameraReady(false);
         setCameraError(null);
 
-        qr = new Html5Qrcode("reader");
+        // Detektor bawaan perangkat (Chrome Android) jauh lebih tangguh untuk
+        // QR berkontras rendah/terbalik akibat mode gelap browser peserta.
+        qr = new Html5Qrcode("reader", {
+          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+          verbose: false,
+        });
         qrRef.current = qr;
 
-        await qr.start(
-          { facingMode: "environment" },
-          {
-            fps: 10,
-            qrbox: (w, h) => {
-              const size = Math.min(w, h, 280);
-              return { width: size, height: size };
-            },
-            aspectRatio: 1,
-            disableFlip: false,
-          },
-          async (decodedText) => {
+        const tangani = async (decodedText) => {
             if (isProcessingRef.current) return;
             const current = scanRef.current;
             const target = scanSelection(current.acaraList, current.eventId, current.sessionId);
@@ -94,6 +93,7 @@ export default function ScanTicketPage() {
               });
 
               toast.success(result.message);
+              setHasil({ ok: true, pesan: result.message, ...(result.data || {}) });
               playSuccessSound();
 
               if (navigator.vibrate) {
@@ -115,19 +115,55 @@ export default function ScanTicketPage() {
                 }
               }, 2500);
             } catch (err) {
-              toast.error(
-                err?.response?.data?.message || err?.message || "Scan gagal",
-              );
+              const pesan = err?.response?.data?.message || err?.message || "Scan gagal";
+              toast.error(pesan);
+              setHasil({ ok: false, pesan, ...(err?.response?.data?.data || {}) });
 
               setTimeout(() => {
                 isProcessingRef.current = false;
               }, 800);
             }
+        };
+
+        await qr.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: (w, h) => {
+              const size = Math.min(w, h, 280);
+              return { width: size, height: size };
+            },
+            aspectRatio: 1,
+            disableFlip: false,
           },
+          tangani,
           () => {},
         );
 
         setCameraReady(true);
+
+        // Cadangan untuk QR terbalik/berkontras rendah (layar peserta bermode
+        // gelap paksa): decoder utama hanya membaca QR gelap di atas terang.
+        const cadangan = new Html5Qrcode("reader-cadangan", {
+          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+          verbose: false,
+        });
+        let sibuk = false;
+        let balik = true;
+        cadanganRef.current = setInterval(async () => {
+          if (sibuk || isProcessingRef.current) return;
+          const video = document.querySelector("#reader video");
+          if (!video || video.paused || video.readyState < 2) return;
+          sibuk = true;
+          try {
+            // Bergantian: QR terbalik, lalu QR normal yang pudar.
+            const teks = await pindaiTerbalik(video, cadangan, balik);
+            balik = !balik;
+            if (teks) await tangani(teks);
+          } finally {
+            sibuk = false;
+          }
+        }, 700);
       } catch (err) {
         console.error(err);
         setCameraError(
@@ -140,6 +176,7 @@ export default function ScanTicketPage() {
     startScanner();
 
     return () => {
+      clearInterval(cadanganRef.current);
       const cleanup = async () => {
         try {
           if (qrRef.current && qrRef.current.isScanning) {
@@ -261,6 +298,33 @@ export default function ScanTicketPage() {
         )}
       </div>
 
+      {/* HASIL PINDAI TERAKHIR */}
+      {hasil && (
+        <section
+          aria-live="polite"
+          aria-label="Hasil pindai terakhir"
+          className={`rounded-2xl border p-4 sm:p-5 ${hasil.ok ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}
+        >
+          <p className={`text-sm font-semibold ${hasil.ok ? "text-emerald-800" : "text-red-800"}`}>{hasil.pesan}</p>
+          {hasil.nama_peserta && (
+            <p className="mt-1 text-lg font-bold text-slate-900 wrap-anywhere">{hasil.nama_peserta}</p>
+          )}
+          {(hasil.event || hasil.sesi) && (
+            <p className="text-sm text-slate-600">{[hasil.event, hasil.sesi].filter(Boolean).join(" · ")}</p>
+          )}
+          {hasil.room?.name ? (
+            <p className="mt-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-base font-bold text-slate-900 ring-1 ring-slate-200">
+              <BedDouble aria-hidden="true" size={18} className="shrink-0 text-emerald-700" />
+              Kamar: {[hasil.room.name, hasil.room.location].filter(Boolean).join(" · ")}
+            </p>
+          ) : hasil.room_queue ? (
+            <p className="mt-3 rounded-xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">
+              Kamar belum tersedia (antre). Arahkan peserta ke meja pelayanan.
+            </p>
+          ) : null}
+        </section>
+      )}
+
       {/* SCANNER */}
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50/70 px-6 py-5">
@@ -293,6 +357,7 @@ export default function ScanTicketPage() {
           <div className="relative rounded-[15px] overflow-hidden bg-black shadow-2xl">
             {/* CAMERA */}
             <div id="reader" className="w-full min-h-[320px] h-[60vh]" />
+            <div id="reader-cadangan" hidden aria-hidden="true" />
 
             {/* LOADING OVERLAY */}
             {!cameraReady && (

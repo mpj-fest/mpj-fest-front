@@ -395,6 +395,7 @@ export default function DriverPortalPage() {
               Html5QrcodeSupportedFormats.CODE_128,
               Html5QrcodeSupportedFormats.QR_CODE,
             ],
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true },
           });
           try {
             await percobaan.start(

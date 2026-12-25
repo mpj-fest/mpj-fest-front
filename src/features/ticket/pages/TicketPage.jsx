@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
-import { QRCode } from "react-qr-code";
+import QrGambar from "../components/QrGambar";
 import JsBarcode from "jsbarcode";
 import { Ticket, Check, Bus, Users, MessageCircle } from "lucide-react";
 import HalaqahGroupLinks from "../HalaqahGroupLinks";
@@ -131,9 +131,9 @@ const isSettled =
         <div className="flex flex-col items-center justify-center gap-3 border-b border-dashed border-slate-300 bg-green-50 p-5 md:w-[320px] md:border-b-0 md:border-r">
           <div className="relative rounded-2xl bg-white p-4 ring-1 ring-slate-200">
             {ticket?.qr_code_content ? (
-              <QRCode
+              <QrGambar
                 value={ticket.qr_code_content}
-                size={220}
+                size={240}
                 className={isUsed ? "opacity-20" : ""}
               />
             ) : (
@@ -156,6 +156,12 @@ const isSettled =
           <p className="text-center text-sm font-medium text-slate-700">
             {isUsed ? "Tiket ini sudah dipakai" : "Tunjukkan QR ini ke petugas"}
           </p>
+          {!isUsed && ticket?.qr_code_content && (
+            <p className="max-w-[16rem] text-center text-xs text-slate-600">
+              Sulit terbaca? Naikkan kecerahan layar dan matikan mode gelap di
+              pengaturan browser.
+            </p>
+          )}
         </div>
 
         <div className="min-w-0 flex-1 p-5 sm:p-6">

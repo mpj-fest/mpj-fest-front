@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { QRCode } from "react-qr-code";
+import QrGambar from "@/features/ticket/components/QrGambar";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
@@ -316,7 +316,7 @@ const handleDownload = async () => {
             Tunjukkan QR ini ke petugas saat datang.
           </p>
           <div ref={qrRef} className="mt-4 inline-flex rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-            <QRCode size={220} value={invoice.ticket.qr_code_raw} className="h-auto w-full max-w-[220px]" />
+            <QrGambar size={220} value={invoice.ticket.qr_code_raw} className="h-auto w-full max-w-[220px]" />
           </div>
         </section>
       )}
