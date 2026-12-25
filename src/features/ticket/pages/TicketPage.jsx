@@ -115,6 +115,15 @@ const isSettled =
   return (
     <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
       {/* TIKET MASUK: QR paling atas, dipakai saat antre di pintu */}
+      {ticket?.transport_only ? (
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">{ticket.nama_acara}</h1>
+          <p className="mt-1 text-sm text-slate-700">
+            Atas nama {ticket.nama_peserta}. Tiket ini hanya untuk naik
+            kendaraan, bukan tiket masuk acara.
+          </p>
+        </div>
+      ) : (
       <section
         aria-label="Tiket masuk"
         className="overflow-hidden rounded-2xl border border-slate-200 bg-white md:flex"
@@ -185,9 +194,10 @@ const isSettled =
           )}
         </div>
       </section>
+      )}
 
       {/* LENGKAPI JENIS KELAMIN + GRUP WA */}
-      {ticket?.halaqah ? <HalaqahGroupLinks ticket={ticket} registrationId={registrationId} /> : !ticket?.jenis_kelamin ? (
+      {ticket?.halaqah ? <HalaqahGroupLinks ticket={ticket} registrationId={registrationId} /> : ticket?.transport_only ? null : !ticket?.jenis_kelamin ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
           <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
             <Users size={16} /> Lengkapi jenis kelamin

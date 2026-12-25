@@ -13,6 +13,7 @@ import "./index.css";
 import { router } from "./app/router";
 import PageLoader from "./components/shared/PageLoader";
 import AuthInitializer from "@/features/auth/components/AuthInitializer";
+import DataGagalMuat from "@/components/shared/DataGagalMuat";
 import AppErrorBoundary from "@/components/shared/AppErrorBoundary";
 import { useAuthStore } from "@/app/store/authStore";
 import { watchBuild } from "./app/buildWatcher";
@@ -76,6 +77,8 @@ ReactDOM.createRoot(
       <AuthInitializer>
         <AppLoader />
       </AuthInitializer>
+
+      <DataGagalMuat />
 
       <Toaster
         position="top-right"

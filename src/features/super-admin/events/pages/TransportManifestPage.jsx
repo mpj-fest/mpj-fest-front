@@ -24,7 +24,7 @@ export default function TransportManifestPage() {
   const [riwayat, setRiwayat] = useState([]);
   const [membatalkan, setMembatalkan] = useState(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ["transport-manifest", eventId, addonId, slotId],
     queryFn: () => eventPricingApi.manifest({ eventId, addonId, slotId }),
     enabled: Boolean(eventId && addonId && slotId),
@@ -117,7 +117,7 @@ export default function TransportManifestPage() {
       {isLoading ? (
         <p className="text-sm text-slate-500">Memuat manifest…</p>
       ) : !info ? (
-        <p className="text-sm text-slate-500">Manifest tidak ditemukan.</p>
+        <p className="text-sm text-slate-500">{error ? error.response?.data?.message || "Manifest belum bisa dimuat." : "Manifest tidak ditemukan."}</p>
       ) : (
         <>
           <div className="rounded-2xl border border-slate-200 bg-white p-5">

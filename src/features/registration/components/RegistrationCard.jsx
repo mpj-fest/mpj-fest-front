@@ -10,6 +10,8 @@ const waktuEvent = (iso) =>
 
 export default function RegistrationCard({ registration }) {
   const { event } = registration;
+  // Tiket transport dadakan dari sopir: bukan tiket masuk acara.
+  const hanyaTransport = Boolean(registration.transport_only);
   const lomba = event?.jenis === "lomba";
   const lunas = ["settlement", "success"].includes(registration.status_pembayaran);
   const nama =
@@ -25,7 +27,7 @@ export default function RegistrationCard({ registration }) {
     <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium text-slate-600">
-          {lomba ? "Lomba" : "Kegiatan"}
+          {hanyaTransport ? "Tiket transportasi" : lomba ? "Lomba" : "Kegiatan"}
         </span>
         <StatusBadge status={registration.status_pembayaran} />
       </div>
@@ -53,7 +55,7 @@ export default function RegistrationCard({ registration }) {
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         {lunas && !lomba && (
           <Link to={`/participant/tickets/${registration.id}`} className={utama}>
-            <QrCode size={16} aria-hidden="true" /> Buka QR tiket
+            <QrCode size={16} aria-hidden="true" /> {hanyaTransport ? "Buka QR transport" : "Buka QR tiket"}
           </Link>
         )}
 

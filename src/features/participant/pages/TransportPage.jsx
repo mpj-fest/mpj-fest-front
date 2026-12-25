@@ -19,7 +19,7 @@ export default function TransportPage() {
   const queryClient = useQueryClient();
   const [pilihan, setPilihan] = useState({});
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["my-transport"],
     queryFn: transportApi.ringkasan,
   });
@@ -83,6 +83,8 @@ export default function TransportPage() {
 
       {isLoading ? (
         <p className="text-sm text-slate-500">Memuat jadwal transportasi…</p>
+      ) : !isSuccess ? (
+        <p className="text-sm text-slate-700">Jadwal transportasi belum bisa dimuat.</p>
       ) : registrations.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-sm text-slate-600">
           Belum ada add-on transportasi di pendaftaran Anda.
