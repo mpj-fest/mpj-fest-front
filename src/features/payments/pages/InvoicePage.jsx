@@ -22,6 +22,7 @@ import {
 import { useInvoice } from "../hooks/useInvoice";
 import StatusBadge from "../components/StatusBadge";
 import BuktiTransferCard from "../components/BuktiTransferCard";
+import TiketRombongan from "../components/TiketRombongan";
 import PageHeader from "@/components/shared/PageHeader";
 import LoadingState from "@/components/shared/LoadingState";
 
@@ -124,6 +125,9 @@ export default function InvoicePage() {
   // (server kirim qr_code_raw=null bila tidak memenuhi syarat)
   const qrAllowed = invoice?.ticket?.access_allowed && invoice?.ticket?.qr_code_raw;
   const isLomba = invoice?.ticket?.event_jenis === "lomba";
+  // Tagihan bundle: tampilkan semua tiket yang boleh dilihat, bukan satu saja.
+  const tiketRombongan = invoice?.tickets ?? [];
+  const modeRombongan = tiketRombongan.length > 1;
   // Pendaftaran "bayar di tempat" (khusus sarasehan umum): tanpa transfer,
   // tanpa kode unik, tanpa unggah bukti.
   const diTempat = invoice?.metode_bayar === "di_tempat";
@@ -309,7 +313,16 @@ const handleDownload = async () => {
         </div>
       </PageHeader>
 
-      {qrAllowed && (
+      {modeRombongan && (
+        <TiketRombongan
+          tickets={tiketRombongan}
+          tiketUtamaId={invoice?.ticket?.ticket_id}
+          qrRef={qrRef}
+          bisaBukaTiket={basePath === "/participant"}
+        />
+      )}
+
+      {qrAllowed && !modeRombongan && (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 text-center sm:p-6">
           <h2 className={judulSeksi}>QR tiket masuk</h2>
           <p className="mt-1 text-sm text-slate-600">
