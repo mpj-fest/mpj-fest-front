@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Check, CreditCard, FileUp, QrCode } from "lucide-react";
 
 import { REGISTRATION_STEPS } from "@/features/registration/registrationSteps";
+import { namaPeserta } from "@/features/registration/namaPeserta";
 
 /**
  * Status per registrasi event (mendukung peserta dengan BANYAK event).
@@ -63,11 +64,13 @@ const AKSI = {
     to: (reg) => `/participant/registrations/${reg.id}`,
   },
   hadir: {
-    label: "Buka QR tiket",
+    label: (jumlah) => (jumlah > 1 ? "Buka QR rombongan" : "Buka QR tiket"),
     icon: QrCode,
-    // Pendaftaran massal: tiap anggota punya QR sendiri, pilih dari daftar.
+    // Pendaftaran massal: halaman tagihan menampilkan QR tiap anggota beserta namanya.
     to: (reg, jumlah) =>
-      jumlah > 1 ? "/participant/my-events" : `/participant/tickets/${reg.id}`,
+      jumlah > 1
+        ? reg.order_id ? `/participant/payments/${reg.order_id}` : "/participant/my-events"
+        : `/participant/tickets/${reg.id}`,
   },
 };
 
@@ -176,7 +179,8 @@ export default function RegistrationProgress({
           {rows.map(({ reg, status, jumlah }) => {
             const aksi = AKSI[status.key];
             const IkonAksi = aksi?.icon;
-            const anggota = reg.pic?.nama || reg.peserta_nama || reg.user?.nama;
+            // Kartu grup mewakili banyak anggota: jangan tampilkan satu nama saja.
+            const anggota = jumlah > 1 ? "" : namaPeserta(reg);
 
             return (
               <li
@@ -205,7 +209,8 @@ export default function RegistrationProgress({
                     to={aksi.to(reg, jumlah)}
                     className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 text-sm font-semibold text-white transition hover:bg-green-700"
                   >
-                    <IkonAksi size={16} aria-hidden="true" /> {aksi.label}
+                    <IkonAksi size={16} aria-hidden="true" />{" "}
+                    {typeof aksi.label === "function" ? aksi.label(jumlah) : aksi.label}
                   </Link>
                 )}
               </li>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Calendar, MapPin, MessageCircle, QrCode } from "lucide-react";
 
 import StatusBadge from "@/features/payments/components/StatusBadge";
+import { namaPeserta } from "../namaPeserta";
 
 const waktuEvent = (iso) =>
   iso
@@ -14,8 +15,7 @@ export default function RegistrationCard({ registration }) {
   const hanyaTransport = Boolean(registration.transport_only);
   const lomba = event?.jenis === "lomba";
   const lunas = ["settlement", "success"].includes(registration.status_pembayaran);
-  const nama =
-    registration.pic?.nama || registration.peserta_nama || registration.user?.nama;
+  const nama = namaPeserta(registration);
   const peserta = [registration.institution?.nama, nama].filter(Boolean).join(" · ");
 
   const utama =
