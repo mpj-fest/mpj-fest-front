@@ -179,6 +179,8 @@ const isSettled =
 
           <dl className="mt-4 divide-y divide-slate-100">
             <Info label="Peserta" value={ticket?.nama_peserta} />
+            {/* Petugas bisa check-in manual dengan NIAM bila QR tidak terbaca. */}
+            {ticket?.niam && <Info label="NIAM" value={ticket.niam} />}
             {ticket?.halaqah && (
               <>
                 <Info

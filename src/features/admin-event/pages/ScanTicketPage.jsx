@@ -2,12 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { QrCode, Camera, ShieldCheck, CalendarClock, BedDouble } from "lucide-react";
+import { Camera, ShieldCheck, CalendarClock, BedDouble, Keyboard, Loader2, RefreshCw } from "lucide-react";
 import { useScanTicket } from "../hooks/useScanTicket";
 import api from "@/lib/axios";
 import { scanSelection, labelSesi } from "../scanSelection";
 import { pindaiTerbalik } from "../qrTerbalik";
 import PageHeader from "@/components/shared/PageHeader";
+import ScanManualNiam from "../components/ScanManualNiam";
+import { bunyiScan, kodeBaru, pesanGalatScan, pesanKamera, siapkanAudio } from "../scanBantu";
 
 export default function ScanTicketPage() {
   const { mutateAsync } = useScanTicket();
@@ -23,6 +25,7 @@ export default function ScanTicketPage() {
   // Wi-Fi venue sering putus: tetap pakai daftar terakhir bila refetch gagal.
   const acaraList = events.data ?? [];
   const { event, session, sessions, available, canScan } = scanSelection(acaraList, eventId, sessionId);
+  const niamRef = useRef(null);
   const scanRef = useRef(null);
   useLayoutEffect(() => {
     scanRef.current = { acaraList, eventId, sessionId };
@@ -33,27 +36,53 @@ export default function ScanTicketPage() {
   const isProcessingRef = useRef(false);
   const peringatanRef = useRef(0);
   const cadanganRef = useRef(null);
+  // Kode terakhir yang diproses: QR yang masih di depan lensa tidak dikirim ulang.
+  const terakhirRef = useRef(null);
+  const mulaiRef = useRef(null);
 
   const [cameraReady, setCameraReady] = useState(false);
   // Hasil pindaian terakhir, termasuk kamar Halaqah bila ada.
   const [hasil, setHasil] = useState(null);
   const [cameraError, setCameraError] = useState(null);
+  const [memeriksa, setMemeriksa] = useState(false);
 
-  const successAudioRef = useRef(
-    new Audio(
-      "https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3",
-    ),
-  );
+  const tampilkanBerhasil = (result) => {
+    toast.success(result.message);
+    setHasil({ ok: true, pesan: result.message, ...(result.data || {}) });
+    bunyiScan(true);
+    navigator.vibrate?.([100, 50, 100]);
+  };
 
-  const playSuccessSound = () => {
+  const tampilkanGagal = (err) => {
+    const pesan = pesanGalatScan(err);
+    toast.error(pesan);
+    setHasil({ ok: false, pesan, ...(err?.response?.data?.data || {}) });
+    bunyiScan(false);
+    navigator.vibrate?.(400);
+  };
+
+  // Check-in manual NIAM memakai event & sesi yang sama dengan kamera.
+  const catatHadir = async ({ ticketId, niam }) => {
+    if (!canScan) {
+      toast.error(event ? "Pilih sesi dulu sebelum mencatat hadir." : "Pilih event dulu.");
+      return false;
+    }
+    setMemeriksa(true);
     try {
-      successAudioRef.current.volume = 0.4;
-      successAudioRef.current.currentTime = 0;
-      successAudioRef.current.play();
-    } catch {
-      /* diabaikan: audio notifikasi bersifat opsional */
+      tampilkanBerhasil(await mutateAsync({ ticketId, niam, eventId: event.id, sessionId: session?.id }));
+      return true;
+    } catch (err) {
+      tampilkanGagal(err);
+      return false;
+    } finally {
+      setMemeriksa(false);
     }
   };
+
+  useEffect(() => {
+    document.addEventListener("pointerdown", siapkanAudio, { once: true });
+    return () => document.removeEventListener("pointerdown", siapkanAudio);
+  }, []);
 
   // =========================
   // START SCANNER
@@ -69,6 +98,14 @@ export default function ScanTicketPage() {
       try {
         setCameraReady(false);
         setCameraError(null);
+        clearInterval(cadanganRef.current);
+        // Percobaan ulang: lepaskan instance lama sebelum membuat yang baru.
+        try {
+          if (qrRef.current?.isScanning) await qrRef.current.stop();
+          await qrRef.current?.clear();
+        } catch {
+          /* diabaikan: instance lama mungkin belum pernah berjalan */
+        }
 
         // Detektor bawaan perangkat (Chrome Android) jauh lebih tangguh untuk
         // QR berkontras rendah/terbalik akibat mode gelap browser peserta.
@@ -85,6 +122,7 @@ export default function ScanTicketPage() {
 
         const tangani = async (decodedText) => {
             if (isProcessingRef.current) return;
+            if (!kodeBaru(terakhirRef.current, decodedText)) return;
             const current = scanRef.current;
             const target = scanSelection(current.acaraList, current.eventId, current.sessionId);
             if (!target.canScan) {
@@ -96,6 +134,7 @@ export default function ScanTicketPage() {
             }
 
             isProcessingRef.current = true;
+            setMemeriksa(true);
 
             try {
               const result = await mutateAsync({
@@ -104,13 +143,8 @@ export default function ScanTicketPage() {
                 sessionId: target.session?.id,
               });
 
-              toast.success(result.message);
-              setHasil({ ok: true, pesan: result.message, ...(result.data || {}) });
-              playSuccessSound();
-
-              if (navigator.vibrate) {
-                navigator.vibrate([100, 50, 100]);
-              }
+              terakhirRef.current = { teks: decodedText, waktu: Date.now() };
+              tampilkanBerhasil(result);
 
               try {
                 qr.pause(true);
@@ -127,13 +161,15 @@ export default function ScanTicketPage() {
                 }
               }, 2500);
             } catch (err) {
-              const pesan = err?.response?.data?.message || err?.message || "Scan gagal";
-              toast.error(pesan);
-              setHasil({ ok: false, pesan, ...(err?.response?.data?.data || {}) });
+              // Koneksi putus: kode yang sama boleh langsung dicoba lagi.
+              terakhirRef.current = err?.response ? { teks: decodedText, waktu: Date.now() } : null;
+              tampilkanGagal(err);
 
               setTimeout(() => {
                 isProcessingRef.current = false;
               }, 800);
+            } finally {
+              setMemeriksa(false);
             }
         };
 
@@ -178,13 +214,11 @@ export default function ScanTicketPage() {
         }, 700);
       } catch (err) {
         console.error(err);
-        setCameraError(
-          "Kamera tidak dapat diakses. Pastikan izin kamera diberikan.",
-        );
-        toast.error("Kamera tidak bisa diakses");
+        setCameraError(pesanKamera(err));
       }
     };
 
+    mulaiRef.current = startScanner;
     startScanner();
 
     return () => {
@@ -302,6 +336,13 @@ export default function ScanTicketPage() {
           </div>
         </div>
 
+        {event && sessions.length > 0 && available.length === 0 && (
+          <p role="status" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
+            Semua sesi event ini sudah berakhir menurut jadwal, jadi belum bisa memindai.
+            Minta Admin Utama memeriksa jam mulai dan selesai di menu Sesi Acara.
+          </p>
+        )}
+
         {canScan && session && (
           <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
             Kehadiran dicatat untuk sesi terpilih. Peserta yang sama boleh discan
@@ -310,8 +351,15 @@ export default function ScanTicketPage() {
         )}
       </div>
 
+      {memeriksa && (
+        <p role="status" className="flex items-center gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-900">
+          <Loader2 aria-hidden="true" size={16} className="animate-spin" />
+          Memeriksa tiket…
+        </p>
+      )}
+
       {/* HASIL PINDAI TERAKHIR */}
-      {hasil && (
+      {hasil && !memeriksa && (
         <section
           aria-live="polite"
           aria-label="Hasil pindai terakhir"
@@ -362,6 +410,19 @@ export default function ScanTicketPage() {
                 <p className="text-xs text-slate-500">Validasi real-time</p>
               </div>
             </div>
+
+            <a
+              href="#scan-manual"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("scan-manual")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                niamRef.current?.focus({ preventScroll: true });
+              }}
+              className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+            >
+              <Keyboard aria-hidden="true" size={16} />
+              Ketik NIAM
+            </a>
           </div>
         </div>
 
@@ -379,12 +440,20 @@ export default function ScanTicketPage() {
 
                   {cameraError ? (
                     <>
-                      <p className="font-semibold text-red-500">
+                      <p className="font-semibold text-red-700">
                         Kamera tidak bisa diakses
                       </p>
-                      <p className="text-sm text-slate-500">
-                        Aktifkan permission kamera di browser
+                      <p className="mx-auto max-w-xs px-4 text-sm text-slate-600">
+                        {cameraError}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => mulaiRef.current?.()}
+                        className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700"
+                      >
+                        <RefreshCw aria-hidden="true" size={16} />
+                        Coba lagi
+                      </button>
                     </>
                   ) : (
                     <>
@@ -407,6 +476,14 @@ export default function ScanTicketPage() {
           </div>
         </div>
       </div>
+
+      <ScanManualNiam
+        event={event}
+        session={session}
+        canScan={canScan}
+        catatHadir={catatHadir}
+        inputRef={niamRef}
+      />
     </div>
   );
 }
