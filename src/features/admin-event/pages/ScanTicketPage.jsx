@@ -9,7 +9,7 @@ import { scanSelection, labelSesi } from "../scanSelection";
 import { pindaiTerbalik } from "../qrTerbalik";
 import PageHeader from "@/components/shared/PageHeader";
 import ScanManualNiam from "../components/ScanManualNiam";
-import { bunyiScan, kodeBaru, pesanGalatScan, pesanKamera, siapkanAudio } from "../scanBantu";
+import { bunyiScan, kodeBaru, pesanGalatScan, pesanKamera, ringkasKode, siapkanAudio } from "../scanBantu";
 
 export default function ScanTicketPage() {
   const { mutateAsync } = useScanTicket();
@@ -53,23 +53,26 @@ export default function ScanTicketPage() {
     navigator.vibrate?.([100, 50, 100]);
   };
 
-  const tampilkanGagal = (err) => {
+  // `kode` diisi hanya untuk pindaian kamera: QR yang tidak dikenal server
+  // ditampilkan isinya agar petugas tahu yang dipindai bukan tiket aktif.
+  const tampilkanGagal = (err, kode = null) => {
     const pesan = pesanGalatScan(err);
     toast.error(pesan);
-    setHasil({ ok: false, pesan, ...(err?.response?.data?.data || {}) });
+    const tidakDikenal = err?.response?.status === 404 && kode ? ringkasKode(kode) : "";
+    setHasil({ ok: false, pesan, kodeTerbaca: tidakDikenal, ...(err?.response?.data?.data || {}) });
     bunyiScan(false);
     navigator.vibrate?.(400);
   };
 
-  // Check-in manual NIAM memakai event & sesi yang sama dengan kamera.
-  const catatHadir = async ({ ticketId, niam }) => {
+  // Check-in manual (nama/NIAM) memakai event & sesi yang sama dengan kamera.
+  const catatHadir = async ({ ticketId, niam, cari }) => {
     if (!canScan) {
       toast.error(event ? "Pilih sesi dulu sebelum mencatat hadir." : "Pilih event dulu.");
       return false;
     }
     setMemeriksa(true);
     try {
-      tampilkanBerhasil(await mutateAsync({ ticketId, niam, eventId: event.id, sessionId: session?.id }));
+      tampilkanBerhasil(await mutateAsync({ ticketId, niam, cari, eventId: event.id, sessionId: session?.id }));
       return true;
     } catch (err) {
       tampilkanGagal(err);
@@ -163,7 +166,7 @@ export default function ScanTicketPage() {
             } catch (err) {
               // Koneksi putus: kode yang sama boleh langsung dicoba lagi.
               terakhirRef.current = err?.response ? { teks: decodedText, waktu: Date.now() } : null;
-              tampilkanGagal(err);
+              tampilkanGagal(err, decodedText);
 
               setTimeout(() => {
                 isProcessingRef.current = false;
@@ -366,6 +369,16 @@ export default function ScanTicketPage() {
           className={`rounded-2xl border p-4 sm:p-5 ${hasil.ok ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}
         >
           <p className={`text-sm font-semibold ${hasil.ok ? "text-emerald-800" : "text-red-800"}`}>{hasil.pesan}</p>
+          {hasil.kodeTerbaca && (
+            <div className="mt-2 space-y-1 text-sm text-slate-700">
+              <p>
+                Isi QR yang terbaca: <span className="font-mono font-semibold text-slate-900 wrap-anywhere">{hasil.kodeTerbaca}</span>
+              </p>
+              <p>
+                Ini bukan QR tiket aktif di sistem. Minta peserta membuka tiket terbaru di menu Tiket (bukan kartu anggota atau tangkapan layar lama), atau cari nama/NIAM-nya di bawah.
+              </p>
+            </div>
+          )}
           {hasil.nama_peserta && (
             <p className="mt-1 text-lg font-bold text-slate-900 wrap-anywhere">{hasil.nama_peserta}</p>
           )}
@@ -421,7 +434,7 @@ export default function ScanTicketPage() {
               className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-100"
             >
               <Keyboard aria-hidden="true" size={16} />
-              Ketik NIAM
+              Cari nama/NIAM
             </a>
           </div>
         </div>

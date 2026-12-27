@@ -1225,8 +1225,15 @@ export default function LembagaPage() {
                   {t.niam ? `NIAM ${t.niam}` : "Peserta umum"}
                 </p>
 
+                {/* Nomor tiket bukan isi QR yang sah; tanpa token jangan cetak QR. */}
                 <div className="mx-auto my-2 w-[110px]">
-                  <QrGambar value={t.qr_code_content || String(t.ticket_id)} size={110} />
+                  {t.qr_code_content ? (
+                    <QrGambar value={t.qr_code_content} size={110} />
+                  ) : (
+                    <p className="flex h-[110px] items-center justify-center text-[11px] text-slate-600">
+                      QR belum tersedia. Buka ulang halaman ini.
+                    </p>
+                  )}
                 </div>
 
                 <p className="text-[11px] text-slate-500">

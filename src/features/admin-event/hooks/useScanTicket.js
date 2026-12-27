@@ -3,9 +3,12 @@ import api from "@/lib/axios";
 
 export function useScanTicket() {
   return useMutation({
-    mutationFn: async ({ qrCode = null, ticketId = null, niam = null, eventId = null, sessionId = null, slotId = null }) => {
-      // Check-in manual NIAM mengirim ticket_id + niam (hasil Cari NIAM), bukan QR.
-      const payload = ticketId ? { ticket_id: ticketId, niam } : { qr_code: qrCode };
+    mutationFn: async ({ qrCode = null, ticketId = null, niam = null, cari = null, eventId = null, sessionId = null, slotId = null }) => {
+      // Check-in manual mengirim ticket_id + kata pencarian yang dipakai
+      // (niam atau cari nama); server mencocokkan ulang, bukan QR.
+      const payload = ticketId
+        ? { ticket_id: ticketId, ...(niam ? { niam } : { cari }) }
+        : { qr_code: qrCode };
       if (eventId) payload.event_id = eventId;
 
       // Hanya acara non-lomba ber-sesi yang memakai session_id.

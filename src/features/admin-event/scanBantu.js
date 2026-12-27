@@ -24,6 +24,33 @@ export function kodeBaru(terakhir, teks, now = Date.now(), jeda = 5000) {
   return !(terakhir && terakhir.teks === teks && now - terakhir.waktu < jeda);
 }
 
+/**
+ * Kata pencarian manual: angka saja berarti NIAM (spasi dibuang), selain itu
+ * nama peserta. Mengembalikan parameter API, atau null bila terlalu pendek.
+ */
+export function kataCari(teks) {
+  const angka = String(teks ?? "").replace(/\s+/g, "");
+  if (/^\d+$/.test(angka)) return angka.length >= 3 ? { niam: angka } : null;
+  const nama = String(teks ?? "").trim().replace(/\s+/g, " ");
+  return nama.length >= 3 ? { cari: nama } : null;
+}
+
+/**
+ * Ringkasan isi QR yang ditolak server, supaya petugas tahu apa yang dipindai:
+ * tautan ditampilkan nama situsnya, teks lain dipotong.
+ */
+export function ringkasKode(teks) {
+  const isi = String(teks ?? "").trim();
+  if (!isi) return "";
+  try {
+    const url = new URL(isi);
+    if (url.protocol === "http:" || url.protocol === "https:") return `tautan ${url.host}`;
+  } catch {
+    /* bukan URL */
+  }
+  return isi.length > 40 ? `${isi.slice(0, 40)}...` : isi;
+}
+
 /** Pesan kamera sesuai penyebabnya (izin, tidak ada kamera, dipakai aplikasi lain). */
 export function pesanKamera(err) {
   const teks = `${err?.name ?? ""} ${err?.message ?? ""} ${typeof err === "string" ? err : ""}`;
@@ -31,12 +58,12 @@ export function pesanKamera(err) {
     return "Izin kamera ditolak. Izinkan kamera di pengaturan situs browser, lalu tekan Coba lagi.";
   }
   if (/NotFound|Requested device not found/i.test(teks)) {
-    return "Kamera tidak ditemukan di perangkat ini. Pakai check-in manual NIAM.";
+    return "Kamera tidak ditemukan di perangkat ini. Pakai check-in manual nama atau NIAM.";
   }
   if (/NotReadable|Could not start video source/i.test(teks)) {
     return "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu tekan Coba lagi.";
   }
-  return "Kamera tidak dapat dibuka. Tekan Coba lagi atau pakai check-in manual NIAM.";
+  return "Kamera tidak dapat dibuka. Tekan Coba lagi atau pakai check-in manual nama atau NIAM.";
 }
 
 let konteksAudio = null;
