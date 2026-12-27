@@ -1,9 +1,8 @@
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Award,
-  Palette,
   ImageIcon,
   PenTool,
   Save,
@@ -11,8 +10,8 @@ import {
   Loader2,
 } from "lucide-react";
 
-import { HexColorPicker } from "react-colorful";
 import LoadingState from "@/components/shared/LoadingState";
+import CertificateSheet from "@/components/shared/CertificateSheet";
 
 import {
   useCertificate,
@@ -21,6 +20,64 @@ import {
   useUploadCertificateBackground,
 } from "../hooks/useCertificate";
 import PageHeader from "@/components/shared/PageHeader";
+
+/** URL pratinjau berkas pilihan; dilepas saat berkas berganti. */
+function usePratinjauBerkas(file) {
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
+  return url;
+}
+
+/** Isian satu penanda tangan; kosong = penanda tangan resmi festival. */
+function KartuPenanda({ judul, idAwal, bawaan, nama, jabatan, gambar, onUbah, onBerkas }) {
+  return (
+    <fieldset className="rounded-2xl border border-slate-200 p-4">
+      <legend className="px-1 text-sm font-semibold text-slate-900">{judul}</legend>
+
+      <label htmlFor={`${idAwal}-nama`} className="mt-1 block text-sm font-medium text-slate-700">Nama</label>
+      <input
+        id={`${idAwal}-nama`}
+        type="text"
+        value={nama}
+        onChange={(e) => onUbah("nama", e.target.value)}
+        placeholder={bawaan?.nama || "Nama penanda tangan"}
+        className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-4 py-2.5 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+      />
+
+      <label htmlFor={`${idAwal}-jabatan`} className="mt-3 block text-sm font-medium text-slate-700">Jabatan</label>
+      <input
+        id={`${idAwal}-jabatan`}
+        type="text"
+        value={jabatan}
+        onChange={(e) => onUbah("jabatan", e.target.value)}
+        placeholder={bawaan?.jabatan || "Jabatan"}
+        className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-4 py-2.5 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+      />
+
+      {bawaan?.nama && (
+        <p className="mt-2 text-xs text-slate-600">
+          Kosongkan untuk memakai {bawaan.nama} ({bawaan.jabatan}).
+        </p>
+      )}
+
+      <label htmlFor={`${idAwal}-ttd`} className="mt-3 block text-sm font-medium text-slate-700">
+        Gambar tanda tangan (PNG latar transparan paling rapi)
+      </label>
+      <input
+        id={`${idAwal}-ttd`}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => onBerkas(e.target.files?.[0] ?? null)}
+        className="mt-1 block w-full cursor-pointer rounded-xl border border-slate-200 p-2.5 text-sm"
+      />
+      {gambar ? (
+        <img src={gambar} alt={`Tanda tangan ${judul}`} className="mt-3 h-20 rounded-xl border border-slate-200 bg-white p-2 object-contain" />
+      ) : (
+        <p className="mt-2 text-xs text-slate-600">Belum ada gambar tanda tangan; sertifikat tampil dengan ruang tanda tangan kosong.</p>
+      )}
+    </fieldset>
+  );
+}
 
 export default function CertificateSetupPage() {
   const { eventId, jenis: jenisParam } = useParams();
@@ -107,6 +164,11 @@ export default function CertificateSetupPage() {
     signature_path: null,
     existing_signature: "",
 
+    signer2_name: "",
+    signer2_position: "",
+    signature2_path: null,
+    existing_signature2: "",
+
     custom_text: "",
   });
 
@@ -122,7 +184,8 @@ export default function CertificateSetupPage() {
     setBackgroundName("");
 
     setForm({
-      jenis: data.jenis ?? "peserta",
+      // Template yang belum dibuat hanya membawa penanda tangan bawaan.
+      jenis: data.jenis ?? jenis,
       format_nomor: data.format_nomor ?? "",
 
       primary_color: data.primary_color ?? "#FF5733",
@@ -137,6 +200,11 @@ export default function CertificateSetupPage() {
 
       signature_path: null,
       existing_signature: data.signature_path ?? "",
+
+      signer2_name: data.signer2_name ?? "",
+      signer2_position: data.signer2_position ?? "",
+      signature2_path: null,
+      existing_signature2: data.signature2_path ?? "",
 
       custom_text: data.custom_text ?? "",
     });
@@ -162,6 +230,12 @@ export default function CertificateSetupPage() {
       formData.append("signature_path", form.signature_path);
     }
 
+    formData.append("signer2_name", form.signer2_name);
+    formData.append("signer2_position", form.signer2_position);
+    if (form.signature2_path) {
+      formData.append("signature2_path", form.signature2_path);
+    }
+
     form.logo_paths.forEach((file) => {
       formData.append("logo_paths[]", file);
     });
@@ -169,8 +243,9 @@ export default function CertificateSetupPage() {
     saveMutation.mutate(
       { eventId, payload: formData },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
           terisiUntuk.current = null;
+          toast.success(res?.message || "Pengaturan sertifikat tersimpan.");
         },
         onError: (err) => {
           toast.error(
@@ -183,6 +258,22 @@ export default function CertificateSetupPage() {
     );
   };
 
+  const bawaan = data?.penanda_tangan_bawaan ?? [];
+  const ttd1Baru = usePratinjauBerkas(form.signature_path);
+  const ttd2Baru = usePratinjauBerkas(form.signature2_path);
+  const ttd1 = ttd1Baru || (form.existing_signature ? `${baseUrl}${form.existing_signature}` : null);
+  const ttd2 = ttd2Baru || (form.existing_signature2 ? `${baseUrl}${form.existing_signature2}` : null);
+  const labelJenis = jenis === "panitia" ? "Panitia" : jenis === "juri" ? "Juri" : "Peserta";
+
+  // Pratinjau memakai lembar yang sama dengan sertifikat unduhan peserta.
+  const configPratinjau = {
+    custom_text: form.custom_text,
+    signers: [
+      { name: form.signer_name || bawaan[0]?.nama, position: form.signer_position || bawaan[0]?.jabatan, signature_url: ttd1 },
+      { name: form.signer2_name || bawaan[1]?.nama, position: form.signer2_position || bawaan[1]?.jabatan, signature_url: ttd2 },
+    ],
+  };
+
   if (isLoading) {
     return <LoadingState bentuk="form" label="Memuat data…" />;
   }
@@ -192,7 +283,7 @@ export default function CertificateSetupPage() {
       {/* Hero Header */}
       <PageHeader
         title="Pengaturan Sertifikat"
-        description="Atur tampilan sertifikat, logo, warna, dan penandatangan acara."
+        description="Atur nomor, penanda tangan, dan teks tambahan sertifikat acara."
       >
 {/* Pemisah template: Peserta dan Panitia punya desain sendiri-sendiri. */}
           <div className="mt-5 flex flex-wrap gap-2">
@@ -320,223 +411,53 @@ export default function CertificateSetupPage() {
           </p>
         </div>
 
-        {/* Warna */}
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <Palette size={18} className="text-emerald-600" />
-            <h3 className="font-semibold text-slate-900">Warna Sertifikat</h3>
+        {/* Identitas visual tetap: warna dan logo mengikuti desain resmi festival. */}
+        <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
+          <div className="flex shrink-0 items-center gap-4 rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
+            <img src="/mpj-vertical-color.png" alt="Logo Media Pondok Jawa Timur" width={40} height={48} className="h-12 w-auto" />
+            <span aria-hidden="true" className="h-9 w-px bg-slate-200" />
+            <img src="/logo-mpj-fest.png" alt="Logo MPJ Fest" width={34} height={56} className="h-14 w-auto" />
           </div>
-
-          <div className="grid md:grid-cols-3 gap-4">
-            {[
-              {
-                label: "Primary Color",
-                value: form.primary_color,
-                key: "primary_color",
-              },
-              {
-                label: "Secondary Color",
-                value: form.secondary_color,
-                key: "secondary_color",
-              },
-              {
-                label: "Warna Teks",
-                value: form.text_color,
-                key: "text_color",
-              },
-            ].map((item) => (
-              <div key={item.key} className="">
-                <div
-                  key={item.key}
-                  className="rounded-2xl border border-slate-200 p-4"
-                >
-                  <label htmlFor={`sertifikat-${item.key}`} className="block text-sm font-medium text-slate-600 mb-3">
-                    {item.label}
-                  </label>
-
-                  <HexColorPicker
-                    color={item.value}
-                    onChange={(color) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        [item.key]: color,
-                      }))
-                    }
-                  />
-
-                  <input id={`sertifikat-${item.key}`}
-                    type="text"
-                    value={item.value}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        [item.key]: e.target.value,
-                      }))
-                    }
-                    className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2"
-                  />
-                </div>
-              </div>
-            ))}
+          <div>
+            <h3 className="font-semibold text-slate-900">Logo dan warna mengikuti desain resmi</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Semua sertifikat memakai logo Media Pondok Jawa Timur dan MPJ Fest dengan warna biru, toska, dan oranye dari logo festival. Bagian ini tidak perlu diatur per event.
+            </p>
           </div>
         </div>
 
-        {/* Logo */}
+        {/* Penandatangan: kiri dan kanan */}
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <ImageIcon size={18} className="text-emerald-600" />
-            <h3 className="font-semibold text-slate-900">Logo Sertifikat</h3>
+          <div className="mb-4 flex items-center gap-2">
+            <PenTool aria-hidden="true" size={18} className="text-emerald-600" />
+            <h3 className="font-semibold text-slate-900">Penanda tangan</h3>
           </div>
 
-          <input aria-label="Logo sertifikat"
-            type="file"
-            multiple
-            accept="image/*"
-            onChange={(e) =>
-              setForm({
-                ...form,
-                logo_paths: Array.from(e.target.files),
-              })
-            }
-            className="
-            block
-            w-full
-            rounded-xl
-            border
-            border-slate-200
-            p-3
-          "
-          />
-
-          <div className="mt-4 flex flex-wrap gap-3">
-            {form.existing_logos?.map((logo, index) => (
-              <img
-                key={index}
-                src={`${baseUrl}${logo}`}
-                alt=""
-                className="
-                h-24
-                rounded-2xl
-                border
-                border-slate-200
-                bg-white
-                p-2
-                object-contain
-              "
-              />
-            ))}
-
-            {form.logo_paths.map((file, index) => (
-              <img
-                key={index}
-                src={URL.createObjectURL(file)}
-                alt=""
-                className="
-                h-24
-                rounded-2xl
-                border
-                border-slate-200
-                bg-white
-                p-2
-                object-contain
-              "
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Penandatangan */}
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <PenTool size={18} className="text-emerald-600" />
-            <h3 className="font-semibold text-slate-900">Penandatangan</h3>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            <input aria-label="Nama Penandatangan"
-              type="text"
-              placeholder="Nama Penandatangan"
-              value={form.signer_name}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  signer_name: e.target.value,
-                })
+          <div className="grid gap-4 md:grid-cols-2">
+            <KartuPenanda
+              judul="Penanda tangan kiri"
+              idAwal="ttd-kiri"
+              bawaan={bawaan[0]}
+              nama={form.signer_name}
+              jabatan={form.signer_position}
+              gambar={ttd1}
+              onUbah={(kunci, nilai) =>
+                setForm((prev) => ({ ...prev, [kunci === "nama" ? "signer_name" : "signer_position"]: nilai }))
               }
-              className="
-              rounded-xl
-              border
-              border-slate-200
-              px-4
-              py-3
-              focus:border-emerald-500
-              outline-none
-            "
+              onBerkas={(file) => setForm((prev) => ({ ...prev, signature_path: file }))}
             />
-
-            <input aria-label="Jabatan Penandatangan"
-              type="text"
-              placeholder="Jabatan Penandatangan"
-              value={form.signer_position}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  signer_position: e.target.value,
-                })
+            <KartuPenanda
+              judul="Penanda tangan kanan"
+              idAwal="ttd-kanan"
+              bawaan={bawaan[1]}
+              nama={form.signer2_name}
+              jabatan={form.signer2_position}
+              gambar={ttd2}
+              onUbah={(kunci, nilai) =>
+                setForm((prev) => ({ ...prev, [kunci === "nama" ? "signer2_name" : "signer2_position"]: nilai }))
               }
-              className="
-              rounded-xl
-              border
-              border-slate-200
-              px-4
-              py-3
-              focus:border-emerald-500
-              outline-none
-            "
+              onBerkas={(file) => setForm((prev) => ({ ...prev, signature2_path: file }))}
             />
-          </div>
-
-          <div className="mt-4">
-            <input aria-label="Gambar tanda tangan"
-              type="file"
-              accept="image/*"
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  signature_path: e.target.files[0],
-                })
-              }
-              className="
-              block
-              w-full
-              rounded-xl
-              border
-              border-slate-200
-              p-3
-            "
-            />
-
-            {(form.existing_signature || form.signature_path) && (
-              <div className="mt-4">
-                <img
-                  src={
-                    form.signature_path
-                      ? URL.createObjectURL(form.signature_path)
-                      : `${baseUrl}${form.existing_signature}`
-                  }
-                  alt=""
-                  className="
-                  h-28
-                  rounded-2xl
-                  border
-                  border-slate-200
-                  bg-white
-                  p-2
-                  object-contain
-                "
-                />
-              </div>
-            )}
           </div>
         </div>
 
@@ -575,10 +496,10 @@ export default function CertificateSetupPage() {
             <h3 className="font-semibold text-slate-900">Desain Latar Sertifikat</h3>
           </div>
 
-          <p className="text-sm text-slate-500">
-            Unggah gambar desain jadi (JPG, PNG, atau WEBP). Gambar ini menjadi
-            dasar sertifikat; teks nama, nomor, dan penandatangan tetap otomatis.
-            Maksimal 4 MB.
+          <p className="text-sm text-slate-600">
+            Simpan gambar desain jadi (JPG, PNG, atau WEBP, maksimal 4 MB) sebagai
+            arsip event. Sertifikat yang diunduh memakai desain resmi MPJ Fest pada
+            pratinjau di bawah, bukan gambar ini.
           </p>
 
           <input aria-label="Gambar latar sertifikat"
@@ -608,76 +529,25 @@ export default function CertificateSetupPage() {
           )}
         </div>
 
-        {/* Pratinjau desain — memakai nilai form saat ini, bukan hasil simpan. */}
+        {/* Pratinjau: lembar yang sama dengan sertifikat unduhan, memakai isian saat ini. */}
         <div>
-          <label className="mb-3 block font-semibold text-slate-900">
-            Pratinjau Sertifikat {jenis === "panitia" ? "Panitia" : jenis === "juri" ? "Juri" : "Peserta"}
-          </label>
+          <h3 className="mb-3 font-semibold text-slate-900">Pratinjau Sertifikat {labelJenis}</h3>
 
-          <div
-            className="overflow-hidden rounded-2xl border-2 p-8 text-center shadow-sm"
-            style={{
-              borderColor: form.primary_color,
-              backgroundColor: form.secondary_color,
-              color: form.text_color,
-              backgroundImage: backgroundUrl ? `url(${backgroundUrl})` : undefined,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          >
-            <p
-              className="text-xs font-bold uppercase tracking-[0.3em]"
-              style={{ color: form.primary_color }}
-            >
-              MPJ Fest
-            </p>
-
-            <h3 className="mt-2 text-2xl font-black uppercase tracking-wide">
-              Sertifikat {jenis === "panitia" ? "Panitia" : jenis === "juri" ? "Juri" : "Peserta"}
-            </h3>
-
-            <p className="mt-4 text-[11px] uppercase tracking-widest opacity-70">
-              Diberikan kepada
-            </p>
-
-            <p className="mt-1 text-lg font-bold">
-              {jenis === "panitia" ? "Nama Panitia" : jenis === "juri" ? "Nama Juri" : "Nama Peserta"}
-            </p>
-
-            <p className="mt-1 text-xs opacity-80">
-              {jenis === "peserta" ? "Asal Pesantren" : "Divisi / Tugas"}
-            </p>
-
-            {form.custom_text && (
-              <p className="mx-auto mt-4 max-w-lg text-xs leading-relaxed opacity-80">
-                {form.custom_text}
-              </p>
-            )}
-
-            <div className="mt-6 flex items-end justify-center gap-6 text-[10px]">
-              <div className="text-center">
-                {form.existing_signature || form.signature_path ? (
-                  <img
-                    src={
-                      form.signature_path
-                        ? URL.createObjectURL(form.signature_path)
-                        : `${baseUrl}${form.existing_signature}`
-                    }
-                    alt="Tanda tangan"
-                    className="mx-auto mb-1 h-10 object-contain"
-                  />
-                ) : (
-                  <div className="mb-1 h-10" />
-                )}
-                <p className="font-semibold">{form.signer_name || "Nama Penanda Tangan"}</p>
-                <p className="opacity-70">{form.signer_position || "Jabatan"}</p>
-              </div>
-            </div>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 sm:p-4">
+            <CertificateSheet
+              printId={null}
+              recipientName={jenis === "panitia" ? "Nama Panitia" : jenis === "juri" ? "Nama Juri" : "Nama Peserta"}
+              recipientUnit={jenis === "peserta" ? "Asal Pesantren" : ""}
+              nomor={(form.format_nomor || "[NOMOR]").replace("[NOMOR]", "001")}
+              eventName={data?.event_name || "Nama Kegiatan"}
+              roleLabel={labelJenis}
+              config={configPratinjau}
+              baseUrl={baseUrl}
+            />
           </div>
 
-          <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-            Pratinjau ini mengikuti warna, teks tambahan, dan penanda tangan yang
-            sedang diisi. Simpan untuk menerapkan ke sertifikat yang diterbitkan.
+          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            Pratinjau mengikuti nomor, teks tambahan, dan penanda tangan yang sedang diisi. Simpan untuk menerapkannya.
           </p>
         </div>
 

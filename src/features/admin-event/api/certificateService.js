@@ -6,9 +6,9 @@ export const getCertificateSetting = async (eventId, jenis) => {
 
     return response.data?.data ?? null;
   } catch (error) {
-    // Jika data belum ada (404)
+    // Belum ada template (404): server tetap mengirim penanda tangan bawaan.
     if (error.response?.status === 404) {
-      return null;
+      return error.response?.data?.data ?? null;
     }
 
     throw error;

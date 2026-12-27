@@ -705,6 +705,14 @@ section .rounded-\[32px\].border {
     visibility: visible;
   }
 
+  /* Isi halaman lain tetap memakan tempat walau tersembunyi; tanpa batas
+     tinggi, PDF sertifikat mendapat halaman kedua yang kosong. */
+  html:has(#certificate-print),
+  body:has(#certificate-print) {
+    height: 210mm !important;
+    overflow: hidden !important;
+  }
+
   #certificate-print {
     position: fixed !important;
     top: 0 !important;

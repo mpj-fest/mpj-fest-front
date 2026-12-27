@@ -1,12 +1,26 @@
 import { useEffect, useRef, useState } from "react";
+import { daftarPenandaTangan, ukuranNama, urlBerkas } from "./sertifikatBantu";
 
 const W = 1123; // A4 landscape px @96dpi (297mm)
 const H = 794; // 210mm
 
+// Palet diambil dari logo MPJ Fest: biru tua, toska, dan aksen oranye.
+// Kertas gading supaya terasa seperti sertifikat cetak, bukan layar putih.
+const NAVY = "#0B3A5B";
+const TOSKA = "#0E8C95";
+const TOSKA_TUA = "#0A6E76";
+const ORANYE = "#F28C18";
+const TINTA = "#1E2A36";
+const REDUP = "#5B6672";
+const KERTAS = "#FBF8F2";
+const SERIF = "Georgia, 'Times New Roman', 'Noto Serif', serif";
+
 /**
- * Lembar sertifikat premium ukuran A4 landscape (1123x794 px).
- * - Di layar: otomatis mengecil (scale) mengikuti lebar kontainer.
- * - Saat print: transform di-reset CSS (#certificate-print) → presisi 1 halaman PDF.
+ * Lembar sertifikat MPJ Fest ukuran A4 landscape (1123x794 px).
+ * - Dua logo tetap: Media Pondok Jawa Timur dan MPJ Fest.
+ * - Dua penanda tangan dari `config.signers` (kiri, kanan).
+ * - Di layar mengecil mengikuti lebar kontainer; saat print transform
+ *   di-reset CSS (#certificate-print) agar presisi satu halaman.
  */
 export default function CertificateSheet({
   recipientName = "-",
@@ -17,282 +31,246 @@ export default function CertificateSheet({
   config = {},
   baseUrl = "",
   issueDate,
+  printId = "certificate-print",
 }) {
   const outerRef = useRef(null);
   const [scale, setScale] = useState(1);
 
   useEffect(() => {
-    const compute = () => {
-      const w = outerRef.current?.clientWidth || W;
-      setScale(Math.min(1, w / W));
-    };
+    const el = outerRef.current;
+    const compute = () => setScale(Math.min(1, (el?.clientWidth || W) / W));
     compute();
+    // Pratinjau di form ikut berubah lebar tanpa resize jendela.
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(compute) : null;
+    if (ro && el) ro.observe(el);
     window.addEventListener("resize", compute);
-    return () => window.removeEventListener("resize", compute);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", compute);
+    };
   }, []);
 
-  const primary = config.primary_color || "#B8860B";
-  const secondary = config.secondary_color || "#FFFDF6";
-  const textColor = config.text_color || "#1F2937";
-  const logoUrls = config.logo_urls || [];
-  const signatureUrl = config.signature_url || null;
+  const penanda = daftarPenandaTangan(config);
+  // Satu penanda tangan saja tetap di kanan, sesuai kebiasaan surat resmi.
+  const kolom = penanda.length === 1 ? [null, penanda[0]] : [penanda[0] ?? null, penanda[1] ?? null];
 
   const tanggal =
     issueDate ||
-    new Date().toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-  const initial = (recipientName || "-").charAt(0).toUpperCase();
+  const ukuran = ukuranNama(recipientName);
 
   return (
     <div ref={outerRef} className="w-full">
       <div style={{ height: H * scale }} className="relative">
         <div
-          id="certificate-print"
+          id={printId || undefined}
           className="relative overflow-hidden"
           style={{
             width: W,
             height: H,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
-            background: secondary,
-            fontFamily:
-              "'Geist Variable', 'Segoe UI', system-ui, sans-serif",
+            background: KERTAS,
+            color: TINTA,
+            fontFamily: "'Geist Variable', 'Segoe UI', system-ui, sans-serif",
           }}
         >
-          {/* ── LATAR: glow + pola islami ── */}
-          <div
+          {/* Sudut bersegi meniru potongan miring pada logo MPJ Fest. */}
+          <svg
+            aria-hidden="true"
             className="pointer-events-none absolute inset-0"
-            style={{
-              background: `radial-gradient(600px 400px at 8% 0%, ${primary}14, transparent 60%),
-                radial-gradient(600px 420px at 100% 100%, ${primary}14, transparent 60%),
-                radial-gradient(500px 300px at 50% 45%, ${primary}0A, transparent 65%)`,
-            }}
-          />
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.05]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='none' stroke='%23B8860B' stroke-width='1'%3E%3Cpath d='M55 8 L77 33 L102 55 L77 77 L55 102 L33 77 L8 55 L33 33 Z'/%3E%3Ccircle cx='55' cy='55' r='10'/%3E%3C/g%3E%3C/svg%3E")`,
-              backgroundSize: "110px 110px",
-            }}
-          />
-
-          {/* watermark monogram */}
-          <div
-            className="pointer-events-none absolute left-1/2 top-1/2 flex h-72 w-72 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full opacity-[0.05]"
-            style={{ border: `2px solid ${primary}` }}
+            width={W}
+            height={H}
+            viewBox={`0 0 ${W} ${H}`}
           >
-            <div
-              className="flex h-56 w-56 items-center justify-center rounded-full text-[140px] font-black"
-              style={{ border: `1px solid ${primary}`, color: primary }}
-            >
-              {initial}
+            <defs>
+              <linearGradient id="sertifikat-oranye" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor={ORANYE} />
+                <stop offset="1" stopColor="#F8C21C" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 230,0 0,150" fill={NAVY} />
+            <polygon points="0,0 140,0 0,230" fill={TOSKA} opacity="0.92" />
+            <polygon points="0,238 0,246 152,0 146,0" fill={ORANYE} />
+            <polygon points={`${W},${H} ${W - 220},${H} ${W},${H - 150}`} fill={NAVY} />
+            <polygon points={`${W},${H} ${W - 140},${H} ${W},${H - 230}`} fill={TOSKA} opacity="0.92" />
+            <polygon points={`${W},${H} ${W - 70},${H} ${W},${H - 112}`} fill="url(#sertifikat-oranye)" />
+          </svg>
+
+          {/* Tanda air logo festival di belakang isi. */}
+          <img
+            src="/logo-mpj-fest.png"
+            alt=""
+            aria-hidden="true"
+            width={221}
+            height={360}
+            className="pointer-events-none absolute left-1/2 top-[52%] h-[360px] w-auto -translate-x-1/2 -translate-y-1/2 opacity-[0.035]"
+          />
+
+          {/* Bingkai garis ganda. */}
+          <div className="pointer-events-none absolute" style={{ inset: 26, border: `1.5px solid ${NAVY}` }} />
+          <div className="pointer-events-none absolute" style={{ inset: 33, border: `0.75px solid ${NAVY}59` }} />
+
+          <div className="absolute inset-0 flex flex-col px-[120px] pb-[60px] pt-[50px]">
+            {/* Logo: Media Pondok Jawa Timur | MPJ Fest */}
+            <div className="flex items-center justify-center gap-7">
+              <img
+                src="/mpj-vertical-color.png"
+                alt="Logo Media Pondok Jawa Timur"
+                width={78}
+                height={94}
+                className="h-[94px] w-auto object-contain"
+              />
+              <span aria-hidden="true" className="h-[68px] w-px" style={{ background: `${NAVY}40` }} />
+              <img
+                src="/logo-mpj-fest.png"
+                alt="Logo MPJ Fest"
+                width={67}
+                height={110}
+                className="h-[110px] w-auto object-contain"
+              />
             </div>
-          </div>
 
-          {/* ── BINGKAI ── */}
-          <div
-            className="pointer-events-none absolute"
-            style={{
-              inset: 22,
-              border: `3px solid ${primary}`,
-              borderRadius: 6,
-            }}
-          />
-          <div
-            className="pointer-events-none absolute"
-            style={{
-              inset: 32,
-              border: `1px solid ${primary}66`,
-              borderRadius: 2,
-            }}
-          />
-          {/* ornamen sudut */}
-          {[
-            "top:32px;left:32px;border-top:6px solid " + primary + ";border-left:6px solid " + primary + ";width:70px;height:70px;border-top-left-radius:22px",
-            "top:32px;right:32px;border-top:6px solid " + primary + ";border-right:6px solid " + primary + ";width:70px;height:70px;border-top-right-radius:22px",
-            "bottom:32px;left:32px;border-bottom:6px solid " + primary + ";border-left:6px solid " + primary + ";width:70px;height:70px;border-bottom-left-radius:22px",
-            "bottom:32px;right:32px;border-bottom:6px solid " + primary + ";border-right:6px solid " + primary + ";width:70px;height:70px;border-bottom-right-radius:22px",
-          ].map((css, i) => (
-            <div
-              key={i}
-              className="pointer-events-none absolute"
-              style={Object.fromEntries(
-                css
-                  .split(";")
-                  .filter(Boolean)
-                  .map((s) => {
-                    const idx = s.indexOf(":");
-                    return [s.slice(0, idx), s.slice(idx + 1)];
-                  }),
-              )}
-            />
-          ))}
-
-          {/* ── KONTEN ── */}
-          <div className="absolute inset-0 flex flex-col px-[110px] pb-[64px] pt-[54px]">
-            {/* header: logo */}
-            {logoUrls.length > 0 && (
-              <div className="flex items-end justify-center gap-10">
-                {logoUrls.slice(0, 3).map((logo, i) => (
-                  <img
-                    key={i}
-                    src={`${baseUrl}${logo}`}
-                    alt=""
-                    className="h-[54px] w-auto object-contain"
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* judul */}
-            <div className="mt-[22px] text-center">
-              <div
-                className="inline-flex items-center gap-4"
-                style={{ width: "100%" }}
-              >
-                <span
-                  className="h-[2px] flex-1"
-                  style={{ background: `linear-gradient(90deg, transparent, ${primary})` }}
-                />
-                <span
-                  className="h-3 w-3 rotate-45"
-                  style={{ background: primary }}
-                />
-                <span
-                  className="h-[2px] flex-1"
-                  style={{ background: `linear-gradient(90deg, ${primary}, transparent)` }}
-                />
-              </div>
-
+            {/* Judul */}
+            <div className="mt-[14px] text-center">
+              {/* Spasi huruf lebar adalah gaya judul sertifikat; pl menyeimbangkan spasi akhir. */}
               <p
-                className="mt-[6px] text-[64px] font-black leading-none tracking-[0.3em]"
-                style={{ color: primary, fontFamily: "'Georgia','Times New Roman',serif" }}
+                className="pl-[0.3em] text-[50px] font-bold leading-none tracking-[0.3em]"
+                style={{ color: NAVY, fontFamily: SERIF }}
               >
                 SERTIFIKAT
               </p>
-
-              <p
-                className="mt-[4px] text-[15px] font-semibold uppercase tracking-[0.5em]"
-                style={{ color: textColor + "99" }}
-              >
-                Certificate of Participation
+              <div aria-hidden="true" className="mt-[10px] flex items-center justify-center gap-3">
+                <span className="h-px w-16" style={{ background: ORANYE }} />
+                <span className="h-[7px] w-[7px] rotate-45" style={{ background: ORANYE }} />
+                <span className="h-px w-16" style={{ background: ORANYE }} />
+              </div>
+              <p className="mt-[8px] text-[13.5px] tracking-[0.06em]" style={{ color: REDUP }}>
+                Nomor: {nomor}
               </p>
             </div>
 
-            {/* badan */}
+            {/* Isi */}
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <p className="text-[22px] tracking-wide" style={{ color: textColor + "BB" }}>
+              <p className="text-[19px] italic" style={{ color: REDUP, fontFamily: SERIF }}>
                 Diberikan kepada
               </p>
 
-              {/* nama penerima */}
-              <div className="mt-[10px] flex items-center gap-6">
+              <h2
+                className="mt-[6px] max-w-[860px] font-bold"
+                style={{
+                  fontSize: ukuran,
+                  lineHeight: 1.15,
+                  color: TINTA,
+                  fontFamily: SERIF,
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                }}
+              >
+                {recipientName}
+              </h2>
+
+              <div aria-hidden="true" className="relative mt-[12px] h-px w-[520px]" style={{ background: `${NAVY}40` }}>
                 <span
-                  className="block h-[3px] w-[110px]"
-                  style={{
-                    background: `linear-gradient(90deg, transparent, ${primary})`,
-                  }}
-                />
-                <h2
-                  className="max-w-[680px] truncate text-[58px] font-bold leading-tight"
-                  style={{
-                    color: textColor,
-                    fontFamily: "'Georgia','Times New Roman',serif",
-                    textShadow: "0 3px 18px rgba(184,134,11,0.15)",
-                  }}
-                >
-                  {recipientName}
-                </h2>
-                <span
-                  className="block h-[3px] w-[110px]"
-                  style={{
-                    background: `linear-gradient(90deg, ${primary}, transparent)`,
-                  }}
+                  className="absolute left-1/2 top-1/2 h-[3px] w-[72px] -translate-x-1/2 -translate-y-1/2"
+                  style={{ background: ORANYE }}
                 />
               </div>
 
-              {/* asal pondok / unit penerima */}
               {recipientUnit && (
-                <p
-                  className="mt-[12px] max-w-[700px] truncate text-[19px] italic tracking-wide"
-                  style={{ color: primary, fontFamily: "'Georgia','Times New Roman',serif" }}
-                >
-                  dari {recipientUnit}
+                <p className="mt-[12px] max-w-[760px] truncate text-[17px] font-semibold" style={{ color: TOSKA_TUA }}>
+                  {recipientUnit}
                 </p>
               )}
 
-              <p
-                className={`max-w-[760px] text-[19px] leading-relaxed ${
-                  recipientUnit ? "mt-[10px]" : "mt-[14px]"
-                }`}
-                style={{ color: textColor + "CC" }}
-              >
-                atas partisipasinya sebagai{" "}
-                <strong style={{ color: textColor }}>{roleLabel}</strong> dalam
-                kegiatan
+              <p className="mt-[14px] text-[17px]" style={{ color: "#3D4853" }}>
+                atas partisipasinya sebagai <strong style={{ color: TINTA }}>{roleLabel}</strong> dalam kegiatan
               </p>
 
               <h3
-                className="mt-[8px] max-w-[780px] text-[32px] font-bold"
-                style={{ color: primary, fontFamily: "'Georgia','Times New Roman',serif" }}
+                className="mt-[6px] max-w-[820px] text-[27px] font-bold"
+                style={{
+                  color: NAVY,
+                  fontFamily: SERIF,
+                  lineHeight: 1.25,
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                }}
               >
                 {eventName}
               </h3>
 
               {config.custom_text && (
                 <p
-                  className="mt-[18px] max-w-[680px] text-[16px] italic leading-relaxed"
-                  style={{ color: textColor + "AA" }}
+                  className="mt-[10px] max-w-[700px] text-[14.5px] italic leading-relaxed"
+                  style={{
+                    color: REDUP,
+                    fontFamily: SERIF,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
                 >
-                  “{config.custom_text}”
+                  {config.custom_text}
                 </p>
               )}
             </div>
 
-            {/* footer */}
-            <div className="flex items-end justify-between">
-              {/* nomor + tanggal */}
-              <div className="max-w-[330px] text-left">
-                <p className="text-[13px] font-semibold uppercase tracking-[0.18em]" style={{ color: textColor + "88" }}>
-                  Nomor Sertifikat
+            {/* Kaki: penanda tangan kiri, tanggal, penanda tangan kanan */}
+            <div className="grid grid-cols-[300px_1fr_300px] items-end">
+              <BlokTandaTangan penanda={kolom[0]} baseUrl={baseUrl} />
+
+              <div className="pb-[2px] text-center">
+                <p className="text-[11.5px] uppercase tracking-[0.14em]" style={{ color: REDUP }}>
+                  Diterbitkan pada
                 </p>
-                <p className="mt-[4px] text-[16px] font-bold tracking-wide" style={{ color: primary }}>
-                  {nomor}
-                </p>
-                <p className="mt-[10px] text-[14px]" style={{ color: textColor + "99" }}>
-                  Diterbitkan pada {tanggal}
+                <p className="mt-[2px] text-[15px] font-semibold" style={{ color: TINTA }}>
+                  {tanggal}
                 </p>
               </div>
 
-              {/* tanda tangan */}
-              <div className="relative w-[330px] text-center">
-                {signatureUrl && (
-                  <img
-                    src={`${baseUrl}${signatureUrl}`}
-                    alt=""
-                    className="pointer-events-none absolute bottom-[46px] left-1/2 h-[74px] w-auto -translate-x-1/2 object-contain opacity-90"
-                  />
-                )}
-                <div
-                  className="border-t pt-[8px]"
-                  style={{ borderColor: textColor + "66" }}
-                >
-                  <p className="text-[20px] font-bold" style={{ color: textColor }}>
-                    {config.signer_name || "-"}
-                  </p>
-                  <p className="text-[15px]" style={{ color: textColor + "99" }}>
-                    {config.signer_position || "-"}
-                  </p>
-                </div>
-              </div>
+              <BlokTandaTangan penanda={kolom[1]} baseUrl={baseUrl} />
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Jabatan di atas, ruang tanda tangan, lalu nama bergaris bawah. */
+function BlokTandaTangan({ penanda, baseUrl }) {
+  if (!penanda) return <div />;
+  const ttd = urlBerkas(baseUrl, penanda.signatureUrl);
+
+  return (
+    <div className="text-center">
+      <p className="text-[13px] leading-snug" style={{ color: REDUP }}>
+        {penanda.position}
+      </p>
+      <div className="flex h-[76px] items-end justify-center">
+        {ttd && (
+          <img
+            src={ttd}
+            alt={`Tanda tangan ${penanda.name}`}
+            width={220}
+            height={76}
+            className="max-h-[76px] w-auto max-w-[220px] object-contain"
+          />
+        )}
+      </div>
+      <p
+        className="inline-block border-b pb-[2px] text-[16.5px] font-bold"
+        style={{ color: TINTA, borderColor: `${TINTA}99` }}
+      >
+        {penanda.name}
+      </p>
     </div>
   );
 }
