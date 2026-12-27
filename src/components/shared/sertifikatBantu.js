@@ -20,10 +20,11 @@ export function daftarPenandaTangan(config = {}) {
 /** Ukuran huruf nama penerima: nama panjang mengecil agar tetap satu sampai dua baris. */
 export function ukuranNama(nama = "") {
   const panjang = String(nama).trim().length;
-  if (panjang <= 22) return 56;
-  if (panjang <= 30) return 48;
-  if (panjang <= 40) return 40;
-  return 34;
+  // Area isi sekitar 675 px (panel identitas di kiri).
+  if (panjang <= 20) return 52;
+  if (panjang <= 28) return 44;
+  if (panjang <= 38) return 36;
+  return 30;
 }
 
 /** URL berkas unggahan (`/storage/...`) memakai alamat API; URL lengkap dipakai apa adanya. */

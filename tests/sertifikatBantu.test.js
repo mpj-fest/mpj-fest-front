@@ -23,9 +23,9 @@ test("server lama tanpa signers memakai kunci tunggal, kosong dibuang", () => {
 });
 
 test("nama panjang mengecil", () => {
-  assert.equal(ukuranNama("Siti Aminah"), 56);
-  assert.equal(ukuranNama("Muhammad Abdurrahman Al Faruq"), 48);
-  assert.equal(ukuranNama("x".repeat(60)), 34);
+  assert.equal(ukuranNama("Siti Aminah"), 52);
+  assert.equal(ukuranNama("Muhammad Abdurrahman Faruq"), 44);
+  assert.equal(ukuranNama("x".repeat(60)), 30);
 });
 
 test("url berkas unggahan memakai alamat API, blob dibiarkan", () => {
