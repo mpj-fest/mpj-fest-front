@@ -18,6 +18,7 @@ const REDUP = "#5B6672";
 const KERTAS = "#FBF8F2";
 const SERIF = "Georgia, 'Times New Roman', 'Noto Serif', serif";
 const SANS = "'Geist Variable', 'Segoe UI', system-ui, sans-serif";
+const EMAS_CSS = `linear-gradient(90deg, #E07A10, ${KUNING} 45%, #FFE7A3 55%, ${KUNING} 70%, #E9860F)`;
 
 /**
  * Lembar sertifikat MPJ Fest ukuran A4 landscape (1123x794 px).
@@ -100,6 +101,46 @@ export default function CertificateSheet({
                 <stop offset="0" stopColor={ORANYE} />
                 <stop offset="1" stopColor={KUNING} />
               </linearGradient>
+              {/* Emas berlapis: oranye logo dengan kilau terang di tengah. */}
+              <linearGradient id={id("emas")} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#E07A10" />
+                <stop offset="0.38" stopColor={KUNING} />
+                <stop offset="0.52" stopColor="#FFE7A3" />
+                <stop offset="0.66" stopColor={KUNING} />
+                <stop offset="1" stopColor="#E9860F" />
+              </linearGradient>
+              <linearGradient id={id("toska")} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#19B9BF" />
+                <stop offset="1" stopColor="#0A6F86" />
+              </linearGradient>
+              <linearGradient id={id("garis20")} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#9EEFF1" />
+                <stop offset="1" stopColor="#2FAFB8" />
+              </linearGradient>
+              {/* Kilau miring pada panel, seperti pantulan kaca. */}
+              <linearGradient id={id("kilau")} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#fff" stopOpacity="0.09" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id={id("cahaya")} cx="0.15" cy="0.08" r="0.7">
+                <stop offset="0" stopColor="#1FA9B5" stopOpacity="0.55" />
+                <stop offset="1" stopColor="#1FA9B5" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={id("hangat")} cx="0.2" cy="1" r="0.55">
+                <stop offset="0" stopColor={ORANYE} stopOpacity="0.28" />
+                <stop offset="1" stopColor={ORANYE} stopOpacity="0" />
+              </radialGradient>
+              {/* Kertas sedikit lebih gelap di tepi. */}
+              <radialGradient id={id("vignette")} cx="0.55" cy="0.45" r="0.75">
+                <stop offset="0.55" stopColor="#E9DFCB" stopOpacity="0" />
+                <stop offset="1" stopColor="#E9DFCB" stopOpacity="0.75" />
+              </radialGradient>
+              <linearGradient id={id("bingkai")} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor={ORANYE} />
+                <stop offset="0.5" stopColor={KUNING} />
+                <stop offset="1" stopColor={TOSKA} />
+              </linearGradient>
               {/* Pola di kertas memudar dari pojok kanan atas. */}
               <radialGradient id={id("pudar")} cx="1" cy="0" r="0.75">
                 <stop offset="0" stopColor="#fff" stopOpacity="1" />
@@ -113,6 +154,7 @@ export default function CertificateSheet({
 
           {/* ── Kertas: pola pudar + butiran ── */}
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0" width={W} height={H}>
+            <rect width={W} height={H} fill={`url(#${id("vignette")})`} />
             <rect
               x={PANEL}
               width={W - PANEL}
@@ -122,9 +164,20 @@ export default function CertificateSheet({
               style={{ color: NAVY, opacity: 0.09 }}
             />
             <rect width={W} height={H} filter={`url(#${id("butir")})`} opacity="0.13" style={{ mixBlendMode: "multiply" }} />
+            {/* Bingkai tipis bergradasi emas ke toska di area isi. */}
+            <rect
+              x={PANEL + 22}
+              y="22"
+              width={W - PANEL - 44}
+              height={H - 44}
+              fill="none"
+              stroke={`url(#${id("bingkai")})`}
+              strokeWidth="1.2"
+              opacity="0.8"
+            />
             {/* Sudut kanan bawah: potongan miring seperti logo. */}
-            <polygon points={`${W},${H} ${W - 150},${H} ${W},${H - 96}`} fill={TOSKA} opacity="0.9" />
-            <polygon points={`${W},${H} ${W - 62},${H} ${W},${H - 128}`} fill={`url(#${id("oranye")})`} />
+            <polygon points={`${W},${H} ${W - 170},${H} ${W},${H - 108}`} fill={`url(#${id("toska")})`} />
+            <polygon points={`${W},${H} ${W - 70},${H} ${W},${H - 140}`} fill={`url(#${id("emas")})`} />
           </svg>
 
           {/* ── Panel identitas kiri ── */}
@@ -133,15 +186,23 @@ export default function CertificateSheet({
             style={{
               width: PANEL,
               height: H,
-              background: `linear-gradient(160deg, #0F4C76 0%, ${NAVY} 42%, ${NAVY_TUA} 100%)`,
+              background: `linear-gradient(162deg, #11587F 0%, #0D4A70 22%, ${NAVY} 50%, ${NAVY_TUA} 82%, #051F33 100%)`,
             }}
           >
             <svg aria-hidden="true" className="pointer-events-none absolute inset-0" width={PANEL} height={H}>
-              <rect width={PANEL} height={H} fill={`url(#${id("pola")})`} style={{ color: TOSKA_MUDA, opacity: 0.14 }} />
+              <rect width={PANEL} height={H} fill={`url(#${id("cahaya")})`} />
+              <rect width={PANEL} height={H} fill={`url(#${id("hangat")})`} />
+              <rect width={PANEL} height={H} fill={`url(#${id("pola")})`} style={{ color: TOSKA_MUDA, opacity: 0.12 }} />
+              {/* Dua garis kilau miring. */}
+              <polygon points={`120,0 210,0 ${PANEL},150 ${PANEL},300`} fill={`url(#${id("kilau")})`} />
+              <polygon points={`0,330 0,390 ${PANEL},40 ${PANEL},0`} fill={`url(#${id("kilau")})`} opacity="0.7" />
               <rect width={PANEL} height={H} filter={`url(#${id("butir")})`} opacity="0.22" style={{ mixBlendMode: "overlay" }} />
-              <polygon points={`0,${H} 0,${H - 230} 250,${H}`} fill={TOSKA} opacity="0.85" />
-              <polygon points={`0,${H} 0,${H - 120} 132,${H}`} fill={`url(#${id("oranye")})`} />
-              <polygon points={`0,${H - 252} 0,${H - 244} 272,${H} 262,${H}`} fill={ORANYE} />
+              <polygon points={`0,${H} 0,${H - 250} 262,${H}`} fill={`url(#${id("toska")})`} opacity="0.95" />
+              <polygon points={`0,${H} 0,${H - 150} 92,${H - 40} 150,${H}`} fill="#0B3A5B" opacity="0.35" />
+              <polygon points={`0,${H} 0,${H - 124} 136,${H}`} fill={`url(#${id("emas")})`} />
+              <polygon points={`0,${H - 272} 0,${H - 265} 286,${H} 277,${H}`} fill={`url(#${id("emas")})`} />
+              {/* Garis emas tipis di tepi kanan panel. */}
+              <rect x={PANEL - 3} width="3" height={H} fill={`url(#${id("emas")})`} />
             </svg>
 
             <div className="absolute left-[46px] right-[30px] top-[58px]">
@@ -157,8 +218,8 @@ export default function CertificateSheet({
                   fontSize="138"
                   letterSpacing="-4"
                   fill="none"
-                  stroke={TOSKA_MUDA}
-                  strokeWidth="1.6"
+                  stroke={`url(#${id("garis20")})`}
+                  strokeWidth="1.8"
                 >
                   20
                 </text>
@@ -169,12 +230,12 @@ export default function CertificateSheet({
                   fontWeight="800"
                   fontSize="138"
                   letterSpacing="-4"
-                  fill={`url(#${id("oranye")})`}
+                  fill={`url(#${id("emas")})`}
                 >
                   26
                 </text>
               </svg>
-              <span aria-hidden="true" className="mt-[26px] block h-[3px] w-[44px]" style={{ background: ORANYE }} />
+              <span aria-hidden="true" className="mt-[26px] block h-[3px] w-[56px]" style={{ background: EMAS_CSS }} />
               <p className="mt-[14px] text-[23px] italic leading-[1.3] text-white" style={{ fontFamily: SERIF }}>
                 Santri Berkarya,
                 <br />
@@ -225,11 +286,21 @@ export default function CertificateSheet({
             {/* Bagian tengah mengisi ruang di antara kepala dan tanda tangan. */}
             <div className="flex flex-1 flex-col justify-center">
             {/* Spasi huruf lebar adalah gaya judul sertifikat. */}
-            <p className="text-[58px] font-bold leading-none tracking-[0.14em]" style={{ color: NAVY, fontFamily: SERIF }}>
+            <p
+              className="text-[58px] font-bold leading-none tracking-[0.14em]"
+              style={{
+                fontFamily: SERIF,
+                color: NAVY,
+                backgroundImage: `linear-gradient(100deg, ${NAVY_TUA} 0%, ${NAVY} 45%, ${TOSKA} 100%)`,
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
               SERTIFIKAT
             </p>
             <div className="mt-[14px] flex items-center gap-3">
-              <span aria-hidden="true" className="h-[3px] w-[56px]" style={{ background: ORANYE }} />
+              <span aria-hidden="true" className="h-[3px] w-[56px]" style={{ background: EMAS_CSS }} />
               <p className="text-[18px] italic" style={{ color: REDUP, fontFamily: SERIF }}>
                 Diberikan kepada
               </p>
@@ -252,7 +323,10 @@ export default function CertificateSheet({
             </h2>
 
             <div aria-hidden="true" className="relative mt-[12px] h-px w-full" style={{ background: `${NAVY}33` }}>
-              <span className="absolute left-0 top-1/2 h-[3px] w-[96px] -translate-y-1/2" style={{ background: TOSKA }} />
+              <span
+                className="absolute left-0 top-1/2 h-[3px] w-[220px] -translate-y-1/2"
+                style={{ background: `linear-gradient(90deg, ${TOSKA} 0%, #19B9BF 45%, rgba(25,185,191,0) 100%)` }}
+              />
             </div>
 
             {recipientUnit && (
@@ -320,9 +394,20 @@ function Stempel({ uid }) {
       <svg width="128" height="128" viewBox="0 0 128 128" className="absolute inset-0">
         <defs>
           <path id={busur} d="M64,64 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" />
+          <linearGradient id={`emas-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#E07A10" />
+            <stop offset="0.45" stopColor={KUNING} />
+            <stop offset="0.55" stopColor="#FFE7A3" />
+            <stop offset="1" stopColor="#E9860F" />
+          </linearGradient>
+          <radialGradient id={`isi-${uid}`} cx="0.35" cy="0.3" r="0.8">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="1" stopColor="#F1EADB" />
+          </radialGradient>
         </defs>
-        <circle cx="64" cy="64" r="62" fill={KERTAS} />
-        <circle cx="64" cy="64" r="60" fill="none" stroke={NAVY} strokeWidth="2" />
+        <circle cx="64" cy="64" r="63" fill={`url(#emas-${uid})`} />
+        <circle cx="64" cy="64" r="59.5" fill={`url(#isi-${uid})`} />
+        <circle cx="64" cy="64" r="59.5" fill="none" stroke={NAVY} strokeWidth="1.2" />
         <circle cx="64" cy="64" r="55" fill="none" stroke={ORANYE} strokeWidth="1" strokeDasharray="2 3" />
         <circle cx="64" cy="64" r="36" fill="none" stroke={`${NAVY}55`} strokeWidth="0.8" />
         <text fontFamily={SANS} fontSize="9.4" fontWeight="700" letterSpacing="1.6" fill={NAVY}>
