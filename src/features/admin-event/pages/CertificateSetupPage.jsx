@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Award,
-  ImageIcon,
   PenTool,
   Save,
   UserCog,
@@ -17,9 +16,11 @@ import {
   useCertificate,
   useSaveCertificate,
   useIssuePanitia,
-  useUploadCertificateBackground,
 } from "../hooks/useCertificate";
 import PageHeader from "@/components/shared/PageHeader";
+
+/** Panjang teks tambahan yang masih muat dua baris di lembar sertifikat. */
+const BATAS_TEKS = 160;
 
 /** URL pratinjau berkas pilihan; dilepas saat berkas berganti. */
 function usePratinjauBerkas(file) {
@@ -29,7 +30,9 @@ function usePratinjauBerkas(file) {
 }
 
 /** Isian satu penanda tangan; kosong = penanda tangan resmi festival. */
-function KartuPenanda({ judul, idAwal, bawaan, nama, jabatan, gambar, onUbah, onBerkas }) {
+function KartuPenanda({ judul, idAwal, bawaan, nama, jabatan, gambar, onUbah, onBerkas, onHapus }) {
+  // Kunci input berkas: diganti saat gambar dihapus agar nama berkas lama ikut hilang.
+  const [kunciBerkas, setKunciBerkas] = useState(0);
   return (
     <fieldset className="rounded-2xl border border-slate-200 p-4">
       <legend className="px-1 text-sm font-semibold text-slate-900">{judul}</legend>
@@ -64,6 +67,7 @@ function KartuPenanda({ judul, idAwal, bawaan, nama, jabatan, gambar, onUbah, on
         Gambar tanda tangan (PNG latar transparan paling rapi)
       </label>
       <input
+        key={kunciBerkas}
         id={`${idAwal}-ttd`}
         type="file"
         accept="image/png,image/jpeg,image/webp"
@@ -71,7 +75,19 @@ function KartuPenanda({ judul, idAwal, bawaan, nama, jabatan, gambar, onUbah, on
         className="mt-1 block w-full cursor-pointer rounded-xl border border-slate-200 p-2.5 text-sm"
       />
       {gambar ? (
-        <img src={gambar} alt={`Tanda tangan ${judul}`} className="mt-3 h-20 rounded-xl border border-slate-200 bg-white p-2 object-contain" />
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <img src={gambar} alt={`Tanda tangan ${judul}`} className="h-20 rounded-xl border border-slate-200 bg-white p-2 object-contain" />
+          <button
+            type="button"
+            onClick={() => {
+              setKunciBerkas((k) => k + 1);
+              onHapus();
+            }}
+            className="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100"
+          >
+            Hapus gambar
+          </button>
+        </div>
       ) : (
         <p className="mt-2 text-xs text-slate-600">Belum ada gambar tanda tangan; sertifikat tampil dengan ruang tanda tangan kosong.</p>
       )}
@@ -99,38 +115,6 @@ export default function CertificateSetupPage() {
   const saveMutation = useSaveCertificate();
 
   const issueMutation = useIssuePanitia();
-
-  const backgroundMutation = useUploadCertificateBackground();
-
-  const [backgroundUrl, setBackgroundUrl] = useState("");
-  const [backgroundName, setBackgroundName] = useState("");
-
-  const handleBackground = (file) => {
-    if (!file) return;
-
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error("Ukuran desain maksimal 4 MB.");
-      return;
-    }
-
-    setBackgroundUrl(URL.createObjectURL(file));
-    setBackgroundName(file.name);
-
-    backgroundMutation.mutate(
-      { eventId, jenis, file },
-      {
-        onSuccess: (res) => {
-          toast.success("Desain latar sertifikat tersimpan.");
-          if (res?.data?.background_url) setBackgroundUrl(res.data.background_url);
-        },
-        onError: (err) => {
-          toast.error(
-            err?.response?.data?.message || "Gagal mengunggah desain latar.",
-          );
-        },
-      },
-    );
-  };
 
   const terisiUntuk = useRef(null);
 
@@ -168,6 +152,8 @@ export default function CertificateSetupPage() {
     signer2_position: "",
     signature2_path: null,
     existing_signature2: "",
+    hapus_ttd: false,
+    hapus_ttd2: false,
 
     custom_text: "",
 
@@ -182,9 +168,6 @@ export default function CertificateSetupPage() {
     const kunci = `${eventId}-${data.jenis ?? jenis}`;
     if (terisiUntuk.current === kunci) return;
     terisiUntuk.current = kunci;
-
-    setBackgroundUrl(data.background_url ?? "");
-    setBackgroundName("");
 
     setForm({
       // Template yang belum dibuat hanya membawa penanda tangan bawaan.
@@ -208,6 +191,8 @@ export default function CertificateSetupPage() {
       signer2_position: data.signer2_position ?? "",
       signature2_path: null,
       existing_signature2: data.signature2_path ?? "",
+      hapus_ttd: false,
+      hapus_ttd2: false,
 
       custom_text: data.custom_text ?? "",
 
@@ -237,12 +222,16 @@ export default function CertificateSetupPage() {
 
     if (form.signature_path) {
       formData.append("signature_path", form.signature_path);
+    } else if (form.hapus_ttd) {
+      formData.append("hapus_ttd", "1");
     }
 
     formData.append("signer2_name", form.signer2_name);
     formData.append("signer2_position", form.signer2_position);
     if (form.signature2_path) {
       formData.append("signature2_path", form.signature2_path);
+    } else if (form.hapus_ttd2) {
+      formData.append("hapus_ttd2", "1");
     }
 
     form.logo_paths.forEach((file) => {
@@ -504,7 +493,8 @@ export default function CertificateSetupPage() {
               onUbah={(kunci, nilai) =>
                 setForm((prev) => ({ ...prev, [kunci === "nama" ? "signer_name" : "signer_position"]: nilai }))
               }
-              onBerkas={(file) => setForm((prev) => ({ ...prev, signature_path: file }))}
+              onBerkas={(file) => setForm((prev) => ({ ...prev, signature_path: file, hapus_ttd: false }))}
+              onHapus={() => setForm((prev) => ({ ...prev, signature_path: null, existing_signature: "", hapus_ttd: true }))}
             />
             <KartuPenanda
               judul="Penanda tangan kanan"
@@ -516,19 +506,24 @@ export default function CertificateSetupPage() {
               onUbah={(kunci, nilai) =>
                 setForm((prev) => ({ ...prev, [kunci === "nama" ? "signer2_name" : "signer2_position"]: nilai }))
               }
-              onBerkas={(file) => setForm((prev) => ({ ...prev, signature2_path: file }))}
+              onBerkas={(file) => setForm((prev) => ({ ...prev, signature2_path: file, hapus_ttd2: false }))}
+              onHapus={() => setForm((prev) => ({ ...prev, signature2_path: null, existing_signature2: "", hapus_ttd2: true }))}
             />
           </div>
         </div>
 
         {/* Custom Text */}
         <div>
-          <label htmlFor="certificate-setup-custom-text" className="mb-3 block font-semibold text-slate-900">
+          <label htmlFor="certificate-setup-custom-text" className="mb-1 block font-semibold text-slate-900">
             Teks Tambahan
           </label>
+          <p id="certificate-setup-custom-text-info" className="mb-3 text-sm text-slate-600">
+            Tampil di bawah nama kegiatan, maksimal 2 baris (sekitar {BATAS_TEKS} huruf).
+          </p>
 
           <textarea id="certificate-setup-custom-text"
-            rows={5}
+            aria-describedby="certificate-setup-custom-text-info"
+            rows={3}
             value={form.custom_text}
             onChange={(e) =>
               setForm({
@@ -547,47 +542,12 @@ export default function CertificateSetupPage() {
             focus:border-emerald-500
           "
           />
-        </div>
-
-        {/* Desain latar (template gambar) — dipakai sebagai dasar sertifikat. */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <ImageIcon size={18} className="text-emerald-600" />
-            <h3 className="font-semibold text-slate-900">Desain Latar Sertifikat</h3>
-          </div>
-
-          <p className="text-sm text-slate-600">
-            Simpan gambar desain jadi (JPG, PNG, atau WEBP, maksimal 4 MB) sebagai
-            arsip event. Sertifikat yang diunduh memakai desain resmi MPJ Fest pada
-            pratinjau di bawah, bukan gambar ini.
+          <p className={`mt-1 text-right text-xs ${form.custom_text.length > BATAS_TEKS ? "font-semibold text-amber-800" : "text-slate-500"}`}>
+            {form.custom_text.length}/{BATAS_TEKS}
+            {form.custom_text.length > BATAS_TEKS && " · teks yang lebih panjang terpotong di sertifikat"}
           </p>
-
-          <input aria-label="Gambar latar sertifikat"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => handleBackground(e.target.files?.[0])}
-            className="mt-4 block w-full rounded-xl border border-slate-200 p-3"
-          />
-
-          {backgroundMutation.isPending && (
-            <div className="mt-3 flex items-center gap-2 text-sm text-emerald-700">
-              <Loader2 size={16} className="animate-spin" />
-              Mengunggah desain…
-            </div>
-          )}
-
-          {backgroundName && (
-            <p className="mt-2 text-xs text-slate-500">{backgroundName}</p>
-          )}
-
-          {backgroundUrl && (
-            <img
-              src={backgroundUrl}
-              alt="Desain latar sertifikat"
-              className="mt-4 max-h-64 w-full rounded-xl border border-slate-200 object-contain"
-            />
-          )}
         </div>
+
 
         {/* Pratinjau: lembar yang sama dengan sertifikat unduhan, memakai isian saat ini. */}
         <div>
@@ -607,7 +567,7 @@ export default function CertificateSetupPage() {
           </div>
 
           <p className="mt-2 text-xs leading-relaxed text-slate-600">
-            Pratinjau mengikuti nomor, teks tambahan, dan penanda tangan yang sedang diisi. Simpan untuk menerapkannya.
+            Pratinjau ini lembar yang sama dengan sertifikat yang diunduh, memakai nomor, teks tambahan, dan penanda tangan yang sedang diisi. Simpan untuk menerapkannya.
           </p>
         </div>
 

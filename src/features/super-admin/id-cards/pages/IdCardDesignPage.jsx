@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import api from "@/lib/axios";
-import { DESAIN_BAWAAN, desainLengkap, gayaKartu, kartuHtml } from "../lib/cardLayout";
+import { DESAIN_BAWAAN, desainLengkap, gayaKartu, kartuHtml, muatA4 } from "../lib/cardLayout";
 
 const JENIS = [
   { id: "peserta", label: "Kartu Peserta" },
@@ -38,7 +38,7 @@ const CONTOH = {
   niam: "2601001",
   divisi: "Acara",
   jabatan: "Koordinator",
-  festival: "Media Pondok Jatim Fest",
+  festival: "",
   barcode_value: "MPJ-CONTOH-001",
   photo_url: null,
 };
@@ -52,6 +52,8 @@ export default function IdCardDesignPage() {
   const [form, setForm] = useState({ ...DESAIN_BAWAAN });
   const [preview, setPreview] = useState("");
   const [pickedFile, setPickedFile] = useState(null);
+  // Gambar latar tersimpan yang ditandai untuk dihapus saat Simpan.
+  const [hapusLatar, setHapusLatar] = useState(false);
 
   const { data: eventsData } = useQuery({
     queryKey: ["id-card-events"],
@@ -62,6 +64,7 @@ export default function IdCardDesignPage() {
   });
 
   const events = eventsData ?? [];
+  const eventTerpilih = events.find((e) => String(e.id) === String(eventId));
 
   // Dibuka dari menu event: event langsung terpilih, tanpa pilih ulang.
   useEffect(() => {
@@ -89,12 +92,14 @@ export default function IdCardDesignPage() {
       setForm({ ...DESAIN_BAWAAN });
       setPreview("");
       setPickedFile(null);
+      setHapusLatar(false);
       return;
     }
 
     setForm(desainLengkap(design));
     setPreview(design.background_url || "");
     setPickedFile(null);
+    setHapusLatar(false);
   }, [design, eventId, jenis]);
 
   const saveMutation = useMutation({
@@ -117,6 +122,7 @@ export default function IdCardDesignPage() {
       SAKELAR.forEach(({ key }) => body.append(key, form[key] ? "1" : "0"));
 
       if (pickedFile) body.append("background", pickedFile);
+      else if (hapusLatar) body.append("remove_background", "1");
 
       const { data } = await api.post("/admin/id-cards/designs", body, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -129,6 +135,7 @@ export default function IdCardDesignPage() {
       queryClient.invalidateQueries({ queryKey: ["id-card-designs", eventId] });
       queryClient.invalidateQueries({ queryKey: ["id-card-design", eventId] });
       setPickedFile(null);
+      setHapusLatar(false);
     },
     onError: (err) => {
       toast.error(err?.response?.data?.message || "Gagal menyimpan desain kartu.");
@@ -145,23 +152,54 @@ export default function IdCardDesignPage() {
 
     setPickedFile(file);
     setPreview(URL.createObjectURL(file));
+    setHapusLatar(false);
+  };
+
+  const buangLatar = () => {
+    setPickedFile(null);
+    setPreview("");
+    setHapusLatar(Boolean(design?.background_url));
   };
 
   const ubah = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  // Ganti orientasi sekaligus menukar lebar dan tinggi, supaya kartu
+  // "Mendatar" memang lebih lebar daripada tingginya (dan sebaliknya).
+  const ubahOrientasi = (orientasi) =>
+    setForm((prev) => {
+      const lebar = Number(prev.card_width_mm) || 54;
+      const tinggi = Number(prev.card_height_mm) || 85.6;
+      const perluTukar = orientasi === "landscape" ? lebar < tinggi : lebar > tinggi;
+      return {
+        ...prev,
+        orientation: orientasi,
+        card_width_mm: perluTukar ? tinggi : lebar,
+        card_height_mm: perluTukar ? lebar : tinggi,
+      };
+    });
+
+  const muat = muatA4(form);
 
   // Pratinjau memakai fungsi yang sama dengan hasil cetak, jadi tampilan yang
   // dilihat panitia identik dengan kartu yang keluar dari printer.
   const htmlPratinjau = useMemo(
     () =>
       kartuHtml(
-        { ...CONTOH, nama: jenis === "panitia" ? "Nama Panitia" : "Nama Peserta" },
+        {
+          ...CONTOH,
+          nama: jenis === "panitia" ? "Nama Panitia" : "Nama Peserta",
+          event: eventTerpilih?.nama || CONTOH.event,
+          festival: eventTerpilih?.festival?.nama || "",
+        },
         jenis,
         { ...form, background_url: preview || undefined },
       ),
-    [form, jenis, preview],
+    [form, jenis, preview, eventTerpilih],
   );
 
-  const ringkasMm = `${form.card_width_mm} × ${form.card_height_mm} mm`;
+  // Kartu ditampilkan pada ukuran mm sebenarnya lalu diperbesar/diperkecil
+  // agar pas di kolom pratinjau (lebar isi sekitar 280 px).
+  const zoomPratinjau = Math.min(1.4, 280 / ((Number(form.card_width_mm) || 54) * 3.78));
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -228,7 +266,7 @@ export default function IdCardDesignPage() {
                     <button
                       key={opsi.id}
                       type="button"
-                      onClick={() => ubah("orientation", opsi.id)}
+                      onClick={() => ubahOrientasi(opsi.id)}
                       className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium transition ${
                         form.orientation === opsi.id
                           ? "bg-emerald-600 text-white"
@@ -294,23 +332,31 @@ export default function IdCardDesignPage() {
               </label>
 
               <label className="text-xs font-semibold text-slate-600">
-                Kartu per baris (1–4)
+                Kartu per baris (maks. {muat.kolomMaks})
                 <input
                   type="number"
                   min={1}
-                  max={4}
+                  max={muat.kolomMaks}
                   value={form.columns}
-                  onChange={(e) => ubah("columns", Number(e.target.value))}
+                  onChange={(e) =>
+                    ubah("columns", Math.min(muat.kolomMaks, Math.max(1, Number(e.target.value) || 1)))
+                  }
                   className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"
                 />
               </label>
 
               <div className="flex items-end">
-                <p className="text-xs text-slate-500">
-                  Pratinjau: {ringkasMm}. Ukuran kartu nama umum 54 × 85,6 mm
-                  (potret) atau 85,6 × 54 mm (mendatar). Kertas cetak selalu A4.
+                <p className="text-xs text-slate-600">
+                  Dicetak di A4 {form.orientation === "landscape" ? "mendatar" : "tegak"}:{" "}
+                  <b>{muat.kolom} kartu per baris × {muat.baris} baris = {muat.perLembar} kartu per lembar</b>.
+                  Ukuran kartu nama umum 54 × 85,6 mm (tegak) atau 85,6 × 54 mm (mendatar).
                 </p>
               </div>
+              {Number(form.columns) > muat.kolomMaks && (
+                <p className="text-xs font-semibold text-amber-800 md:col-span-2">
+                  Hanya {muat.kolomMaks} kartu selebar {form.card_width_mm} mm yang muat per baris. Hasil cetak memakai {muat.kolom}.
+                </p>
+              )}
             </div>
           </section>
 
@@ -402,16 +448,31 @@ export default function IdCardDesignPage() {
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              JPG, PNG, atau WEBP. Maksimal 4 MB. Latar menutupi seluruh badan
-              kartu; teks & QR tetap di atasnya.
+              JPG, PNG, atau WEBP. Maksimal 4 MB. Latar menutupi badan kartu
+              (di antara kepala dan pita peran); teks dan QR tetap di atasnya.
             </p>
+
+            {preview && (
+              <button
+                type="button"
+                onClick={buangLatar}
+                className="mt-2 min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100"
+              >
+                Hapus gambar latar
+              </button>
+            )}
+            {hapusLatar && (
+              <p className="mt-2 text-xs font-semibold text-amber-800">
+                Gambar latar akan dihapus saat Simpan Desain ditekan.
+              </p>
+            )}
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
             {[
-              { key: "primary_color", label: "Warna Utama" },
-              { key: "secondary_color", label: "Warna Latar" },
-              { key: "text_color", label: "Warna Teks" },
+              { key: "primary_color", label: "Warna Utama", info: "Kepala, pita peran, lembaga, bingkai foto" },
+              { key: "secondary_color", label: "Warna Latar", info: "Badan kartu" },
+              { key: "text_color", label: "Warna Teks", info: "Nama dan keterangan" },
             ].map((item) => (
               <div key={item.key}>
                 <label htmlFor={`id-card-${item.key}`} className="mb-2 block text-xs font-semibold text-slate-600">
@@ -424,6 +485,7 @@ export default function IdCardDesignPage() {
                   onChange={(e) => ubah(item.key, e.target.value)}
                   className="h-11 w-full rounded-lg border border-slate-200"
                 />
+                <p className="mt-1 text-xs text-slate-500">{item.info}</p>
               </div>
             ))}
           </div>
@@ -455,13 +517,16 @@ export default function IdCardDesignPage() {
 
           <style>{gayaKartu(form)}</style>
 
-          <div
-            className="overflow-auto rounded-2xl bg-slate-100 p-4"
-            dangerouslySetInnerHTML={{ __html: htmlPratinjau }}
-          />
+          <div className="flex justify-center overflow-hidden rounded-2xl bg-slate-100 p-4">
+            <div
+              style={{ zoom: zoomPratinjau }}
+              dangerouslySetInnerHTML={{ __html: htmlPratinjau }}
+            />
+          </div>
 
           <p className="mt-3 text-xs text-slate-500">
-            Tampilan ini sama dengan hasil cetak. Foto contoh berupa inisial;
+            Susunan, font, dan warna sama dengan hasil cetak ({form.card_width_mm} × {form.card_height_mm} mm,
+            di sini diperbesar agar mudah dilihat). Foto contoh berupa inisial;
             foto asli muncul otomatis bila peserta/panitia sudah mengunggah.
           </p>
         </div>

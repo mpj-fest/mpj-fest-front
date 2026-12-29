@@ -9,6 +9,7 @@ import {
   desainLengkap,
   inisial,
   kartuHtml,
+  muatA4,
 } from "../lib/cardLayout";
 import { TANPA_REGION, namaRegion, opsiRegion, saringRegion } from "../idCardRegions";
 
@@ -214,7 +215,8 @@ export default function IdCardPage() {
   };
 
   const isLoading = tab === "panitia" ? loadingPanitia : loadingPeserta;
-  const jumlahKolom = desainAktif.columns || 2;
+  // Sama dengan lembar cetak: kolom dibatasi yang benar-benar muat di A4.
+  const jumlahKolom = muatA4(desainAktif).kolom;
 
   return (
     <div className="space-y-6">
