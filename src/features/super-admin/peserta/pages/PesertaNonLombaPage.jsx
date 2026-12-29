@@ -309,6 +309,28 @@ export default function PesertaNonLombaPage() {
         </button>
       )}
 
+      {/* Evaluasi 2026: peserta transfer tapi tidak unggah bukti, lalu
+          tagihannya hangus dan namanya tidak tampil sebagai peserta. Panitia
+          yang sudah mengecek mutasi rekening bisa langsung menandai lunas. */}
+      {(hangus(r) || r.status_pembayaran === "pending") && (
+        <button
+          type="button"
+          onClick={() => {
+            if (
+              window.confirm(
+                `Tandai tagihan ${r.order_id} (${r.peserta || "peserta"}) sebagai lunas?\n\nLakukan hanya bila transfernya sudah Anda temukan di mutasi rekening panitia.`,
+              )
+            ) {
+              verifikasi.mutate({ id: r.registration_id, action: "accept" });
+            }
+          }}
+          disabled={verifikasi.isPending}
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-300 px-2 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-60"
+        >
+          <CheckCircle2 size={12} /> Sudah transfer, tandai lunas
+        </button>
+      )}
+
       {hangus(r) && (
         <button
           type="button"
