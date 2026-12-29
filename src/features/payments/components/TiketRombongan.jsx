@@ -21,7 +21,6 @@ export default function TiketRombongan({ tickets, tiketUtamaId, qrRef, bisaBukaT
 
   const keterangan = (t) => {
     if (!t.lunas) return "Belum lunas, QR muncul setelah pembayaran disetujui.";
-    if (t.halaqah_required) return "Isi Form Pemetaan Halaqah dulu untuk memunculkan QR.";
     return "QR belum tersedia. Buka tiketnya untuk memuat ulang.";
   };
 
@@ -68,6 +67,12 @@ export default function TiketRombongan({ tickets, tiketUtamaId, qrRef, bisaBukaT
                 </div>
               ) : (
                 <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{keterangan(t)}</p>
+              )}
+
+              {t.qr_code_raw && t.halaqah_required && (
+                <p className="mt-2 text-xs text-amber-800">
+                  Belum mengisi Form Pemetaan Halaqah. QR tetap bisa dipakai.
+                </p>
               )}
 
               {t.is_scanned && (

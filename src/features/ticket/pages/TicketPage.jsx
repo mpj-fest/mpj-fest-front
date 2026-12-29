@@ -83,15 +83,6 @@ const isSettled =
     );
   }
 
-  if ((error?.response?.status === 423 && error?.response?.data?.data?.halaqah_required === true) || ticket?.halaqah_required === true) {
-    return <div className="mx-auto max-w-2xl rounded-2xl border border-emerald-200 bg-white p-7 shadow-sm">
-      <p className="text-sm font-semibold text-emerald-700">Pembayaran Anda telah terverifikasi!</p>
-      <h1 className="mt-2 text-2xl font-bold text-slate-900">Satu langkah lagi untuk mendapatkan tiket Anda.</h1>
-      <p className="mt-3 text-slate-700">Lengkapi Form Pemetaan Halaqah dan jenis kelamin agar Anda mendapat komisi serta grup WhatsApp yang sesuai. Estimasi pengisian: 3 menit.</p>
-      <Link to={`/participant/registrations/${registrationId}/halaqah`} className="mt-5 inline-flex rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800">Lengkapi Form Pemetaan</Link>
-    </div>;
-  }
-
   if (error) return <div role="alert" className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-white p-4 sm:p-6 text-red-700"><h1 className="mb-1 text-lg font-bold text-slate-900">Tiket belum bisa dibuka</h1>{error.response?.data?.message || "Tiket tidak dapat dimuat. Periksa koneksi lalu muat ulang halaman."}</div>;
 
   if (!isSettled) {
@@ -116,6 +107,23 @@ const isSettled =
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
+      {/* Form Pemetaan belum diisi: pengingat saja, QR tetap bisa dipakai masuk. */}
+      {ticket?.halaqah_required === true && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:p-5">
+          <p className="min-w-0 flex-1 text-sm text-amber-900">
+            <span className="font-semibold">Form Pemetaan Halaqah belum diisi.</span>{" "}
+            QR di bawah tetap bisa dipakai masuk. Isi form (sekitar 3 menit) agar
+            Anda mendapat komisi, kamar, dan grup WhatsApp yang sesuai.
+          </p>
+          <Link
+            to={`/participant/registrations/${registrationId}/halaqah`}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 active:bg-emerald-900"
+          >
+            Isi Form Pemetaan
+          </Link>
+        </div>
+      )}
+
       {/* TIKET MASUK: QR paling atas, dipakai saat antre di pintu */}
       {ticket?.transport_only ? (
         <div>

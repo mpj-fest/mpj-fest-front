@@ -13,8 +13,12 @@ test("no accommodation room is shown before an assigned room object exists", () 
   assert.equal(roomPendingMessage({ room_queue: true }).includes("meja pelayanan"), true);
 });
 
-test("ticket renders Halaqah form CTA before QR and WhatsApp sections", () => {
-  assert.match(ticketSource, /status === 423 && error\?\.response\?\.data\?\.data\?\.halaqah_required === true/);
-  assert.ok(ticketSource.indexOf("halaqah_required === true") < ticketSource.indexOf("grup_wa_url"));
-  assert.ok(ticketSource.indexOf("halaqah_required === true") < ticketSource.indexOf("qr_code_content"));
+test("ticket shows Halaqah form reminder above QR without hiding the QR", () => {
+  // Evaluasi 2026: form yang belum diisi tidak lagi mengunci tiket (tidak ada 423).
+  assert.doesNotMatch(ticketSource, /status === 423/);
+  const pengingat = ticketSource.indexOf("ticket?.halaqah_required === true");
+  assert.ok(pengingat > 0);
+  assert.ok(pengingat < ticketSource.indexOf("grup_wa_url"));
+  assert.ok(pengingat < ticketSource.indexOf("qr_code_content"));
+  assert.match(ticketSource, /QR di bawah tetap bisa dipakai masuk/);
 });

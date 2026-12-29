@@ -9,7 +9,6 @@ const BATAS_HASIL = 20;
 /** Alasan tiket belum bisa dicatat hadir, atau null bila siap. */
 function alasanTolak(tiket, adaSesi) {
   if (!tiket.lunas) return "Belum lunas";
-  if (tiket.halaqah_terkunci) return "Form Pemetaan Halaqah belum diisi";
   if (adaSesi ? tiket.sudah_hadir_sesi : tiket.sudah_hadir) {
     return adaSesi ? "Sudah hadir di sesi ini" : "Sudah hadir";
   }
@@ -125,6 +124,11 @@ export default function ScanManualNiam({ event, session, canScan, catatHadir, in
                       {[tiket.niam && `NIAM ${tiket.niam}`, tiket.lembaga].filter(Boolean).join(" · ")}
                     </p>
                     {alasan && <p className="mt-1 text-xs font-semibold text-amber-800">{alasan}</p>}
+                    {!alasan && tiket.halaqah_belum_isi && (
+                      <p className="mt-1 text-xs text-amber-800">
+                        Belum mengisi Form Pemetaan Halaqah. Boleh masuk, ingatkan untuk mengisi.
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
