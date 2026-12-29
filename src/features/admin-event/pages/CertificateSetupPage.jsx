@@ -170,6 +170,9 @@ export default function CertificateSetupPage() {
     existing_signature2: "",
 
     custom_text: "",
+
+    // Sertifikat peserta tertahan sampai panitia menerbitkan.
+    is_published: false,
   });
 
   useEffect(() => {
@@ -207,12 +210,18 @@ export default function CertificateSetupPage() {
       existing_signature2: data.signature2_path ?? "",
 
       custom_text: data.custom_text ?? "",
+
+      is_published: Boolean(data.is_published),
     });
   }, [data]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    simpan(form.is_published);
+  };
 
+  /** Simpan seluruh isian; `terbit` = status terbit ke peserta yang dikirim. */
+  const simpan = (terbit, pesanSukses) => {
     const formData = new FormData();
 
     formData.append("jenis", form.jenis);
@@ -240,12 +249,17 @@ export default function CertificateSetupPage() {
       formData.append("logo_paths[]", file);
     });
 
+    if (jenis === "peserta") {
+      formData.append("is_published", terbit ? "1" : "0");
+    }
+
     saveMutation.mutate(
       { eventId, payload: formData },
       {
         onSuccess: (res) => {
           terisiUntuk.current = null;
-          toast.success(res?.message || "Pengaturan sertifikat tersimpan.");
+          setForm((prev) => ({ ...prev, is_published: Boolean(res?.data?.is_published) }));
+          toast.success(pesanSukses || res?.message || "Pengaturan sertifikat tersimpan.");
         },
         onError: (err) => {
           toast.error(
@@ -329,6 +343,52 @@ export default function CertificateSetupPage() {
             satu template tanpa mengubah template lainnya.
           </p>
       </PageHeader>
+
+      {/* ── STATUS TERBIT SERTIFIKAT PESERTA ── */}
+      {jenis === "peserta" && (
+        <section
+          aria-label="Status terbit sertifikat peserta"
+          className={`flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${
+            form.is_published ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"
+          }`}
+        >
+          <div className="min-w-0">
+            <p className="font-bold text-slate-900">
+              {form.is_published ? "Sudah terbit ke peserta" : "Ditahan, belum terbit ke peserta"}
+            </p>
+            <p className="mt-1 max-w-2xl text-sm text-slate-700">
+              {form.is_published
+                ? "Peserta yang memenuhi syarat sudah bisa melihat dan mengunduh sertifikat ini."
+                : "Peserta belum bisa melihat sertifikat. Periksa pratinjau di bawah, lalu terbitkan bila sudah sesuai."}
+            </p>
+            {!form.format_nomor.trim() && (
+              <p className="mt-1 text-xs font-semibold text-amber-900">Isi format nomor sertifikat dulu sebelum menerbitkan.</p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            disabled={saveMutation.isPending || !form.format_nomor.trim()}
+            onClick={() => {
+              const terbit = !form.is_published;
+              const tanya = terbit
+                ? "Terbitkan sertifikat ke peserta sekarang? Isian di bawah ikut disimpan."
+                : "Tahan lagi sertifikat ini? Peserta tidak bisa mengunduhnya sampai diterbitkan ulang.";
+              if (window.confirm(tanya)) {
+                simpan(terbit, terbit ? "Sertifikat diterbitkan ke peserta." : "Sertifikat ditahan dari peserta.");
+              }
+            }}
+            className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
+              form.is_published
+                ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 active:bg-slate-100"
+                : "bg-emerald-700 text-white hover:bg-emerald-800 active:bg-emerald-900"
+            }`}
+          >
+            {saveMutation.isPending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+            {form.is_published ? "Tahan lagi" : "Terbitkan ke peserta"}
+          </button>
+        </section>
+      )}
 
       {/* ── TERBITKAN SERTIFIKAT PANITIA (khusus super-admin, jenis panitia) ── */}
       {jenis === "panitia" && (
