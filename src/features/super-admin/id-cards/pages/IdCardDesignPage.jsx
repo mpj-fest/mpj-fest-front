@@ -5,11 +5,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   AlignCenter,
-  Barcode,
   CreditCard,
   ImageIcon,
   LayoutTemplate,
   Loader2,
+  QrCode,
   Save,
 } from "lucide-react";
 
@@ -23,7 +23,7 @@ const JENIS = [
 
 const SAKELAR = [
   { key: "show_photo", label: "Foto peserta/panitia" },
-  { key: "show_barcode", label: "Barcode kehadiran" },
+  { key: "show_barcode", label: "QR kehadiran" },
   { key: "show_niam", label: "NIAM" },
   { key: "show_institution", label: "Asal pesantren" },
   { key: "show_event", label: "Nama lomba" },
@@ -333,7 +333,7 @@ export default function IdCardDesignPage() {
               </label>
 
               <label className="text-xs font-semibold text-slate-600">
-                Keterangan barcode
+                Keterangan QR
                 <input
                   value={form.barcode_label || ""}
                   onChange={(e) => ubah("barcode_label", e.target.value)}
@@ -361,7 +361,7 @@ export default function IdCardDesignPage() {
 
           <section className="space-y-3 rounded-2xl bg-slate-50 p-4">
             <div className="flex items-center gap-2">
-              <Barcode size={18} className="text-emerald-600" />
+              <QrCode size={18} className="text-emerald-600" aria-hidden="true" />
               <h3 className="font-semibold text-slate-900">Elemen yang tampil</h3>
             </div>
 
@@ -383,8 +383,8 @@ export default function IdCardDesignPage() {
             </div>
 
             <p className="text-xs text-slate-500">
-              Barcode berisi kode tiket peserta. Petugas memindai kartu ini di
-              tiap sesi pada hari acara; barcode panitia berisi NIP/email.
+              QR berisi kode tiket peserta. Petugas memindai kartu ini di tiap
+              sesi pada hari acara; QR panitia berisi NIAM atau email.
             </p>
           </section>
 
@@ -403,7 +403,7 @@ export default function IdCardDesignPage() {
 
             <p className="mt-2 text-xs text-slate-500">
               JPG, PNG, atau WEBP. Maksimal 4 MB. Latar menutupi seluruh badan
-              kartu; teks & barcode tetap di atasnya.
+              kartu; teks & QR tetap di atasnya.
             </p>
           </div>
 

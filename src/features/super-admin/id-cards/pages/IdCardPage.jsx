@@ -22,7 +22,7 @@ import { TANPA_REGION, namaRegion, opsiRegion, saringRegion } from "../idCardReg
  *
  * Cetak memakai jendela cetak browser (pratinjau + simpan sebagai PDF) dengan
  * tata letak dari panel Desain ID Card: tegak/mendatar, ukuran kartu, jumlah
- * kolom, foto, dan barcode kehadiran.
+ * kolom, foto, dan QR kehadiran.
  */
 
 const esc = (teks) =>
@@ -240,7 +240,7 @@ export default function IdCardPage() {
               ID Card
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Kartu tegak berfoto dengan barcode kehadiran. Tata letak mengikuti
+              Kartu tegak berfoto dengan QR kehadiran. Tata letak mengikuti
               panel Desain ID Card, foto bisa diunggah peserta sendiri atau oleh
               panitia di sini.
             </p>
@@ -399,7 +399,7 @@ export default function IdCardPage() {
             {desainAktif.orientation === "portrait" ? "Tegak" : "Mendatar"} ·{" "}
             {desainAktif.card_width_mm} × {desainAktif.card_height_mm} mm ·{" "}
             {jumlahKolom} kartu per baris · foto{" "}
-            {desainAktif.show_photo ? "tampil" : "disembunyikan"} · barcode{" "}
+            {desainAktif.show_photo ? "tampil" : "disembunyikan"} · QR{" "}
             {desainAktif.show_barcode ? "tampil" : "disembunyikan"}.
           </span>
         </div>

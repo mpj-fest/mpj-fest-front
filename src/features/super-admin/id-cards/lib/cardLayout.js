@@ -1,11 +1,18 @@
-import JsBarcode from "jsbarcode";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { QRCode } from "react-qr-code";
 
 /**
  * Tata letak kartu peserta/panitia.
  *
  * Satu sumber untuk pratinjau panel dan hasil cetak: kartu tegak (potret)
- * 54 × 85,6 mm sebagai bawaan, foto peserta, dan barcode Code 128 yang
- * nilainya sama dengan kode tiket — petugas memindainya di tiap sesi.
+ * 54 × 85,6 mm sebagai bawaan, foto peserta, dan QR kehadiran yang
+ * nilainya sama dengan kode tiket, dipindai petugas di tiap sesi.
+ *
+ * Dulu berupa barcode batang Code 128 setinggi 8 mm: kamera HP sulit
+ * membacanya, terutama di kertas biasa. QR kotak terbaca dari sudut mana pun.
+ * Nilainya tidak berubah, jadi kartu lama yang sudah tercetak tetap terbaca
+ * (pemindai masih menerima Code 128).
  */
 
 export const DESAIN_BAWAAN = {
@@ -49,25 +56,22 @@ export const inisial = (nama) =>
     .join("");
 
 /**
- * Barcode Code 128 sebagai string SVG.
- * Digambar di elemen lepas supaya bisa disisipkan ke dokumen cetak.
+ * QR kehadiran sebagai string SVG, untuk disisipkan ke dokumen cetak.
+ * Tingkat koreksi "Q" supaya tetap terbaca walau kertas tergores atau tinta pudar.
  */
-export function barcodeSvg(nilai, { height = 34, width = 1.5 } = {}) {
+export function qrSvg(nilai) {
   if (!nilai) return "";
 
   try {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    JsBarcode(svg, String(nilai), {
-      format: "CODE128",
-      displayValue: false,
-      height,
-      width,
-      // Margin putih (quiet zone) wajib ada agar barcode terbaca pemindai.
-      margin: 16,
-    });
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.setAttribute("style", "width:100%;height:10mm;");
-    return new XMLSerializer().serializeToString(svg);
+    return renderToStaticMarkup(
+      createElement(QRCode, {
+        value: String(nilai),
+        size: 256,
+        level: "Q",
+        bgColor: "#FFFFFF",
+        fgColor: "#000000",
+      }),
+    );
   } catch {
     return "";
   }
@@ -88,12 +92,14 @@ const blokFoto = (row, desain, kelas = "") => {
 const blokBarcode = (row, desain) => {
   if (!desain.show_barcode) return "";
 
-  const svg = barcodeSvg(row.barcode_value);
+  const svg = qrSvg(row.barcode_value);
+  if (!svg) return "";
+
   const label = desain.barcode_label
     ? `<p class="barcode-label">${esc(desain.barcode_label)}</p>`
     : "";
 
-  return `<div class="kartu-barcode">${svg}${label}</div>`;
+  return `<div class="kartu-barcode"><div class="kartu-qr">${svg}</div>${label}</div>`;
 };
 
 /**
@@ -106,6 +112,8 @@ export function kartuHtml(row, jenis, desainMentah) {
   const jenisLabel = jenis === "panitia" ? "ID CARD PANITIA" : "ID CARD PESERTA";
 
   const baris = [];
+  // Kartu mendatar terlalu pendek untuk QR di bawah: QR pindah ke sisi kanan.
+  const melebar = desain.orientation === "landscape";
 
   if (desain.show_institution && row.lembaga) {
     baris.push(`<p class="kartu-lembaga">${esc(row.lembaga)}</p>`);
@@ -134,7 +142,7 @@ export function kartuHtml(row, jenis, desainMentah) {
     : "";
 
   return `
-  <div class="kartu ${desain.orientation === "landscape" ? "kartu-melebar" : ""}">
+  <div class="kartu ${melebar ? "kartu-melebar" : ""} ${desain.show_barcode ? "kartu-ber-qr" : ""}">
     <div class="kartu-kepala" style="background:${esc(desain.primary_color)}">
       <p class="kartu-judul">${esc(judul)}</p>
       <p class="kartu-jenis">${jenisLabel}</p>
@@ -146,8 +154,9 @@ export function kartuHtml(row, jenis, desainMentah) {
         ${baris.join("")}
         ${catatan}
       </div>
+      ${melebar ? blokBarcode(row, desain) : ""}
     </div>
-    ${blokBarcode(row, desain)}
+    ${melebar ? "" : blokBarcode(row, desain)}
     <div class="kartu-kaki">${esc(row.festival || "Media Pondok Jatim Fest")}</div>
   </div>`;
 }
@@ -202,9 +211,24 @@ export function gayaKartu(desainMentah) {
   .kartu-detail { margin: 0 0 .8mm; font-size: 7.5pt; color: #475569; }
   .kartu-event { margin: 1.5mm 0 0; font-size: 7pt; color: #64748b; }
   .kartu-catatan { margin: 1.5mm 0 0; font-size: 6.5pt; color: #64748b; }
-  .kartu-barcode { padding: 1.5mm 3mm 1mm; background: #fff; }
-  .kartu-barcode svg { display: block; width: 100%; height: 8mm; }
-  .barcode-label { margin: .5mm 0 0; font-size: 5.5pt; color: #64748b; text-align: center; }
+  .kartu-barcode {
+    padding: 1.5mm 3mm 1.2mm; background: #fff;
+    display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+  }
+  /* Margin putih (quiet zone) di sekeliling QR wajib ada agar terbaca pemindai. */
+  .kartu-qr { padding: 1.5mm; background: #fff; line-height: 0; }
+  .kartu-qr svg { display: block; width: 20mm; height: 20mm; }
+  .barcode-label { margin: .6mm 0 0; font-size: 5.5pt; color: #475569; text-align: center; }
+  /* Kartu tegak ber-QR: foto & QR sedikit lebih kecil agar nama, lembaga,
+     dan event tetap muat di 85,6 mm. */
+  .kartu-ber-qr:not(.kartu-melebar) .kartu-foto { width: 16mm; height: 16mm; margin-bottom: 1.5mm; }
+  .kartu-ber-qr:not(.kartu-melebar) .kartu-isi { padding: 2mm 3mm 1mm; }
+  .kartu-ber-qr:not(.kartu-melebar) .kartu-barcode { padding: .5mm 3mm .8mm; }
+  .kartu-ber-qr:not(.kartu-melebar) .kartu-qr { padding: 1mm; }
+  .kartu-ber-qr:not(.kartu-melebar) .kartu-qr svg { width: 18mm; height: 18mm; }
+  .kartu-melebar .kartu-teks { flex: 1; min-width: 0; }
+  .kartu-melebar .kartu-barcode { padding: 0; border-radius: 1.5mm; }
+  .kartu-melebar .kartu-qr svg { width: 18mm; height: 18mm; }
   .kartu-kaki {
     border-top: 1px dashed #cbd5e1; padding: 1.2mm 3mm;
     font-size: 6pt; color: #475569; text-align: right;
