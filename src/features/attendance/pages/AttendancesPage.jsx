@@ -14,6 +14,7 @@ import { useAuthStore } from "@/app/store/authStore";
 import { useState, useEffect } from "react";
 import { Skeleton, SkeletonTable } from "@/components/shared/Skeleton";
 import ListEmpty from "@/components/shared/ListEmpty";
+import RekapGender from "../components/RekapGender";
 
 import { usePublicFestivals }
 from "../../payments/hooks/usePublicFestivals";
@@ -268,6 +269,7 @@ const {
                     <div className="mt-2 text-right text-xs text-slate-500">
                       Tingkat Kehadiran {progress}%
                     </div>
+                    <RekapGender gender={event.gender} ringkas />
                   </div>
                 </div>
               </Link>

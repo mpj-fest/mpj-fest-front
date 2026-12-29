@@ -14,6 +14,8 @@ import {
 
 import { useAttendance } from "../hooks/useAttendance";
 import LoadingState from "@/components/shared/LoadingState";
+import RekapGender from "../components/RekapGender";
+import { barisGender, ringkasHadirSesi } from "../rekapGender";
 import PageHeader from "@/components/shared/PageHeader";
 
 export default function AttendanceDetailPage() {
@@ -120,6 +122,19 @@ export default function AttendanceDetailPage() {
         </div>
       </div>
 
+      {barisGender(data?.gender).length > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <h2 className="font-semibold text-slate-900">Kehadiran putra dan putri</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Dihitung dari peserta yang sudah lunas. Jenis kelamin diambil dari
+            pendaftaran atau Form Pemetaan.
+          </p>
+          <div className="mt-4">
+            <RekapGender gender={data.gender} />
+          </div>
+        </section>
+      )}
+
       {sesiAcara.length > 0 && (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-6 py-4">
@@ -143,6 +158,9 @@ export default function AttendanceDetailPage() {
 
                   {sesi.keterangan && (
                     <p className="text-xs text-slate-500">{sesi.keterangan}</p>
+                  )}
+                  {sesi.gender && (
+                    <p className="text-xs text-slate-600">{ringkasHadirSesi(sesi.gender)}</p>
                   )}
                 </div>
 
